@@ -52,6 +52,7 @@
 #include "KrimbleBlackWhiteStyle.h"
 #include "KrimbleBrimstoneStyle.h"
 #include "KrimbleModernStyle.h"
+#include "KrimbleCharcoalStyle.h"
 #include <QFontDatabase>
 #include <QMdiArea>
 #include "KrimbleCommonStyle.h"
@@ -313,11 +314,13 @@ void ThemeManager::slotChangePalette()
     const bool krimbleBrim = theme == QStringLiteral("Brimstone");
     qApp->setProperty("krimbleBrimstoneTheme", krimbleBrim);
     const bool krimbleModern = theme == QStringLiteral("Modern");
-    qApp->setProperty("krimbleModernTheme", krimbleModern);
+    const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");
+    qApp->setProperty("krimbleModernTheme", krimbleModern || krimbleCharcoal);   // Charcoal uses Modern's outlined pill buttons
+    qApp->setProperty("krimbleCharcoalTheme", krimbleCharcoal);
     {
-        // these themes use a bundled font for the whole interface (Black and White: ChicagoFLF; Brimstone: Arimo Bold; Modern: Open Sans); other themes get the font they had before
+        // these themes use a bundled font for the whole interface (Black and White: ChicagoFLF; Brimstone: Arimo Bold; Modern and Charcoal: Open Sans); other themes get the font they had before
         if (!qApp->property("krimbleFontBeforeBW").isValid()) qApp->setProperty("krimbleFontBeforeBW", qApp->font());
-        const QString fontFile = krimbleBW ? QStringLiteral("ChicagoFLF.ttf") : (krimbleBrim ? QStringLiteral("Arimo-Bold.ttf") : (krimbleModern ? QStringLiteral("OpenSans-Regular.ttf") : QString()));
+        const QString fontFile = krimbleBW ? QStringLiteral("ChicagoFLF.ttf") : (krimbleBrim ? QStringLiteral("Arimo-Bold.ttf") : ((krimbleModern || krimbleCharcoal) ? QStringLiteral("OpenSans-Regular.ttf") : QString()));
         if (!fontFile.isEmpty()) {
             QString family;
             QStringList candidates;
@@ -338,7 +341,7 @@ void ThemeManager::slotChangePalette()
             qApp->setFont(qApp->property("krimbleFontBeforeBW").value<QFont>());
         }
     }
-    if (krimbleBW || krimbleBrim || krimbleModern) {
+    if (krimbleBW || krimbleBrim || krimbleModern || krimbleCharcoal) {
         qApp->setProperty("krimbleFlatTheme", true);
         qApp->setProperty("krimbleNoRaisedButtons", true);
         qApp->setProperty("krimbleSelectionGradient", false);
@@ -357,6 +360,8 @@ void ThemeManager::slotChangePalette()
                 area->setBackground(QColor(0xff, 0xfb, 0xf0));
             } else if (krimbleModern) {
                 area->setBackground(QColor(0x1e, 0x1e, 0x1e));
+            } else if (krimbleCharcoal) {
+                area->setBackground(QColor(0x28, 0x28, 0x28));
             } else {
                 area->setBackground(qApp->palette().color(QPalette::Window).darker(135));
             }
@@ -368,10 +373,11 @@ void ThemeManager::slotChangePalette()
         const QString recentColor = qApp->palette().color(QPalette::Window).darker(200).name();
         krimbleSheet = (krimbleSheet + QStringLiteral("\nKisWelcomePageWidget QListView#recentDocumentsListView { background: %1; border: 1px solid %2; }\n").arg(recentColor, baseColor));
     }
-    if (!krimbleSheet.isEmpty() || krimbleBW || krimbleBrim || krimbleModern) krimbleSheet += krimbleCommonStyleSheet();
+    if (!krimbleSheet.isEmpty() || krimbleBW || krimbleBrim || krimbleModern || krimbleCharcoal) krimbleSheet += krimbleCommonStyleSheet();
     if (krimbleBW) krimbleSheet += krimbleBlackWhiteStyleSheet();
     if (krimbleBrim) krimbleSheet += krimbleBrimstoneStyleSheet();
     if (krimbleModern) krimbleSheet += krimbleModernStyleSheet();
+    if (krimbleCharcoal) krimbleSheet += krimbleCharcoalStyleSheet();
     if (theme == QStringLiteral("Blue-Gray")) krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
     else if (theme == QStringLiteral("Warm Gray")) krimbleSheet = krimbleGraySheet(krimbleSheet);
     qApp->setStyleSheet(krimbleSheet);   // 696th: the one and only call

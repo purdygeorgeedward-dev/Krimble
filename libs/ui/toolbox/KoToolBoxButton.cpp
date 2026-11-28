@@ -211,7 +211,12 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
     // The first version of the Raised style (near-white and near-black sides, a near-black outline), not used any more:
     const bool krimbleBW = qApp->property("krimbleBWTheme").toBool();
     const bool krimbleModern = qApp->property("krimbleModernTheme").toBool();
-    if (isChecked() && krimbleModern) {
+    const bool krimbleCharcoal = qApp->property("krimbleCharcoalTheme").toBool();
+    if (isChecked() && krimbleCharcoal) {
+        // Charcoal theme: the selected tool sits on a darker square
+        QPainter painter(this);
+        painter.fillRect(rect(), QColor(40, 40, 40));
+    } else if (isChecked() && krimbleModern) {
         // Modern theme: the selected tool sits on a light gray rounded tile
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing, true);
