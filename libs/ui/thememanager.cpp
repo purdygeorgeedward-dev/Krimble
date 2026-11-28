@@ -49,6 +49,9 @@
 #include <kis_icon.h>
 #include <kis_config_notifier.h>
 #include "KrimbleVisualStyle.h"
+#include "KrimbleBlackWhiteStyle.h"
+#include <QFontDatabase>
+#include <QMdiArea>
 #include "KrimbleCommonStyle.h"
 #include "KrimbleVisualStylePainted.h"
 
@@ -303,13 +306,58 @@ void ThemeManager::slotChangePalette()
     } else {
         krimbleSheet = (QString());
     }
+    const bool krimbleBW = theme == QStringLiteral("Black and White");
+    qApp->setProperty("krimbleBWTheme", krimbleBW);
+    {
+        // the Black and White theme uses the bundled ChicagoFLF for the whole interface; other themes get the font they had before
+        if (!qApp->property("krimbleFontBeforeBW").isValid()) qApp->setProperty("krimbleFontBeforeBW", qApp->font());
+        if (krimbleBW) {
+            QString family;
+            QStringList candidates;
+            Q_FOREACH (const QString &dir, KoResourcePaths::assetDirs("data")) candidates << dir + QStringLiteral("/fonts/ChicagoFLF.ttf");
+            candidates << QStringLiteral("assets:/krita/fonts/ChicagoFLF.ttf");
+            Q_FOREACH (const QString &path, candidates) {
+                if (!QFile::exists(path)) continue;
+                const int id = QFontDatabase::addApplicationFont(path);
+                if (id >= 0) { family = QFontDatabase::applicationFontFamilies(id).value(0); break; }
+            }
+            if (!family.isEmpty()) {
+                QFont f = qApp->font();
+                f.setFamily(family);
+                qApp->setFont(f);
+            }
+        } else {
+            qApp->setFont(qApp->property("krimbleFontBeforeBW").value<QFont>());
+        }
+    }
+    if (krimbleBW) {
+        qApp->setProperty("krimbleFlatTheme", true);
+        qApp->setProperty("krimbleNoRaisedButtons", true);
+        qApp->setProperty("krimbleSelectionGradient", false);
+    }
+    // the image area: plain color in every theme, a 50% black-and-white dither in Black and White
+    Q_FOREACH (QWidget *w, QApplication::allWidgets()) {
+        if (QMdiArea *area = qobject_cast<QMdiArea *>(w)) {
+            if (krimbleBW) {
+                QImage dot(2, 2, QImage::Format_RGB32);
+                dot.setPixel(0, 0, 0xff000000); dot.setPixel(1, 1, 0xff000000);
+                dot.setPixel(1, 0, 0xffffffff); dot.setPixel(0, 1, 0xffffffff);
+                QPixmap pattern = QPixmap::fromImage(dot);
+                pattern.setDevicePixelRatio(area->devicePixelRatioF());
+                area->setBackground(QBrush(pattern));
+            } else {
+                area->setBackground(qApp->palette().color(QPalette::Window).darker(135));
+            }
+        }
+    }
     if (!krimbleSheet.isEmpty()) {
         const QString baseColor = qApp->palette().color(QPalette::Window).darker(135).name();
         krimbleSheet = (krimbleSheet + QStringLiteral("\nQMdiArea { background: %1; }\nKisWelcomePageWidget { background: %1; }\n").arg(baseColor));
         const QString recentColor = qApp->palette().color(QPalette::Window).darker(200).name();
         krimbleSheet = (krimbleSheet + QStringLiteral("\nKisWelcomePageWidget QListView#recentDocumentsListView { background: %1; border: 1px solid %2; }\n").arg(recentColor, baseColor));
     }
-    if (!krimbleSheet.isEmpty()) krimbleSheet += krimbleCommonStyleSheet();
+    if (!krimbleSheet.isEmpty() || krimbleBW) krimbleSheet += krimbleCommonStyleSheet();
+    if (krimbleBW) krimbleSheet += krimbleBlackWhiteStyleSheet();
     if (theme == QStringLiteral("Blue-Gray")) krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
     else if (theme == QStringLiteral("Warm Gray")) krimbleSheet = krimbleGraySheet(krimbleSheet);
     qApp->setStyleSheet(krimbleSheet);   // 696th: the one and only call

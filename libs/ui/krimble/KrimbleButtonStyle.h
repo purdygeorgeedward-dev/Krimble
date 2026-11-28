@@ -74,8 +74,38 @@ public:
         p->restore();
     }
 
+    static bool krimbleBW() { return qApp->property("krimbleBWTheme").toBool(); }
+
+    // the Black and White theme: a white rounded box with a thin black line, black when pressed or on; the default button gets a thick black ring (George, Nov 28 2026)
+    static void krimblePaintBW(QPainter *p, const QRectF &rect, bool selected, bool isDefault, qreal dpr)
+    {
+        const qreal real = 1.0 / qMax<qreal>(1.0, dpr);
+        QRectF r = rect.adjusted(4.0 * real, 4.0 * real, -4.0 * real, -4.0 * real);
+        if (r.width() < 2 || r.height() < 2) return;
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing, true);
+        if (isDefault) {
+            p->setPen(QPen(Qt::black, 3.0));
+            p->setBrush(Qt::NoBrush);
+            p->drawRoundedRect(r.adjusted(1.5, 1.5, -1.5, -1.5), 9, 9);
+            r = r.adjusted(4.5, 4.5, -4.5, -4.5);
+        }
+        p->setPen(QPen(Qt::black, 1.0));
+        p->setBrush(selected ? Qt::black : Qt::white);
+        p->drawRoundedRect(r, 6, 6);
+        p->restore();
+    }
+
     void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override
     {
+        if (krimbleBW() && (element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
+                && krimbleHandles(widget)) {
+            if (element == PE_FrameButtonTool) return;
+            const QStyleOptionButton *b = qstyleoption_cast<const QStyleOptionButton *>(option);
+            krimblePaintBW(painter, QRectF(option->rect), option->state & (State_Sunken | State_On),
+                           b && (b->features & QStyleOptionButton::DefaultButton), widget ? widget->devicePixelRatioF() : 1.0);
+            return;
+        }
         if ((element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
                 && krimbleHandles(widget)) {
             if (element == PE_FrameButtonTool) return;
@@ -90,10 +120,38 @@ public:
 
     void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override
     {
+        if (control == CC_TitleBar && krimbleBW()) {
+            // the Black and White theme: a white title bar with thin black stripes, the title on a white plate in the middle, a close box at the left
+            if (const QStyleOptionTitleBar *t = qstyleoption_cast<const QStyleOptionTitleBar *>(option)) {
+                const QRect r = t->rect;
+                painter->save();
+                painter->fillRect(r, Qt::white);
+                painter->setPen(QPen(Qt::black, 0));
+                for (int y = r.top() + 3; y < r.bottom() - 2; y += 2) painter->drawLine(r.left() + 3, y, r.right() - 3, y);
+                const int tw = painter->fontMetrics().horizontalAdvance(t->text) + 16;
+                const QRect plate(r.center().x() - tw / 2, r.top(), tw, r.height());
+                painter->fillRect(plate, Qt::white);
+                painter->setPen(Qt::black);
+                painter->drawText(plate, Qt::AlignCenter, t->text);
+                const QRect box(r.left() + 8, r.center().y() - 5, 11, 11);
+                painter->fillRect(box.adjusted(-2, 0, 2, 0), Qt::white);
+                painter->drawRect(box);
+                painter->drawLine(r.bottomLeft(), r.bottomRight());
+                painter->restore();
+                return;
+            }
+        }
         if (control == CC_ToolButton && krimbleHandles(widget)) {
             if (const QStyleOptionToolButton *tb = qstyleoption_cast<const QStyleOptionToolButton *>(option)) {
                 QStyleOptionToolButton copy(*tb);
                 const bool selected = tb->state & (State_Sunken | State_On);
+                if (krimbleBW()) {
+                    krimblePaintBW(painter, QRectF(tb->rect), selected, false, widget ? widget->devicePixelRatioF() : 1.0);
+                    copy.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);
+                    if (selected) copy.palette.setColor(QPalette::ButtonText, Qt::white);
+                    drawControl(CE_ToolButtonLabel, &copy, painter, widget);
+                    return;
+                }
                 krimblePaintPill(painter, QRectF(tb->rect), selected, tb->state & State_Enabled, widget ? widget->devicePixelRatioF() : 1.0);
                 copy.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);
                 drawControl(CE_ToolButtonLabel, &copy, painter, widget);
@@ -101,6 +159,19 @@ public:
             }
         }
         QProxyStyle::drawComplexControl(control, option, painter, widget);
+    }
+
+    void drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override
+    {
+        if (element == CE_PushButtonLabel && krimbleBW() && krimbleHandles(widget) && (option->state & (State_Sunken | State_On))) {
+            if (const QStyleOptionButton *b = qstyleoption_cast<const QStyleOptionButton *>(option)) {
+                QStyleOptionButton copy(*b);
+                copy.palette.setColor(QPalette::ButtonText, Qt::white);
+                QProxyStyle::drawControl(element, &copy, painter, widget);
+                return;
+            }
+        }
+        QProxyStyle::drawControl(element, option, painter, widget);
     }
 
     QSize sizeFromContents(ContentsType type, const QStyleOption *option, const QSize &size, const QWidget *widget = nullptr) const override

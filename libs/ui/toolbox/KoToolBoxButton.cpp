@@ -205,9 +205,10 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         krimblePaintRaisedBox(this, isDown());
     }
     // The first version of the Raised style (near-white and near-black sides, a near-black outline), not used any more:
+    const bool krimbleBW = qApp->property("krimbleBWTheme").toBool();
     if (isChecked()) {
         QPainter painter(this);
-        painter.fillRect(rect(), QColor(16, 17, 28));
+        painter.fillRect(rect(), krimbleBW ? QColor(0, 0, 0) : QColor(16, 17, 28));
     }
     Q_UNUSED(event);
     {
@@ -216,6 +217,20 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         initStyleOption(&opt);
         if (!isDown()) opt.state &= ~QStyle::State_MouseOver;
         if (isChecked()) opt.state &= ~(QStyle::State_On | QStyle::State_Sunken | QStyle::State_Raised);
+        if (krimbleBW && isChecked() && !opt.icon.isNull()) {
+            // Black and White theme: the selected tool is shown in reverse, a white symbol on black
+            QPixmap pm = opt.icon.pixmap(opt.iconSize * devicePixelRatioF());
+            pm.setDevicePixelRatio(devicePixelRatioF());
+            QPixmap white(pm.size());
+            white.setDevicePixelRatio(pm.devicePixelRatio());
+            white.fill(Qt::transparent);
+            QPainter q(&white);
+            q.drawPixmap(0, 0, pm);
+            q.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            q.fillRect(QRect(0, 0, pm.width(), pm.height()), Qt::white);
+            q.end();
+            opt.icon = QIcon(white);
+        }
         stylePainter.drawComplexControl(QStyle::CC_ToolButton, opt);
     }
     if (m_krimbleLongPress) {
