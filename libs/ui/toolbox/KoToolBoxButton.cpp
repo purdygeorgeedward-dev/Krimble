@@ -201,12 +201,16 @@ void KoToolBoxButton::krimblePaintRaisedBox(QWidget *widget, bool down)
 
 void KoToolBoxButton::paintEvent(QPaintEvent *event)
 {
-    if (KrimbleToolboxIcons::buttonStyle() == 1 && !isChecked() && !qApp->property("krimbleNoRaisedButtons").toBool()) {
+    const bool krimbleBrim = qApp->property("krimbleBrimstoneTheme").toBool();
+    if (krimbleBrim) {
+        // Brimstone theme: every tool is a raised gray box; the selected tool is pressed in (George, Nov 28 2026: "The toolbox should default to raised")
+        krimblePaintRaisedBox(this, isDown() || isChecked());
+    } else if (KrimbleToolboxIcons::buttonStyle() == 1 && !isChecked() && !qApp->property("krimbleNoRaisedButtons").toBool()) {
         krimblePaintRaisedBox(this, isDown());
     }
     // The first version of the Raised style (near-white and near-black sides, a near-black outline), not used any more:
     const bool krimbleBW = qApp->property("krimbleBWTheme").toBool();
-    if (isChecked()) {
+    if (isChecked() && !krimbleBrim) {
         QPainter painter(this);
         painter.fillRect(rect(), krimbleBW ? QColor(0, 0, 0) : QColor(16, 17, 28));
     }

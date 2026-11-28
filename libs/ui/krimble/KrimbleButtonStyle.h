@@ -75,6 +75,35 @@ public:
     }
 
     static bool krimbleBW() { return qApp->property("krimbleBWTheme").toBool(); }
+    static bool krimbleBrim() { return qApp->property("krimbleBrimstoneTheme").toBool(); }
+
+    // the Brimstone theme: a gray raised box with a thin black line and a two-unit white and dark gray bevel, pressed in when down or on;
+    // the default button gets an extra black line (George, Nov 28 2026, refs 1000445500-02)
+    static void krimblePaintBrim(QPainter *p, const QRectF &rect, bool down, bool isDefault)
+    {
+        QRectF f = rect.adjusted(3, 3, -3, -3);
+        if (f.width() < 6 || f.height() < 6) return;
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing, false);
+        if (isDefault) {
+            p->setPen(QPen(Qt::black, 1));
+            p->setBrush(Qt::NoBrush);
+            p->drawRect(f.adjusted(-1.5, -1.5, 0.5, 0.5));
+        }
+        p->fillRect(f, QColor(192, 192, 192));
+        const QColor hi = down ? QColor(128, 128, 128) : QColor(255, 255, 255);
+        const QColor lo = down ? QColor(255, 255, 255) : QColor(128, 128, 128);
+        const QRectF i = f.adjusted(1, 1, -1, -1);
+        const qreal t = 2;
+        p->fillRect(QRectF(i.left(), i.top(), i.width(), t), hi);
+        p->fillRect(QRectF(i.left(), i.top(), t, i.height()), hi);
+        p->fillRect(QRectF(i.left(), i.bottom() - t, i.width(), t), lo);
+        p->fillRect(QRectF(i.right() - t, i.top(), t, i.height()), lo);
+        p->setPen(QPen(Qt::black, 1));
+        p->setBrush(Qt::NoBrush);
+        p->drawRect(f.adjusted(0.5, 0.5, -0.5, -0.5));
+        p->restore();
+    }
 
     // the Black and White theme: a white rounded box with a thin black line, black when pressed or on; the default button gets a thick black ring (George, Nov 28 2026)
     static void krimblePaintBW(QPainter *p, const QRectF &rect, bool selected, bool isDefault, qreal dpr)
@@ -98,6 +127,13 @@ public:
 
     void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override
     {
+        if (krimbleBrim() && (element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
+                && krimbleHandles(widget)) {
+            if (element == PE_FrameButtonTool) return;
+            const QStyleOptionButton *b = qstyleoption_cast<const QStyleOptionButton *>(option);
+            krimblePaintBrim(painter, QRectF(option->rect), option->state & (State_Sunken | State_On), b && (b->features & QStyleOptionButton::DefaultButton));
+            return;
+        }
         if (krimbleBW() && (element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
                 && krimbleHandles(widget)) {
             if (element == PE_FrameButtonTool) return;
@@ -120,6 +156,34 @@ public:
 
     void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override
     {
+        if (control == CC_TitleBar && krimbleBrim()) {
+            // the Brimstone theme: a navy title bar, the title in white, a gray system box at the left and arrow boxes at the right
+            if (const QStyleOptionTitleBar *t = qstyleoption_cast<const QStyleOptionTitleBar *>(option)) {
+                const QRect r = t->rect;
+                const int h = r.height();
+                painter->save();
+                painter->fillRect(r, QColor(0, 0, 128));
+                QFont f = painter->font();
+                f.setBold(true);
+                painter->setFont(f);
+                painter->setPen(Qt::white);
+                painter->drawText(r.adjusted(h, 0, -2 * h, 0), Qt::AlignCenter, t->text);
+                const QRect sys(r.left(), r.top(), h, h);
+                krimblePaintBrim(painter, QRectF(sys).adjusted(-3, -3, 3, 3), false, false);
+                painter->fillRect(QRect(sys.left() + h / 4, sys.center().y() - 1, h / 2, 3), Qt::white);
+                painter->setPen(Qt::black);
+                painter->drawRect(QRect(sys.left() + h / 4, sys.center().y() - 1, h / 2, 3));
+                const QRect up(r.right() - h + 1, r.top(), h, h), dn(r.right() - 2 * h + 1, r.top(), h, h);
+                krimblePaintBrim(painter, QRectF(up).adjusted(-3, -3, 3, 3), false, false);
+                krimblePaintBrim(painter, QRectF(dn).adjusted(-3, -3, 3, 3), false, false);
+                painter->setBrush(Qt::black);
+                painter->setPen(Qt::NoPen);
+                painter->drawPolygon(QPolygon() << QPoint(up.center().x(), up.top() + h / 3) << QPoint(up.left() + h / 4, up.bottom() - h / 3) << QPoint(up.right() - h / 4, up.bottom() - h / 3));
+                painter->drawPolygon(QPolygon() << QPoint(dn.center().x(), dn.bottom() - h / 3) << QPoint(dn.left() + h / 4, dn.top() + h / 3) << QPoint(dn.right() - h / 4, dn.top() + h / 3));
+                painter->restore();
+                return;
+            }
+        }
         if (control == CC_TitleBar && krimbleBW()) {
             // the Black and White theme: a white title bar with thin black stripes, the title on a white plate in the middle, a close box at the left
             if (const QStyleOptionTitleBar *t = qstyleoption_cast<const QStyleOptionTitleBar *>(option)) {
@@ -145,6 +209,12 @@ public:
             if (const QStyleOptionToolButton *tb = qstyleoption_cast<const QStyleOptionToolButton *>(option)) {
                 QStyleOptionToolButton copy(*tb);
                 const bool selected = tb->state & (State_Sunken | State_On);
+                if (krimbleBrim()) {
+                    krimblePaintBrim(painter, QRectF(tb->rect), selected, false);
+                    copy.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);
+                    drawControl(CE_ToolButtonLabel, &copy, painter, widget);
+                    return;
+                }
                 if (krimbleBW()) {
                     krimblePaintBW(painter, QRectF(tb->rect), selected, false, widget ? widget->devicePixelRatioF() : 1.0);
                     copy.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);
