@@ -47,3 +47,7 @@ Everything that was "pushed, not in a build" here on Nov 21 has shipped since: g
 
 ## 2026-11-21 15:37 — Test 1.0.73 list (in progress; see KRIMBLE_CONVERSATION_LOG.md for his words)
 - **Before every push of C++ (2026-11-22):** run the syntax check twice, plain and in Android mode: `KRIMBLE_CHECK_FLAGS="-DQ_OS_ANDROID -Itools/syntax-check/android-stubs" python3 tools/syntax-check/syntax_check.py <file>`. UI changes are rendered with the Preview Tool before they are shown or pushed.
+
+## 2026-11-28 — saved for later (fork-1.0.71)
+- **Canvas message popups (zoom, size and the like):** George asked to put them at the bottom (not the status bar: moving them there was a 1.0.72 change). Their spot is set in `libs/ui/widgets/kis_floating_message.cpp` (determineMetrics: left margin, lifted 50 units from the bottom of the image area); a user setting for the position is an option. George, 2:57 PM: "Save it for later."
+- **Retro Amiga theme:** George, 2:08 PM: "I'm tempted to throw in an Amiga theme." Not started.
