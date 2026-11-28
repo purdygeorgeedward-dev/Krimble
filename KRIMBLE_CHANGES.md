@@ -8319,3 +8319,10 @@ George: "Also a select all for layers?" "Those icons are almost invisible." "How
 ## 951st change — Nov 28 2026 16:25 MST — Layers: room between eye and check box
 George: "I am still having the problem of accidentally hitting the check instead of the eye." "Just scoot it over." (Told: build 72 did the same idea.) "Yeah. Fresh code only."
 - Fresh code, none from .72. libs/ui/kis_node_view_color_scheme.cpp: the check box column is 1.5 eye columns wide. plugins/dockers/layerdocker/NodeDelegate.cpp: its first half eye column is an empty strip; taps there do nothing; the check box is drawn after it.
+
+## 952nd change — Nov 28 2026 16:45 MST — menu titles 13 apart, row left, set at start-up
+George: "The Now looks fine, but when the app first opens that is not where the File menu sits." "It could even be farther left." "Yes, if it would stay there consistently." "I think the menus are too close to each other." "Move the whole thing left." "Scoot left." "Ok. 13 then. Move it as far right as 13 can go without losing select."
+- libs/ui/KrimbleCommonStyle.h: menu titles padded 13 each side (was 9).
+- libs/ui/krimble/KrimbleMenuBarAndQuickAdjust.inc: the room before File is 16 units less (2 + K size - 8), so Select still fits (tested in Qt at 410 units wide with the full menu list).
+- libs/ui/KisMainWindow.cpp: the K and menu spacing are set up at start-up (new krimbleGuardMenuBar), not only when the first image opens.
+- Demos: menubar_demo, menu_spacing, menu_fit, menu_14_left (not saved in the repo).

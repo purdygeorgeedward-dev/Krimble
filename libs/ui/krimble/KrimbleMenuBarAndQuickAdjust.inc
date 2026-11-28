@@ -282,7 +282,10 @@ public:
         if (bar->property("krimbleBarExtra").toInt() != krimbleBarExtra) bar->setProperty("krimbleBarExtra", krimbleBarExtra);
         {
             const QFontMetrics holderMetrics(bar->font());
-            const int holderWidth = 2 + qMin(bar->height() - 4, qMax(14, holderMetrics.height())) + 8;
+            // const int holderWidth = 2 + qMin(bar->height() - 4, qMax(14, holderMetrics.height())) + 8;
+            // Krimble 2026-11-28 (George: "13 then. Move it as far right as 13 can go without losing select."): menu titles 13 apart,
+            // the row 16 units further left so Select still fits
+            const int holderWidth = 2 + qMin(bar->height() - 4, qMax(14, holderMetrics.height())) - 8;
             QWidget *corner = bar->cornerWidget(Qt::TopLeftCorner);
             if (!corner) {
                 corner = new KrimbleKHolder(bar);
@@ -296,7 +299,8 @@ public:
         }
         {
             const QFontMetrics krimbleKMetrics(bar->font());
-            const int krimbleKRoom = 2 + qMin(bar->height() - 4, qMax(14, krimbleKMetrics.height())) + 8;
+            // const int krimbleKRoom = 2 + qMin(bar->height() - 4, qMax(14, krimbleKMetrics.height())) + 8;
+            const int krimbleKRoom = 2 + qMin(bar->height() - 4, qMax(14, krimbleKMetrics.height())) - 8;   // 2026-11-28
             QAction *krimbleFirst = nullptr;
             Q_FOREACH (QAction *a, bar->actions()) {
                 if (a->isVisible() && a->objectName() != QLatin1String("krimbleKSpacer") && !qobject_cast<QWidgetAction*>(a)) { krimbleFirst = a; break; }
@@ -330,7 +334,8 @@ public:
         }
         if (!first) return;
         const int krimbleKSize = qMin(bar->height() - 4, qMax(14, QFontMetrics(bar->font()).height()));
-        const int deficit = (2 + krimbleKSize + 8) - bar->actionGeometry(first).x();
+        // const int deficit = (2 + krimbleKSize + 8) - bar->actionGeometry(first).x();
+        const int deficit = (2 + krimbleKSize - 8) - bar->actionGeometry(first).x();   // 2026-11-28
         if (deficit <= 0) return;
         if (!spacer) {
             ensureSpacer(bar);

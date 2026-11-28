@@ -11,7 +11,7 @@ inline QString krimbleCommonStyleSheet()
     return QStringLiteral(R"KRIMBLE(
 QTabWidget::pane { background: #374165; border: none; }
 QTabBar::tab:selected { background: #374165; border-bottom: 1px solid #374165; }
-QMenuBar::item { padding: 1px 9px 4px 9px; }
+QMenuBar::item { padding: 1px 13px 4px 13px; }
 QTabBar::scroller { width: 64px; }
 QAbstractItemView::item:selected { color: #ffffff; border-radius: 0px; background: #0b87dd; }
 /* Menu items: color and background only. A border or border-radius here gives the hovered item its own (smaller) size, and the menu squeezed when Fill opened its submenu. */
