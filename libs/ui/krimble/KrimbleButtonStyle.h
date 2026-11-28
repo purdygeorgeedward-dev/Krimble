@@ -76,6 +76,21 @@ public:
 
     static bool krimbleBW() { return qApp->property("krimbleBWTheme").toBool(); }
     static bool krimbleBrim() { return qApp->property("krimbleBrimstoneTheme").toBool(); }
+    static bool krimbleModern() { return qApp->property("krimbleModernTheme").toBool(); }
+
+    // the Modern theme: an outlined pill with no fill, a gray fill when pressed or on; the default button gets a heavier, lighter outline (George, Nov 28 2026, refs 1000445505-15)
+    static void krimblePaintModern(QPainter *p, const QRectF &rect, bool down, bool isDefault)
+    {
+        const QRectF r = rect.adjusted(3.5, 3.5, -3.5, -3.5);
+        if (r.width() < 6 || r.height() < 6) return;
+        const qreal radius = r.height() / 2.0;
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing, true);
+        p->setPen(QPen(isDefault ? QColor(230, 230, 230) : QColor(160, 160, 160), isDefault ? 2.0 : 1.2));
+        p->setBrush(down ? QColor(80, 80, 80) : QColor(Qt::transparent));
+        p->drawRoundedRect(r, radius, radius);
+        p->restore();
+    }
 
     // the Brimstone theme: a gray raised box with a thin black line and a two-unit white and dark gray bevel, pressed in when down or on;
     // the default button gets an extra black line (George, Nov 28 2026, refs 1000445500-02)
@@ -127,6 +142,13 @@ public:
 
     void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override
     {
+        if (krimbleModern() && (element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
+                && krimbleHandles(widget)) {
+            if (element == PE_FrameButtonTool) return;
+            const QStyleOptionButton *b = qstyleoption_cast<const QStyleOptionButton *>(option);
+            krimblePaintModern(painter, QRectF(option->rect), option->state & (State_Sunken | State_On), b && (b->features & QStyleOptionButton::DefaultButton));
+            return;
+        }
         if (krimbleBrim() && (element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
                 && krimbleHandles(widget)) {
             if (element == PE_FrameButtonTool) return;
@@ -209,6 +231,12 @@ public:
             if (const QStyleOptionToolButton *tb = qstyleoption_cast<const QStyleOptionToolButton *>(option)) {
                 QStyleOptionToolButton copy(*tb);
                 const bool selected = tb->state & (State_Sunken | State_On);
+                if (krimbleModern()) {
+                    krimblePaintModern(painter, QRectF(tb->rect), selected, false);
+                    copy.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);
+                    drawControl(CE_ToolButtonLabel, &copy, painter, widget);
+                    return;
+                }
                 if (krimbleBrim()) {
                     krimblePaintBrim(painter, QRectF(tb->rect), selected, false);
                     copy.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);

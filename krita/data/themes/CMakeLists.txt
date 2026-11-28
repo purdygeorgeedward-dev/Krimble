@@ -13,6 +13,7 @@ KrimbleWarmGray.colors   # Krimble 2026-11-15: the theme "Krimble Warm Gray" (fl
 KrimblePainted.colors
 KrimbleBlackAndWhite.colors   # Krimble 2026-11-28: the theme "Black and White" (one-bit early desktop look)
 KrimbleBrimstone.colors   # Krimble 2026-11-28: the theme "Brimstone" (early-1990s desktop look)
+KrimbleModern.colors   # Krimble 2026-11-28: the theme "Modern" (the industry standard's optional modern interface)
  ${schemefiles} DESTINATION ${KDE_INSTALL_DATADIR}/color-schemes
 )
 
