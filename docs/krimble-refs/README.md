@@ -207,3 +207,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 2026-11-27_1754_build82-15-layers-docked-labels-cut.jpg — build 82: Layers docked: labels cut
 - 2026-11-27_1754_build82-16-file-under-k-recent-images.jpg — build 82: File under the K (Recent Images)
 - 1000445488.jpg — George, Nov 28 2026 13:37 MST, Layers panel: "All the layers you aren't selecting. Right now they are dark."
+- 1000445499.png, 1000445498.png, 1000445497.png — George, Nov 28 2026 14:05 MST: "Make a theme that looks just like this. Call it black and white."
