@@ -8315,3 +8315,7 @@ George: "Layers panel needs a reset button for opacity to go back to 100% and mo
 ## 950th change — Nov 28 2026 16:12 MST — Layers: ALL button, beveled buttons
 George: "Also a select all for layers?" "Those icons are almost invisible." "How about bigger icons with well defined bevels?" "One tap of all selects all layers, second tap deselects all layers." (Told: one layer always stays active.) "Yes, good point."
 - plugins/dockers/layerdocker/LayerBox.cpp: a Select All button (select-all icon) left of Reset. If every layer is selected it leaves only the active layer selected; otherwise it selects all. Both buttons are now beveled 34×34 with 26 px icons.
+
+## 951st change — Nov 28 2026 16:25 MST — Layers: room between eye and check box
+George: "I am still having the problem of accidentally hitting the check instead of the eye." "Just scoot it over." (Told: build 72 did the same idea.) "Yeah. Fresh code only."
+- Fresh code, none from .72. libs/ui/kis_node_view_color_scheme.cpp: the check box column is 1.5 eye columns wide. plugins/dockers/layerdocker/NodeDelegate.cpp: its first half eye column is an empty strip; taps there do nothing; the check box is drawn after it.
