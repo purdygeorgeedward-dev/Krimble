@@ -51,6 +51,7 @@
 #include <QSpinBox>
 #include <QSignalBlocker>
 #include "kis_image_manager.h"
+#include "kis_import_catcher.h"
 #include <kis_filter_strategy.h>
 #include <QDialogButtonBox>
 #include <QHBoxLayout>
@@ -2387,6 +2388,25 @@ void KisMainWindow::slotFileOpen(bool isImporting)
     }
 }
 
+// File > Open as Layers...: pick several files; the first opens as the image and every other file is added to it as a layer
+// (George, Nov 28 2026: "So you select multiple files to open and instead of separate files they open as layers in one file?")
+void KisMainWindow::slotFileOpenAsLayers()
+{
+    const QStringList urls = showOpenFileDialog(false);
+    if (urls.isEmpty()) return;
+    if (!openDocument(urls.first(), None)) {
+        warnKrita << "Loading" << urls.first() << "failed";
+        return;
+    }
+    KisViewManager *manager = viewManager();
+    if (!manager || !manager->image()) return;
+    for (int i = 1; i < urls.size(); ++i) {
+        if (urls.at(i).isEmpty()) continue;
+        new KisImportCatcher(urls.at(i), manager, QStringLiteral("KisPaintLayer"));
+    }
+    if (manager->canvasBase()) manager->canvasBase()->updateCanvas();
+}
+
 void KisMainWindow::slotFileOpenRecent(const QUrl &url)
 {
     (void) openDocument(url.toLocalFile(), None);
@@ -3993,6 +4013,12 @@ void KisMainWindow::createActions()
 
     actionManager->createStandardAction(KStandardAction::New, this, SLOT(slotFileNew()));
     actionManager->createStandardAction(KStandardAction::Open, this, SLOT(slotFileOpen()));
+    {
+        KisAction *openAsLayers = actionManager->createAction("file_open_as_layers");
+        openAsLayers->setText(i18n("Open as Layers..."));
+        openAsLayers->setToolTip(i18n("Open several files as layers of one image"));
+        connect(openAsLayers, SIGNAL(triggered()), this, SLOT(slotFileOpenAsLayers()));
+    }
     actionManager->createStandardAction(KStandardAction::Quit, this, SLOT(slotFileQuit()));
     actionManager->createStandardAction(KStandardAction::ConfigureToolbars, this, SLOT(slotConfigureToolbars()));
     d->fullScreenMode = actionManager->createStandardAction(KStandardAction::FullScreen, this, SLOT(viewFullscreen(bool)));

@@ -234,6 +234,7 @@ public Q_SLOTS:
      *  If not a new mainwindow will be opened for showing the opened file.
      */
     void slotFileOpen(bool isImporting = false);
+    void slotFileOpenAsLayers();
 
     /**
      *  Slot for opening a file among the recently opened files.
