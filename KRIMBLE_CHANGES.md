@@ -8307,3 +8307,7 @@ Syntax check: KoToolManager.cpp, KisView.cpp clean; KisMainWindow.cpp only the 3
 George: "See how the toolbox is one giant column with no bottom? Maybe we could make it stick to the left edge and move it up and down along that edge until it is deliberately detached?" … "Let's try it in the next build."
 - libs/ui/toolbox/KoToolBoxDocker.cpp: a floating toolbox let go within 48 px of the left edge no longer docks as a full-height column. It snaps to the left edge, stays as tall as its tools, and can be slid up and down. Let go further than 48 px away, it floats free. Right and top edges dock as before. Off when drag-docking is off.
 - Ref: docs/krimble-refs/1000445536.jpg.
+
+## 949th change — Nov 28 2026 15:50 MST — Layers: reset opacity and mode
+George: "Layers panel needs a reset button for opacity to go back to 100% and mode to go normal on the selected layer(s)." "To the left of Type:"
+- plugins/dockers/layerdocker/LayerBox.cpp: a reset button (view-refresh icon) left of "Type:". It sets every selected, editable layer to 100% opacity and Normal.

@@ -51,6 +51,8 @@
 
 #include <kis_icon.h>
 #include <KoColorSpace.h>
+#include <KoColorSpaceConstants.h>
+#include <KoCompositeOp.h>
 #include <KoCompositeOpRegistry.h>
 #include <KisDocument.h>
 #include <kis_time_span.h>
@@ -380,6 +382,30 @@ LayerBox::LayerBox()
                 else if (krimbleTypeFont.pixelSize() > 0) krimbleTypeFont.setPixelSize(qRound(krimbleTypeFont.pixelSize() * 1.10));
                 krimbleTypeLabel->setFont(krimbleTypeFont);
                 krimbleTypeLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+                // Krimble 2026-11-28 (George: "Layers panel needs a reset button for opacity to go back to 100% and
+                // mode to go normal on the selected layer(s)." "To the left of Type:")
+                {
+                    QToolButton *krimbleResetBlend = new QToolButton(mainWidget);
+                    krimbleResetBlend->setIcon(KisIconUtils::loadIcon("view-refresh"));
+                    krimbleResetBlend->setToolTip(i18n("Reset selected layer(s) to 100% opacity and Normal"));
+                    krimbleResetBlend->setAutoRaise(true);
+                    krimbleResetBlend->setFixedSize(34, 34);
+                    connect(krimbleResetBlend, &QToolButton::clicked, this, [this]() {
+                        if (!m_canvas || !m_nodeManager) return;
+                        KisNodeList nodes = m_nodeManager->selectedNodes();
+                        if (nodes.isEmpty() && m_activeNode) nodes << m_activeNode;
+                        for (KisNodeSP node : nodes) {
+                            if (!node || !node->isEditable(false)) continue;
+                            m_nodeManager->setNodeOpacity(node, OPACITY_OPAQUE_U8);
+                            if (node->colorSpace()) {
+                                if (const KoCompositeOp *normal = node->colorSpace()->compositeOp(COMPOSITE_OVER)) {
+                                    m_nodeManager->setNodeCompositeOp(node, normal);
+                                }
+                            }
+                        }
+                    });
+                    topRow->addWidget(krimbleResetBlend);
+                }
                 topRow->addWidget(krimbleTypeLabel);
             }
             topRow->addWidget(blend);
