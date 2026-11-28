@@ -210,3 +210,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 1000445499.png, 1000445498.png, 1000445497.png — George, Nov 28 2026 14:05 MST: "Make a theme that looks just like this. Call it black and white."
 - 1000445502.gif, 1000445500.gif, 1000445501.png — George, Nov 28 2026 14:14 MST: "Can you make one like this? What font do we need?"
 - 1000445515.jpg, 1000445511.jpg, 1000445509.jpg, 1000445507.jpg, 1000445505.jpg — George, Nov 28 2026 14:26 MST: screenshots of the industry standard's optional modern (Spectrum) interface: toolbar, Levels, Curves, Color, Hue/Saturation, Color Picker.
+- 1000445517-32 (16 images) — George, Nov 28 2026 14:38 MST, the industry standard's pre-Spectrum interface: "I believe this is it. Emulate this style perfectly. Tabs, everything."
