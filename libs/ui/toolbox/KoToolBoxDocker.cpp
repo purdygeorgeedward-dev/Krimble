@@ -645,6 +645,16 @@ QSize KoToolBoxDocker::sizeHint() const
     return hint;
 }
 
+static bool krimbleDragDockingOn()
+{
+    QVariant v = qApp->property("krimbleDragDocking");
+    if (!v.isValid()) {
+        v = QSettings().value(QStringLiteral("krimble/DragDocking"), true).toBool();
+        qApp->setProperty("krimbleDragDocking", v);
+    }
+    return v.toBool();
+}
+
 void KoToolBoxDocker::moveEvent(QMoveEvent *event)
 {
     QDockWidget::moveEvent(event);
@@ -659,13 +669,25 @@ void KoToolBoxDocker::moveEvent(QMoveEvent *event)
                 m_screenTimer->start();
                 return;
             }
-            krimbleDockAtEdge();
-            if (!isFloating()) return;
             QScreen *screenPtr = screen() ? screen() : QGuiApplication::primaryScreen();
             if (!screenPtr) return;
             QRect avail = screenPtr->availableGeometry();
             avail.setTop(avail.top() + 48);        // keep a strip free at the top, as the dialogs do
             QRect g = geometry();
+            // Krimble (George, Nov 28 2026, docs/krimble-refs/1000445536.jpg): near the left edge the toolbox
+            // is not docked as a full-height column. It sticks to the left edge, only as tall as its tools,
+            // and slides up and down that edge. Pulled further than 48 px away, it comes off.
+            if (krimbleDragDockingOn() && g.left() <= avail.left() + 48) {
+                ++m_edgeDockToken;                 // no full-height left dock
+                g.moveLeft(avail.left());
+                if (g.bottom() > avail.bottom()) g.moveBottom(avail.bottom());
+                if (g.top() < avail.top()) g.moveTop(avail.top());
+                if (g != geometry()) setGeometry(g);
+                return;
+            }
+            krimbleDockAtEdge();
+            if (!isFloating()) return;
+            g = geometry();
             g.setWidth(qMin(g.width(), avail.width()));
             if (g.top() > avail.bottom() - 36) g.moveTop(avail.bottom() - 36);
             if (g != geometry()) setGeometry(g);
@@ -700,16 +722,6 @@ void KoToolBoxDocker::krimbleDockAtEdge()
     show();
 }
 #endif
-
-static bool krimbleDragDockingOn()
-{
-    QVariant v = qApp->property("krimbleDragDocking");
-    if (!v.isValid()) {
-        v = QSettings().value(QStringLiteral("krimble/DragDocking"), true).toBool();
-        qApp->setProperty("krimbleDragDocking", v);
-    }
-    return v.toBool();
-}
 
 Qt::DockWidgetArea KoToolBoxDocker::krimbleEdgeArea() const
 {
