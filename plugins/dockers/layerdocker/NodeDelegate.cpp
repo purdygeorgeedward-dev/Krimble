@@ -115,6 +115,22 @@ QSize NodeDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelInd
     return QSize(option.rect.width(), d->rowHeight);
 }
 
+// on a light row the light theme icons would vanish: draw them in the row's text color instead (George, Nov 28 2026: white and pale yellow rows)
+static QPixmap krimbleRowTint(const QPixmap &pixmap, const QStyleOptionViewItem &option)
+{
+    const QColor text = option.palette.color(QPalette::Text);
+    if (pixmap.isNull() || text.lightness() >= 128) return pixmap;
+    QPixmap out(pixmap.size());
+    out.setDevicePixelRatio(pixmap.devicePixelRatio());
+    out.fill(Qt::transparent);
+    QPainter q(&out);
+    q.drawPixmap(0, 0, pixmap);
+    q.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    q.fillRect(QRect(0, 0, pixmap.width(), pixmap.height()), text);
+    q.end();
+    return out;
+}
+
 void NodeDelegate::paint(QPainter *p, const QStyleOptionViewItem &o, const QModelIndex &index) const
 {
     p->save();
@@ -124,19 +140,14 @@ void NodeDelegate::paint(QPainter *p, const QStyleOptionViewItem &o, const QMode
         QStyle *style = option.widget ? option.widget->style() : QApplication::style();
         style->drawPrimitive(QStyle::PE_PanelItemViewItem, &option, p, option.widget);
         {
+            // the row colors the user picked in the Layers menu: pale yellow selected, white unselected by default (George, Nov 28 2026)
             const bool krimbleSel = option.state & QStyle::State_Selected;
-            if (krimbleSel) {
-                if (qApp->property("krimbleSelectionGradient").toBool()) {
-                    p->fillRect(option.rect, QColor(0x0b, 0x87, 0xdd));
-                } else {
-                    p->fillRect(option.rect, option.palette.color(QPalette::Active, QPalette::Highlight));
-                }
-                option.palette.setColor(QPalette::HighlightedText, QColor(0xff, 0xff, 0xff));
-                option.palette.setColor(QPalette::Text, QColor(0xff, 0xff, 0xff));
-            } else {
-                p->fillRect(option.rect, option.palette.color(QPalette::Active, QPalette::Base));
-                option.palette.setColor(QPalette::Text, option.palette.color(QPalette::Active, QPalette::Base).lightness() < 128 ? QColor(0xf1, 0xf4, 0xfc) : QColor(0x10, 0x12, 0x18));
-            }
+            QColor row = qApp->property(krimbleSel ? "krimbleLayerSelectedColor" : "krimbleLayerUnselectedColor").value<QColor>();
+            if (!row.isValid()) row = krimbleSel ? QColor(0xff, 0xf3, 0xb0) : QColor(0xff, 0xff, 0xff);
+            p->fillRect(option.rect, row);
+            const QColor text = row.lightness() < 128 ? QColor(0xf1, 0xf4, 0xfc) : QColor(0x10, 0x12, 0x18);
+            option.palette.setColor(QPalette::HighlightedText, text);
+            option.palette.setColor(QPalette::Text, text);
         }
 
         bool shouldGrayOut = index.data(KisNodeModel::ShouldGrayOutRole).toBool();
@@ -870,7 +881,7 @@ void NodeDelegate::drawIcons(QPainter *p, const QStyleOptionViewItem &option, co
                 p->fillRect(colorRect, index.data(KisNodeModel::LayerColorOverlayColorRole).value<QColor>());
                 p->drawRect(colorRect);
             } else {
-                p->drawPixmap(x, y, icon.pixmap(scm.iconSize(), QIcon::Normal));
+                p->drawPixmap(x, y, krimbleRowTint(icon.pixmap(scm.iconSize(), QIcon::Normal), option));
             }
             p->setOpacity(oldOpacity); // restore old opacity
         }
@@ -959,7 +970,7 @@ void NodeDelegate::drawVisibilityIcon(QPainter *p, const QStyleOptionViewItem &o
         p->setOpacity(0.35);
     }
 
-    QPixmap pixmapIcon(icon.pixmap(scm.visibilitySize(), QIcon::Active));
+    QPixmap pixmapIcon(krimbleRowTint(icon.pixmap(scm.visibilitySize(), QIcon::Active), option));
     p->drawPixmap(fitRect.x(), fitRect.center().y() - scm.visibilitySize() / 2, pixmapIcon);
 
     if (prop->isInStasis) {
@@ -1003,7 +1014,7 @@ void NodeDelegate::drawDecoration(QPainter *p, const QStyleOptionViewItem &optio
             p->setOpacity(0.35);
         }
 
-        p->drawPixmap(rc.topLeft()-QPoint(0, 1), pixmap);
+        p->drawPixmap(rc.topLeft()-QPoint(0, 1), krimbleRowTint(pixmap, option));
 
         p->setOpacity(oldOpacity); // restore old opacity
     }
@@ -1029,7 +1040,7 @@ void NodeDelegate::drawExpandButton(QPainter *p, const QStyleOptionViewItem &opt
     QPixmap pixmap = icon.pixmap(rc.width(),
                                  (option.state & QStyle::State_Enabled) ?
                                  QIcon::Normal : QIcon::Disabled);
-    p->drawPixmap(rc.bottomLeft()-QPoint(0, scm.decorationSize()-1), pixmap);
+    p->drawPixmap(rc.bottomLeft()-QPoint(0, scm.decorationSize()-1), krimbleRowTint(pixmap, option));
 }
 
 void NodeDelegate::drawAnimatedDecoration(QPainter *p, const QStyleOptionViewItem &option, const QModelIndex &index) const {

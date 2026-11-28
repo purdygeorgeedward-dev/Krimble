@@ -40,6 +40,9 @@
 #include <QList>
 #include <QMenu>
 #include <QWidgetAction>
+#include <QColorDialog>
+#include <KSharedConfig>
+#include <KConfigGroup>
 #include <QProxyStyle>
 #include <QStyleFactory>
 
@@ -557,7 +560,11 @@ LayerBox::LayerBox()
 
 
     // set up the configure menu for changing thumbnail size
-    m_wdgLayerBox->configureLayerDockerToolbar->hide();
+    QMenu* configureMenu = new QMenu(this);
+    configureMenu->setContentsMargins(6, 6, 6, 6);
+    m_wdgLayerBox->configureLayerDockerToolbar->setMenu(configureMenu);
+    m_wdgLayerBox->configureLayerDockerToolbar->setPopupMode(QToolButton::InstantPopup);
+    m_wdgLayerBox->configureLayerDockerToolbar->setAutoRaise(true);
 
 
     // add horizontal slider
@@ -647,29 +654,43 @@ LayerBox::LayerBox()
 
     connect(layerSelectionCheckBox, SIGNAL(stateChanged(int)), SLOT(slotUpdateUseLayerSelectionCheckbox()));
 
-    QWidget *krimbleSettings = new QWidget(m_wdgLayerBox->listLayers->parentWidget());
-    QGridLayout *krimbleGrid = new QGridLayout(krimbleSettings);
-    krimbleGrid->setContentsMargins(0, 6, 0, 6);
-    krimbleGrid->setHorizontalSpacing(8);
-    krimbleGrid->setVerticalSpacing(6);
-    krimbleGrid->addWidget(new QLabel(i18nc("@label Layers Panel settings, slider", "Thumbnails"), krimbleSettings), 0, 0);
-    krimbleGrid->addWidget(thumbnailSizeSlider, 0, 1);
-    krimbleGrid->addWidget(new QLabel(i18nc("@label Layers Panel settings, slider", "Indent"), krimbleSettings), 1, 0);
-    krimbleGrid->addWidget(indentationSlider, 1, 1);
-    krimbleGrid->addWidget(new QLabel(i18nc("@label Layers Panel settings, combobox", "Info"), krimbleSettings), 2, 0);
-    krimbleGrid->addWidget(infoTextCombobox, 2, 1);
-    krimbleGrid->addWidget(infoTextOpacitySlider, 3, 1);
-    infoTextInlineChkbox->setText(i18nc("@option:check Layers Panel settings", "Inline"));
-    layerSelectionCheckBox->setText(i18nc("@option:check Layers Panel settings", "Selection boxes"));
-    QHBoxLayout *krimbleChecks = new QHBoxLayout();
-    krimbleChecks->setSpacing(12);
-    krimbleChecks->addWidget(infoTextInlineChkbox);
-    krimbleChecks->addWidget(layerSelectionCheckBox);
-    krimbleChecks->addStretch(1);
-    krimbleGrid->addLayout(krimbleChecks, 4, 0, 1, 2);
-    krimbleGrid->setColumnStretch(1, 1);
-    const int krimbleListIndex = m_wdgLayerBox->verticalLayout->indexOf(m_wdgLayerBox->horizontalLayout);
-    m_wdgLayerBox->verticalLayout->insertWidget(krimbleListIndex + 1, krimbleSettings);
+    // the Layers settings live in the menu button, each with a label (George, Nov 28 2026: "Put all that crap back in the side menu")
+    auto addMenuWidget = [this, configureMenu](const QString &label, QWidget *widget) {
+        if (!label.isEmpty()) configureMenu->addSection(label);
+        QWidgetAction *action = new QWidgetAction(this);
+        action->setDefaultWidget(widget);
+        configureMenu->addAction(action);
+    };
+    addMenuWidget(i18nc("@item:inmenu Layers Panel settings, slider", "Thumbnail Size"), thumbnailSizeSlider);
+    addMenuWidget(i18nc("@item:inmenu Layers Panel settings, slider", "Tree Indentation"), indentationSlider);
+    addMenuWidget(i18nc("@item:inmenu Layers Panel settings, combobox", "Blending Info Style"), infoTextCombobox);
+    addMenuWidget(QString(), infoTextOpacitySlider);
+    addMenuWidget(QString(), infoTextInlineChkbox);
+    addMenuWidget(QString(), layerSelectionCheckBox);
+
+    // row colors the user picks for selected and unselected layers (George, Nov 28 2026)
+    {
+        KConfigGroup rowColors = KSharedConfig::openConfig()->group("KrimbleLayerRows");
+        qApp->setProperty("krimbleLayerSelectedColor", rowColors.readEntry("selected", QColor(0xff, 0xf3, 0xb0)));
+        qApp->setProperty("krimbleLayerUnselectedColor", rowColors.readEntry("unselected", QColor(0xff, 0xff, 0xff)));
+        configureMenu->addSection(i18nc("@item:inmenu Layers Panel settings", "Colors"));
+        auto addColorItem = [this, configureMenu](const QString &text, const char *property, const char *key) {
+            QAction *action = configureMenu->addAction(text);
+            connect(action, &QAction::triggered, this, [this, property, key]() {
+                const QColor current = qApp->property(property).value<QColor>();
+                const QColor picked = QColorDialog::getColor(current, this);
+                if (!picked.isValid()) return;
+                qApp->setProperty(property, picked);
+                KSharedConfig::openConfig()->group("KrimbleLayerRows").writeEntry(key, picked);
+                m_wdgLayerBox->listLayers->viewport()->update();
+            });
+        };
+        addColorItem(i18nc("@item:inmenu Layers Panel settings", "Selected layer(s)..."), "krimbleLayerSelectedColor", "selected");
+        addColorItem(i18nc("@item:inmenu Layers Panel settings", "Unselected layer(s)..."), "krimbleLayerUnselectedColor", "unselected");
+    }
+
+    // the layer list shows a scrollbar when its layers don't fit (George, Nov 28 2026: "give me scrollbars for the layers")
+    m_wdgLayerBox->listLayers->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
 }
 
 LayerBox::~LayerBox()
