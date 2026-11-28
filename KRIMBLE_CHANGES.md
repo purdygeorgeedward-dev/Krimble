@@ -8311,3 +8311,7 @@ George: "See how the toolbox is one giant column with no bottom? Maybe we could 
 ## 949th change — Nov 28 2026 15:50 MST — Layers: reset opacity and mode
 George: "Layers panel needs a reset button for opacity to go back to 100% and mode to go normal on the selected layer(s)." "To the left of Type:"
 - plugins/dockers/layerdocker/LayerBox.cpp: a reset button (view-refresh icon) left of "Type:". It sets every selected, editable layer to 100% opacity and Normal.
+
+## 950th change — Nov 28 2026 16:12 MST — Layers: ALL button, beveled buttons
+George: "Also a select all for layers?" "Those icons are almost invisible." "How about bigger icons with well defined bevels?" "One tap of all selects all layers, second tap deselects all layers." (Told: one layer always stays active.) "Yes, good point."
+- plugins/dockers/layerdocker/LayerBox.cpp: a Select All button (select-all icon) left of Reset. If every layer is selected it leaves only the active layer selected; otherwise it selects all. Both buttons are now beveled 34×34 with 26 px icons.

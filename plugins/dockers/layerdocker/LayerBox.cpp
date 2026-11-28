@@ -385,10 +385,30 @@ LayerBox::LayerBox()
                 // Krimble 2026-11-28 (George: "Layers panel needs a reset button for opacity to go back to 100% and
                 // mode to go normal on the selected layer(s)." "To the left of Type:")
                 {
+                    // Krimble 2026-11-28 (George: "Also a select all for layers?" "How about bigger icons with well defined
+                    // bevels?" "One tap of all selects all layers, second tap deselects all layers."): ALL, left of reset.
+                    // One layer always stays active, so the second tap leaves only the active layer selected.
+                    QToolButton *krimbleSelectAll = new QToolButton(mainWidget);
+                    krimbleSelectAll->setIcon(KisIconUtils::loadIcon("select-all"));
+                    krimbleSelectAll->setToolTip(i18n("Select all layers (tap again to deselect)"));
+                    krimbleSelectAll->setIconSize(QSize(26, 26));
+                    krimbleSelectAll->setFixedSize(34, 34);
+                    connect(krimbleSelectAll, &QToolButton::clicked, this, [this]() {
+                        if (!m_canvas || !m_nodeManager || !m_image) return;
+                        const KisNodeList all = KisLayerUtils::findNodesWithProps(m_image->root(), KoProperties(), true);
+                        if (all.isEmpty()) return;
+                        KisNodeSP active = m_nodeManager->activeNode();
+                        if (KritaUtils::compareListsUnordered(all, m_nodeManager->selectedNodes())) {
+                            if (active) m_nodeManager->slotImageRequestNodeReselection(active, KisNodeList() << active);
+                        } else {
+                            m_nodeManager->slotImageRequestNodeReselection(active && all.contains(active) ? active : all.last(), all);
+                        }
+                    });
+                    topRow->addWidget(krimbleSelectAll);
                     QToolButton *krimbleResetBlend = new QToolButton(mainWidget);
                     krimbleResetBlend->setIcon(KisIconUtils::loadIcon("view-refresh"));
                     krimbleResetBlend->setToolTip(i18n("Reset selected layer(s) to 100% opacity and Normal"));
-                    krimbleResetBlend->setAutoRaise(true);
+                    krimbleResetBlend->setIconSize(QSize(26, 26));
                     krimbleResetBlend->setFixedSize(34, 34);
                     connect(krimbleResetBlend, &QToolButton::clicked, this, [this]() {
                         if (!m_canvas || !m_nodeManager) return;
