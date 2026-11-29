@@ -8335,3 +8335,9 @@ George: "1. A lock on the toolbar so it won't move or re-size or change columns 
 ## 954th change — Nov 28 2026 17:30 MST — nudge buttons: arrows, deep bevel
 George: "Bevel" "Make arrows." "More bevel." "Perfect"
 - plugins/tools/basictools/kis_tool_move.cc: the nudge buttons are raised 3-unit bevels (light top/left, dark bottom/right; sunk when pressed) with arrows drawn in code (shaft and head) in 8 directions. Preview: docs/krimble-refs/2026-11-28_1715_preview-nudge-bevel-arrows.png.
+
+## 955th change — Nov 28 2026 17:45 MST — finger-sized scroll bars with grips everywhere
+George: "the scrollbar on the layers is too small and has no grips. Check all scroll bars in the app for size and grips." "Big enough for a finger" "Middle" (40 of 32/40/48; preview docs/krimble-refs/2026-11-28_1740_preview-scrollbars-32-40-48.png)
+- libs/ui/thememanager.cpp: every scroll bar in every theme is 40 units thick (the last rule of the app style sheet, so it wins over the themes' 14/18).
+- libs/ui/KisMainWindow.cpp, KisWelcomePageWidget.cpp: Recent Images' own scroll bars 40 too (were 48 real px).
+- libs/ui/krimble/KrimbleScrollBarRidges.h: the grip ridges are hooked on Show as well as Polish, and onto scroll bars that already exist when the hook is installed (his build 82 screenshot 1000445538 had none on the Layers list).

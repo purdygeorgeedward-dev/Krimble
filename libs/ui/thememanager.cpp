@@ -380,6 +380,9 @@ void ThemeManager::slotChangePalette()
     if (krimbleCharcoal) krimbleSheet += krimbleCharcoalStyleSheet();
     if (theme == QStringLiteral("Blue-Gray")) krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
     else if (theme == QStringLiteral("Warm Gray")) krimbleSheet = krimbleGraySheet(krimbleSheet);
+    // Krimble 2026-11-28 (George: "the scrollbar on the layers is too small and has no grips. Check all scroll bars in
+    // the app for size and grips." "Big enough for a finger" "Middle"): every scroll bar, every theme, 40 units thick
+    krimbleSheet += QStringLiteral("\nQScrollBar:vertical { width: 40px; }\nQScrollBar:horizontal { height: 40px; }\n");
     qApp->setStyleSheet(krimbleSheet);   // 696th: the one and only call
 #endif
     KisConfigNotifier::instance()->notifyColorThemeChanged(filename);

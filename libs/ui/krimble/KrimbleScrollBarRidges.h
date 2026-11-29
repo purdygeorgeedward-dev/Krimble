@@ -79,7 +79,9 @@ public:
     explicit KrimbleScrollBarHooks(QObject *parent) : QObject(parent), m_grip(new KrimbleScrollBarGrip(this)) {}
     bool eventFilter(QObject *watched, QEvent *event) override
     {
-        if (event->type() == QEvent::Polish) {
+        // if (event->type() == QEvent::Polish) {
+        // 2026-11-28: also on Show, so a scroll bar polished before the hook was installed still gets its grip
+        if (event->type() == QEvent::Polish || event->type() == QEvent::Show) {
             if (QScrollBar *bar = qobject_cast<QScrollBar*>(watched)) {
                 if (!bar->property("krimbleGripHooked").toBool()) {
                     bar->setProperty("krimbleGripHooked", true);
@@ -96,6 +98,16 @@ public:
         KrimbleScrollBarHooks *hooks = new KrimbleScrollBarHooks(qApp);
         hooks->setObjectName(QStringLiteral("krimbleScrollBarHooks"));
         qApp->installEventFilter(hooks);
+        // 2026-11-28: the scroll bars that exist already
+        Q_FOREACH (QWidget *w, QApplication::allWidgets()) {
+            if (QScrollBar *bar = qobject_cast<QScrollBar*>(w)) {
+                if (!bar->property("krimbleGripHooked").toBool()) {
+                    bar->setProperty("krimbleGripHooked", true);
+                    bar->installEventFilter(hooks->m_grip);
+                    bar->update();
+                }
+            }
+        }
     }
 private:
     KrimbleScrollBarGrip *m_grip;
