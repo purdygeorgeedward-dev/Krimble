@@ -294,19 +294,19 @@ George: ".83 is a senseless shit storm and the upside down blurry bug is back." 
 8. (1000445567.jpg) "Panels all look like shit." George will send a screenshot of good panels from .80.
 9. (1000445567.jpg) "All proportions in layers panel are shit."
 10. (1000445567.jpg) "Giant lines in hamburger menu."
-11. (1000445567.jpg) "New buttons are giant." (Layers ALL and Reset.)
+11. (1000445567.jpg) "New buttons are giant."
 12. (1000445567.jpg) "Toolbox still renders extra empty column."
 13. (1000445567.jpg) "Toolbar has giant added margins but other panels have no margins and look stupid."
 14. (1000445569.jpg) "QuickAdjust window is still stupidly small because you misunderstood when I wanted to adjust the logo size."
 15. (1000445569.jpg) "We have the whole Krimble QuickAdjust logo back for no reason."
-16. (1000445569.jpg) "Panel tabs are wrong." (Color Lab / Tool Options tabs.) What is wrong: asked.
+16. (1000445569.jpg) "Panel tabs are wrong."
 17. (1000445571.jpg, Edit menu) "Menus are still chopped off at the bottom."
 18. (1000445573.jpg) "The two new toolbox buttons at bottom no longer stack."
 19. (1000445575.jpg, About, landscape) "About splash still too small."
 20. (1000445577.jpg, landscape) "Giant unnecessary margins around toolbox for no apparent reason."
-21. (1000445577.jpg, landscape) "Crappy tiny tabs." (Color Lab / Tool Options tabs.)
+21. (1000445577.jpg, landscape) "Crappy tiny tabs."
 22. (1000445579.jpg, landscape) "Unnecessary giant margins on the bottom status bar."
-23. (1000445583.jpg, Black and White theme) "Toolbar style does not match screenshots." (His Mac reference screenshots.)
+23. (1000445583.jpg, Black and White theme) "Toolbar style does not match screenshots."
 24. (1000445585.jpg, Preferences page list) "The teeny tiny itty bitty icons are back."
 25. (1000445587.jpg, Charcoal) "\"charcoal\" looks like shit. Panels and Tabs have nothing to distinguish them from each other. Spacing and everything about panels is shit."
 26. (1000445597.jpg, Move tool Nudge) "Colors in nudge are clashing. Should just be overlaid shadow and hilight to match color scheme." (The 954th used fixed blue-gray colors.)
