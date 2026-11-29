@@ -8409,3 +8409,7 @@ George: "Those look like shit. Forget it. Just use outlines. Forget the bevels."
 ## 968th change — Nov 29 2026 00:08 MST — Layers select-all and reset: no outline
 George: "Those new icon buttons are still ugly. Take off the outlines."
 - plugins/dockers/layerdocker/LayerBox.cpp: both buttons are flat (auto-raise), so they show no outline until pressed. Item 31 (what they should be) still open.
+
+## 969th change — Nov 29 2026 00:12 MST — Layers reset icon drawn in code
+George: "Make the reset button better. It's too insubstantial." "Counter-clockwise." "Make it two pieces like the previous version." "Position it like the other one." "I guess that will work. It's still ugly but I'm tired of messing with it."
+- plugins/dockers/layerdocker/LayerBox.cpp: the reset button's icon is two thick arcs with solid arrowheads, counter-clockwise, placed like view-refresh, in the theme's button text color. Preview: docs/krimble-refs/2026-11-29_0010_preview-reset-icon.png.

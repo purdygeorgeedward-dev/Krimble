@@ -53,6 +53,8 @@
 #include <KoColorSpace.h>
 #include <KoColorSpaceConstants.h>
 #include <KoCompositeOp.h>
+#include <QtMath>
+#include <QPainterPath>
 #include <KoCompositeOpRegistry.h>
 #include <KisDocument.h>
 #include <kis_time_span.h>
@@ -407,7 +409,42 @@ LayerBox::LayerBox()
                     });
                     topRow->addWidget(krimbleSelectAll);
                     QToolButton *krimbleResetBlend = new QToolButton(mainWidget);
-                    krimbleResetBlend->setIcon(KisIconUtils::loadIcon("view-refresh"));
+                    // krimbleResetBlend->setIcon(KisIconUtils::loadIcon("view-refresh"));
+                    // 2026-11-29 (George: "Make the reset button better. It's too insubstantial." "Counter-clockwise." "Make it two
+                    // pieces like the previous version." "Position it like the other one." "I guess that will work."): drawn in code
+                    {
+                        const QColor c = palette().color(QPalette::ButtonText);
+                        QIcon resetIcon;
+                        for (int sz : {26, 52, 78}) {
+                            QPixmap pm(sz, sz);
+                            pm.fill(Qt::transparent);
+                            QPainter pt(&pm);
+                            pt.setRenderHint(QPainter::Antialiasing, true);
+                            const qreal u = sz / 26.0;
+                            const QPointF ctr(13 * u, 13 * u);
+                            const qreal R = 8.2 * u;
+                            for (int k = 0; k < 2; ++k) {
+                                const qreal start = -20 + 180 * k, span = 125;
+                                pt.setPen(QPen(c, 3.0 * u, Qt::SolidLine, Qt::FlatCap));
+                                pt.setBrush(Qt::NoBrush);
+                                pt.drawArc(QRectF(ctr.x() - R, ctr.y() - R, 2 * R, 2 * R), int(start * 16), int(span * 16));
+                                const qreal e = qDegreesToRadians(start + span);
+                                const QPointF tip(ctr.x() + R * qCos(e), ctr.y() - R * qSin(e));
+                                const QPointF t(-qSin(e), -qCos(e)), n(qCos(e), -qSin(e));
+                                QPainterPath head;
+                                head.moveTo(tip + t * 4.6 * u);
+                                head.lineTo(tip + n * 3.6 * u);
+                                head.lineTo(tip - n * 3.6 * u);
+                                head.closeSubpath();
+                                pt.setPen(Qt::NoPen);
+                                pt.setBrush(c);
+                                pt.drawPath(head);
+                            }
+                            pt.end();
+                            resetIcon.addPixmap(pm);
+                        }
+                        krimbleResetBlend->setIcon(resetIcon);
+                    }
                     krimbleResetBlend->setToolTip(i18n("Reset selected layer(s) to 100% opacity and Normal"));
                     krimbleResetBlend->setIconSize(QSize(26, 26));
                     krimbleResetBlend->setAutoRaise(true);   // 2026-11-29 (George: "Those new icon buttons are still ugly. Take off the outlines.")
