@@ -8375,3 +8375,7 @@ George: "Go back and dig up the whole conversation we had about buttons. We did 
 ## 961st change — Nov 29 2026 00:10 MST — panel tabs from build 80 (build 83 list 16, 21, 29)
 George: "We had a whole session about tabs and you threw it away and shit out these shit tabs WHY????????????" "Fix everything and show demos."
 - libs/ui/thememanager.cpp: build 80's panel tab rules (v1.0.80-beta thememanager.cpp): dark row behind the tabs (panel darker 200), unselected tabs panel darker 120, a line along the bottom of the unselected tabs and the row in the theme's line color; Painted: selected tab in the panel blue. Theme names without "Krimble". Checked: none of these lines are in the 1.0.72 diff. Preview (Blue-Gray, real style sheets): docs/krimble-refs/2026-11-29_0010_preview-panel-tabs-80.png (top: build 83, bottom: now).
+
+## 962nd change — Nov 29 2026 00:25 MST — Preferences page icons really 40 (build 83 list 24)
+George: "The teeny tiny itty bitty icons are back." "WHY DOES THIS NEVER GET FIXED NOW?????????????????????"
+- Cause found and shown in Qt: the page list's class is KDEPrivate::KPageListView. libs/ui/krimble/KrimbleDialogs.inc checked className() == "KPageListView", which never matched, so the 40 unit icon size and its style were never applied (the delegate check above it used endsWith and did match). Now endsWith. Preview (real KPageDialog, Krimble's delegate and style): docs/krimble-refs/2026-11-29_0025_preview-prefs-icons.png (left: build 83, right: now; placeholder icons).

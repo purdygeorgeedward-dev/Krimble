@@ -491,7 +491,11 @@ protected:
                                 pageList->viewport()->update();
                                 qWarning() << "KRIMBLE-PREFS highlight-under-icon delegate installed on" << krimblePageListClass;
                             }
-                            if (QLatin1String(pageList->metaObject()->className()) == QLatin1String("KPageListView")) {
+                            // if (QLatin1String(pageList->metaObject()->className()) == QLatin1String("KPageListView")) {
+                            // 2026-11-29 (build 83 list 24, George: "The teeny tiny itty bitty icons are back." "WHY DOES THIS NEVER GET FIXED NOW?"):
+                            // the class is KDEPrivate::KPageListView, so this exact match never held and the 40 unit icon size never got set;
+                            // the line above already matched with endsWith.
+                            if (krimblePageListClass.endsWith(QLatin1String("KPageListView"))) {
                                 if (QScreen *pageScreen = QGuiApplication::primaryScreen()) {
                                     const qreal keyboardDpr = qMax<qreal>(1.0, pageScreen->devicePixelRatio());
                                     const int keyboardColumn = qRound(486 / keyboardDpr);   // in the style sheets' and layouts' own units
