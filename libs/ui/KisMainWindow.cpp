@@ -961,7 +961,7 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     actionCollection()->addAssociatedWidget(d->canvasWindow);
 
     createActions();
-    // 2026-11-28: no menu bar setup here. Setting it up at start-up is the 1.0.72 change that brings the blurry, upside-down image.
+    // 2026-11-28: no menu bar setup here. Setting it up at start-up was a 1.0.72 change; nothing from 1.0.72 goes in.
 
     // the welcome screen needs to grab actions...so make sure this line goes after the createAction() so they exist
     d->welcomePage->setMainWindow(this);
