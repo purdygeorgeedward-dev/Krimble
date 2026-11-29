@@ -7,11 +7,97 @@
 #include <QPainter>
 #include <QScrollBar>
 #include <QStyleOption>
+#include <QApplication>
+#include <QPushButton>
+#include <QToolButton>
+#include <QDialog>
 
 class KrimbleScrollBarStyle : public QProxyStyle
 {
 public:
     explicit KrimbleScrollBarStyle(QStyle *base) : QProxyStyle(base) {}
+
+    // Krimble 2026-11-29 (George: "Fix it in .80 please." - "Aqua is everywhere. Let's go to the design we made yesterday.
+    // Lines around buttons and solid blue selections."): buttons are drawn here, once, by the app style, the same code as
+    // fork-1.0.71's KrimbleButtonStyle.h. This replaces the aqua painter watcher (KrimbleAquaButtonPainter, now unhooked in
+    // KrimbleGlowAndDocking.inc). Unselected: a rounded outline, no fill, no bevel, no glow. Selected or pressed: flat #0b87dd,
+    // the menu highlight blue. Everywhere except Color Lab, the toolbox, color swatches, tab bars and the menu bar.
+    // Cyber keeps its own look ("Cyber is not like other themes").
+    static bool krimbleButtonsOff() { return qApp->property("krimbleCyberTheme").toBool(); }
+
+    // push buttons anywhere, and tool buttons inside dialogs
+    static bool krimbleHandles(const QWidget *w)
+    {
+        if (!w || krimbleButtonsOff()) return false;
+        if (!qobject_cast<const QPushButton *>(w)) {
+            if (!qobject_cast<const QToolButton *>(w)) return false;
+            bool inDialog = false;
+            for (const QWidget *p = w->parentWidget(); p; p = p->parentWidget()) {
+                if (qobject_cast<const QDialog *>(p)) { inDialog = true; break; }
+            }
+            if (!inDialog) return false;
+        }
+        if (w->inherits("KisColorButton") || w->inherits("KoColorPopupButton") || w->inherits("KoDualColorButton")) return false;
+        for (const QWidget *p = w; p; p = p->parentWidget()) {
+            if (p->inherits("KisColorSelectorNgDock")) return false;   // Color Lab is protected
+        }
+        return true;
+    }
+
+    // tool buttons outside dialogs (panels). Icon-only flat ones show no outline until they are on or pressed.
+    static bool krimbleHandlesPanelTool(const QWidget *w)
+    {
+        if (!w || krimbleButtonsOff() || !qobject_cast<const QToolButton *>(w)) return false;
+        if (krimbleHandles(w)) return false;
+        if (w->inherits("KoToolBoxButton") || w->inherits("KisColorButton") || w->inherits("KoColorPopupButton") || w->inherits("KoDualColorButton")) return false;
+        for (const QWidget *p = w->parentWidget(); p; p = p->parentWidget()) {
+            if (p->inherits("KisColorSelectorNgDock") || p->inherits("QTabBar") || p->inherits("QMenuBar") || p->inherits("KoToolBox")) return false;
+        }
+        return true;
+    }
+
+    // the button itself: rounded rectangle (corner up to 24 units, pill ends), outline 3 in the text color (alpha 200, 90 disabled),
+    // or flat #0b87dd when selected or pressed
+    static void krimblePaintButton(QPainter *p, const QRectF &rect, bool selected, bool enabled, qreal dpr)
+    {
+        const qreal real = 1.0 / qMax<qreal>(1.0, dpr);
+        const QRectF r = rect.adjusted(4.0 * real, 4.0 * real, -4.0 * real, -4.0 * real);
+        if (r.width() < 2 || r.height() < 2) return;
+        // const qreal radius = qMin<qreal>(10.0, qMin(r.width(), r.height()) / 4.0);
+        // Krimble 2026-11-29 10:47 (George, after demos radius16/radius24/line3: "Yes. Perfect."): corner up to 24, which gives
+        // full pill ends at normal button height
+        const qreal radius = qMin<qreal>(24.0, qMin(r.width(), r.height()) / 2.0);
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing, true);
+        if (selected) {
+            p->setPen(Qt::NoPen);
+            p->setBrush(QColor(0x0b, 0x87, 0xdd));
+            p->drawRoundedRect(r, radius, radius);
+        } else {
+            QColor outline = qApp->palette().color(QPalette::ButtonText);
+            outline.setAlpha(enabled ? 200 : 90);
+            p->setBrush(Qt::NoBrush);
+            // p->setPen(QPen(outline, 1.5));
+            // p->drawRoundedRect(r.adjusted(0.75, 0.75, -0.75, -0.75), radius, radius);
+            // Krimble 2026-11-29 10:47 (George: "Can we have thicker lines?" "Try 3." ... "Yes. Perfect."): outline 3 units
+            p->setPen(QPen(outline, 3.0));
+            p->drawRoundedRect(r.adjusted(1.5, 1.5, -1.5, -1.5), radius, radius);
+        }
+        p->restore();
+    }
+
+    void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override
+    {
+        if ((element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
+                && krimbleHandles(widget)) {
+            if (element == PE_FrameButtonTool) return;
+            krimblePaintButton(painter, QRectF(option->rect), option->state & (State_Sunken | State_On), option->state & State_Enabled,
+                               widget ? widget->devicePixelRatioF() : 1.0);
+            return;
+        }
+        if (element == PE_FrameFocusRect && krimbleHandles(widget)) return;
+        QProxyStyle::drawPrimitive(element, option, painter, widget);
+    }
 
     static int krimbleScrollExtent() { return 20; }
 
@@ -103,6 +189,21 @@ public:
                     painter->restore();
                 }
                 painter->restore();
+                return;
+            }
+        }
+        // Krimble 2026-11-29: tool buttons, same look as above (see krimblePaintButton)
+        if (control == CC_ToolButton && (krimbleHandles(widget) || krimbleHandlesPanelTool(widget))) {
+            if (const QStyleOptionToolButton *tb = qstyleoption_cast<const QStyleOptionToolButton *>(option)) {
+                const bool selected = tb->state & (State_Sunken | State_On);
+                const bool flat = (tb->state & State_AutoRaise) && !krimbleHandles(widget);
+                if (selected || !flat) {
+                    krimblePaintButton(painter, QRectF(tb->rect), selected, tb->state & State_Enabled, widget ? widget->devicePixelRatioF() : 1.0);
+                }
+                QStyleOptionToolButton copy(*tb);
+                copy.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);
+                if (selected && krimbleHandlesPanelTool(widget)) copy.palette.setColor(QPalette::ButtonText, Qt::white);
+                drawControl(CE_ToolButtonLabel, &copy, painter, widget);
                 return;
             }
         }

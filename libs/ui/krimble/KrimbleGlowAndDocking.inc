@@ -202,8 +202,10 @@ public:
         }
         button->setProperty("krimbleGlowHooked", true);
         krimbleSetButtonGlow(button, false);
-        QObject::connect(button, &QAbstractButton::toggled, button, [button](bool) { button->update(); });
-        button->installEventFilter(m_painter);
+        // Krimble 2026-11-29 (George: "Fix it in .80 please." - outline buttons, solid blue selections): the aqua painter
+        // watcher is no longer hooked; the app style (KrimbleScrollBarStyle.h) draws buttons once. Kept, commented out:
+        // QObject::connect(button, &QAbstractButton::toggled, button, [button](bool) { button->update(); });
+        // button->installEventFilter(m_painter);
         button->update();
     }
     bool eventFilter(QObject *watched, QEvent *event) override

@@ -8271,3 +8271,10 @@ George: "Much better. Make sure both branches do this with all scroll bars acros
 - Nov 29 2026 05:36 MST — crop record (details in fork-1.0.71 KRIMBLE_BUG_LISTS.md): remove-only crop (allowGrow false, 05471aa585) is intact; a selection bigger than the image, handed to the crop tool, still crops past the edges. George: "No. Forget it. Leave it." Not fixed.
 - Nov 29 2026 10:25 MST — status bar off by default (libs/ui/kis_config.cc, showStatusBar default false; old line commented out). George: "I want the status bar turned off by default. Small screens are cluttered enough already. These types of apps suffer from extreme feature creep." "Go". Uncommitted.
 - Nov 29 2026 10:12 MST — the K in the top corner hidden by one sheet rule (QMdi--ControlLabel max-width 0) in thememanager.cpp; the tab icons stay (George: "I didn't ask to remove it from each image tab."). Uncommitted.
+
+## Nov 29 2026 10:40 MST — fix-1.0.80: buttons ported from fork-1.0.71 (NOT COMMITTED, waiting for George's yes)
+George: "Fix it in .80 please." (build 84 list item 5: "Aqua is everywhere. Let's go to the design we made yesterday. Lines around buttons and solid blue selections.")
+- libs/ui/krimble/KrimbleScrollBarStyle.h: the app style now draws buttons, set once (same code as fork-1.0.71's KrimbleButtonStyle.h). Unselected: rounded outline, ButtonText color at alpha 200 (90 disabled); 10:47 George ("Yes. Perfect.") chose outline 3 units and corner min(24, min(w,h)/2) (pill ends), up from 1.5 and min(10, min(w,h)/4); no fill, no bevel, no glow. Selected or pressed: flat #0b87dd. Push buttons everywhere, tool buttons in dialogs and panels; not Color Lab, the toolbox, color swatches, tab bars, the menu bar; Cyber keeps its own look.
+- libs/ui/KrimbleVisualStyle.h, KrimbleVisualStylePainted.h: button rules keep only text color and padding (12px 24px / 6px 18px, as on the fork); old rules kept as comments at the end of each file.
+- libs/ui/krimble/KrimbleGlowAndDocking.inc: the aqua painter watcher (KrimbleAquaButtonPainter) is no longer hooked to buttons (lines commented out).
+- Rendered from the real code: docs/krimble-refs/2026-11-29_1040_preview-buttons-80.png.
