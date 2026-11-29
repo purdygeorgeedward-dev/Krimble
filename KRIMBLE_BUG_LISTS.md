@@ -305,3 +305,4 @@ George: ".83 is a senseless shit storm and the upside down blurry bug is back." 
 19. (1000445575.jpg, About, landscape) "About splash still too small."
 20. (1000445577.jpg, landscape) "Giant unnecessary margins around toolbox for no apparent reason."
 21. (1000445577.jpg, landscape) "Crappy tiny tabs." (Color Lab / Tool Options tabs.)
+22. (1000445579.jpg, landscape) "Unnecessary giant margins on the bottom status bar."

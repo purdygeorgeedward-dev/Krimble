@@ -222,3 +222,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 1000445573.jpg — George, Nov 28 2026 23:06 MST, build 83 (Image menu open; toolbox bottom): "The two new toolbox buttons at bottom no longer stack."
 - 1000445575.jpg — George, Nov 28 2026 23:06 MST, build 83 (About, landscape): "About splash still too small."
 - 1000445577.jpg — George, Nov 28 2026 23:07 MST, build 83 (landscape, a light theme, 3x3 grid image): "Giant unnecessary margins around toolbox for no apparent reason. Crappy tiny tabs."
+- 1000445579.jpg — George, Nov 28 2026 23:08 MST, build 83 (landscape, floating toolbox): "Unnecessary giant margins on the bottom status bar."
