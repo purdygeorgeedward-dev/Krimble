@@ -58,7 +58,8 @@ QTabBar::tab {
     /* task 28: raised edge (light #3b456b top and left) */
     border-top: 1px solid #3b456b;
     border-left: 1px solid #3b456b;
-    background: #1d2438;
+    /* background: #1d2438; */
+    background: palette(window);   /* 2026-11-29 (build 83 list 5, 27; George: "Unselected tab is darker than background."): the window's own color */
 }
 QTabBar::tab:selected {
     color: white;

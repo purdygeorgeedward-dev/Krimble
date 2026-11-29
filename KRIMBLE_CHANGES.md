@@ -8417,3 +8417,7 @@ George: "Make the reset button better. It's too insubstantial." "Counter-clockwi
 ## 970th change — Nov 29 2026 00:15 MST — toolbox starts as a box against the left edge (build 83 list 2)
 George: "You said you could fix it so it was a toolbox, not a column." Shown toolbox_box_ab.png: A docked, as tall as its tools, with empty space under it; B against the left edge over the image, slides up and down. "Is A still just a column? Why would I want the column to stay???" "B"
 - libs/ui/toolbox/KoToolBoxDocker.cpp/_p.h: 1.6 s after start-up (after the saved layout and columns are restored) the toolbox is taken out of the dock area (floating), sized to its tools (fitHeightToContents) and put against the left edge, at the top under the 48 unit strip. It then works as the 948th: slide it up and down along the edge; let go more than 48 units away and it floats free. Not when the toolbox is locked. Not in the 1.0.72 diff. Untested on a phone.
+
+## 971st change — Nov 29 2026 00:14 MST — dialog tabs: unselected not darker than the background (build 83 list 5, 27)
+George: "Unselected tab is darker than background." "5, 27 fix it? Demo?"
+- libs/ui/KrimbleVisualStyle.h: unselected tabs in dialogs (New, Preferences) are the window's own color (palette(window)), not #1d2438. Panel tabs keep their own build 80 rules. Preview: docs/krimble-refs/2026-11-29_0013_preview-dialog-tabs.png.
