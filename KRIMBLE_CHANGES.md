@@ -8449,3 +8449,7 @@ George: "The watcher is apparently not just doing what you tell it. I think that
 ## Nov 29 2026 10:50 MST — fork-1.0.71: rounder, thicker button outlines
 George, after rendered demos: "The first one is great. Can we have thicker lines?" "Try 3." "Show with more rounded version." "Yes. Perfect." "Both branches."
 - libs/ui/krimble/KrimbleButtonStyle.h (krimblePaintPill): outline 1.5 → 3 units; corner min(10, min(w,h)/4) → min(24, min(w,h)/2), which gives pill ends. Old lines commented out. Same change on fix-1.0.80 (a512d7abe9).
+
+## Nov 29 2026 10:58 MST — fork-1.0.71: glow filter watcher killed (NOT COMMITTED, waiting for George's yes)
+George: "Kill those. We will work without them as needed."
+- libs/ui/KisMainWindow.cpp: krimbleInstallSelectionGlow(this) commented out; checked buttons no longer get the blue drop-shadow glow. The class stays in KrimbleGlowAndDocking.inc, unused. The separate KrimbleMenuColumnDividers watcher is untouched.
