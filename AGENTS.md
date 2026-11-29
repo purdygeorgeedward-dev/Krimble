@@ -38,4 +38,6 @@ Krimble: a mobile-first Android fork of Krita, aiming at industry-standard edito
 - Never write "Photoshop" in public text. Say "industry standard".
 
 ## Design rules
+- RULE SET IN STONE: never a black line under unselected tabs (George, Nov 29 2026).
+
 See `KRIMBLE_DESIGN_RULES.md`. Color Lab is protected: change it only when he names it.

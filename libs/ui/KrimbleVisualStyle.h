@@ -52,7 +52,8 @@ QPushButton:disabled, QDialog QToolButton:disabled {
 QTabBar::tab {
     color: #e3e8f6;
     padding: 4px 13px;    border: 1px solid #000000;
-    border-bottom: 1px solid #000000;
+    /* border-bottom: 1px solid #000000; */
+    border-bottom: none;   /* RULE (George, Nov 29 2026): "Do not put a black line under the unselected tabs!!!!!! Write it as a rule set in stone." */
     border-top-left-radius: 6px;
     border-top-right-radius: 6px;
     /* task 28: raised edge (light #3b456b top and left) */

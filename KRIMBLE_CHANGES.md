@@ -8421,3 +8421,7 @@ George: "You said you could fix it so it was a toolbox, not a column." Shown too
 ## 971st change — Nov 29 2026 00:14 MST — dialog tabs: unselected not darker than the background (build 83 list 5, 27)
 George: "Unselected tab is darker than background." "5, 27 fix it? Demo?"
 - libs/ui/KrimbleVisualStyle.h: unselected tabs in dialogs (New, Preferences) are the window's own color (palette(window)), not #1d2438. Panel tabs keep their own build 80 rules. Preview: docs/krimble-refs/2026-11-29_0013_preview-dialog-tabs.png.
+
+## 972nd change — Nov 29 2026 00:16 MST — no black line under unselected tabs (RULE)
+George: "Okay, STILL NOT REMEMBERING THE PREVIOUS DISCUSSION. Do not put a black line under the unselected tabs!!!!!! Write it as a rule set in stone."
+- libs/ui/KrimbleVisualStyle.h: unselected tabs have no bottom border (was 1px black). Rule written in KRIMBLE_DESIGN_RULES.md and AGENTS.md. Preview: docs/krimble-refs/2026-11-29_0016_preview-dialog-tabs-no-black-line.png.

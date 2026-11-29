@@ -30,3 +30,7 @@
 
 - **Corner curves (George, Nov 28 2026):** "I provided an image with several examples of a curved corner, but the message you got from it was \"turn every button into a capsule\" instead of \"use this curve on the corners\"". A curve reference shows the corner, not a capsule shape. Plain buttons: rounded boxes with a bevel ("Those are ok."). Color Lab's button look stays in Color Lab.
 - **Buttons, every part of the interface except Color Lab (George, Nov 29 2026 00:04): "That's easier. Cleaner. Use that. Don't forget. Apply to all user interface components except the color lab."** A rounded outline, no fill, no bevel, no glow; when on or pressed, flat #0b87dd (the menu highlight). Preview: docs/krimble-refs/2026-11-29_0005_preview-buttons-outline-menublue.png.
+
+## RULE SET IN STONE — no black line under unselected tabs
+George, Nov 29 2026 00:14 MST: "Okay, STILL NOT REMEMBERING THE PREVIOUS DISCUSSION. Do not put a black line under the unselected tabs!!!!!! Write it as a rule set in stone."
+- No black line (border, separator, base line) under unselected tabs, anywhere: dialogs, panels, every theme. Before touching any tab style sheet, check this rule.
