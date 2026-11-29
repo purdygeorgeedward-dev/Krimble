@@ -216,3 +216,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 1000445561.jpg — George, Nov 28 2026 22:55 MST, build 83: "Still has a giant column instead of a box."
 - 1000445563.jpg — George, Nov 28 2026 22:56 MST, build 83 (New dialog): "Giant scrollbars double what they should be. Buttons are ugly shaded shit with no bevels."
 - 1000445565.jpg — George, Nov 28 2026 22:57 MST, build 83 (New dialog, Dimensions/Content tabs): "Tabs are wrong still."
+- 1000445567.jpg — George, Nov 28 2026 23:02 MST, build 83 (toolbox, Color Lab/Tool Options, Layers, Brushes): "Stupid added line at the bottom of the mega column toolbox. Panels all look like shit. (I will proved screenshot of good panels from .80) All proportions in layers panel are shit. Giant lines in hamburger menu. New buttons are giant. Toolbox still renders extra empty column. Toolbar has giant added margins but other panels have no margins and look stupid."

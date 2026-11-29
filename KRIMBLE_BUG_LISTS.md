@@ -290,3 +290,10 @@ George: ".83 is a senseless shit storm and the upside down blurry bug is back." 
 4. Buttons (1000445563.jpg): "Buttons are ugly shaded shit with no bevels."
 5. Tabs (1000445565.jpg, New dialog Dimensions/Content): "Tabs are wrong still." "Unselected tab is darker than background."
 6. Scroll bars without ridges (1000445565.jpg): "Oversized scrollbars have no ridges."
+7. (1000445567.jpg) "Stupid added line at the bottom of the mega column toolbox."
+8. (1000445567.jpg) "Panels all look like shit." George will send a screenshot of good panels from .80.
+9. (1000445567.jpg) "All proportions in layers panel are shit."
+10. (1000445567.jpg) "Giant lines in hamburger menu."
+11. (1000445567.jpg) "New buttons are giant." (Layers ALL and Reset.)
+12. (1000445567.jpg) "Toolbox still renders extra empty column."
+13. (1000445567.jpg) "Toolbar has giant added margins but other panels have no margins and look stupid."
