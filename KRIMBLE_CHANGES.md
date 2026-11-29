@@ -8453,3 +8453,8 @@ George, after rendered demos: "The first one is great. Can we have thicker lines
 ## Nov 29 2026 10:58 MST — fork-1.0.71: glow filter watcher killed (NOT COMMITTED, waiting for George's yes)
 George: "Kill those. We will work without them as needed."
 - libs/ui/KisMainWindow.cpp: krimbleInstallSelectionGlow(this) commented out; checked buttons no longer get the blue drop-shadow glow. The class stays in KrimbleGlowAndDocking.inc, unused. The separate KrimbleMenuColumnDividers watcher is untouched.
+
+## Nov 29 2026 11:20 MST — fork-1.0.71: poo1 items (George: "Continue")
+- Scroll bars 24 units (was 20), KrimbleButtonStyle.h.
+- Image tabs: close X 26 units; the tab bar's scroll triangles drawn by the app style, solid, 60% of the button (same code as fix-1.0.80).
+- Already on this branch: thinner eyedropper, dark toolbox selection.
