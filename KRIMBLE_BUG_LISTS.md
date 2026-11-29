@@ -309,3 +309,4 @@ George: ".83 is a senseless shit storm and the upside down blurry bug is back." 
 23. (1000445583.jpg, Black and White theme) "Toolbar style does not match screenshots." (His Mac reference screenshots.)
 24. (1000445585.jpg, Preferences page list) "The teeny tiny itty bitty icons are back."
 25. (1000445587.jpg, Charcoal) "\"charcoal\" looks like shit. Panels and Tabs have nothing to distinguish them from each other. Spacing and everything about panels is shit."
+26. (1000445597.jpg, Move tool Nudge) "Colors in nudge are clashing. Should just be overlaid shadow and hilight to match color scheme." (The 954th used fixed blue-gray colors.)
