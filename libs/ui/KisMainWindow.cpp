@@ -753,7 +753,10 @@ KisMainWindow::KisMainWindow(QUuid uuid)
             krimbleRemoveMinimumWidths(this);
             krimbleInstallBevels(this);
             krimbleInstallHexMenus(this);
-            krimbleInstallSelectionGlow(this);
+            // Krimble 2026-11-29 10:52 MST (George: "Kill those. We will work without them as needed." - no watchers): the glow
+            // filter is no longer installed. It watched every widget: button glow (and on .80 the aqua painter hook), menu column
+            // dividers, menu bottom room, see-through menus, Cyber's tab painter. Kept, commented out:
+            // krimbleInstallSelectionGlow(this);
             {
                 static QElapsedTimer brushesClock;
                 if (!brushesClock.isValid()) brushesClock.start();

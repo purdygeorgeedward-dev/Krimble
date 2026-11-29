@@ -8278,3 +8278,12 @@ George: "Fix it in .80 please." (build 84 list item 5: "Aqua is everywhere. Let'
 - libs/ui/KrimbleVisualStyle.h, KrimbleVisualStylePainted.h: button rules keep only text color and padding (12px 24px / 6px 18px, as on the fork); old rules kept as comments at the end of each file.
 - libs/ui/krimble/KrimbleGlowAndDocking.inc: the aqua painter watcher (KrimbleAquaButtonPainter) is no longer hooked to buttons (lines commented out).
 - Rendered from the real code: docs/krimble-refs/2026-11-29_1040_preview-buttons-80.png.
+
+## Nov 29 2026 10:58 MST — fix-1.0.80: glow filter watcher killed (NOT COMMITTED, waiting for George's yes)
+George: "In the previous thread we were trying to eliminate all watchers." (touch and dragging filters stay: "No. Keep the last one.") "What does glow filter do?" "Kill those. We will work without them as needed."
+- libs/ui/KisMainWindow.cpp: krimbleInstallSelectionGlow(this) commented out. Gone with it: button glow removal, the aqua painter hook, menu column dividers, menu bottom room (16 units), see-through menus, Cyber's tab painter. The class stays in KrimbleGlowAndDocking.inc, unused.
+
+## Nov 29 2026 11:02 MST — fix-1.0.80: Cyber theme killed (NOT COMMITTED, waiting for George's yes)
+George: "Cyber theme should already be gone." "Kill it. Novelty crap."
+- krita/data/themes/CMakeLists.txt: KrimbleCyber.colors no longer installed (line commented out; the file stays in the repo, unused).
+- libs/ui/thememanager.cpp: a saved "Krimble Cyber" choice falls back to Krimble Blue-Gray (old line commented out). The Cyber code paths stay but can no longer turn on.
