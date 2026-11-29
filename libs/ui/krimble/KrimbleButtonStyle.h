@@ -64,12 +64,36 @@ public:
             p->setPen(QPen(QColor(113, 226, 255), 2.0 * real));
             p->drawRoundedRect(r, radius, radius);
         } else {
-            const QColor window = qApp->palette().color(QPalette::Window);
+            // const QColor window = qApp->palette().color(QPalette::Window);
+            // QLinearGradient face(r.topLeft(), r.bottomLeft());
+            // face.setColorAt(0.0, enabled ? window.lighter(118) : window);
+            // face.setColorAt(1.0, enabled ? window.darker(135) : window.darker(115));
+            // p->setBrush(face);
+            // p->drawRoundedRect(r, radius, radius);
+            // 2026-11-28 23:58 (build 83 list 4; George: "Go back and dig up the whole conversation we had about buttons. We did demo
+            // images and everything and then you just shit out the worst buttons."): the look he approved on Nov 28
+            // (preview buttons_colorlab_look.png, "Can you make all the flat unselected buttons match what we did with the buttons
+            // in the previous work we just did?" "Yes"), which never made it into the code: Color Lab's unselected tab look,
+            // a soft dark haze, the mockup gradient with a dark band at the bottom, a dark outline and a purple line inside the top.
+            for (int h = 3; h >= 1; --h) {
+                p->setBrush(QColor(4, 8, 20, 70 - h * 18));
+                p->drawRoundedRect(r.adjusted(-h * 0.7, -h * 0.7, h * 0.7, h * 0.7), radius + h * 0.7, radius + h * 0.7);
+            }
             QLinearGradient face(r.topLeft(), r.bottomLeft());
-            face.setColorAt(0.0, enabled ? window.lighter(118) : window);
-            face.setColorAt(1.0, enabled ? window.darker(135) : window.darker(115));
+            face.setColorAt(0.00, QColor(44, 51, 73));
+            face.setColorAt(0.45, QColor(38, 44, 66));
+            face.setColorAt(0.80, QColor(32, 39, 58));
+            face.setColorAt(0.90, QColor(27, 33, 50));
+            face.setColorAt(1.00, QColor(14, 22, 35));
             p->setBrush(face);
             p->drawRoundedRect(r, radius, radius);
+            p->setBrush(Qt::NoBrush);
+            p->setPen(QPen(QColor(9, 17, 36), 2.0));
+            p->drawRoundedRect(r, radius, radius);
+            if (enabled) {
+                p->setPen(QPen(QColor(81, 87, 121), 1.3, Qt::SolidLine, Qt::RoundCap));
+                p->drawLine(QPointF(r.left() + radius + 2.0, r.top() + 2.2), QPointF(r.right() - radius - 2.0, r.top() + 2.2));
+            }
         }
         p->restore();
     }

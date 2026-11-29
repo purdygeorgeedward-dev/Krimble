@@ -8366,3 +8366,8 @@ George: "Remove all new themes. It's just more unnecessary stress." "I didn't sa
 ## 959th change — Nov 28 2026 23:52 MST — scroll bars 20 (build 83 list 3)
 George: "Giant scrollbars double what they should be." "Fix the scroll bars." "Fix everything and show demos."
 - libs/ui/thememanager.cpp, KisMainWindow.cpp, KisWelcomePageWidget.cpp: every scroll bar 20 units (was 40). Preview: docs/krimble-refs/2026-11-28_2350_preview-scrollbars-40-vs-20.png.
+
+## 960th change — Nov 29 2026 00:00 MST — buttons: the approved look, finally in (build 83 list 4)
+George: "Go back and dig up the whole conversation we had about buttons. We did demo images and everything and then you just shit out the worst buttons." "Fix everything and show demos."
+- Found: the Nov 28 demo he approved (Color Lab's unselected look for plain buttons: haze, mockup gradient with a dark bottom band, dark outline, purple line inside the top; preview/all/buttons_colorlab_look.png) was only in the demo copy of KrimbleButtonStyle.h. The real file kept the old soft gradient, which is what build 83 showed.
+- libs/ui/krimble/KrimbleButtonStyle.h: the unselected branch of krimblePaintPill is the approved look (old lines commented out). Selected buttons unchanged ("I think the hilight we have now work generally."). Rendered from the real file: docs/krimble-refs/2026-11-28_2359_preview-buttons-approved-look.png.
