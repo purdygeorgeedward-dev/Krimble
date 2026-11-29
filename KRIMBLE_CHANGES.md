@@ -8389,3 +8389,7 @@ George: "Where the hell did that line come from ? Did I say \"Add a line at the 
 - libs/ui/toolbox/KoToolBoxDocker.cpp: the line under the toolbox (KrimbleToolBoxFoot) is no longer added.
 - libs/ui/KisMainWindow.cpp: the inner panel margin added in build 83 (8, 6, 8, 6 for every panel but Color Lab, 58f1dbfc) was also put on the toolbox. The toolbox now has none (0), Color Lab keeps 1, other panels keep 8/6.
 - No preview: the toolbox panel cannot be built outside the app.
+
+## 965th change — Nov 29 2026 00:50 MST — QuickAdjust logo as in build 80 (build 83 list 15)
+George: "We have the whole Krimble QuickAdjust logo back for no reason."
+- libs/ui/krimble/KrimbleMenuBarAndQuickAdjust.inc: the header is his QuickAdjust logo (dark_krimble-quickadjust-logo.png) at most 360 real px wide, as in build 80 (805th, 849th), not the "Krimble | QuickAdjust" banner. Not in the 1.0.72 diff.

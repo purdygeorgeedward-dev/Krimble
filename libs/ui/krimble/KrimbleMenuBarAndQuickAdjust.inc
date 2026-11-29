@@ -740,7 +740,11 @@ static void krimbleShowQuickAdjustDialog(KisMainWindow *win)
         QHBoxLayout *logoRow = new QHBoxLayout;
         {
             const qreal bannerDpr = qMax<qreal>(1.0, dialog->devicePixelRatioF());
-            logoRow->addWidget(new KrimbleLogoLabel(QStringLiteral(":/dark_krimble-quickadjust-banner2.png"), QStringLiteral("Krimble QuickAdjust"), dialog, qRound(520 / bannerDpr)), 1);
+            // logoRow->addWidget(new KrimbleLogoLabel(QStringLiteral(":/dark_krimble-quickadjust-banner2.png"), QStringLiteral("Krimble QuickAdjust"), dialog, qRound(520 / bannerDpr)), 1);
+            // 2026-11-29 (build 83 list 15, George: "We have the whole Krimble QuickAdjust logo back for no reason."): his large
+            // QuickAdjust logo at 360 real px, as in build 80 (805th and 849th: "use my larger logo instead of the tiny Krimble one",
+            // "60% of current size.")
+            logoRow->addWidget(new KrimbleLogoLabel(QStringLiteral(":/dark_krimble-quickadjust-logo.png"), QStringLiteral("QuickAdjust"), dialog, qRound(360 / bannerDpr)), 1);
             logoRow->addStretch(0);
         }
         layout->addLayout(logoRow);
