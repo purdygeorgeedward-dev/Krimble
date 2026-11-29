@@ -181,7 +181,9 @@ QAbstractItemView {
     alternate-background-color: #161c2f;
     color: #ffffff;
 }
-QDockWidget > QWidget, QScrollArea, QScrollArea > QWidget > QWidget {
+/* QDockWidget > QWidget, QScrollArea, QScrollArea > QWidget > QWidget { */
+/* Krimble 2026-11-29: that rule also caught every scroll bar inside a scroll area; only the viewport's content now */
+QDockWidget > QWidget, QScrollArea, QScrollArea > QWidget#qt_scrollarea_viewport > QWidget {
     background: transparent;
 }
 QDockWidget > QMenu {

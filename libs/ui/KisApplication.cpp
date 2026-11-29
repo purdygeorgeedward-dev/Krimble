@@ -411,7 +411,7 @@ KisApplication::KisApplication(const QString &key, int &argc, char **argv)
 #endif
 
     qApp->setStyle(new KrimbleButtonStyle(new KisWideDockSeparatorStyle(qApp->style())));
-    KrimbleScrollBarHooks::install();
+    // KrimbleScrollBarHooks::install();   // Krimble 2026-11-29: the app style draws the bevel and ridges now; no watcher
     KrimbleMenuColumnDividers::install();
 #ifdef Q_OS_ANDROID
     // A single visual skin for dialogs and controls. Do not change window flags,

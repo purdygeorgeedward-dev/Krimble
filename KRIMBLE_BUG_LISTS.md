@@ -327,3 +327,12 @@ George: ".83 is a senseless shit storm and the upside down blurry bug is back." 
   - 25: "Charcoal is crap."
 30. (1000445567.jpg) "Notice the brushes panel is auto loading again. We fought that for MONTHS."
 31. (Layers select-all and reset buttons) "The new icon buttons in layers were too big. And I don't think anyone will know what they are." Asked: ☰ menu items, or smaller text buttons.
+
+- Build 83, Nov 29 2026 05:06 MST — George: "From .83" with 1000445672.jpg (the tent image open in build 83: upside down and blurry) and 1000435121.png (the tent image itself, right side up and sharp).
+- Build 83, Nov 29 2026 05:07 MST — George: "Pinch zoom on the blur instantly turned tiny." (1000445674.jpg: after the pinch, the tent image shows very small near the top left of the canvas.)
+- Build 83, Nov 29 2026 05:32 MST — crop added canvas area. George: "The crop tool previously was intentionally set by me to only remove material, not add material. ... Now in .83 it has reverted to the previous default additive behavior. I don't want that. Why did you change it back???? Did you lose the notes on these decisions? ... Keep a record of this."
+  - Checked: the remove-only default (allowGrow false, commit 05471aa585, Aug 26 2026) is in every build including 83; nothing changed it, and the Nov 20 comment cleanup did not touch it.
+  - Cause, from George (05:34): "I made a rectangular selection larger than the image, then selected the crop tool. It kept that larger selection." The crop tool takes the selection's box as the crop area when it opens, and that path skips the remove-only limit.
+  - A fix was offered (trim that box to the image edges once, inside the crop tool). George, 05:35: "No. Forget it. Leave it." Not fixed, by his decision.
+  - George also mentioned his "Pan tool on launch" feature had been replaced late in the work with something useless; George, 05:36: "We fixed that pan issue." (already fixed, not open)
+- Nov 29 2026 05:38 MST — George sent 1000445684.jpg (the signpost image open: upside down and blurry, 149 x 273) and 1000435092.png (the signpost itself, right side up and sharp). Build 83 (George: ".83 since I don't have the url for .84 yet.").

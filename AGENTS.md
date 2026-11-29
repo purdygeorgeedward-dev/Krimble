@@ -37,6 +37,9 @@ Krimble: a mobile-first Android fork of Krita, aiming at industry-standard edito
 - Never restore a Krita default over a Krimble change.
 - Never write "Photoshop" in public text. Say "industry standard".
 
+- No watchers. George, Nov 29 2026: "A watcher is the wrong solution to those problems. You're not using the right solutions. Stop using watchers." Set things once (app style, palette, one-time setup); never an event filter that keeps re-applying or repainting things.
+- Commits are code changes. Notes are just notes (George, Nov 29 2026).
+
 ## Design rules
 - RULE SET IN STONE: never a black line under unselected tabs (George, Nov 29 2026).
 

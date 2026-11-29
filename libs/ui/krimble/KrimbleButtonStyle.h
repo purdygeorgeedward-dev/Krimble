@@ -8,12 +8,15 @@
 #include <QPainterPath>
 #include <QLinearGradient>
 #include <QStyleOption>
+#include <QScrollBar>
 #include <QPushButton>
 #include <QToolButton>
 #include <QDialog>
 #include <QApplication>
 #include <QMdiArea>
 #include <QMenuBar>
+#include <QMenu>
+#include <QMap>
 
 class KrimbleButtonStyle : public QProxyStyle
 {
@@ -211,8 +214,44 @@ public:
         p->restore();
     }
 
+    // Krimble 2026-11-29 (George: "Stop using watchers." "move the menu look into the app style"): menus are drawn
+    // here with the colors thememanager.cpp reads from the theme once (krimbleMenuBack, krimbleMenuText,
+    // krimbleMenuSelected); the lines between a long menu's columns are drawn here too (no KrimbleMenuColumnDividers watcher).
+    static bool krimbleOwnsMenu(const QWidget *w)
+    {
+        const QMenu *menu = qobject_cast<const QMenu *>(w);
+        if (!menu || !qApp->property("krimbleMenuBack").value<QColor>().isValid()) return false;
+        return !(menu->parentWidget() && menu->parentWidget()->inherits("QDockWidget"));
+    }
+    static void krimblePaintMenuDividers(const QMenu *menu, QPainter *painter)
+    {
+        QMap<int, int> columns;
+        Q_FOREACH (QAction *action, menu->actions()) {
+            if (!action->isVisible()) continue;
+            const QRect r = menu->actionGeometry(action);
+            if (r.isEmpty()) continue;
+            columns[r.left()] = qMax(columns.value(r.left(), r.right()), r.right());
+        }
+        if (columns.size() < 2) return;
+        painter->save();
+        painter->setPen(Qt::NoPen);
+        const qreal thick = 1.0;
+        const qreal height = menu->height();
+        QMap<int, int>::const_iterator previous = columns.constBegin();
+        for (QMap<int, int>::const_iterator it = columns.constBegin() + 1; it != columns.constEnd(); ++it, ++previous) {
+            const qreal x = (previous.value() + 1 + it.key()) / 2.0 - thick / 2.0;
+            painter->fillRect(QRectF(x - thick, 0, 2 * thick, height), QColor(0, 0, 0));
+            painter->fillRect(QRectF(x + thick, 0, thick, height), QColor(255, 255, 255, 110));
+        }
+        painter->restore();
+    }
+
     void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override
     {
+        if (krimbleOwnsMenu(widget) && (element == PE_PanelMenu || element == PE_FrameMenu)) {
+            if (element == PE_PanelMenu) painter->fillRect(option->rect, qApp->property("krimbleMenuBack").value<QColor>());
+            return;
+        }
         if (krimbleModern() && (element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
                 && krimbleHandles(widget)) {
             if (element == PE_FrameButtonTool) return;
@@ -247,8 +286,134 @@ public:
         QProxyStyle::drawPrimitive(element, option, painter, widget);
     }
 
+    // Krimble 2026-11-29 (George: "Handle LENGTH half the track." "make sure the track is darker than the handle
+    // and put a bevel on the handles. We did this in .80 already."): every scroll bar is drawn here, set once in the
+    // app style. No arrows; the handle is half the track long; the track is darker than the handle; the handle has
+    // a bevel and ridges like .80's.
+    static int krimbleScrollExtent() { return 20; }
+
+    int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override
+    {
+        if (metric == PM_ScrollBarExtent) return krimbleScrollExtent();
+        if (metric == PM_MenuPanelWidth && krimbleOwnsMenu(widget)) return 0;
+        return QProxyStyle::pixelMetric(metric, option, widget);
+    }
+
+    QRect subControlRect(ComplexControl control, const QStyleOptionComplex *option, SubControl sc, const QWidget *widget = nullptr) const override
+    {
+        if (control == CC_ScrollBar) {
+            if (const QStyleOptionSlider *s = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
+                // George, Nov 29 2026: "Put them back" (the buttons at the ends of the track)
+                const bool vertical = s->orientation == Qt::Vertical;
+                const QRect whole = s->rect;
+                const int button = qMin(vertical ? whole.width() : whole.height(), (vertical ? whole.height() : whole.width()) / 3);
+                const QRect subLine = vertical ? QRect(whole.left(), whole.top(), whole.width(), button) : QRect(whole.left(), whole.top(), button, whole.height());
+                const QRect addLine = vertical ? QRect(whole.left(), whole.bottom() - button + 1, whole.width(), button) : QRect(whole.right() - button + 1, whole.top(), button, whole.height());
+                const QRect r = vertical ? whole.adjusted(0, button, 0, -button) : whole.adjusted(button, 0, -button, 0);
+                const int track = vertical ? r.height() : r.width();
+                const int range = s->maximum - s->minimum;
+                const int len = range > 0 ? track / 2 : track;
+                const int start = range > 0 ? sliderPositionFromValue(s->minimum, s->maximum, s->sliderPosition, track - len, s->upsideDown) : 0;
+                const QRect slider = vertical ? QRect(r.left(), r.top() + start, r.width(), len) : QRect(r.left() + start, r.top(), len, r.height());
+                switch (sc) {
+                case SC_ScrollBarGroove: return r;
+                case SC_ScrollBarSlider: return slider;
+                // case SC_ScrollBarAddLine:
+                // case SC_ScrollBarSubLine: return QRect();
+                case SC_ScrollBarAddLine: return addLine;
+                case SC_ScrollBarSubLine: return subLine;
+                case SC_ScrollBarSubPage: return vertical ? QRect(r.left(), r.top(), r.width(), slider.top() - r.top()) : QRect(r.left(), r.top(), slider.left() - r.left(), r.height());
+                case SC_ScrollBarAddPage: return vertical ? QRect(r.left(), slider.bottom() + 1, r.width(), r.bottom() - slider.bottom()) : QRect(slider.right() + 1, r.top(), r.right() - slider.right(), r.height());
+                default: break;
+                }
+            }
+        }
+        return QProxyStyle::subControlRect(control, option, sc, widget);
+    }
+
     void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override
     {
+        if (control == CC_ScrollBar) {
+            if (const QStyleOptionSlider *s = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
+                const QColor window = s->palette.color(QPalette::Window);
+                const QColor trackColor = window.darker(170);
+                const QColor handleColor = window.lighter(135);
+                const QColor light = handleColor.lighter(150);
+                const QColor dark = handleColor.darker(230);
+                painter->save();
+                painter->fillRect(s->rect, trackColor);
+                {
+                    // the end buttons, drawn by the base style as before
+                    QStyleOptionSlider ends(*s);
+                    ends.subControls = s->subControls & (SC_ScrollBarAddLine | SC_ScrollBarSubLine);
+                    if (ends.subControls) QProxyStyle::drawComplexControl(CC_ScrollBar, &ends, painter, widget);
+                }
+                if (s->maximum > s->minimum) {
+                    const QRectF h = QRectF(subControlRect(CC_ScrollBar, s, SC_ScrollBarSlider, widget)).adjusted(1, 1, -1, -1);
+                    painter->fillRect(h, handleColor);
+                    const QRectF b = h.adjusted(0.5, 0.5, -0.5, -0.5);
+                    painter->setPen(QPen(light, 1));
+                    painter->drawLine(b.topLeft(), b.topRight());
+                    painter->drawLine(b.topLeft(), b.bottomLeft());
+                    painter->setPen(QPen(dark, 1));
+                    painter->drawLine(b.bottomLeft(), b.bottomRight());
+                    painter->drawLine(b.topRight(), b.bottomRight());
+                    const bool vertical = s->orientation == Qt::Vertical;
+                    // const qreal gap = 3.0;
+                    // const int ridges = qMax(2, qMin(12, int((vertical ? h.height() : h.width()) * 0.25 / gap)));
+                    // George, Nov 29 2026: "Put ridges on 2/3rds of the handle."
+                    // const int ridges = qMax(2, int((vertical ? h.height() : h.width()) * 2.0 / 3.0 / gap));
+                    // George, Nov 29 2026: "The ridges look weird. Reduce the ridges to half the handle."
+                    // const int ridges = qMax(2, int((vertical ? h.height() : h.width()) * 0.5 / gap));
+                    // const qreal across = (vertical ? h.width() : h.height()) * 0.55;
+                    // const QPointF c = h.center();
+                    // for (int i = 0; i < ridges; ++i) {
+                    // const qreal off = (i - (ridges - 1) / 2.0) * gap;
+                    // if (vertical) {
+                    // const qreal y = qRound(c.y() + off);
+                    // painter->setPen(QPen(light, 1));
+                    // painter->drawLine(QPointF(c.x() - across / 2, y), QPointF(c.x() + across / 2, y));
+                    // painter->setPen(QPen(dark, 1));
+                    // painter->drawLine(QPointF(c.x() - across / 2, y + 1), QPointF(c.x() + across / 2, y + 1));
+                    // } else {
+                    // const qreal x = qRound(c.x() + off);
+                    // painter->setPen(QPen(light, 1));
+                    // painter->drawLine(QPointF(x, c.y() - across / 2), QPointF(x, c.y() + across / 2));
+                    // painter->setPen(QPen(dark, 1));
+                    // painter->drawLine(QPointF(x + 1, c.y() - across / 2), QPointF(x + 1, c.y() + across / 2));
+                    // }
+                    // }
+                    // George, Nov 29 2026: "It looks like the Doppler effect." "Yes" (space the ridges by whole screen pixels):
+                    // every ridge is a light line and a dark line, each one whole device pixel step thick, so all ridges look the same.
+                    const qreal dpr = painter->device() ? painter->device()->devicePixelRatioF() : 1.0;
+                    const int px = qMax(1, qRound(dpr));          // one line, in device pixels
+                    const int stepPx = 3 * px;                     // light, dark, space
+                    const qreal lengthPx = (vertical ? h.height() : h.width()) * dpr;
+                    const int ridges = qMax(2, int(lengthPx * 0.5 / stepPx));
+                    const qreal acrossPx = qRound((vertical ? h.width() : h.height()) * 0.55 * dpr);
+                    const qreal centreAlong = qRound(((vertical ? h.center().y() : h.center().x()) * dpr) - ridges * stepPx / 2.0);
+                    const qreal centreAcross = qRound(((vertical ? h.center().x() : h.center().y()) * dpr) - acrossPx / 2.0);
+                    painter->setRenderHint(QPainter::Antialiasing, false);
+                    painter->save();
+                    painter->scale(1.0 / dpr, 1.0 / dpr);   // draw in whole device pixels
+                    for (int i = 0; i < ridges; ++i) {
+                        const int along = int(centreAlong) + i * stepPx;
+                        const int a0 = int(centreAcross);
+                        const int span = int(acrossPx);
+                        if (vertical) {
+                            painter->fillRect(QRect(a0, along, span, px), light);
+                            painter->fillRect(QRect(a0, along + px, span, px), dark);
+                        } else {
+                            painter->fillRect(QRect(along, a0, px, span), light);
+                            painter->fillRect(QRect(along + px, a0, px, span), dark);
+                        }
+                    }
+                    painter->restore();
+                }
+                painter->restore();
+                return;
+            }
+        }
         if (control == CC_TitleBar && krimbleBrim()) {
             // the Brimstone theme: a navy title bar, the title in white, a gray system box at the left and arrow boxes at the right
             if (const QStyleOptionTitleBar *t = qstyleoption_cast<const QStyleOptionTitleBar *>(option)) {
@@ -346,6 +511,34 @@ public:
 
     void drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override
     {
+        if ((element == CE_MenuItem || element == CE_MenuEmptyArea) && krimbleOwnsMenu(widget)) {
+            const QMenu *menu = qobject_cast<const QMenu *>(widget);
+            if (element == CE_MenuItem) {
+                if (const QStyleOptionMenuItem *mi = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
+                    if (mi->menuItemType == QStyleOptionMenuItem::Separator) {
+                        const int y = mi->rect.center().y();
+                        painter->fillRect(QRect(mi->rect.left() + 6, y, mi->rect.width() - 12, 1), QColor(0, 0, 0));
+                        painter->fillRect(QRect(mi->rect.left() + 6, y + 1, mi->rect.width() - 12, 1), QColor(255, 255, 255, 110));
+                    } else {
+                        QStyleOptionMenuItem item(*mi);
+                        const QColor back = qApp->property("krimbleMenuBack").value<QColor>();
+                        const QColor text = qApp->property("krimbleMenuText").value<QColor>().isValid() ? qApp->property("krimbleMenuText").value<QColor>() : item.palette.color(QPalette::Text);
+                        const bool selected = (item.state & State_Selected) && (item.state & State_Enabled);
+                        if (selected) painter->fillRect(item.rect, qApp->property("krimbleMenuSelected").value<QColor>());
+                        const QColor ink = selected ? QColor(255, 255, 255) : text;
+                        for (QPalette::ColorRole role : {QPalette::Text, QPalette::WindowText, QPalette::ButtonText, QPalette::HighlightedText}) item.palette.setColor(QPalette::Active, role, ink), item.palette.setColor(QPalette::Inactive, role, ink);
+                        item.palette.setColor(QPalette::Window, back);
+                        item.palette.setColor(QPalette::Button, back);
+                        item.state &= ~State_Selected;
+                        QProxyStyle::drawControl(element, &item, painter, widget);
+                    }
+                }
+            } else {
+                QProxyStyle::drawControl(element, option, painter, widget);
+            }
+            if (menu) krimblePaintMenuDividers(menu, painter);
+            return;
+        }
         if (element == CE_PushButtonLabel && krimbleBW() && krimbleHandles(widget) && (option->state & (State_Sunken | State_On))) {
             if (const QStyleOptionButton *b = qstyleoption_cast<const QStyleOptionButton *>(option)) {
                 QStyleOptionButton copy(*b);
@@ -360,6 +553,7 @@ public:
     QSize sizeFromContents(ContentsType type, const QStyleOption *option, const QSize &size, const QWidget *widget = nullptr) const override
     {
         QSize s = QProxyStyle::sizeFromContents(type, option, size, widget);
+        if (type == CT_Menu && krimbleOwnsMenu(widget)) return s + QSize(12, 16);   // was the sheet's QMenu padding-right 12, padding-bottom 16
         if (type == CT_MdiControls && widget && qobject_cast<const QMdiArea *>(widget)) {
             if (QMenuBar *bar = widget->window()->findChild<QMenuBar *>()) {
                 const int h = bar->fontMetrics().height() + 8;

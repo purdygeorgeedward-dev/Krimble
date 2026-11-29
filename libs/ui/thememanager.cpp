@@ -298,14 +298,16 @@ void ThemeManager::slotChangePalette()
     } else if (theme == QStringLiteral("Warm Gray")) {
         krimbleSheet = (krimbleGraySheet(krimbleVisualStyleSheet()));
     } else if (theme == QStringLiteral("Painted")) {
-        krimbleSheet = (krimblePaintedStyleSheet() + QStringLiteral(
-            "\nQScrollBar:vertical { background: #03050a; width: 18px; margin: 0px; border: 1px solid #000000; }\n"
+        // krimbleSheet = (krimblePaintedStyleSheet() + QStringLiteral(
+        // "\nQScrollBar:vertical { background: #03050a; width: 18px; margin: 0px; border: 1px solid #000000; }\n"
             // "QScrollBar:horizontal { background: #0e1226; height: 16px; margin: 0px; border: 1px solid #05070f; }\n"
-            "QScrollBar:horizontal { background: #03050a; height: 18px; margin: 0px; border: 1px solid #000000; }\n"
-            "QScrollBar::handle:vertical { background: palette(button); min-height: 36px; margin: 1px; border: 1px solid palette(mid); border-radius: 3px; }\n"
-            "QScrollBar::handle:horizontal { background: palette(button); min-width: 36px; margin: 1px; border: 1px solid palette(mid); border-radius: 3px; }\n"
-            "QScrollBar::add-line, QScrollBar::sub-line { width: 0px; height: 0px; border: none; background: none; }\n"
-            "QScrollBar::add-page, QScrollBar::sub-page { background: none; }\n"));
+        // "QScrollBar:horizontal { background: #03050a; height: 18px; margin: 0px; border: 1px solid #000000; }\n"
+        // "QScrollBar::handle:vertical { background: palette(button); min-height: 36px; margin: 1px; border: 1px solid palette(mid); border-radius: 3px; }\n"
+        // "QScrollBar::handle:horizontal { background: palette(button); min-width: 36px; margin: 1px; border: 1px solid palette(mid); border-radius: 3px; }\n"
+        // "QScrollBar::add-line, QScrollBar::sub-line { width: 0px; height: 0px; border: none; background: none; }\n"
+        // "QScrollBar::add-page, QScrollBar::sub-page { background: none; }\n"));
+        // Krimble 2026-11-29: scroll bars are drawn by the app style now (half-length beveled handle, darker track)
+        krimbleSheet = (krimblePaintedStyleSheet());
     } else {
         krimbleSheet = (QString());
     }
@@ -411,6 +413,36 @@ void ThemeManager::slotChangePalette()
     // krimbleSheet += QStringLiteral("\nQScrollBar:vertical { width: 40px; }\nQScrollBar:horizontal { height: 40px; }\n");
     // 2026-11-28 23:50 (George, build 83: "Giant scrollbars double what they should be." "Fix the scroll bars."): half of 40
     krimbleSheet += QStringLiteral("\nQScrollBar:vertical { width: 20px; }\nQScrollBar:horizontal { height: 20px; }\n");
+    // Krimble 2026-11-29 (George: "Stop using watchers." "move the menu look into the app style"): the menu colors are
+    // read from this theme's sheet once, handed to the app style (KrimbleButtonStyle draws every menu with them and with
+    // the column dividers), and the menu rules are taken out of the sheet, so the sheet no longer draws menus.
+    {
+        auto krimbleTake = [&krimbleSheet](const QString &pattern) {
+            QString block;
+            QRegularExpression re(pattern);
+            QRegularExpressionMatch m = re.match(krimbleSheet);
+            while (m.hasMatch()) {
+                if (block.isEmpty()) block = m.captured(0);
+                krimbleSheet.remove(m.capturedStart(0), m.capturedLength(0));
+                m = re.match(krimbleSheet);
+            }
+            return block;
+        };
+        auto krimbleValue = [](const QString &block, const QString &name) {
+            const QString clean = QString(block).remove(QRegularExpression(QStringLiteral("/\\*.*?\\*/")));
+            QRegularExpressionMatch m = QRegularExpression(QStringLiteral("(?:^|[\\s;{])") + name + QStringLiteral("\\s*:\\s*([^;}]+)")).match(clean);
+            return m.hasMatch() ? QColor(m.captured(1).trimmed()) : QColor();
+        };
+        const QString menuBlock = krimbleTake(QStringLiteral("(?<![>\\w#.:-])(?<!>\\s)QMenu\\s*\\{[^}]*\\}"));
+        const QString selectedBlock = krimbleTake(QStringLiteral("(?<![>\\w#.:-])QMenu::item:selected\\s*\\{[^}]*\\}"));
+        krimbleTake(QStringLiteral("(?<![>\\w#.:-])QMenu::separator\\s*\\{[^}]*\\}"));
+        const QColor menuBack = krimbleValue(menuBlock, QStringLiteral("background"));
+        const QColor menuText = krimbleValue(menuBlock, QStringLiteral("color"));
+        const QColor menuSelected = krimbleValue(selectedBlock, QStringLiteral("background"));
+        qApp->setProperty("krimbleMenuBack", menuBack.isValid() ? menuBack : QColor());
+        qApp->setProperty("krimbleMenuText", menuText.isValid() ? menuText : QColor());
+        qApp->setProperty("krimbleMenuSelected", menuSelected.isValid() ? menuSelected : QColor(0x0b, 0x87, 0xdd));
+    }
     qApp->setStyleSheet(krimbleSheet);   // 696th: the one and only call
 #endif
     KisConfigNotifier::instance()->notifyColorThemeChanged(filename);
