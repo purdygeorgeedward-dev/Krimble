@@ -8341,3 +8341,6 @@ George: "the scrollbar on the layers is too small and has no grips. Check all sc
 - libs/ui/thememanager.cpp: every scroll bar in every theme is 40 units thick (the last rule of the app style sheet, so it wins over the themes' 14/18).
 - libs/ui/KisMainWindow.cpp, KisWelcomePageWidget.cpp: Recent Images' own scroll bars 40 too (were 48 real px).
 - libs/ui/krimble/KrimbleScrollBarRidges.h: the grip ridges are hooked on Show as well as Polish, and onto scroll bars that already exist when the hook is installed (his build 82 screenshot 1000445538 had none on the Layers list).
+
+## Build 83 — Nov 28 2026 17:52 MST (branch fork-1.0.71)
+George: "Push all." "Build." "Go." — packaging/android/apk/build.gradle krimbleBuildNumber 83 (1.0.83-beta). Contents: 948th–955th plus Open as Layers and the notes since build 82.
