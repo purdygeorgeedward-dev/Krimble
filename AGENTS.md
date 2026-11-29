@@ -32,6 +32,7 @@ Krimble: a mobile-first Android fork of Krita, aiming at industry-standard edito
 - Log every change in `KRIMBLE_CHANGES.md` with date, time (MST) and his words.
 - Save every screenshot he sends in `docs/krimble-refs/`.
 - Components do what they do. Don't invent rules nobody asked for.
+- No new themes while old bugs keep coming back. George, Nov 28 2026: "When we keep having old bugs come back again and again and new ones show up we have no business creating themes." (The four themes from Nov 28 are parked on branch `themes-parked`.)
 - Never restore a Krita default over a Krimble change.
 - Never write "Photoshop" in public text. Say "industry standard".
 
