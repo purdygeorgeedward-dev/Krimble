@@ -8379,3 +8379,7 @@ George: "We had a whole session about tabs and you threw it away and shit out th
 ## 962nd change — Nov 29 2026 00:25 MST — Preferences page icons really 40 (build 83 list 24)
 George: "The teeny tiny itty bitty icons are back." "WHY DOES THIS NEVER GET FIXED NOW?????????????????????"
 - Cause found and shown in Qt: the page list's class is KDEPrivate::KPageListView. libs/ui/krimble/KrimbleDialogs.inc checked className() == "KPageListView", which never matched, so the 40 unit icon size and its style were never applied (the delegate check above it used endsWith and did match). Now endsWith. Preview (real KPageDialog, Krimble's delegate and style): docs/krimble-refs/2026-11-29_0025_preview-prefs-icons.png (left: build 83, right: now; placeholder icons).
+
+## 963rd change — Nov 29 2026 00:30 MST — nudge buttons in the theme's colors (build 83 list 26)
+George: "Colors in nudge are clashing. Should just be overlaid shadow and hilight to match color scheme."
+- plugins/tools/basictools/kis_tool_move.cc: the nudge buttons take the theme's button color, with light (lighter 175) and shadow (darker 300 / 170) laid over it; arrows in the theme's button text color. Preview: docs/krimble-refs/2026-11-29_0030_preview-nudge-theme-colors.png (Blue-Gray and a gray theme).

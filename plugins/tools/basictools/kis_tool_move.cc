@@ -17,6 +17,7 @@
 #include <QPushButton>
 #include <QGridLayout>
 #include <QPainter>
+#include <QApplication>
 #include <QPainterPath>
 #include <QtMath>
 #include <kis_icon_utils.h>
@@ -75,7 +76,11 @@ protected:
         QPainter p(this);
         const QRect r = rect();
         const bool down = isDown();
-        const QColor face(74, 80, 114), hi(150, 158, 200), lo(18, 20, 34), mid(46, 50, 74);
+        // const QColor face(74, 80, 114), hi(150, 158, 200), lo(18, 20, 34), mid(46, 50, 74);
+        // 2026-11-29 (build 83 list 26, George: "Colors in nudge are clashing. Should just be overlaid shadow and hilight to match
+        // color scheme."): the theme's own button color, with light and shadow laid over it
+        const QColor face = palette().color(QPalette::Button);
+        const QColor hi = face.lighter(175), lo = face.darker(300), mid = face.darker(170);
         p.fillRect(r, face);
         const int b = 3;
         for (int i = 0; i < b; ++i) {
@@ -103,7 +108,8 @@ QIcon krimbleNudgeArrow(int dx, int dy)
         const qreal u = sz / 24.0;
         p.translate(sz / 2.0, sz / 2.0);
         p.rotate(qRadiansToDegrees(qAtan2(qreal(dy), qreal(dx))));
-        const QColor c(225, 228, 240);
+        // const QColor c(225, 228, 240);
+        const QColor c = QApplication::palette().color(QPalette::ButtonText);   // 2026-11-29: the theme's text color
         p.setPen(QPen(c, 2.4 * u, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
         p.drawLine(QPointF(-8 * u, 0), QPointF(6 * u, 0));
         QPainterPath head;
