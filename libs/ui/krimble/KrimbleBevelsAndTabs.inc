@@ -54,7 +54,10 @@ protected:
         const qreal one = 3.0 / qMax<qreal>(1.0, devicePixelRatioF());
         const bool recessed = qobject_cast<QMenu*>(m_target.data()) != nullptr;
         if (krimbleToolBoxTarget && !recessed) {
-            const qreal tb = qMin(7.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin<qreal>(width(), height()) / 2.0);
+            // const qreal tb = qMin(7.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin<qreal>(width(), height()) / 2.0);
+            // Krimble 2026-11-29 (poo1: "Toolbox has insufficient shadow line thickness."): 12 real px (was 7); light and shadow
+            // stay the same thickness (George, Nov 20: "make shadow and light the same")
+            const qreal tb = qMin(12.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin<qreal>(width(), height()) / 2.0);
             const qreal w = width();
             const qreal h = height();
             p.setPen(Qt::NoPen);

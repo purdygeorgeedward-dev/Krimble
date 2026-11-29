@@ -199,6 +199,10 @@ private:
             m_scrollNext->setArrowType(Qt::LeftArrow);
             m_scrollNext->setGeometry(0, canNext ? 0 : -height(), scrollButtonWidth, height());
         }
+        // Krimble 2026-11-29 (poo1: "Toolbox has bulky clunky arrow at bottom for scrolling." "Remove the arrow."): the tools
+        // scroll by finger (the kinetic scroller above); the arrow buttons are never shown
+        m_scrollPrev->hide();
+        m_scrollNext->hide();
     }
 
     KoToolBox *m_toolBox;
