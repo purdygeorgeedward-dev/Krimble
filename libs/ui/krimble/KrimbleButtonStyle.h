@@ -75,25 +75,43 @@ public:
             // (preview buttons_colorlab_look.png, "Can you make all the flat unselected buttons match what we did with the buttons
             // in the previous work we just did?" "Yes"), which never made it into the code: Color Lab's unselected tab look,
             // a soft dark haze, the mockup gradient with a dark band at the bottom, a dark outline and a purple line inside the top.
-            for (int h = 3; h >= 1; --h) {
-                p->setBrush(QColor(4, 8, 20, 70 - h * 18));
-                p->drawRoundedRect(r.adjusted(-h * 0.7, -h * 0.7, h * 0.7, h * 0.7), radius + h * 0.7, radius + h * 0.7);
-            }
-            QLinearGradient face(r.topLeft(), r.bottomLeft());
-            face.setColorAt(0.00, QColor(44, 51, 73));
-            face.setColorAt(0.45, QColor(38, 44, 66));
-            face.setColorAt(0.80, QColor(32, 39, 58));
-            face.setColorAt(0.90, QColor(27, 33, 50));
-            face.setColorAt(1.00, QColor(14, 22, 35));
+            // for (int h = 3; h >= 1; --h) {
+            // p->setBrush(QColor(4, 8, 20, 70 - h * 18));
+            // p->drawRoundedRect(r.adjusted(-h * 0.7, -h * 0.7, h * 0.7, h * 0.7), radius + h * 0.7, radius + h * 0.7);
+            // }
+            // QLinearGradient face(r.topLeft(), r.bottomLeft());
+            // face.setColorAt(0.00, QColor(44, 51, 73));
+            // face.setColorAt(0.45, QColor(38, 44, 66));
+            // face.setColorAt(0.80, QColor(32, 39, 58));
+            // face.setColorAt(0.90, QColor(27, 33, 50));
+            // face.setColorAt(1.00, QColor(14, 22, 35));
+            // p->setBrush(face);
+            // p->drawRoundedRect(r, radius, radius);
+            // p->setBrush(Qt::NoBrush);
+            // p->setPen(QPen(QColor(9, 17, 36), 2.0));
+            // p->drawRoundedRect(r, radius, radius);
+            // if (enabled) {
+            // p->setPen(QPen(QColor(81, 87, 121), 1.3, Qt::SolidLine, Qt::RoundCap));
+            // p->drawLine(QPointF(r.left() + radius + 2.0, r.top() + 2.2), QPointF(r.right() - radius - 2.0, r.top() + 2.2));
+            // }
+            // 2026-11-29 01:00 (George: "Those were the ColorLab buttons." — the look above is Color Lab's own; "Buttons are ugly shaded
+            // shit with no bevels."): a rounded box in the theme's button color with a real bevel, light on the top and left,
+            // shadow on the bottom and right, like the nudge buttons he called "Perfect". Shown to him as a demo first.
+            const QColor face = enabled ? qApp->palette().color(QPalette::Button) : qApp->palette().color(QPalette::Button).darker(115);
             p->setBrush(face);
             p->drawRoundedRect(r, radius, radius);
-            p->setBrush(Qt::NoBrush);
-            p->setPen(QPen(QColor(9, 17, 36), 2.0));
-            p->drawRoundedRect(r, radius, radius);
-            if (enabled) {
-                p->setPen(QPen(QColor(81, 87, 121), 1.3, Qt::SolidLine, Qt::RoundCap));
-                p->drawLine(QPointF(r.left() + radius + 2.0, r.top() + 2.2), QPointF(r.right() - radius - 2.0, r.top() + 2.2));
-            }
+            const qreal bw = 2.0 * real * 1.5;
+            QPainterPath outer; outer.addRoundedRect(r, radius, radius);
+            QPainterPath inner; inner.addRoundedRect(r.adjusted(bw, bw, -bw, -bw), qMax<qreal>(0.0, radius - bw), qMax<qreal>(0.0, radius - bw));
+            const QPainterPath ring = outer.subtracted(inner);
+            p->save();
+            p->setClipRect(QRectF(r.left(), r.top(), r.width(), r.height()));
+            QPainterPath upperLeft; upperLeft.moveTo(r.topLeft()); upperLeft.lineTo(r.topRight()); upperLeft.lineTo(r.right() - r.height() / 2.0, r.center().y()); upperLeft.lineTo(r.left() + r.height() / 2.0, r.center().y()); upperLeft.lineTo(r.bottomLeft()); upperLeft.closeSubpath();
+            p->setBrush(face.lighter(175));
+            p->drawPath(ring.intersected(upperLeft));
+            p->setBrush(face.darker(300));
+            p->drawPath(ring.subtracted(upperLeft));
+            p->restore();
         }
         p->restore();
     }

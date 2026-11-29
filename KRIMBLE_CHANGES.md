@@ -8393,3 +8393,8 @@ George: "Where the hell did that line come from ? Did I say \"Add a line at the 
 ## 965th change — Nov 29 2026 00:50 MST — QuickAdjust logo as in build 80 (build 83 list 15)
 George: "We have the whole Krimble QuickAdjust logo back for no reason."
 - libs/ui/krimble/KrimbleMenuBarAndQuickAdjust.inc: the header is his QuickAdjust logo (dark_krimble-quickadjust-logo.png) at most 360 real px wide, as in build 80 (805th, 849th), not the "Krimble | QuickAdjust" banner. Not in the 1.0.72 diff.
+
+## 966th change — Nov 29 2026 01:06 MST — plain buttons: rounded box with a bevel (build 83 list 4, second try)
+George: "Those were the ColorLab buttons." (the 960th look is Color Lab's own) — demo of rounded boxes in the theme color with a bevel — "Those are ok."
+- libs/ui/krimble/KrimbleButtonStyle.h: plain buttons are rounded boxes (radius 6) in the theme's button color, light on the top and left, shadow on the bottom and right. The 960th's Color Lab look is commented out. Preview: docs/krimble-refs/2026-11-29_0105_preview-buttons-rounded-bevel.png.
+- His note on the earlier curve picture (2026-11-26_1436_pill-button-curve-reference.jpg): "I provided an image with several examples of a curved corner, but the message you got from it was \"turn every button into a capsule\" instead of \"use this curve on the corners\"". Recorded in KRIMBLE_DESIGN_RULES.md.
