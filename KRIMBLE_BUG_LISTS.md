@@ -288,3 +288,4 @@ George: ".83 is a senseless shit storm and the upside down blurry bug is back." 
 2. Toolbox is still one giant column, not a box (1000445561.jpg): "Still has a giant column instead of a box." The left-edge box only happens after tearing the toolbox off and dropping it at the left edge; docked, it stays a column. Question to George: should it start as the box?
 3. Scroll bars too big (1000445563.jpg, New dialog): "Giant scrollbars double what they should be." (955th made them 40.)
 4. Buttons (1000445563.jpg): "Buttons are ugly shaded shit with no bevels."
+5. Tabs (1000445565.jpg, New dialog Dimensions/Content): "Tabs are wrong still." What is wrong: asked.

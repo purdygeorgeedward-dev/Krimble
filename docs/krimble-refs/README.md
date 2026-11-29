@@ -215,3 +215,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 1000445538.jpg — George, Nov 28 2026 16:17 MST: "When no layer is selected I get the transparency checkerboard. Are you sure that's impossible? Because I'm doing it right now." / "See? It works fine."
 - 1000445561.jpg — George, Nov 28 2026 22:55 MST, build 83: "Still has a giant column instead of a box."
 - 1000445563.jpg — George, Nov 28 2026 22:56 MST, build 83 (New dialog): "Giant scrollbars double what they should be. Buttons are ugly shaded shit with no bevels."
+- 1000445565.jpg — George, Nov 28 2026 22:57 MST, build 83 (New dialog, Dimensions/Content tabs): "Tabs are wrong still."
