@@ -1008,7 +1008,7 @@ void NodeDelegate::drawSelectedButton(QPainter *p, const QStyleOptionViewItem &o
     QStyleOptionButton buttonOption;
 
     KisNodeViewColorScheme scm;
-    QRect rect = option.rect.adjusted(14, 0, 0, 0);
+    QRect rect = option.rect;
 
     rect = kisGrowRect(rect, -(scm.thumbnailMargin() + scm.border()));
     constexpr qint32 maximumAllowedSideLength = 48;
@@ -1106,7 +1106,7 @@ bool NodeDelegate::editorEvent(QEvent *event, QAbstractItemModel *model, const Q
             }
             return false;
         } else if (index.column() == NodeView::SELECTED_COL) {
-            if (leftButton && option.rect.adjusted(14, 0, 0, 0).contains(mouseEvent->pos())) {
+            if (leftButton && option.rect.contains(mouseEvent->pos())) {
                 changeSelectionAndCurrentIndex(index);
                 return true;
             }

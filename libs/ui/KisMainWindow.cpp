@@ -734,7 +734,6 @@ KisMainWindow::KisMainWindow(QUuid uuid)
         installEventFilter(rightPanelsFilter);
         d->mdiArea->installEventFilter(rightPanelsFilter);
     }
-    krimbleInstallMenuBarFilter(menuBar());
 #ifdef Q_OS_ANDROID
     qApp->installEventFilter(new KrimbleEdgeCollapseFilter(this));
     Q_FOREACH (int delay, QList<int>({300, 1000, 2000})) QTimer::singleShot(delay, this, [this]() { menuBar()->update(); });
