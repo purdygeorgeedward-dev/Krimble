@@ -225,3 +225,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 1000445579.jpg — George, Nov 28 2026 23:08 MST, build 83 (landscape, floating toolbox): "Unnecessary giant margins on the bottom status bar."
 - 1000445583.jpg — George, Nov 28 2026 23:10 MST, build 83 (landscape, Black and White theme by the look; floating toolbox): "Toolbar style does not match screenshots."
 - 1000445585.jpg — George, Nov 28 2026 23:10 MST, build 83 (Preferences, Black and White theme): "The teeny tiny itty bitty icons are back."
+- 1000445587.jpg — George, Nov 28 2026 23:12 MST, build 83 (Charcoal theme, landscape): "\"charcoal\" looks like shit. Panels and Tabs have nothing to distinguish them from each other. Spacing and everything about panels is shit."
