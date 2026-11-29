@@ -312,13 +312,14 @@ void ThemeManager::slotChangePalette()
     } else if (theme == QStringLiteral("Krimble Light")) {
         krimbleSheet = (krimbleLightSheet(krimbleVisualStyleSheet()));
     } else if (theme == QStringLiteral("Krimble Painted") || krimbleCyber) {
-        krimbleSheet = (krimblePaintedStyleSheet() + QStringLiteral(
+        krimbleSheet = (krimblePaintedStyleSheet());
+        if (krimbleCyber) krimbleSheet += QStringLiteral(
             "\nQScrollBar:vertical { background: #03050a; width: 18px; margin: 0px; border: 1px solid #000000; }\n"
             "QScrollBar:horizontal { background: #03050a; height: 18px; margin: 0px; border: 1px solid #000000; }\n"
             "QScrollBar::handle:vertical { background: palette(button); min-height: 36px; margin: 1px; border: 1px solid palette(mid); border-radius: 3px; }\n"
             "QScrollBar::handle:horizontal { background: palette(button); min-width: 36px; margin: 1px; border: 1px solid palette(mid); border-radius: 3px; }\n"
             "QScrollBar::add-line, QScrollBar::sub-line { width: 0px; height: 0px; border: none; background: none; }\n"
-            "QScrollBar::add-page, QScrollBar::sub-page { background: none; }\n"));
+            "QScrollBar::add-page, QScrollBar::sub-page { background: none; }\n");
     } else {
         krimbleSheet = (QString());
     }
@@ -377,6 +378,10 @@ void ThemeManager::slotChangePalette()
         const int basePx = QFontInfo(qApp->font()).pixelSize();
         krimbleSheet += krimbleCyberStyleSheet(qRound(basePx * 0.66), qRound(basePx * 0.85));
     }
+    // Krimble 2026-11-29 (George, build 84 list 7: "The orange K in the corner has to go." "I just want the big one in the
+    // top corner gone"): Qt's corner icon in the menu bar for a full-size image window (class QMdi::ControlLabel) gets
+    // no width, so it shows nothing. The K on the image tabs stays. Set once with the sheet; no watcher.
+    krimbleSheet += QStringLiteral("\nQMdi--ControlLabel { max-width: 0px; min-width: 0px; }\n");
     qApp->setStyleSheet(krimbleSheet);
 #endif
     KisConfigNotifier::instance()->notifyColorThemeChanged(filename);

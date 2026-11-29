@@ -211,7 +211,7 @@ QAbstractItemView {
     alternate-background-color: #1a2033;
     color: #ffffff;
 }
-QDockWidget > QWidget, QScrollArea, QScrollArea > QWidget > QWidget {
+QDockWidget > QWidget, QScrollArea, QScrollArea > QWidget#qt_scrollarea_viewport > QWidget {
     background: transparent;
 }
 QDockWidget > QMenu {

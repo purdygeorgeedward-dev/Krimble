@@ -8259,3 +8259,15 @@ George: "Why is the eye gap removed? Put it back." "Take out the watcher." "Buil
 - Eye-to-check-box gap restored (libs/ui/kis_node_view_color_scheme.cpp, plugins/dockers/layerdocker/NodeDelegate.cpp), as in v1.0.80.
 - libs/ui/KisMainWindow.cpp: the menu bar watcher (krimbleInstallMenuBarFilter) is no longer installed when an image opens. Expected: no orange K, Settings menu shows, File at the left edge; the image window's corner icon may show.
 - Build 84 (1.0.84-beta); the run title says "no watcher".
+
+## Nov 29 2026 05:35 MST — fix-1.0.80: scroll bars drawn by the app style; notes on watchers (NOT COMMITTED, waiting for George's yes)
+George: "Much better. Make sure both branches do this with all scroll bars across the app. ALL." "Unhook the watcher." "Cyber theme is not like other themes. Don't mess with it." "A watcher is the wrong solution to those problems. ... Stop using watchers." "If cyber uses a watcher, kill it. Those tabs were broken anyway. Kill them." "Go"
+- New libs/ui/krimble/KrimbleScrollBarStyle.h, set once in KisApplication.cpp around Krita's KisWideDockSeparatorStyle (that file is untouched): every scroll bar 20 units, end buttons, handle half the track, darker track, beveled handle, ridges on half the handle on whole screen pixels. Same drawing as fork-1.0.71.
+- libs/ui/krimble/KrimbleGlowAndDocking.inc: the scroll bar grip hook removed from the glow filter.
+- libs/ui/thememanager.cpp: Painted's scroll bar rules removed; Cyber keeps them exactly as before.
+- libs/ui/KrimbleVisualStyle.h, KrimbleVisualStylePainted.h: `QScrollArea > QWidget > QWidget` narrowed to `QScrollArea > QWidget#qt_scrollarea_viewport > QWidget` (it also matched scroll bars).
+- Approved next (05:22): remove the glow filter watcher (button glow, menu dividers, menu bottom room, Cyber tab painter) and rebuild the dividers, glow and bottom room in the app style. Blocker: the style sheet draws menus completely, so the app style cannot draw the dividers; question put to George (05:31). Nothing removed yet.
+- Build 84 (run 46257228455, "1.0.84-beta no watcher") was started 04:26 from commit 07cf842729, before these changes.
+- Nov 29 2026 05:36 MST — crop record (details in fork-1.0.71 KRIMBLE_BUG_LISTS.md): remove-only crop (allowGrow false, 05471aa585) is intact; a selection bigger than the image, handed to the crop tool, still crops past the edges. George: "No. Forget it. Leave it." Not fixed.
+- Nov 29 2026 10:25 MST — status bar off by default (libs/ui/kis_config.cc, showStatusBar default false; old line commented out). George: "I want the status bar turned off by default. Small screens are cluttered enough already. These types of apps suffer from extreme feature creep." "Go". Uncommitted.
+- Nov 29 2026 10:12 MST — the K in the top corner hidden by one sheet rule (QMdi--ControlLabel max-width 0) in thememanager.cpp; the tab icons stay (George: "I didn't ask to remove it from each image tab."). Uncommitted.

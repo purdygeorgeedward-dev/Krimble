@@ -1816,7 +1816,10 @@ void KisConfig::setShowDockers(const bool value) const
 
 bool KisConfig::showStatusBar(bool defaultValue) const
 {
-    return (defaultValue ? true : m_cfg.readEntry("showStatusBar", true));
+    // return (defaultValue ? true : m_cfg.readEntry("showStatusBar", true));
+    // Krimble 2026-11-29 (George: "I want the status bar turned off by default. Small screens are cluttered enough
+    // already." "Go"): off unless the user turns it on (View menu, Show Status Bar). Read once; no watcher.
+    return (defaultValue ? false : m_cfg.readEntry("showStatusBar", false));
 }
 
 void KisConfig::setShowStatusBar(const bool value) const

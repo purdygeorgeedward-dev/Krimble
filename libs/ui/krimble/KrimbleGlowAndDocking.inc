@@ -210,7 +210,6 @@ public:
     {
         if (event->type() == QEvent::Polish) {
             if (QAbstractButton *button = qobject_cast<QAbstractButton*>(watched)) hook(button);
-            if (QScrollBar *bar = qobject_cast<QScrollBar*>(watched)) hookScrollBar(bar);
             if (QTabBar *tabs = qobject_cast<QTabBar*>(watched)) {
                 if (qobject_cast<QMainWindow*>(tabs->parentWidget()) && !tabs->property("krimbleCyberTabs").toBool()) {
                     tabs->setProperty("krimbleCyberTabs", true);
@@ -252,7 +251,6 @@ static void krimbleInstallSelectionGlow(KisMainWindow *win)
     KrimbleGlowFilter *filter = new KrimbleGlowFilter(win);
     filter->setObjectName(QStringLiteral("krimbleGlowFilter"));
     qApp->installEventFilter(filter);
-    Q_FOREACH (QScrollBar *bar, win->findChildren<QScrollBar*>()) filter->hookScrollBar(bar);
     Q_FOREACH (QAbstractButton *button, win->findChildren<QAbstractButton*>()) {
         filter->hook(button);
     }

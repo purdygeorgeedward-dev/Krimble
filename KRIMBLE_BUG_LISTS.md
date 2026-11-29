@@ -239,3 +239,14 @@ Builds 55 to 61: their release notes carry the faults found in testing; the orig
 - **Nov 24, 8:09 PM MST:** 1.0.63 retested: still the quick zoom; no blur or flip.
 - **Nov 24, 8:42 PM MST:** retest run (updates over the top, except an uninstall after 70). 63: jitter, weird panel handling. 64: zooms and moves the image right. 65: opens fine. 66: opens perfectly. 67: loads well. 68: squeeze, loads fine, no flip or blur. 69: pause, then opens fine. 70: loads fine. (uninstalled 70) 71: squeeze, loads fine. **72: upside down and blur.**
 - **Nov 24, 8:45 PM MST:** upside-down/blur first appears in 72 (a71b1a03); 71 (ba8603a) is clean. Main suspect in 71→72: d39709a3, the zoom-to-fit 1 s after opening (removed after 79 in 9182d358). Other canvas-side changes in 72: canvas messages moved to the status bar (aaaf95d8), dock separator 0 (edda5f6e), keep-alive service (f0c269f5).
+
+## Build 84 list (1.0.84-beta "no watcher", fix-1.0.80, git 07cf842) — George, Nov 29 2026 09:26 MST
+Images: 1000445717, 1000445715, 1000445714, 1000445712, 1000445705, 1000445701, 1000445703, 1000445710, 1000445708, 1000445706, 1000445722, 1000445721, 1000445723 (docs/krimble-refs). His notes, in his words:
+1. "Why do images open with a magenta circle in the upper left corner?"
+2. "Make the scrollbars 4 pixels wider. Not super wide like before. Just a few pixels. Make the handle longer, half the track length. No half the Planck length."
+3. "Let's discuss all the elements of the toolbox. Draw the eyedropper thinner as discussed before. Use dark to select in toolbox instead of blue. There is extra space inside and a gray strip on the edge. They must go."
+4. "I think we may need to rebuild the layers panel to match Photoshop. I'm not keeping up with the changes, but others are. I need to consider a redesign for parity." (1000445722, 1000445721, 1000445723 are reference pictures of that layers panel.)
+5. "Aqua is everywhere. Let's go to the design we made yesterday. Lines around buttons and solid blue selections."
+6. "The status bar is tall on phone interface."
+7. "The orange K in the corner has to go. It's not compatible. Too much hassle."
+8. "Go over each image with me."

@@ -112,6 +112,7 @@
 #include "kis_config.h"
 #include "kis_config_notifier.h"
 #include "KisWideDockSeparatorStyle.h"
+#include "krimble/KrimbleScrollBarStyle.h"
 #include "flake/kis_shape_selection.h"
 #include <filter/kis_filter.h>
 #include <filter/kis_filter_registry.h>
@@ -378,7 +379,7 @@ KisApplication::KisApplication(const QString &key, int &argc, char **argv)
     }
 #endif
 
-    qApp->setStyle(new KisWideDockSeparatorStyle(qApp->style()));
+    qApp->setStyle(new KrimbleScrollBarStyle(new KisWideDockSeparatorStyle(qApp->style())));
 #ifdef Q_OS_ANDROID
     qApp->setStyleSheet(krimbleVisualStyleSheet());
 #endif
