@@ -233,3 +233,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 1000445617.jpg — George, Nov 28 2026 23:17 MST (landscape, 8.png open): "Blurry upside down shit." Build: asked.
 - 1000445619.jpg — George, Nov 28 2026 23:18 MST, build .80 (reference for panels): "Beautiful perfect panels from .80 again."
 - 1000445621.jpg — George, Nov 28 2026 23:18 MST, build .80 (reference): "Perfect panels from .80"
+- 1000445623.jpg — George, Nov 28 2026 23:19 MST, build 83 (landscape, screenshot image open): "Blurry upside down error after going back to the new build."
