@@ -286,3 +286,5 @@ Builds 55 to 61: their release notes carry the faults found in testing; the orig
 George: ".83 is a senseless shit storm and the upside down blurry bug is back." Build 82 did not have the blur ("No."). "Start keeping a list of these."
 1. Images open upside down and blurry again. Not in build 82, so something in 83 triggers it.
 2. Toolbox is still one giant column, not a box (1000445561.jpg): "Still has a giant column instead of a box." The left-edge box only happens after tearing the toolbox off and dropping it at the left edge; docked, it stays a column. Question to George: should it start as the box?
+3. Scroll bars too big (1000445563.jpg, New dialog): "Giant scrollbars double what they should be." (955th made them 40.)
+4. Buttons (1000445563.jpg): "Buttons are ugly shaded shit with no bevels."
