@@ -51,17 +51,21 @@ QPushButton:disabled, QDialog QToolButton:disabled {
 }
 QTabBar::tab {
     color: #e3e8f6;
-    padding: 4px 13px;    border: 1px solid #000000;
+    padding: 4px 13px;    /* border: 1px solid #000000; */
     /* border-bottom: 1px solid #000000; */
     border-bottom: none;   /* RULE (George, Nov 29 2026): "Do not put a black line under the unselected tabs!!!!!! Write it as a rule set in stone." */
     border-top-left-radius: 6px;
     border-top-right-radius: 6px;
     /* task 28: raised edge (light #3b456b top and left) */
-    border-top: 1px solid #3b456b;
-    border-left: 1px solid #3b456b;
+    /* border-top: 1px solid #3b456b; */
+    /* border-left: 1px solid #3b456b; */
+    border: none;   /* 2026-11-29 03:58 (George: "Looks bad. Remove bevels from unselected tabs."): no edges at all on unselected tabs */
     /* background: #1d2438; */
-    background: palette(window);   /* 2026-11-29 (build 83 list 5, 27; George: "Unselected tab is darker than background."): the window's own color */
+    /* background: palette(window); */   /* 2026-11-29 (build 83 list 5, 27; George: "Unselected tab is darker than background."): the window's own color */
+    background: #373852;   /* 2026-11-29 03:59 "Make unselected a little brighter. They look gray." (was #303147); 00:17 (George: "Make the tabs darker, then make the background even darker.") */
+    margin-right: 6px;   /* 2026-11-29 00:18 (George: "More space between tabs.") */
 }
+QDialog { background: #242536; }   /* 2026-11-29 00:17: the window behind the tabs, darker than the unselected tabs */
 QTabBar::tab:selected {
     color: white;
     border: 1px solid #000000;

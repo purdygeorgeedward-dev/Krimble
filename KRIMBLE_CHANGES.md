@@ -8425,3 +8425,7 @@ George: "Unselected tab is darker than background." "5, 27 fix it? Demo?"
 ## 972nd change — Nov 29 2026 00:16 MST — no black line under unselected tabs (RULE)
 George: "Okay, STILL NOT REMEMBERING THE PREVIOUS DISCUSSION. Do not put a black line under the unselected tabs!!!!!! Write it as a rule set in stone."
 - libs/ui/KrimbleVisualStyle.h: unselected tabs have no bottom border (was 1px black). Rule written in KRIMBLE_DESIGN_RULES.md and AGENTS.md. Preview: docs/krimble-refs/2026-11-29_0016_preview-dialog-tabs-no-black-line.png.
+
+## 973rd change — Nov 29 2026 04:01 MST — dialog tabs reworked
+George: "Make the tabs darker, then make the background even darker." "More space between tabs. Those look like different hues." "Or different saturation levels." "Looks bad. Remove bevels from unselected tabs." "Make unselected a little brighter. They look gray." "Better. Commit that."
+- libs/ui/KrimbleVisualStyle.h: unselected tabs #373852 with no edges at all (no bevel, no black line), 6 units apart; dialog windows #242536; window, tabs and panels all hue 236 at 33% saturation, only brightness differs. Preview: docs/krimble-refs/2026-11-29_0400_preview-dialog-tabs-final.png.
