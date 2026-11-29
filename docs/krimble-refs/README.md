@@ -213,3 +213,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 1000445517-32 (16 images) — George, Nov 28 2026 14:38 MST, the industry standard's pre-Spectrum interface: "I believe this is it. Emulate this style perfectly. Tabs, everything."
 - 1000445536.jpg — George, Nov 28 2026 15:38 MST: "See how the toolbox is one giant column with no bottom? Maybe we could make it stick to the left edge and move it up and down along that edge until it is deliberately detached?"
 - 1000445538.jpg — George, Nov 28 2026 16:17 MST: "When no layer is selected I get the transparency checkerboard. Are you sure that's impossible? Because I'm doing it right now." / "See? It works fine."
+- 1000445561.jpg — George, Nov 28 2026 22:55 MST, build 83: "Still has a giant column instead of a box."
