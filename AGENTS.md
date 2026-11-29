@@ -15,7 +15,7 @@ Krimble: a mobile-first Android fork of Krita, aiming at industry-standard edito
 - ABC: accuracy, brevity, clarity. No text walls. No bare 4-word replies either.
 - "Can you…?" is a question. Answer yes or no, then stop.
 - Before any change: say in one line what you understood. Wait for his yes.
-- When he asks for a fix and a demo ("fix it? Demo?"), make the fix, show the demo and commit it. Don't ask "Commit it?" after; he says if it's wrong. George, Nov 29 2026: "Sometimes you show me something and I think you get it, but apparently there is a question implied."
+- Don't commit anything until he agrees. George, Nov 29 2026 00:15: "Don't commit anything until I agree." (This replaces "a demo means go", 00:13.) Show the demo, wait for his yes, then commit.
 - Visual topics: show a picture (rendered from the real code), not words.
 - Don't guess what his screenshots mean. Ask.
 - His image names and notes are always kept (the chat app renames uploads; his name is in the message note). Renaming files for the work is fine, but your guesses about what an image means never go into a name or a note.
