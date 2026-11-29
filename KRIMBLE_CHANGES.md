@@ -8362,3 +8362,7 @@ George: "Remove ANYTHING from .72 completely." "There were things you warned me 
 George: "Remove all new themes. It's just more unnecessary stress." "I didn't say delete." (Their code kept on a separate branch, off fork-1.0.71:) "Right." "ChicagoFLF is unnecessary too."
 - Local branch `themes-parked` holds everything as it was (Black and White, Brimstone, Modern, Charcoal, ChicagoFLF). It is not pushed yet.
 - fork-1.0.71: the four .colors files, their four style-sheet headers and ChicagoFLF.ttf are removed; their CMake lines and includes are commented out; thememanager.cpp sets the four theme flags to false. The theme branches left in KrimbleButtonStyle.h and KoToolBoxButton.cpp never run.
+
+## 959th change — Nov 28 2026 23:52 MST — scroll bars 20 (build 83 list 3)
+George: "Giant scrollbars double what they should be." "Fix the scroll bars." "Fix everything and show demos."
+- libs/ui/thememanager.cpp, KisMainWindow.cpp, KisWelcomePageWidget.cpp: every scroll bar 20 units (was 40). Preview: docs/krimble-refs/2026-11-28_2350_preview-scrollbars-40-vs-20.png.
