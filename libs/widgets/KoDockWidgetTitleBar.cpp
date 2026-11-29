@@ -177,12 +177,25 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
             if (b && b->isVisible()) right = qMin(right, b->geometry().left() - qRound(70.0 / gapDpr));
         }
         if (right - left >= 24) {
-            const qreal thick = 3.0 / dpr;
-            const qreal gap = 9.0 / dpr;
-            QColor c = palette().color(QPalette::WindowText);
-            c.setAlpha(150);
-            const qreal mid = height() / 2.0;
-            for (int i = 0; i < 6; ++i) p.fillRect(QRectF(left, mid + (i - 2.5) * gap - thick / 2, right - left, thick), c);
+            // Krimble 2026-11-29 (George, 1000445670.jpg: "We are again having the problem with the grip pixels. Use real pixels. Don't let it do the weird thing."): drawn on whole screen pixels, so every line is the same thickness
+            // const qreal thick = 3.0 / dpr;
+            // const qreal gap = 9.0 / dpr;
+            // QColor c = palette().color(QPalette::WindowText);
+            // c.setAlpha(150);
+            // const qreal mid = height() / 2.0;
+            // for (int i = 0; i < 6; ++i) p.fillRect(QRectF(left, mid + (i - 2.5) * gap - thick / 2, right - left, thick), c);
+            {
+                QColor c = palette().color(QPalette::WindowText);
+                c.setAlpha(150);
+                p.save();
+                p.setRenderHint(QPainter::Antialiasing, false);
+                p.scale(1.0 / dpr, 1.0 / dpr);
+                const int thickPx = 3, gapPx = 9, lines = 6;
+                const int L = qRound(left * dpr), R = qRound(right * dpr);
+                const int top = (qRound(height() * dpr) - ((lines - 1) * gapPx + thickPx)) / 2;
+                for (int n = 0; n < lines; ++n) p.fillRect(QRect(L, top + n * gapPx, R - L, thickPx), c);
+                p.restore();
+            }
         }
     }
 }

@@ -8306,3 +8306,9 @@ poo1: "Toolbox has empty space on right side", "grey stripe", "insufficient shad
 - Scroll arrows never shown (KoToolBoxScrollArea_p.h); the tools scroll by finger.
 - Toolbox bevel 12 real px (was 7), light and shadow the same thickness (KrimbleBevelsAndTabs.inc).
 - Syntax check: KoToolBoxDocker.cpp no errors; KisMainWindow.cpp shows the same 3 Android-only errors as before today's work. Not tested on a device.
+
+## Nov 29 2026 13:00 MST — fix-1.0.80: toolbox grip, no line under the tools, grips on whole pixels
+George: "Don't add an extra line at the bottom of the toolbox." "make sure the divider at the top of the panel has a dark line above a light line. Also in 80 there was a problem with a giant hilight and shadow area at the top grip." 1000445670.jpg: "We are again having the problem with the grip pixels. Use real pixels. Don't let it do the weird thing." "Yes" (12:54).
+- KoToolBoxDocker.cpp: the toolbox grip from fork-1.0.71 (lines only, no raised gradient block; a dark line above a light line at its bottom); the line under the tools (KrimbleToolBoxFoot) no longer added. Old code commented out.
+- Grip lines on whole screen pixels: toolbox grip (KoToolBoxDocker.cpp) and panel title grips (KoDockWidgetTitleBar.cpp). The scroll bar ridges in KrimbleScrollBarStyle.h were already on whole pixels; 1000445670.jpg shows the old grip watcher, now unhooked.
+- Previews: docs/krimble-refs/2026-11-29_1155_preview-toolbox-grip.png, 2026-11-29_1214_preview-grip-pixels.png. Syntax check: no errors. Not built.
