@@ -38,30 +38,52 @@ public:
         return true;
     }
 
+    // 2026-11-29 00:05 (George: "That's easier. Cleaner. Use that. Don't forget. Apply to all user interface components except the
+    // color lab."): tool buttons outside dialogs get the same look: an outline, and the menu highlight blue when on or pressed.
+    // Icon-only flat tool buttons (auto-raise) show no outline until they are on or pressed. Not the toolbox (its own flat
+    // #0b87dd selection), not Color Lab, not color swatches, not tab bar and menu bar buttons.
+    static bool krimbleHandlesPanelTool(const QWidget *w)
+    {
+        if (!w || !qobject_cast<const QToolButton *>(w)) return false;
+        if (krimbleHandles(w)) return false;
+        if (w->inherits("KoToolBoxButton") || w->inherits("KisColorButton") || w->inherits("KoColorPopupButton") || w->inherits("KoDualColorButton")) return false;
+        for (const QWidget *p = w->parentWidget(); p; p = p->parentWidget()) {
+            if (p->inherits("KisColorSelectorNgDock") || p->inherits("QTabBar") || p->inherits("QMenuBar") || p->inherits("KoToolBox")) return false;
+        }
+        return true;
+    }
+
     static void krimblePaintPill(QPainter *p, const QRectF &rect, bool selected, bool enabled, qreal dpr)
     {
         const qreal real = 1.0 / qMax<qreal>(1.0, dpr);
         const QRectF r = rect.adjusted(4.0 * real, 4.0 * real, -4.0 * real, -4.0 * real);
         if (r.width() < 2 || r.height() < 2) return;
         // rounded boxes: only the corners are rounded, not the sides (George, Nov 28 2026)
-        const qreal radius = qMin<qreal>(6.0, qMin(r.width(), r.height()) / 2.0);
+        // const qreal radius = qMin<qreal>(6.0, qMin(r.width(), r.height()) / 2.0);
+        // 2026-11-29 00:01 (George: "Just make rounded rectangles."): a rounded rectangle, corner 10 units
+        const qreal radius = qMin<qreal>(10.0, qMin(r.width(), r.height()) / 4.0);
         p->save();
         p->setRenderHint(QPainter::Antialiasing, true);
         p->setPen(Qt::NoPen);
         if (selected) {
-            for (int i = 4; i >= 1; --i) {
-                QColor c(70, 175, 225);
-                c.setAlpha(18 + (4 - i) * 22);
-                p->setBrush(c);
-                p->drawRoundedRect(r.adjusted(-i * real, -i * real, i * real, i * real), radius + i * real, radius + i * real);
-            }
-            QLinearGradient face(r.topLeft(), r.bottomLeft());
-            face.setColorAt(0.0, QColor(13, 135, 198));
-            face.setColorAt(0.49, QColor(9, 99, 157));
-            face.setColorAt(0.5, QColor(7, 65, 115));
-            face.setColorAt(1.0, QColor(0, 77, 129));
-            p->setBrush(face);
-            p->setPen(QPen(QColor(113, 226, 255), 2.0 * real));
+            // for (int i = 4; i >= 1; --i) {
+            // QColor c(70, 175, 225);
+            // c.setAlpha(18 + (4 - i) * 22);
+            // p->setBrush(c);
+            // p->drawRoundedRect(r.adjusted(-i * real, -i * real, i * real, i * real), radius + i * real, radius + i * real);
+            // }
+            // QLinearGradient face(r.topLeft(), r.bottomLeft());
+            // face.setColorAt(0.0, QColor(13, 135, 198));
+            // face.setColorAt(0.49, QColor(9, 99, 157));
+            // face.setColorAt(0.5, QColor(7, 65, 115));
+            // face.setColorAt(1.0, QColor(0, 77, 129));
+            // p->setBrush(face);
+            // p->setPen(QPen(QColor(113, 226, 255), 2.0 * real));
+            // p->drawRoundedRect(r, radius, radius);
+            // 2026-11-29 00:03 (George: "Turn the shaded hilight into a flat darker blue."): flat, no glow, no gradient
+            // p->setBrush(QColor(6, 72, 128));
+            p->setBrush(QColor(0x0b, 0x87, 0xdd));   // 2026-11-29 00:04 (George: "Actually just match the menu hilight color."): #0b87dd
+            p->setPen(Qt::NoPen);
             p->drawRoundedRect(r, radius, radius);
         } else {
             // const QColor window = qApp->palette().color(QPalette::Window);
@@ -97,21 +119,28 @@ public:
             // 2026-11-29 01:00 (George: "Those were the ColorLab buttons." — the look above is Color Lab's own; "Buttons are ugly shaded
             // shit with no bevels."): a rounded box in the theme's button color with a real bevel, light on the top and left,
             // shadow on the bottom and right, like the nudge buttons he called "Perfect". Shown to him as a demo first.
-            const QColor face = enabled ? qApp->palette().color(QPalette::Button) : qApp->palette().color(QPalette::Button).darker(115);
-            p->setBrush(face);
-            p->drawRoundedRect(r, radius, radius);
-            const qreal bw = 2.0 * real * 1.5;
-            QPainterPath outer; outer.addRoundedRect(r, radius, radius);
-            QPainterPath inner; inner.addRoundedRect(r.adjusted(bw, bw, -bw, -bw), qMax<qreal>(0.0, radius - bw), qMax<qreal>(0.0, radius - bw));
-            const QPainterPath ring = outer.subtracted(inner);
-            p->save();
-            p->setClipRect(QRectF(r.left(), r.top(), r.width(), r.height()));
-            QPainterPath upperLeft; upperLeft.moveTo(r.topLeft()); upperLeft.lineTo(r.topRight()); upperLeft.lineTo(r.right() - r.height() / 2.0, r.center().y()); upperLeft.lineTo(r.left() + r.height() / 2.0, r.center().y()); upperLeft.lineTo(r.bottomLeft()); upperLeft.closeSubpath();
-            p->setBrush(face.lighter(175));
-            p->drawPath(ring.intersected(upperLeft));
-            p->setBrush(face.darker(300));
-            p->drawPath(ring.subtracted(upperLeft));
-            p->restore();
+            // const QColor face = enabled ? qApp->palette().color(QPalette::Button) : qApp->palette().color(QPalette::Button).darker(115);
+            // p->setBrush(face);
+            // p->drawRoundedRect(r, radius, radius);
+            // const qreal bw = 2.0 * real * 1.5;
+            // QPainterPath outer; outer.addRoundedRect(r, radius, radius);
+            // QPainterPath inner; inner.addRoundedRect(r.adjusted(bw, bw, -bw, -bw), qMax<qreal>(0.0, radius - bw), qMax<qreal>(0.0, radius - bw));
+            // const QPainterPath ring = outer.subtracted(inner);
+            // p->save();
+            // p->setClipRect(QRectF(r.left(), r.top(), r.width(), r.height()));
+            // QPainterPath upperLeft; upperLeft.moveTo(r.topLeft()); upperLeft.lineTo(r.topRight()); upperLeft.lineTo(r.right() - r.height() / 2.0, r.center().y()); upperLeft.lineTo(r.left() + r.height() / 2.0, r.center().y()); upperLeft.lineTo(r.bottomLeft()); upperLeft.closeSubpath();
+            // p->setBrush(face.lighter(175));
+            // p->drawPath(ring.intersected(upperLeft));
+            // p->setBrush(face.darker(300));
+            // p->drawPath(ring.subtracted(upperLeft));
+            // p->restore();
+            // 2026-11-29 00:02 (George: "Those look like shit. Forget it. Just use outlines. Forget the bevels."): an outline only
+            const QColor line = qApp->palette().color(QPalette::ButtonText);
+            QColor outline = line;
+            outline.setAlpha(enabled ? 200 : 90);
+            p->setBrush(Qt::NoBrush);
+            p->setPen(QPen(outline, 1.5));
+            p->drawRoundedRect(r.adjusted(0.75, 0.75, -0.75, -0.75), radius, radius);
         }
         p->restore();
     }
@@ -294,6 +323,20 @@ public:
                 }
                 krimblePaintPill(painter, QRectF(tb->rect), selected, tb->state & State_Enabled, widget ? widget->devicePixelRatioF() : 1.0);
                 copy.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);
+                drawControl(CE_ToolButtonLabel, &copy, painter, widget);
+                return;
+            }
+        }
+        if (control == CC_ToolButton && krimbleHandlesPanelTool(widget)) {
+            if (const QStyleOptionToolButton *tb = qstyleoption_cast<const QStyleOptionToolButton *>(option)) {
+                const bool selected = tb->state & (State_Sunken | State_On);
+                const bool flat = tb->state & State_AutoRaise;
+                if (selected || !flat) {
+                    krimblePaintPill(painter, QRectF(tb->rect), selected, tb->state & State_Enabled, widget ? widget->devicePixelRatioF() : 1.0);
+                }
+                QStyleOptionToolButton copy(*tb);
+                copy.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);
+                if (selected) copy.palette.setColor(QPalette::ButtonText, Qt::white);
                 drawControl(CE_ToolButtonLabel, &copy, painter, widget);
                 return;
             }

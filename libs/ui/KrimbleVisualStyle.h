@@ -44,7 +44,7 @@ QGroupBox {
 QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 5px; }
 QPushButton, QDialog QToolButton {
     color: #f1f4fc;
-    padding: 6px 18px;
+    padding: 12px 24px;
 }
 QPushButton:disabled, QDialog QToolButton:disabled {
     color: #7a8199;

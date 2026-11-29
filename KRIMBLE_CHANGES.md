@@ -8398,3 +8398,10 @@ George: "We have the whole Krimble QuickAdjust logo back for no reason."
 George: "Those were the ColorLab buttons." (the 960th look is Color Lab's own) — demo of rounded boxes in the theme color with a bevel — "Those are ok."
 - libs/ui/krimble/KrimbleButtonStyle.h: plain buttons are rounded boxes (radius 6) in the theme's button color, light on the top and left, shadow on the bottom and right. The 960th's Color Lab look is commented out. Preview: docs/krimble-refs/2026-11-29_0105_preview-buttons-rounded-bevel.png.
 - His note on the earlier curve picture (2026-11-26_1436_pill-button-curve-reference.jpg): "I provided an image with several examples of a curved corner, but the message you got from it was \"turn every button into a capsule\" instead of \"use this curve on the corners\"". Recorded in KRIMBLE_DESIGN_RULES.md.
+
+## 967th change — Nov 29 2026 00:06 MST — buttons: outlines, selected in the menu highlight blue, everywhere but Color Lab
+George: "Those look like shit. Forget it. Just use outlines. Forget the bevels." "Turn the shaded hilight into a flat darker blue." "Actually just match the menu hilight color." "That's easier. Cleaner. Use that. Don't forget. Apply to all user interface components except the color lab." "Ps is going in that direction anyway."
+- libs/ui/krimble/KrimbleButtonStyle.h: plain buttons are a rounded outline (corner 10, the theme's text color, faint when disabled), no fill, no bevel; on or pressed: flat #0b87dd, the menu highlight. The 966th bevel and the glow are commented out.
+- Also for tool buttons outside dialogs (new krimbleHandlesPanelTool): the same outline and blue; icon-only flat tool buttons show nothing until on or pressed. Not the toolbox, Color Lab, color swatches, tab bars, the menu bar.
+- libs/ui/KrimbleVisualStyle.h: buttons padded 12/24 (was 6/18).
+- Previews: docs/krimble-refs/2026-11-29_0005_preview-buttons-outline-menublue.png, 2026-11-29_0006_preview-layers-outline-buttons.png.
