@@ -8344,3 +8344,9 @@ George: "the scrollbar on the layers is too small and has no grips. Check all sc
 
 ## Build 83 — Nov 28 2026 17:52 MST (branch fork-1.0.71)
 George: "Push all." "Build." "Go." — packaging/android/apk/build.gradle krimbleBuildNumber 83 (1.0.83-beta). Contents: 948th–955th plus Open as Layers and the notes since build 82.
+
+## 956th change — Nov 28 2026 23:26 MST — start-up menu bar setup removed (the .72 blur trigger)
+George: ".72 WAS THE CAUSE!! But somehow the .72 code error crept into the recent build!!!!!!" "When we talked about .72 code coming back in, THAT WAS THE ERROR."
+- Found: the 952nd's start-up call (krimbleGuardMenuBar from the KisMainWindow constructor) is what 1.0.72 did (krimbleInstallMenuBarFilter in the constructor). Build 83 had it and the blurry, upside-down image came back; build 82 did not.
+- libs/ui/KisMainWindow.cpp: the start-up call is commented out. The menu bar is set up when the first image opens, as in build 82. The 952nd's spacing (13) and row position stay.
+- AGENTS.md: rule added.

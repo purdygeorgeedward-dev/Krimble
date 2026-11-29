@@ -986,7 +986,10 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     createActions();
     // Krimble 2026-11-28 (George: "when the app first opens that is not where the File menu sits." "Yes, if it would
     // stay there consistently."): the K and the menu spacing are set up at start-up, not only when an image opens
-    QTimer::singleShot(0, this, [this]() { if (QMenuBar *bar = menuBar()) krimbleGuardMenuBar(bar); });
+    // QTimer::singleShot(0, this, [this]() { if (QMenuBar *bar = menuBar()) krimbleGuardMenuBar(bar); });
+    // 2026-11-28 23:25 MST, REMOVED: setting the menu bar up at start-up is the 1.0.72 change (krimbleInstallMenuBarFilter in
+    // the constructor) that brought the blurry, upside-down image. It came back in build 83 and so did the bug.
+    // George: "When we talked about .72 code coming back in, THAT WAS THE ERROR." Never set the menu bar up at start-up.
 
     // the welcome screen needs to grab actions...so make sure this line goes after the createAction() so they exist
     d->welcomePage->setMainWindow(this);

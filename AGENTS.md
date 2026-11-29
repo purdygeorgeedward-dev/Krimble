@@ -28,6 +28,7 @@ Krimble: a mobile-first Android fork of Krita, aiming at industry-standard edito
 - Build only when he says BUILD. One build at a time.
 - Before a build: list what's in it and what's still open. Wait for his okay.
 - Nothing from 1.0.72 goes into `fork-1.0.71`, not even a derivative.
+  - Known: setting the menu bar up at start-up (1.0.72's `krimbleInstallMenuBarFilter` in the KisMainWindow constructor) brings back the blurry, upside-down image. Build 83 recreated it by accident (952nd) and the bug came back. Before adding anything, check it against `git diff ba8603a v1.0.72-beta`.
 - Log every change in `KRIMBLE_CHANGES.md` with date, time (MST) and his words.
 - Save every screenshot he sends in `docs/krimble-refs/`.
 - Components do what they do. Don't invent rules nobody asked for.
