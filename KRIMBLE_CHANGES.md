@@ -8405,3 +8405,7 @@ George: "Those look like shit. Forget it. Just use outlines. Forget the bevels."
 - Also for tool buttons outside dialogs (new krimbleHandlesPanelTool): the same outline and blue; icon-only flat tool buttons show nothing until on or pressed. Not the toolbox, Color Lab, color swatches, tab bars, the menu bar.
 - libs/ui/KrimbleVisualStyle.h: buttons padded 12/24 (was 6/18).
 - Previews: docs/krimble-refs/2026-11-29_0005_preview-buttons-outline-menublue.png, 2026-11-29_0006_preview-layers-outline-buttons.png.
+
+## 968th change — Nov 29 2026 00:08 MST — Layers select-all and reset: no outline
+George: "Those new icon buttons are still ugly. Take off the outlines."
+- plugins/dockers/layerdocker/LayerBox.cpp: both buttons are flat (auto-raise), so they show no outline until pressed. Item 31 (what they should be) still open.
