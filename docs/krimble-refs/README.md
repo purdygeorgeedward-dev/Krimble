@@ -229,3 +229,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 1000445597.jpg — George, Nov 28 2026 23:13 MST, build 83 (Modern/Charcoal-style theme, Move tool options with Nudge): "Colors in nudge are clashing. Should just be overlaid shadow and hilight to match color scheme."
 - 1000445599.jpg — George, Nov 28 2026 23:15 MST, build 83 (Preferences, Blue-Gray look): "The teeny tiny itty bitty icons are back. Tabs look like shit."
 - 1000445601.jpg — George, Nov 28 2026 23:16 MST, build 83 (Preferences, File Handling): "The teeny tiny itty bitty icons are back. Tabs. Why did I waste hours trying to get tabs perfect? You threw it all away. It's all shit. You didn't do anything we agreed to. You're a disaster."
+- 1000445603.jpg — George, Nov 28 2026 23:17 MST, build 83 (portrait, Preferences over Tool Options and Layers): "Shitty buttons. Shitty panels. I wasted a week on this shit."

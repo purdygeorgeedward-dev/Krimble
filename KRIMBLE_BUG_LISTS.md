@@ -311,3 +311,4 @@ George: ".83 is a senseless shit storm and the upside down blurry bug is back." 
 25. (1000445587.jpg, Charcoal) "\"charcoal\" looks like shit. Panels and Tabs have nothing to distinguish them from each other. Spacing and everything about panels is shit."
 26. (1000445597.jpg, Move tool Nudge) "Colors in nudge are clashing. Should just be overlaid shadow and hilight to match color scheme." (The 954th used fixed blue-gray colors.)
 27. (1000445599.jpg, Preferences tabs) "Tabs look like shit." (Icons: same as item 24, seen again here.)
+28. (1000445603.jpg) "Shitty buttons. Shitty panels. I wasted a week on this shit." Cause found: the fork restarted at 1.0.71, so the button, tab, panel and icon work done in builds 72-80 (krimble-cleanup) never came over unless it was on the picklist.
