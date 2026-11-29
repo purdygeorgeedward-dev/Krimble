@@ -8331,3 +8331,7 @@ George: "The Now looks fine, but when the app first opens that is not where the 
 George: "1. A lock on the toolbar so it won't move or re-size or change columns or anything. 2. A nudge tool in the Move tool options. Directional arrows that move one pixel at a time." "1. Yes. 2. Yes. Moves the selection one pixel at a time." "Should look a lot like the grid buttons in the canvas size tool." "8 directions." "Up goes up one, right goes right one, up right does both."
 - libs/ui/toolbox/KoToolBoxDocker.cpp/_p.h: "Lock Toolbox" at the top of the toolbox menu. Locked: not movable or floatable, fixed size, no resize edges, no column changes (menu and drag), no edge docking or sticking, Dock/Undock/Columns greyed out. Kept in config krimble/ToolBoxLocked and restored at start-up.
 - plugins/tools/basictools/kis_tool_move.cc/.h: "Nudge:" with a 3 x 3 grid of arrow buttons like the Canvas Size anchors (arrow-* icons, no gaps), middle empty. Each tap moves one step (the move distance setting, 1 px by default); diagonals move one in both directions as one undo step (new krimbleNudge). Holding repeats.
+
+## 954th change — Nov 28 2026 17:30 MST — nudge buttons: arrows, deep bevel
+George: "Bevel" "Make arrows." "More bevel." "Perfect"
+- plugins/tools/basictools/kis_tool_move.cc: the nudge buttons are raised 3-unit bevels (light top/left, dark bottom/right; sunk when pressed) with arrows drawn in code (shaft and head) in 8 directions. Preview: docs/krimble-refs/2026-11-28_1715_preview-nudge-bevel-arrows.png.

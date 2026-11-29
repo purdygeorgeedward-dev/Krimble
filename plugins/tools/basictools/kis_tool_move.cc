@@ -16,6 +16,9 @@
 #include <QToolButton>
 #include <QPushButton>
 #include <QGridLayout>
+#include <QPainter>
+#include <QPainterPath>
+#include <QtMath>
 #include <kis_icon_utils.h>
 #include <klocalizedstring.h>
 
@@ -59,6 +62,65 @@ struct KisToolMoveState : KisToolChangesTrackerData, boost::equality_comparable<
 };
 
 
+// Krimble 2026-11-28 (George: "Make arrows." "More bevel." "Perfect"): the nudge buttons, a raised bevel that
+// sinks in when pressed, with an arrow drawn in code
+namespace {
+class KrimbleNudgeButton : public QToolButton
+{
+public:
+    using QToolButton::QToolButton;
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        const QRect r = rect();
+        const bool down = isDown();
+        const QColor face(74, 80, 114), hi(150, 158, 200), lo(18, 20, 34), mid(46, 50, 74);
+        p.fillRect(r, face);
+        const int b = 3;
+        for (int i = 0; i < b; ++i) {
+            p.setPen(down ? lo : hi);
+            p.drawLine(r.left() + i, r.top() + i, r.right() - i, r.top() + i);
+            p.drawLine(r.left() + i, r.top() + i, r.left() + i, r.bottom() - i);
+            p.setPen(down ? hi : (i == 0 ? lo : mid));
+            p.drawLine(r.left() + i, r.bottom() - i, r.right() - i, r.bottom() - i);
+            p.drawLine(r.right() - i, r.top() + i, r.right() - i, r.bottom() - i);
+        }
+        const QSize is = iconSize();
+        const QPoint at = r.center() - QPoint(is.width() / 2, is.height() / 2) + (down ? QPoint(1, 1) : QPoint());
+        icon().paint(&p, QRect(at, is));
+    }
+};
+
+QIcon krimbleNudgeArrow(int dx, int dy)
+{
+    QIcon ic;
+    for (int sz : {24, 48, 72}) {
+        QPixmap pm(sz, sz);
+        pm.fill(Qt::transparent);
+        QPainter p(&pm);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        const qreal u = sz / 24.0;
+        p.translate(sz / 2.0, sz / 2.0);
+        p.rotate(qRadiansToDegrees(qAtan2(qreal(dy), qreal(dx))));
+        const QColor c(225, 228, 240);
+        p.setPen(QPen(c, 2.4 * u, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        p.drawLine(QPointF(-8 * u, 0), QPointF(6 * u, 0));
+        QPainterPath head;
+        head.moveTo(9 * u, 0);
+        head.lineTo(2 * u, -6 * u);
+        head.lineTo(2 * u, 6 * u);
+        head.closeSubpath();
+        p.setPen(Qt::NoPen);
+        p.setBrush(c);
+        p.drawPath(head);
+        p.end();
+        ic.addPixmap(pm);
+    }
+    return ic;
+}
+}
+
 KisToolMove::KisToolMove(KoCanvasBase *canvas)
     : KisTool(canvas, KisCursor::moveCursor())
     , m_updateCursorCompressor(100, KisSignalCompressor::FIRST_ACTIVE)
@@ -90,14 +152,18 @@ KisToolMove::KisToolMove(KoCanvasBase *canvas)
             {-1,  1, "arrow-downleft"}, {0, 1, "arrow-down"}, {1, 1, "arrow-downright"},
         };
         for (const Arrow &a : arrows) {
-            QPushButton *b = new QPushButton(krimbleNudgeBox);
-            b->setIcon(KisIconUtils::loadIcon(a.icon));
+            // QPushButton *b = new QPushButton(krimbleNudgeBox);
+            // b->setIcon(KisIconUtils::loadIcon(a.icon));
+            Q_UNUSED(a.icon);
+            QToolButton *b = new KrimbleNudgeButton(krimbleNudgeBox);
+            b->setIcon(krimbleNudgeArrow(a.dx, a.dy));
+            b->setIconSize(QSize(24, 24));
             b->setFixedSize(36, 36);
             b->setAutoRepeat(true);
             b->setAutoRepeatDelay(400);
             b->setAutoRepeatInterval(80);
             const int dx = a.dx, dy = a.dy;
-            connect(b, &QPushButton::clicked, this, [this, dx, dy]() { krimbleNudge(dx, dy); });
+            connect(b, &QToolButton::clicked, this, [this, dx, dy]() { krimbleNudge(dx, dy); });
             grid->addWidget(b, dy + 1, dx + 1);
         }
         QWidget *middle = new QWidget(krimbleNudgeBox);
