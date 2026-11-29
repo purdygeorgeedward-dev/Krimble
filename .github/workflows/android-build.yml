@@ -5,6 +5,7 @@
 # at 5h, ccache is saved, and the run is marked failed. Run it again and it
 # resumes from the ccache until the build finishes.
 name: Krimble Android build
+run-name: "Krimble Android build ${{ inputs.beta }}${{ github.ref_name == 'fix-1.0.80' && ' no watcher' || '' }}"
 
 on:
   push:

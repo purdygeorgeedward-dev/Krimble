@@ -8253,3 +8253,9 @@ George: "Can you go back to .80 and remove the two .72 derivatives you isolated 
 - libs/ui/KisMainWindow.cpp: the menu bar is no longer set up at start-up (the constructor's krimbleInstallMenuBarFilter call, from 1.0.72); it is still set up when an image opens (showView), as in 1.0.71.
 - Layers eye-to-check-box gap (1.0.72, 776th) removed: libs/ui/kis_node_view_color_scheme.cpp and plugins/dockers/layerdocker/NodeDelegate.cpp back to no gap.
 - Which of the two causes the blurry, upside-down image is not known.
+
+## Nov 29 2026 04:30 MST — fix-1.0.80: eye gap back, menu bar watcher off; build 84 "no watcher"
+George: "Why is the eye gap removed? Put it back." "Take out the watcher." "Build it. Put "no watcher" in the title."
+- Eye-to-check-box gap restored (libs/ui/kis_node_view_color_scheme.cpp, plugins/dockers/layerdocker/NodeDelegate.cpp), as in v1.0.80.
+- libs/ui/KisMainWindow.cpp: the menu bar watcher (krimbleInstallMenuBarFilter) is no longer installed when an image opens. Expected: no orange K, Settings menu shows, File at the left edge; the image window's corner icon may show.
+- Build 84 (1.0.84-beta); the run title says "no watcher".

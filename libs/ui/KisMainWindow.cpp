@@ -273,7 +273,7 @@
 #include "krimble/KrimblePanelsAndLayout.inc"
 #include "krimble/KrimbleBevelsAndTabs.inc"
 
-static void krimbleInstallMenuBarFilter(QMenuBar *bar)
+[[maybe_unused]] static void krimbleInstallMenuBarFilter(QMenuBar *bar)
 {
     if (!bar || bar->property("krimbleCornerGuard").toBool()) return;
     bar->setProperty("krimbleCornerGuard", true);
@@ -1258,7 +1258,6 @@ void KisMainWindow::showView(KisView *imageView, QMdiSubWindow *subwin)
         imageView->setSubWindow(subwin);
         subwin->setAttribute(Qt::WA_DeleteOnClose, true);
         connect(subwin, SIGNAL(destroyed()), SLOT(updateWindowMenu()));
-        krimbleInstallMenuBarFilter(menuBar());
 #ifdef Q_OS_ANDROID
         if (QTabBar *krimbleTabs = d->findTabBarHACK()) {
             if (!krimbleTabs->property("krimbleTabK").toBool()) {

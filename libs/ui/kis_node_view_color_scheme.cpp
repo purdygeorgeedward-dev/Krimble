@@ -137,7 +137,7 @@ int KisNodeViewColorScheme::indentation() const
 
 int KisNodeViewColorScheme::selectedButtonColumnWidth() const
 {
-    return visibilityColumnWidth();
+    return visibilityColumnWidth() + 14;
 }
 
 QRect KisNodeViewColorScheme::relVisibilityRect() const
