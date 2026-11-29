@@ -227,3 +227,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 1000445585.jpg — George, Nov 28 2026 23:10 MST, build 83 (Preferences, Black and White theme): "The teeny tiny itty bitty icons are back."
 - 1000445587.jpg — George, Nov 28 2026 23:12 MST, build 83 (Charcoal theme, landscape): "\"charcoal\" looks like shit. Panels and Tabs have nothing to distinguish them from each other. Spacing and everything about panels is shit."
 - 1000445597.jpg — George, Nov 28 2026 23:13 MST, build 83 (Modern/Charcoal-style theme, Move tool options with Nudge): "Colors in nudge are clashing. Should just be overlaid shadow and hilight to match color scheme."
+- 1000445599.jpg — George, Nov 28 2026 23:15 MST, build 83 (Preferences, Blue-Gray look): "The teeny tiny itty bitty icons are back. Tabs look like shit."
