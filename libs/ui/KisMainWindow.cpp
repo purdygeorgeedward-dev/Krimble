@@ -3065,7 +3065,11 @@ QDockWidget* KisMainWindow::createDockWidget(KoDockFactoryBase* factory)
             dockWidget->setFeatures(QDockWidget::NoDockWidgetFeatures);
         }
         if (dockWidget->widget() && dockWidget->widget()->layout()) {
+            // if (factory->id() == QLatin1String("ColorSelectorNg")) dockWidget->widget()->layout()->setContentsMargins(1, 1, 1, 1);
+            // 2026-11-29 (build 83 list 13 and 20, George: "massive margins I never asked for around the toolbox in every aspect, every
+            // theme."): the toolbox keeps no inner margin (design rule: toolbox none), like Color Lab keeps 1
             if (factory->id() == QLatin1String("ColorSelectorNg")) dockWidget->widget()->layout()->setContentsMargins(1, 1, 1, 1);
+            else if (factory->id() == QLatin1String("ToolBox")) dockWidget->widget()->layout()->setContentsMargins(0, 0, 0, 0);
             else dockWidget->widget()->layout()->setContentsMargins(8, 6, 8, 6);
         }
 

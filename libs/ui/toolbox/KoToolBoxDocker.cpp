@@ -196,7 +196,9 @@ KoToolBoxDocker::KoToolBoxDocker(KoToolBox *toolBox)
     m_containerLayout->setContentsMargins(0, 0, 0, 0);
     m_containerLayout->setSpacing(4);
     m_containerLayout->addWidget(m_scrollArea, 0);
-    m_containerLayout->addWidget(new KrimbleToolBoxFoot(toolBoxContainer), 0);
+    // m_containerLayout->addWidget(new KrimbleToolBoxFoot(toolBoxContainer), 0);
+    // 2026-11-29 (build 83 list 7, George: "Where the hell did that line come from ? Did I say \"Add a line at the bottom for no apparent
+    // reason\" at some point???"): the line under the toolbox (KrimbleToolBoxFoot) is not added any more.
     m_containerLayout->addStretch(1);
     setWidget(toolBoxContainer);
 

@@ -8383,3 +8383,9 @@ George: "The teeny tiny itty bitty icons are back." "WHY DOES THIS NEVER GET FIX
 ## 963rd change — Nov 29 2026 00:30 MST — nudge buttons in the theme's colors (build 83 list 26)
 George: "Colors in nudge are clashing. Should just be overlaid shadow and hilight to match color scheme."
 - plugins/tools/basictools/kis_tool_move.cc: the nudge buttons take the theme's button color, with light (lighter 175) and shadow (darker 300 / 170) laid over it; arrows in the theme's button text color. Preview: docs/krimble-refs/2026-11-29_0030_preview-nudge-theme-colors.png (Blue-Gray and a gray theme).
+
+## 964th change — Nov 29 2026 00:40 MST — toolbox: no bottom line, no added margins (build 83 list 7, 13, 20)
+George: "Where the hell did that line come from ? Did I say \"Add a line at the bottom for no apparent reason\" at some point???" "There are massive margins I never asked for around the toolbox in every aspect, every theme."
+- libs/ui/toolbox/KoToolBoxDocker.cpp: the line under the toolbox (KrimbleToolBoxFoot) is no longer added.
+- libs/ui/KisMainWindow.cpp: the inner panel margin added in build 83 (8, 6, 8, 6 for every panel but Color Lab, 58f1dbfc) was also put on the toolbox. The toolbox now has none (0), Color Lab keeps 1, other panels keep 8/6.
+- No preview: the toolbox panel cannot be built outside the app.
