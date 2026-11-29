@@ -224,3 +224,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 1000445577.jpg — George, Nov 28 2026 23:07 MST, build 83 (landscape, a light theme, 3x3 grid image): "Giant unnecessary margins around toolbox for no apparent reason. Crappy tiny tabs."
 - 1000445579.jpg — George, Nov 28 2026 23:08 MST, build 83 (landscape, floating toolbox): "Unnecessary giant margins on the bottom status bar."
 - 1000445583.jpg — George, Nov 28 2026 23:10 MST, build 83 (landscape, Black and White theme by the look; floating toolbox): "Toolbar style does not match screenshots."
+- 1000445585.jpg — George, Nov 28 2026 23:10 MST, build 83 (Preferences, Black and White theme): "The teeny tiny itty bitty icons are back."

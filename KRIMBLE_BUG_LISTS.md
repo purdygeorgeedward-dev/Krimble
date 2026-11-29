@@ -307,3 +307,4 @@ George: ".83 is a senseless shit storm and the upside down blurry bug is back." 
 21. (1000445577.jpg, landscape) "Crappy tiny tabs." (Color Lab / Tool Options tabs.)
 22. (1000445579.jpg, landscape) "Unnecessary giant margins on the bottom status bar."
 23. (1000445583.jpg, Black and White theme) "Toolbar style does not match screenshots." (His Mac reference screenshots.)
+24. (1000445585.jpg, Preferences page list) "The teeny tiny itty bitty icons are back."
