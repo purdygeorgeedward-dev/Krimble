@@ -11,6 +11,13 @@
 #include "kis_tool_move.h"
 
 #include <QPoint>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QToolButton>
+#include <QPushButton>
+#include <QGridLayout>
+#include <kis_icon_utils.h>
+#include <klocalizedstring.h>
 
 
 #include "kis_cursor.h"
@@ -63,6 +70,43 @@ KisToolMove::KisToolMove(KoCanvasBase *canvas)
     connect(&m_updateCursorCompressor, SIGNAL(timeout()), this, SLOT(resetCursorStyle()));
 
     m_optionsWidget = new MoveToolOptionsWidget(nullptr, currentImage()->xRes(), toolId());
+
+    // Krimble 2026-11-28 (George: "A nudge tool in the Move tool options. Directional arrows that move one pixel at
+    // a time." "Moves the selection one pixel at a time." "Should look a lot like the grid buttons in the canvas size
+    // tool." "8 directions."): a 3 x 3 grid of arrow buttons like the Canvas Size anchors, the middle empty; each tap
+    // moves one step (the move distance setting, 1 px by default); holding repeats
+    {
+        QWidget *krimbleNudgeBox = new QWidget(m_optionsWidget);
+        QHBoxLayout *row = new QHBoxLayout(krimbleNudgeBox);
+        row->setContentsMargins(0, 6, 0, 0);
+        row->setSpacing(8);
+        row->addWidget(new QLabel(i18n("Nudge:"), krimbleNudgeBox), 0, Qt::AlignTop);
+        QGridLayout *grid = new QGridLayout;
+        grid->setSpacing(0);
+        struct Arrow { int dx; int dy; const char *icon; };
+        const Arrow arrows[] = {
+            {-1, -1, "arrow-topleft"}, {0, -1, "arrow-up"}, {1, -1, "arrow-topright"},
+            {-1,  0, "arrow-left"},                          {1,  0, "arrow-right"},
+            {-1,  1, "arrow-downleft"}, {0, 1, "arrow-down"}, {1, 1, "arrow-downright"},
+        };
+        for (const Arrow &a : arrows) {
+            QPushButton *b = new QPushButton(krimbleNudgeBox);
+            b->setIcon(KisIconUtils::loadIcon(a.icon));
+            b->setFixedSize(36, 36);
+            b->setAutoRepeat(true);
+            b->setAutoRepeatDelay(400);
+            b->setAutoRepeatInterval(80);
+            const int dx = a.dx, dy = a.dy;
+            connect(b, &QPushButton::clicked, this, [this, dx, dy]() { krimbleNudge(dx, dy); });
+            grid->addWidget(b, dy + 1, dx + 1);
+        }
+        QWidget *middle = new QWidget(krimbleNudgeBox);
+        middle->setFixedSize(36, 36);
+        grid->addWidget(middle, 1, 1);
+        row->addLayout(grid);
+        row->addStretch(1);
+        m_optionsWidget->layout()->addWidget(krimbleNudgeBox);
+    }
 
     // See https://bugs.kde.org/show_bug.cgi?id=316896
     QWidget *specialSpacer = new QWidget(m_optionsWidget);
@@ -382,6 +426,25 @@ void KisToolMove::moveDiscrete(MoveDirection direction, bool big)
     m_accumulatedOffset += offset;
     image()->addJob(m_strokeId, new MoveStrokeStrategy::Data(m_accumulatedOffset));
 
+    notifyGuiAfterMove();
+    commitChanges();
+    setMode(KisTool::HOVER_MODE);
+}
+
+// Krimble 2026-11-28: one nudge step in any of 8 directions, as one undo step (like moveDiscrete, which has only 4)
+void KisToolMove::krimbleNudge(int dx, int dy)
+{
+    if (mode() == KisTool::PAINT_MODE) return;
+    if (!currentNode()) return;
+    if (!image()) return;
+    if (!currentNode()->isEditable()) return;
+
+    if (startStrokeImpl(MoveSelectedLayer, nullptr)) {
+        setMode(KisTool::PAINT_MODE);
+    }
+    const qreal moveStep = m_optionsWidget->moveStep();
+    m_accumulatedOffset += QPoint(qRound(dx * moveStep), qRound(dy * moveStep));
+    image()->addJob(m_strokeId, new MoveStrokeStrategy::Data(m_accumulatedOffset));
     notifyGuiAfterMove();
     commitChanges();
     setMode(KisTool::HOVER_MODE);

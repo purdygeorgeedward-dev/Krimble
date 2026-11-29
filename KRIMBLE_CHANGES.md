@@ -8326,3 +8326,8 @@ George: "The Now looks fine, but when the app first opens that is not where the 
 - libs/ui/krimble/KrimbleMenuBarAndQuickAdjust.inc: the room before File is 16 units less (2 + K size - 8), so Select still fits (tested in Qt at 410 units wide with the full menu list).
 - libs/ui/KisMainWindow.cpp: the K and menu spacing are set up at start-up (new krimbleGuardMenuBar), not only when the first image opens.
 - Demos: menubar_demo, menu_spacing, menu_fit, menu_14_left (not saved in the repo).
+
+## 953rd change — Nov 28 2026 17:20 MST — Lock Toolbox; Move tool nudge grid
+George: "1. A lock on the toolbar so it won't move or re-size or change columns or anything. 2. A nudge tool in the Move tool options. Directional arrows that move one pixel at a time." "1. Yes. 2. Yes. Moves the selection one pixel at a time." "Should look a lot like the grid buttons in the canvas size tool." "8 directions." "Up goes up one, right goes right one, up right does both."
+- libs/ui/toolbox/KoToolBoxDocker.cpp/_p.h: "Lock Toolbox" at the top of the toolbox menu. Locked: not movable or floatable, fixed size, no resize edges, no column changes (menu and drag), no edge docking or sticking, Dock/Undock/Columns greyed out. Kept in config krimble/ToolBoxLocked and restored at start-up.
+- plugins/tools/basictools/kis_tool_move.cc/.h: "Nudge:" with a 3 x 3 grid of arrow buttons like the Canvas Size anchors (arrow-* icons, no gaps), middle empty. Each tap moves one step (the move distance setting, 1 px by default); diagonals move one in both directions as one undo step (new krimbleNudge). Holding repeats.

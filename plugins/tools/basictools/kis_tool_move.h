@@ -102,6 +102,7 @@ public:
 
 public Q_SLOTS:
     void moveDiscrete(MoveDirection direction, bool big);
+    void krimbleNudge(int dx, int dy);   // Krimble 2026-11-28: the nudge grid in the tool options
 
     void moveBySpinX(int newX);
     void moveBySpinY(int newY);

@@ -105,6 +105,13 @@ private:
     QAction *m_dockActions[5] {nullptr, nullptr, nullptr, nullptr, nullptr};
     QWidget *m_edgeRight {nullptr};
     QWidget *m_edgeBottom {nullptr};
+    // Krimble 2026-11-28: Lock Toolbox (no moving, resizing or column changes)
+    void krimbleSetLocked(bool locked);
+    bool m_locked {false};
+    QAction *m_lockAction {nullptr};
+    QDockWidget::DockWidgetFeatures m_unlockedFeatures;
+    QSize m_unlockedMin;
+    QSize m_unlockedMax;
 };
 
 #endif // _KO_TOOLBOX_DOCKER_H_

@@ -358,6 +358,9 @@ void KoToolBoxDocker::setViewManager(KisViewManager *viewManager)
         }
         m_windowResizing = true;
         m_restoreTimer->start(1200);
+        if (cfg.readEntry("ToolBoxLocked", false)) {
+            QTimer::singleShot(3000, this, [this]() { krimbleSetLocked(true); });   // after the columns are laid out
+        }
     }
 
     if (!m_dualColorButton && viewManager) {
@@ -558,6 +561,30 @@ bool KoToolBoxDocker::eventFilter(QObject *watched, QEvent *event)
     return QDockWidget::eventFilter(watched, event);
 }
 
+void KoToolBoxDocker::krimbleSetLocked(bool locked)
+{
+    if (locked == m_locked) return;
+    m_locked = locked;
+    if (locked) {
+        m_unlockedFeatures = features();
+        m_unlockedMin = minimumSize();
+        m_unlockedMax = maximumSize();
+        setFeatures(features() & ~(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable));
+        setFixedSize(size());
+        if (m_snapTimer) m_snapTimer->stop();
+        if (m_screenTimer) m_screenTimer->stop();
+        ++m_edgeDockToken;
+    } else {
+        setFeatures(m_unlockedFeatures);
+        setMinimumSize(m_unlockedMin);
+        setMaximumSize(m_unlockedMax);
+    }
+    setFloatingEdges(isFloating());
+    KConfigGroup cfg(KSharedConfig::openConfig(), "krimble");
+    cfg.writeEntry("ToolBoxLocked", locked);
+    cfg.sync();
+}
+
 void KoToolBoxDocker::setFloatingEdges(bool floating)
 {
     const int e = 10;
@@ -574,8 +601,10 @@ void KoToolBoxDocker::setFloatingEdges(bool floating)
     //     setContentsMargins(m);
     //     setProperty("krimbleToolBoxEdges", false);
     // }
-    m_edgeRight->setVisible(floating);
-    m_edgeBottom->setVisible(floating);
+    // m_edgeRight->setVisible(floating);
+    // m_edgeBottom->setVisible(floating);
+    m_edgeRight->setVisible(floating && !m_locked);    // locked: no resize handles
+    m_edgeBottom->setVisible(floating && !m_locked);
     if (floating) {
         m_edgeRight->setGeometry(width() - e, 0, e, height() - e);
         m_edgeBottom->setGeometry(0, height() - e, width(), e);
@@ -586,6 +615,7 @@ void KoToolBoxDocker::setFloatingEdges(bool floating)
 
 void KoToolBoxDocker::floatingEdgeDrag(const QSize &startSize, const QPoint &delta, bool changeWidth, bool changeHeight)
 {
+    if (m_locked) return;
     int w = startSize.width();
     int h = startSize.height();
     if (changeWidth) {
@@ -659,6 +689,7 @@ void KoToolBoxDocker::moveEvent(QMoveEvent *event)
 {
     QDockWidget::moveEvent(event);
     if (!isFloating()) return;
+    if (m_locked) return;
     if (!m_screenTimer) {
         m_screenTimer = new QTimer(this);
         m_screenTimer->setSingleShot(true);
@@ -759,6 +790,7 @@ void KoToolBoxDocker::krimbleDockAtEdge()
 void KoToolBoxDocker::fitHeightToContents(bool setWidthToo)
 {
     if (!isFloating() || !isVisible() || !m_toolBox || !m_toolBox->layout() || !m_toolBox->layout()->hasHeightForWidth()) return;
+    if (m_locked) return;
     if (!widget() || !widget()->layout()) return;
     const int columnsWidth = qMax(1, m_columns) * iconWidth();
     const int toolsHeight = m_toolBox->layout()->heightForWidth(setWidthToo ? columnsWidth : m_scrollArea->viewport()->width());
@@ -869,6 +901,7 @@ bool KoToolBoxDocker::krimbleFingerAtToolbox() const
 void KoToolBoxDocker::snapToColumns()
 {
     if (isFloating() || !isVisible()) return;
+    if (m_locked) { m_userDragged = false; return; }   // locked: the columns stay
     if (m_justDocked) { m_userDragged = false; return; }
     if (m_windowResizing || m_applying) return;
     // do not fight a finger that is still down on the separator
@@ -1013,6 +1046,12 @@ void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
     if (!m_contextMenu) {
         m_contextMenu = new QMenu(this);
 
+        // Krimble 2026-11-28 (George: "A lock on the toolbar so it won't move or re-size or change columns or anything.")
+        m_lockAction = m_contextMenu->addAction(i18n("Lock Toolbox"));
+        m_lockAction->setCheckable(true);
+        connect(m_lockAction, &QAction::triggered, this, [this](bool on) { krimbleSetLocked(on); });
+        m_contextMenu->addSeparator();
+
         QAction *compact = m_contextMenu->addAction(i18n("Compact"));
         compact->setCheckable(true);
         compact->setChecked(m_toolBox->isCompact());
@@ -1153,7 +1192,9 @@ void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
     if (m_dragDockAction) m_dragDockAction->setChecked(krimbleDragDockingOn());
     for (int i = 0; i < 4; ++i) {
         if (m_columnActions[i]) m_columnActions[i]->setChecked(m_columns == i + 1);
+        if (m_columnActions[i]) m_columnActions[i]->setEnabled(!m_locked);   // locked: no column changes
     }
+    if (m_lockAction) m_lockAction->setChecked(m_locked);
 
     {
         QMainWindow *dockMainWindow = qobject_cast<QMainWindow*>(parentWidget());
@@ -1162,10 +1203,12 @@ void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
         for (int i = 0; i < 4; ++i) {
             if (m_dockActions[i]) {
                 m_dockActions[i]->setChecked(dockCurrent == dockAreas[i]);
-                m_dockActions[i]->setEnabled(true);
+                // m_dockActions[i]->setEnabled(true);
+                m_dockActions[i]->setEnabled(!m_locked);   // locked: no moving
             }
         }
         if (m_dockActions[4]) m_dockActions[4]->setChecked(isFloating());
+        if (m_dockActions[4]) m_dockActions[4]->setEnabled(!m_locked);
     }
 
     m_contextMenu->exec(event->globalPos());
