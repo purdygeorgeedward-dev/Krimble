@@ -13,8 +13,9 @@ KrimbleWarmGray.colors   # Krimble 2026-11-15: the theme "Krimble Warm Gray" (fl
 KrimblePainted.colors
 KrimbleBlackAndWhite.colors   # Krimble 2026-11-28: the theme "Black and White" (one-bit early desktop look)   (parked 2026-11-28; back 2026-11-29, George: "Alter it and add it back." "The two I want to develop are black&white and modern.")
 # KrimbleBrimstone.colors   # Krimble 2026-11-28: the theme "Brimstone" (early-1990s desktop look)   (parked on branch themes-parked, 2026-11-28)
-# KrimbleCharcoal.colors   # Krimble 2026-11-28: the theme "Charcoal" (the industry standard's pre-Spectrum dark interface)   (parked on branch themes-parked, 2026-11-28)
+KrimbleCharcoal.colors   # Krimble 2026-11-28: the theme "Charcoal" (the industry standard's pre-Spectrum dark interface)   (parked 2026-11-28; back 2026-11-29)
 KrimbleModern.colors   # Krimble 2026-11-28: the theme "Modern" (the industry standard's optional modern interface)   (parked 2026-11-28; back 2026-11-29, George: "Alter it and add it back." "The two I want to develop are black&white and modern.")
+KrimbleModernLight.colors   # Krimble 2026-11-29: the theme "Light Modern"; KrimbleModern.colors is now "Dark Modern"
  ${schemefiles} DESTINATION ${KDE_INSTALL_DATADIR}/color-schemes
 )
 

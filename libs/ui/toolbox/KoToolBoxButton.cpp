@@ -5,6 +5,7 @@
  */
 
 #include "KoToolBoxButton_p.h"
+#include "KrimbleCharcoalLook.h"
 #include "KrimbleBWLook.h"
 
 #include <kis_debug.h>
@@ -216,14 +217,23 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
     if (isChecked() && krimbleCharcoal) {
         // Charcoal theme: the selected tool sits on a darker square
         QPainter painter(this);
-        painter.fillRect(rect(), QColor(40, 40, 40));
+        // painter.fillRect(rect(), QColor(40, 40, 40));
+        // Krimble 2026-11-29 (George, ref 1000445791.png: "Match the shadow box style for charcoal theme."): a pressed-in box
+        KrimbleCharcoal::paintSunkenBox(painter, QRectF(rect()));
     } else if (isChecked() && krimbleModern) {
         // Modern theme: the selected tool sits on a light gray rounded tile
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing, true);
         painter.setPen(Qt::NoPen);
-        painter.setBrush(QColor(90, 90, 90));
-        painter.drawRoundedRect(QRectF(rect()).adjusted(2, 2, -2, -2), 6, 6);
+        // painter.setBrush(qApp->property("krimbleModernLightTheme").toBool() ? QColor(205, 205, 205) : QColor(90, 90, 90));   // 2026-11-29: lighter tile in Light Modern
+        // painter.drawRoundedRect(QRectF(rect()).adjusted(2, 2, -2, -2), 6, 6);
+        // Krimble 2026-11-29 (George: "The selected tool in the modern Spectrum UI is an enlarged rounded box in a lighter grey.";
+        // ref 1000445752.webp: a light gray tile #b0b0b0 nearly the whole cell, small rounded corners, the symbol dark on it):
+        // the tile fills the cell less one unit on each side, corners 12% of its size
+        const QRectF tile = QRectF(rect()).adjusted(1, 1, -1, -1);
+        const qreal round = qMin(tile.width(), tile.height()) * 0.12;
+        painter.setBrush(qApp->property("krimbleModernLightTheme").toBool() ? QColor(200, 200, 200) : QColor(176, 176, 176));
+        painter.drawRoundedRect(tile, round, round);
     } else if (isChecked() && !krimbleBrim) {
         QPainter painter(this);
         painter.fillRect(rect(), krimbleBW ? QColor(0, 0, 0) : QColor(16, 17, 28));
@@ -235,6 +245,20 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         initStyleOption(&opt);
         if (!isDown()) opt.state &= ~QStyle::State_MouseOver;
         if (isChecked()) opt.state &= ~(QStyle::State_On | QStyle::State_Sunken | QStyle::State_Raised);
+        // Krimble 2026-11-29 (ref 1000445752.webp): in Dark Modern the selected symbol is dark gray on its light tile
+        if (krimbleModern && !krimbleCharcoal && !qApp->property("krimbleModernLightTheme").toBool() && isChecked() && !opt.icon.isNull()) {
+            QPixmap pm = opt.icon.pixmap(opt.iconSize * devicePixelRatioF());
+            pm.setDevicePixelRatio(devicePixelRatioF());
+            QPixmap dark(pm.size());
+            dark.setDevicePixelRatio(pm.devicePixelRatio());
+            dark.fill(Qt::transparent);
+            QPainter q(&dark);
+            q.drawPixmap(0, 0, pm);
+            q.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            q.fillRect(QRect(0, 0, pm.width(), pm.height()), QColor(53, 53, 53));
+            q.end();
+            opt.icon = QIcon(dark);
+        }
         if (krimbleBW && isChecked() && !opt.icon.isNull()) {
             // Black and White theme: the selected tool is shown in reverse, a white symbol on black
             QPixmap pm = opt.icon.pixmap(opt.iconSize * devicePixelRatioF());
@@ -249,6 +273,9 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
             q.end();
             opt.icon = QIcon(white);
         }
+        // Krimble 2026-11-29 (ref 1000445791.png: "that version of the tool icons has a tiny black shadow edge above and light
+        // shading"): in Charcoal every tool symbol is light gray, shaded top to bottom, with a black edge above
+        if (KrimbleCharcoal::on() && !opt.icon.isNull()) opt.icon = KrimbleCharcoal::chiselIcon(opt.icon, opt.iconSize, devicePixelRatioF());
         stylePainter.drawComplexControl(QStyle::CC_ToolButton, opt);
     }
     // Krimble 2026-11-29 (George, ref 1000445726.jpg: "Toolbox in black and white theme needs to look exactly like this."):

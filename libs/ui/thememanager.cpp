@@ -52,7 +52,8 @@
 #include "KrimbleBlackWhiteStyle.h"   // 2026-11-29: back (George: "The two I want to develop are black&white and modern.")
 // #include "KrimbleBrimstoneStyle.h"   // 2026-11-28: theme parked on branch themes-parked
 #include "KrimbleModernStyle.h"   // 2026-11-29: back
-// #include "KrimbleCharcoalStyle.h"   // 2026-11-28: theme parked on branch themes-parked
+#include "KrimbleModernLightStyle.h"   // 2026-11-29: Light Modern
+#include "KrimbleCharcoalStyle.h"   // 2026-11-29: back
 #include <QFontDatabase>
 #include <QMdiArea>
 #include "KrimbleCommonStyle.h"
@@ -322,9 +323,16 @@ void ThemeManager::slotChangePalette()
     qApp->setProperty("krimbleBrimstoneTheme", krimbleBrim);
     // const bool krimbleModern = theme == QStringLiteral("Modern");
     // const bool krimbleModern = false;
-    const bool krimbleModern = theme == QStringLiteral("Modern");   // 2026-11-29: back
+    // const bool krimbleModern = theme == QStringLiteral("Modern");   // 2026-11-29: back
+    // 2026-11-29: Modern is now "Dark Modern", with "Light Modern" beside it (both drawn by the Modern code; "Modern" kept for a saved choice)
+    const bool krimbleModernLight = theme == QStringLiteral("Light Modern");
+    const bool krimbleModern = theme == QStringLiteral("Dark Modern") || theme == QStringLiteral("Modern") || krimbleModernLight;
+    // qApp->setProperty("krimbleModernLightTheme", krimbleModernLight);
+        // 2026-11-29 (ref 1000445754.jpg): Light Modern is medium gray, so buttons and the selected tool are drawn as in Dark Modern
+        qApp->setProperty("krimbleModernLightTheme", false);
     // const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");
-    const bool krimbleCharcoal = false;
+    // const bool krimbleCharcoal = false;
+    const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");   // 2026-11-29: back
     qApp->setProperty("krimbleModernTheme", krimbleModern || krimbleCharcoal);   // Charcoal uses Modern's outlined pill buttons
     qApp->setProperty("krimbleCharcoalTheme", krimbleCharcoal);
     {
@@ -368,6 +376,8 @@ void ThemeManager::slotChangePalette()
                 area->setBackground(QBrush(pattern));
             } else if (krimbleBrim) {
                 area->setBackground(QColor(0xff, 0xfb, 0xf0));
+            } else if (krimbleModernLight) {
+                area->setBackground(QColor(0x24, 0x24, 0x24));   // 2026-11-29: Light Modern image area (ref 1000445754.jpg)
             } else if (krimbleModern) {
                 area->setBackground(QColor(0x1e, 0x1e, 0x1e));
             } else if (krimbleCharcoal) {
@@ -388,8 +398,10 @@ void ThemeManager::slotChangePalette()
     if (krimbleBW) krimbleSheet += krimbleBlackWhiteStyleSheet();   // 2026-11-29: back
     // if (krimbleBrim) krimbleSheet += krimbleBrimstoneStyleSheet();
     // if (krimbleModern) krimbleSheet += krimbleModernStyleSheet();
-    if (krimbleModern) krimbleSheet += krimbleModernStyleSheet();   // 2026-11-29: back
+    // if (krimbleModern) krimbleSheet += krimbleModernStyleSheet();   // 2026-11-29: back
+    if (krimbleModern) krimbleSheet += krimbleModernLight ? krimbleModernLightStyleSheet() : krimbleModernStyleSheet();   // 2026-11-29: Dark or Light Modern
     // if (krimbleCharcoal) krimbleSheet += krimbleCharcoalStyleSheet();
+    if (krimbleCharcoal) krimbleSheet += krimbleCharcoalStyleSheet();   // 2026-11-29: back
     if (theme == QStringLiteral("Blue-Gray")) krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
     else if (theme == QStringLiteral("Warm Gray")) krimbleSheet = krimbleGraySheet(krimbleSheet);
     // 2026-11-29 00:05 (build 83 list 16, 21, 29; George: "We had a whole session about tabs and you threw it away"):

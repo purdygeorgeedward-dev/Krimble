@@ -1,3 +1,4 @@
+# Krimble 2026-11-29: renamed "Dark Modern" (George, Nov 29 2026: "We need dark modern, light modern, and charcoal. These need to be tweaked." "Both forks." "Yes")
 # Krimble 2026-11-28: the scheme "Krimble Modern": the industry standard's optional modern interface (refs 1000445505-15; George: "Modern theme. Match colors and button style."). Neutral dark grays, a blue accent.
 [ColorEffects:Disabled]
 Color=20,20,20
@@ -104,8 +105,8 @@ ForegroundPositive=214,214,214
 ForegroundVisited=214,214,214
 
 [General]
-ColorScheme=Krimble Modern
-Name=Modern
+ColorScheme=Krimble Dark Modern
+Name=Dark Modern
 shadeSortColumn=true
 
 [KDE]

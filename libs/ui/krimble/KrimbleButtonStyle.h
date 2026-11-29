@@ -168,8 +168,10 @@ public:
         const qreal radius = r.height() / 2.0;
         p->save();
         p->setRenderHint(QPainter::Antialiasing, true);
-        p->setPen(QPen(isDefault ? QColor(230, 230, 230) : QColor(160, 160, 160), isDefault ? 2.0 : 1.2));
-        p->setBrush(down ? QColor(80, 80, 80) : QColor(Qt::transparent));
+        // Krimble 2026-11-29: Light Modern draws the same pill in dark lines on light
+        const bool light = qApp->property("krimbleModernLightTheme").toBool();
+        p->setPen(QPen(isDefault ? (light ? QColor(40, 40, 40) : QColor(230, 230, 230)) : (light ? QColor(110, 110, 110) : QColor(160, 160, 160)), isDefault ? 2.0 : 1.2));
+        p->setBrush(down ? (light ? QColor(205, 205, 205) : QColor(80, 80, 80)) : QColor(Qt::transparent));
         p->drawRoundedRect(r, radius, radius);
         p->restore();
     }
