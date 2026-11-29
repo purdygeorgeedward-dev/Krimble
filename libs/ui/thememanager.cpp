@@ -386,6 +386,26 @@ void ThemeManager::slotChangePalette()
     // if (krimbleCharcoal) krimbleSheet += krimbleCharcoalStyleSheet();
     if (theme == QStringLiteral("Blue-Gray")) krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
     else if (theme == QStringLiteral("Warm Gray")) krimbleSheet = krimbleGraySheet(krimbleSheet);
+    // 2026-11-29 00:05 (build 83 list 16, 21, 29; George: "We had a whole session about tabs and you threw it away"):
+    // the panel tabs of build 80 (thememanager.cpp, v1.0.80-beta), brought back. Theme names without "Krimble"
+    // (picklist 45); Krimble Light and Cyber are not in this branch.
+    if (!krimbleSheet.isEmpty()) {
+        const QColor panel = theme == QStringLiteral("Painted") ? QColor(0x35, 0x42, 0x65) : qApp->palette().color(QPalette::Window);
+        const QColor behind = panel.darker(200);
+        const QColor unselected = panel.darker(120);
+        krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar { background: %1; }\nQMainWindow > QTabBar::tab:!selected { background: %2; }\n")
+                            .arg(behind.name(), unselected.name());
+        if (theme == QStringLiteral("Painted")) {
+            krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:selected { background: %1; }\n").arg(panel.name());
+        }
+        QString tabLine = QStringLiteral("#5d6a9c");
+        const int tabLineWidth = 1;
+        if (theme == QStringLiteral("Blue-Gray")) tabLine = krimbleRecolorSheet(tabLine, 236, 33);
+        else if (theme == QStringLiteral("Warm Gray")) tabLine = krimbleGraySheet(tabLine);
+        else if (theme == QStringLiteral("Painted")) tabLine = QStringLiteral("#8a9acd");
+        krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:!selected { border-bottom: %2px solid %1; }\nQMainWindow > QTabBar { border-bottom: %2px solid %1; }\n")
+                            .arg(tabLine).arg(tabLineWidth);
+    }
     // Krimble 2026-11-28 (George: "the scrollbar on the layers is too small and has no grips. Check all scroll bars in
     // the app for size and grips." "Big enough for a finger" "Middle"): every scroll bar, every theme, 40 units thick
     // krimbleSheet += QStringLiteral("\nQScrollBar:vertical { width: 40px; }\nQScrollBar:horizontal { height: 40px; }\n");
