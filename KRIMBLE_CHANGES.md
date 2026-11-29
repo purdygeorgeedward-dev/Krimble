@@ -8458,3 +8458,8 @@ George: "Kill those. We will work without them as needed."
 - Scroll bars 24 units (was 20), KrimbleButtonStyle.h.
 - Image tabs: close X 26 units; the tab bar's scroll triangles drawn by the app style, solid, 60% of the button (same code as fix-1.0.80).
 - Already on this branch: thinner eyedropper, dark toolbox selection.
+
+## Nov 29 2026 11:40 MST — fork-1.0.71: toolbox (George: "Fix the toolbox.")
+- Toolbox: no more column. A toolbox docked on the left is taken out of the dock column once the window is up and pinned to the window's left edge below the menu bar, floating, its height fitted to the tools (KoToolBoxDocker::krimbleSnapToLeftEdge, set once from setViewManager). Dragged to the left edge, it is pinned there instead of docking (krimbleDockAtEdge, and the drag-release path in KrimbleGlowAndDocking.inc). It moves up and down by its grip. Right and top docking unchanged. With nothing in the left dock area, the gray separator stripe and the empty column space are gone.
+- Toolbox right and bottom shadow twice as thick (KrimbleBevelsAndTabs.inc). Scroll arrows were already hidden on this branch.
+- Syntax check: KoToolBoxDocker.cpp no errors. Not tested on a device.

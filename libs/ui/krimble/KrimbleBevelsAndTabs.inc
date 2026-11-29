@@ -100,7 +100,9 @@ protected:
         const qreal w = width();
         const qreal h = height();
         const qreal t = qMin(one, qMin(w, h) / 2.0);
-        const qreal ts = (krimbleToolBoxTarget && !recessed) ? qMin(one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t;   // the toolbox's right and bottom shadow: one more line
+        // const qreal ts = (krimbleToolBoxTarget && !recessed) ? qMin(one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t;   // the toolbox's right and bottom shadow: one more line
+        // Krimble 2026-11-29 (poo1: "Toolbox has insufficient shadow line thickness."): the toolbox's right and bottom shadow twice as thick
+        const qreal ts = (krimbleToolBoxTarget && !recessed) ? qMin(2.0 * one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t;
         QDockWidget *dock = qobject_cast<QDockWidget*>(m_target.data());
         // const bool allEdges = !dock || dock->isFloating();
         const bool allEdges = !dock || dock->isFloating() || krimbleToolBoxTarget;   // 674th+: the docked toolbox has all four edges too

@@ -302,6 +302,8 @@ protected:
                         if (toRight <= 28) area = Qt::RightDockWidgetArea;
                         else if (toLeft <= 14) area = Qt::LeftDockWidgetArea;
                     }
+                    // Krimble 2026-11-29 (poo1: "no column"): let go at the left edge, the toolbox is pinned there, still floating
+                    if (area == Qt::LeftDockWidgetArea) { QMetaObject::invokeMethod(dock, "krimbleSnapToLeftEdge"); return; }
                     const bool side = (area == Qt::LeftDockWidgetArea || area == Qt::RightDockWidgetArea);
                     window->addDockWidget(area, dock, side ? Qt::Horizontal : Qt::Vertical);
                 } else {

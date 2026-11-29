@@ -25,6 +25,7 @@
 #include <QActionGroup>
 #include <QVBoxLayout>
 #include <QMainWindow>
+#include <QMenuBar>
 #include <QDebug>
 #include <KisUsageLogger.h>
 #include <QTimer>
@@ -349,6 +350,22 @@ void KoToolBoxDocker::setViewManager(KisViewManager *viewManager)
 {
     m_toolBox->setViewManager(viewManager);
     m_viewManager = viewManager;
+    // Krimble 2026-11-29 (poo1: "The code keeps turning the toolbox into a section inside a vertical column. Make that stop."):
+    // once the window is up, a toolbox docked on the left is taken out of the column and pinned to the left edge, below the
+    // menu bar (set once, no watcher)
+    QTimer::singleShot(1500, this, [this]() {
+        QMainWindow *mainWindow = qobject_cast<QMainWindow*>(parentWidget());
+        if (!mainWindow || !isVisible()) return;
+        if (!isFloating() && mainWindow->dockWidgetArea(this) != Qt::LeftDockWidgetArea) return;
+        const bool wasDocked = !isFloating();
+        krimbleSnapToLeftEdge();
+        if (wasDocked) {
+            const QRect r(mainWindow->mapToGlobal(QPoint(0, 0)), mainWindow->size());
+            const int top = r.top() + ((mainWindow->menuBar() && mainWindow->menuBar()->isVisible()) ? mainWindow->menuBar()->height() : 0);
+            move(r.left(), top);
+            QTimer::singleShot(400, this, [this]() { fitHeightToContents(true); krimbleSnapToLeftEdge(); });
+        }
+    });
 
     {
         KConfigGroup cfg(KSharedConfig::openConfig(), "krimble");
@@ -800,6 +817,8 @@ void KoToolBoxDocker::krimbleDockAtEdge()
     const Qt::DockWidgetArea area = krimbleEdgeArea();
     const int token = ++m_edgeDockToken;
     if (area == Qt::NoDockWidgetArea) return;
+    // Krimble 2026-11-29 (poo1: "no column"): at the left edge the toolbox is pinned there, still floating, not docked
+    if (area == Qt::LeftDockWidgetArea) { krimbleSnapToLeftEdge(); return; }
     QTimer::singleShot(1000, this, [this, token, area]() {
         if (token != m_edgeDockToken || !isFloating() || !isVisible()) return;
         if (QApplication::mouseButtons() != Qt::NoButton) return;     // a finger is down again: the screen timer looks again when it lifts
@@ -811,6 +830,25 @@ void KoToolBoxDocker::krimbleDockAtEdge()
         setFloating(false);
         show();
     });
+}
+
+void KoToolBoxDocker::krimbleSnapToLeftEdge()
+{
+    // Krimble 2026-11-29 (George: "Fix the toolbox." poo1: "Prefer a toolbox instead of a section of a giant column." "Attaching
+    // to left side should just be keeping the toolbox on the left edge and let you move it up and down at will, no column."):
+    // the toolbox floats, its left side on the window's left edge, its height fitted to the tools; it keeps the height the
+    // finger left it at, kept between the menu bar and the bottom of the window. Moved up and down by its grip.
+    QMainWindow *mainWindow = qobject_cast<QMainWindow*>(parentWidget());
+    if (!mainWindow) return;
+    if (!isFloating()) setFloating(true);
+    const QRect r(mainWindow->mapToGlobal(QPoint(0, 0)), mainWindow->size());
+    const int top = r.top() + ((mainWindow->menuBar() && mainWindow->menuBar()->isVisible()) ? mainWindow->menuBar()->height() : 0);
+    QRect g = geometry();
+    g.moveLeft(r.left());
+    if (g.bottom() > r.bottom()) g.moveBottom(r.bottom());
+    if (g.top() < top) g.moveTop(top);
+    if (g != geometry()) setGeometry(g);
+    show();
 }
 
 void KoToolBoxDocker::fitHeightToContents(bool setWidthToo)

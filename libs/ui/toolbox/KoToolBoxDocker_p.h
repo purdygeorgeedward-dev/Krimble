@@ -72,6 +72,9 @@ private:
     bool m_userDragged {false};
     bool m_justDocked {false};
     Q_INVOKABLE void krimbleDockAtEdge();
+    // Krimble 2026-11-29 (poo1: "Attaching to left side should just be keeping the toolbox on the left edge and let you move
+    // it up and down at will, no column."): the toolbox stays floating, pinned to the window's left edge
+    Q_INVOKABLE void krimbleSnapToLeftEdge();
     Qt::DockWidgetArea krimbleEdgeArea() const;
     int m_edgeDockToken {0};
     void fitHeightToContents(bool setWidthToo = false);
