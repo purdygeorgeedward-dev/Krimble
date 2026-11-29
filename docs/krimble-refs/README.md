@@ -236,3 +236,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 1000445623.jpg — George, Nov 28 2026 23:19 MST, build 83 (landscape, screenshot image open): "Blurry upside down error after going back to the new build."
 - 1000445625.jpg — George, Nov 28 2026 23:19 MST, build 83: sent with no note right after 1000445623.jpg (blurry, upside-down image).
 - 1000445627.jpg — George, Nov 28 2026 23:20 MST, build 83 (landscape, floating toolbox stretched wide, image tabs): "Tabs shit. Toolbox shit. All messed up."
+- 1000445629.jpg — George, Nov 28 2026 23:21 MST, build 83 (portrait after rotating; wide floating toolbox runs off the right edge): "Blurry upside down error."
