@@ -8413,3 +8413,7 @@ George: "Those new icon buttons are still ugly. Take off the outlines."
 ## 969th change — Nov 29 2026 00:12 MST — Layers reset icon drawn in code
 George: "Make the reset button better. It's too insubstantial." "Counter-clockwise." "Make it two pieces like the previous version." "Position it like the other one." "I guess that will work. It's still ugly but I'm tired of messing with it."
 - plugins/dockers/layerdocker/LayerBox.cpp: the reset button's icon is two thick arcs with solid arrowheads, counter-clockwise, placed like view-refresh, in the theme's button text color. Preview: docs/krimble-refs/2026-11-29_0010_preview-reset-icon.png.
+
+## 970th change — Nov 29 2026 00:15 MST — toolbox starts as a box against the left edge (build 83 list 2)
+George: "You said you could fix it so it was a toolbox, not a column." Shown toolbox_box_ab.png: A docked, as tall as its tools, with empty space under it; B against the left edge over the image, slides up and down. "Is A still just a column? Why would I want the column to stay???" "B"
+- libs/ui/toolbox/KoToolBoxDocker.cpp/_p.h: 1.6 s after start-up (after the saved layout and columns are restored) the toolbox is taken out of the dock area (floating), sized to its tools (fitHeightToContents) and put against the left edge, at the top under the 48 unit strip. It then works as the 948th: slide it up and down along the edge; let go more than 48 units away and it floats free. Not when the toolbox is locked. Not in the 1.0.72 diff. Untested on a phone.

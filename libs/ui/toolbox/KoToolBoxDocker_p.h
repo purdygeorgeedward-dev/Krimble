@@ -107,6 +107,7 @@ private:
     QWidget *m_edgeBottom {nullptr};
     // Krimble 2026-11-28: Lock Toolbox (no moving, resizing or column changes)
     void krimbleSetLocked(bool locked);
+    void krimbleFloatAtLeftEdge();   // 2026-11-29: the toolbox starts as a box against the left edge (George: "B")
     bool m_locked {false};
     QAction *m_lockAction {nullptr};
     QDockWidget::DockWidgetFeatures m_unlockedFeatures;

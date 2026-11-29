@@ -360,6 +360,9 @@ void KoToolBoxDocker::setViewManager(KisViewManager *viewManager)
         }
         m_windowResizing = true;
         m_restoreTimer->start(1200);
+        // 2026-11-29 (George, build 83 list 2: "You said you could fix it so it was a toolbox, not a column." Shown A (docked, as tall as
+        // its tools, empty space under it) and B (against the left edge over the image, slides up and down): "B"): every start
+        QTimer::singleShot(1600, this, [this]() { krimbleFloatAtLeftEdge(); });
         if (cfg.readEntry("ToolBoxLocked", false)) {
             QTimer::singleShot(3000, this, [this]() { krimbleSetLocked(true); });   // after the columns are laid out
         }
@@ -561,6 +564,27 @@ bool KoToolBoxDocker::eventFilter(QObject *watched, QEvent *event)
         if (m_restoreTimer) m_restoreTimer->start();
     }
     return QDockWidget::eventFilter(watched, event);
+}
+
+void KoToolBoxDocker::krimbleFloatAtLeftEdge()
+{
+    if (m_locked || !isVisible()) return;
+    QScreen *screenPtr = screen() ? screen() : QGuiApplication::primaryScreen();
+    if (!screenPtr) return;
+    QRect avail = screenPtr->availableGeometry();
+    avail.setTop(avail.top() + 48);                     // the same strip kept free at the top as the floating code above
+    ++m_edgeDockToken;                                  // no docking as a column
+    if (!isFloating()) setFloating(true);
+    QTimer::singleShot(150, this, [this, avail]() {
+        if (!isFloating()) return;
+        fitHeightToContents(true);
+        QRect g = geometry();
+        g.moveLeft(avail.left());
+        g.moveTop(avail.top());
+        if (g.bottom() > avail.bottom()) g.moveBottom(avail.bottom());
+        setGeometry(g);
+        QTimer::singleShot(500, this, [this]() { fitHeightToContents(true); });
+    });
 }
 
 void KoToolBoxDocker::krimbleSetLocked(bool locked)
