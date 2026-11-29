@@ -297,3 +297,6 @@ George: ".83 is a senseless shit storm and the upside down blurry bug is back." 
 11. (1000445567.jpg) "New buttons are giant." (Layers ALL and Reset.)
 12. (1000445567.jpg) "Toolbox still renders extra empty column."
 13. (1000445567.jpg) "Toolbar has giant added margins but other panels have no margins and look stupid."
+14. (1000445569.jpg) "QuickAdjust window is still stupidly small because you misunderstood when I wanted to adjust the logo size."
+15. (1000445569.jpg) "We have the whole Krimble QuickAdjust logo back for no reason."
+16. (1000445569.jpg) "Panel tabs are wrong." (Color Lab / Tool Options tabs.) What is wrong: asked.
