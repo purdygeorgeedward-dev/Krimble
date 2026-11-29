@@ -314,3 +314,14 @@ George: ".83 is a senseless shit storm and the upside down blurry bug is back." 
 28. (1000445603.jpg) "Shitty buttons. Shitty panels. I wasted a week on this shit." Cause found: the fork restarted at 1.0.71, so the button, tab, panel and icon work done in builds 72-80 (krimble-cleanup) never came over unless it was on the picklist.
 - Reference for item 8 and the other panel items: 1000445619.jpg ("Beautiful perfect panels from .80 again.") and 1000445621.jpg ("Perfect panels from .80"), build .80.
 29. (1000445627.jpg, landscape) "Tabs shit. Toolbox shit. All messed up." (Toolbox floating, ten columns wide, mostly empty.)
+- George's answers, Nov 28 2026 23:34 MST:
+  - 2: "You said you could fix it so it was a toolbox, not a column."
+  - 3: "Fix the scroll bars."
+  - 4: "Go back and dig up the whole conversation we had about buttons. We did demo images and everything and then you just shit out the worst buttons."
+  - 5: "We had a whole session about tabs and you threw it away and shit out these shit tabs WHY???????????? AM I WASTING MY TIME IN DESIGN SESSIONS WITH YOU?????? DO YOU EVER KEEP ANYTHING!??????"
+  - 6: "Again we had sessions talking about scrollbars sizes and ridges and you didn't do what we discussed!!!!!!!!"
+  - 7: "Where the hell did that line come from ? Did I say \"Add a line at the bottom for no apparent reason\" at some point???"
+  - 12: "Product of you losing the stacking code for the two bottom buttons."
+  - 20: "Landscape? There are massive margins I never asked for around the toolbox in every aspect, every theme."
+  - 24: "WHY DOES THIS NEVER GET FIXED NOW?????????????????????"
+  - 25: "Charcoal is crap."
