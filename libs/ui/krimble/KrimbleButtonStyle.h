@@ -64,7 +64,10 @@ public:
         // rounded boxes: only the corners are rounded, not the sides (George, Nov 28 2026)
         // const qreal radius = qMin<qreal>(6.0, qMin(r.width(), r.height()) / 2.0);
         // 2026-11-29 00:01 (George: "Just make rounded rectangles."): a rounded rectangle, corner 10 units
-        const qreal radius = qMin<qreal>(10.0, qMin(r.width(), r.height()) / 4.0);
+        // const qreal radius = qMin<qreal>(10.0, qMin(r.width(), r.height()) / 4.0);
+        // Krimble 2026-11-29 10:47 (George, after demos radius16/radius24/line3: "Yes. Perfect." "Both branches."): corner up
+        // to 24, which gives full pill ends at normal button height. Same in fix-1.0.80's KrimbleScrollBarStyle.h.
+        const qreal radius = qMin<qreal>(24.0, qMin(r.width(), r.height()) / 2.0);
         p->save();
         p->setRenderHint(QPainter::Antialiasing, true);
         p->setPen(Qt::NoPen);
@@ -142,8 +145,11 @@ public:
             QColor outline = line;
             outline.setAlpha(enabled ? 200 : 90);
             p->setBrush(Qt::NoBrush);
-            p->setPen(QPen(outline, 1.5));
-            p->drawRoundedRect(r.adjusted(0.75, 0.75, -0.75, -0.75), radius, radius);
+            // p->setPen(QPen(outline, 1.5));
+            // p->drawRoundedRect(r.adjusted(0.75, 0.75, -0.75, -0.75), radius, radius);
+            // Krimble 2026-11-29 10:47 (George: "Can we have thicker lines?" "Try 3." ... "Yes. Perfect."): outline 3 units
+            p->setPen(QPen(outline, 3.0));
+            p->drawRoundedRect(r.adjusted(1.5, 1.5, -1.5, -1.5), radius, radius);
         }
         p->restore();
     }

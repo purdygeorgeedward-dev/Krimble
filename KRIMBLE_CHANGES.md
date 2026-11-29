@@ -8445,3 +8445,7 @@ George: "The watcher is apparently not just doing what you tell it. I think that
 - Blocker found (05:31): the app style sheet draws menus completely, so the app style cannot draw the dividers. Options put to George: move the menu look into the app style, or drop the dividers. Waiting for his answer. Nothing removed yet.
 - Glow note: an app style can only paint inside a button, so a glow rebuilt there would be an inner glow, not the old outer one. Not yet discussed with George.
 - Commits = code changes only; notes are just notes (George, 04:12).
+
+## Nov 29 2026 10:50 MST — fork-1.0.71: rounder, thicker button outlines
+George, after rendered demos: "The first one is great. Can we have thicker lines?" "Try 3." "Show with more rounded version." "Yes. Perfect." "Both branches."
+- libs/ui/krimble/KrimbleButtonStyle.h (krimblePaintPill): outline 1.5 → 3 units; corner min(10, min(w,h)/4) → min(24, min(w,h)/2), which gives pill ends. Old lines commented out. Same change on fix-1.0.80 (a512d7abe9).
