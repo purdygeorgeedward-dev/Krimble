@@ -8357,3 +8357,8 @@ George: "Remove ANYTHING from .72 completely." "There were things you warned me 
 - The eye-to-check-box gap (951st) is removed: libs/ui/kis_node_view_color_scheme.cpp is build 82's file again, plugins/dockers/layerdocker/NodeDelegate.cpp has no gap code. Build 72 had the same gap.
 - Check: no line that 1.0.72 added (git diff ba8603a v1.0.72-beta, code files) is in the working tree; KeepAliveService.java is absent. The other .72 item warned about, moving the canvas messages to the status bar, was never added.
 - The 952nd's menu spacing (13 and the row moved left) stays; it is not in .72.
+
+## 958th change — Nov 28 2026 23:45 MST — new themes parked
+George: "Remove all new themes. It's just more unnecessary stress." "I didn't say delete." (Their code kept on a separate branch, off fork-1.0.71:) "Right." "ChicagoFLF is unnecessary too."
+- Local branch `themes-parked` holds everything as it was (Black and White, Brimstone, Modern, Charcoal, ChicagoFLF). It is not pushed yet.
+- fork-1.0.71: the four .colors files, their four style-sheet headers and ChicagoFLF.ttf are removed; their CMake lines and includes are commented out; thememanager.cpp sets the four theme flags to false. The theme branches left in KrimbleButtonStyle.h and KoToolBoxButton.cpp never run.

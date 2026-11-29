@@ -49,10 +49,10 @@
 #include <kis_icon.h>
 #include <kis_config_notifier.h>
 #include "KrimbleVisualStyle.h"
-#include "KrimbleBlackWhiteStyle.h"
-#include "KrimbleBrimstoneStyle.h"
-#include "KrimbleModernStyle.h"
-#include "KrimbleCharcoalStyle.h"
+// #include "KrimbleBlackWhiteStyle.h"   // 2026-11-28: theme parked on branch themes-parked
+// #include "KrimbleBrimstoneStyle.h"   // 2026-11-28: theme parked on branch themes-parked
+// #include "KrimbleModernStyle.h"   // 2026-11-28: theme parked on branch themes-parked
+// #include "KrimbleCharcoalStyle.h"   // 2026-11-28: theme parked on branch themes-parked
 #include <QFontDatabase>
 #include <QMdiArea>
 #include "KrimbleCommonStyle.h"
@@ -309,12 +309,18 @@ void ThemeManager::slotChangePalette()
     } else {
         krimbleSheet = (QString());
     }
-    const bool krimbleBW = theme == QStringLiteral("Black and White");
+    // const bool krimbleBW = theme == QStringLiteral("Black and White");
+    // 2026-11-28 (George: "Remove all new themes. It's just more unnecessary stress." "I didn't say delete."): Black and White,
+    // Brimstone, Modern and Charcoal are parked on branch themes-parked; here they are always off.
+    const bool krimbleBW = false;
     qApp->setProperty("krimbleBWTheme", krimbleBW);
-    const bool krimbleBrim = theme == QStringLiteral("Brimstone");
+    // const bool krimbleBrim = theme == QStringLiteral("Brimstone");
+    const bool krimbleBrim = false;
     qApp->setProperty("krimbleBrimstoneTheme", krimbleBrim);
-    const bool krimbleModern = theme == QStringLiteral("Modern");
-    const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");
+    // const bool krimbleModern = theme == QStringLiteral("Modern");
+    const bool krimbleModern = false;
+    // const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");
+    const bool krimbleCharcoal = false;
     qApp->setProperty("krimbleModernTheme", krimbleModern || krimbleCharcoal);   // Charcoal uses Modern's outlined pill buttons
     qApp->setProperty("krimbleCharcoalTheme", krimbleCharcoal);
     {
@@ -374,10 +380,10 @@ void ThemeManager::slotChangePalette()
         krimbleSheet = (krimbleSheet + QStringLiteral("\nKisWelcomePageWidget QListView#recentDocumentsListView { background: %1; border: 1px solid %2; }\n").arg(recentColor, baseColor));
     }
     if (!krimbleSheet.isEmpty() || krimbleBW || krimbleBrim || krimbleModern || krimbleCharcoal) krimbleSheet += krimbleCommonStyleSheet();
-    if (krimbleBW) krimbleSheet += krimbleBlackWhiteStyleSheet();
-    if (krimbleBrim) krimbleSheet += krimbleBrimstoneStyleSheet();
-    if (krimbleModern) krimbleSheet += krimbleModernStyleSheet();
-    if (krimbleCharcoal) krimbleSheet += krimbleCharcoalStyleSheet();
+    // if (krimbleBW) krimbleSheet += krimbleBlackWhiteStyleSheet();
+    // if (krimbleBrim) krimbleSheet += krimbleBrimstoneStyleSheet();
+    // if (krimbleModern) krimbleSheet += krimbleModernStyleSheet();
+    // if (krimbleCharcoal) krimbleSheet += krimbleCharcoalStyleSheet();
     if (theme == QStringLiteral("Blue-Gray")) krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
     else if (theme == QStringLiteral("Warm Gray")) krimbleSheet = krimbleGraySheet(krimbleSheet);
     // Krimble 2026-11-28 (George: "the scrollbar on the layers is too small and has no grips. Check all scroll bars in
