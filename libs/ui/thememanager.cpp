@@ -52,6 +52,11 @@
 #include "KrimbleCommonStyle.h"
 #include "KrimbleVisualStylePainted.h"
 #include "KrimbleCyberTheme.h"
+#include "KrimbleModernStyle.h"   // 2026-11-29: Dark Modern (from fork-1.0.71)
+#include "KrimbleModernLightStyle.h"   // 2026-11-29: Light Modern
+#include "KrimbleCharcoalStyle.h"   // 2026-11-29: Charcoal (from fork-1.0.71)
+#include <QFontDatabase>
+#include <QMdiArea>
 #include <QFontInfo>
 
 #ifdef __APPLE__
@@ -411,6 +416,48 @@ void ThemeManager::slotChangePalette()
     // Krimble 2026-11-29 (George, build 84 list 7: "The orange K in the corner has to go." "I just want the big one in the
     // top corner gone"): Qt's corner icon in the menu bar for a full-size image window (class QMdi::ControlLabel) gets
     // no width, so it shows nothing. The K on the image tabs stays. Set once with the sheet; no watcher.
+    // Krimble 2026-11-29 (George, Nov 29 2026: "We need dark modern, light modern, and charcoal. These need to be tweaked." "Both forks." "Yes"): the themes Dark Modern, Light Modern
+    // and Charcoal, ported from fork-1.0.71: their own sheet after the common sheet, the Open Sans font, flat look, their own
+    // image-area color, outlined pill buttons (KrimbleScrollBarStyle.h). Set once here; no watcher.
+    {
+        const bool krimbleModernLight = theme == QStringLiteral("Light Modern");
+        const bool krimbleModern = theme == QStringLiteral("Dark Modern") || krimbleModernLight;
+        const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");
+        qApp->setProperty("krimbleModernTheme", krimbleModern || krimbleCharcoal);   // Charcoal uses Modern's pill buttons
+        // qApp->setProperty("krimbleModernLightTheme", krimbleModernLight);
+        // 2026-11-29 (ref 1000445754.jpg): Light Modern is medium gray, so buttons and the selected tool are drawn as in Dark Modern
+        qApp->setProperty("krimbleModernLightTheme", false);
+        qApp->setProperty("krimbleCharcoalTheme", krimbleCharcoal);
+        if (!qApp->property("krimbleFontBefore").isValid()) qApp->setProperty("krimbleFontBefore", qApp->font());
+        if (krimbleModern || krimbleCharcoal) {
+            qApp->setProperty("krimbleFlatTheme", true);
+            qApp->setProperty("krimbleNoRaisedButtons", true);
+            qApp->setProperty("krimbleSelectionGradient", false);
+            krimbleSheet += krimbleCommonStyleSheet();
+            krimbleSheet += krimbleCharcoal ? krimbleCharcoalStyleSheet() : (krimbleModernLight ? krimbleModernLightStyleSheet() : krimbleModernStyleSheet());
+            const QColor area = krimbleCharcoal ? QColor(0x28, 0x28, 0x28) : (krimbleModernLight ? QColor(0x24, 0x24, 0x24) : QColor(0x1e, 0x1e, 0x1e));
+            krimbleSheet += QStringLiteral("\nQMdiArea { background: %1; }\nKisWelcomePageWidget { background: %1; }\n").arg(area.name());
+            Q_FOREACH (QWidget *w, QApplication::allWidgets()) {
+                if (QMdiArea *mdi = qobject_cast<QMdiArea *>(w)) mdi->setBackground(area);
+            }
+            QString family;
+            QStringList candidates;
+            Q_FOREACH (const QString &dir, KoResourcePaths::assetDirs("data")) candidates << dir + QStringLiteral("/fonts/OpenSans-Regular.ttf");
+            candidates << QStringLiteral("assets:/krita/fonts/OpenSans-Regular.ttf");
+            Q_FOREACH (const QString &path, candidates) {
+                if (!QFile::exists(path)) continue;
+                const int id = QFontDatabase::addApplicationFont(path);
+                if (id >= 0) { family = QFontDatabase::applicationFontFamilies(id).value(0); break; }
+            }
+            if (!family.isEmpty()) {
+                QFont f = qApp->property("krimbleFontBefore").value<QFont>();
+                f.setFamily(family);
+                qApp->setFont(f);
+            }
+        } else {
+            qApp->setFont(qApp->property("krimbleFontBefore").value<QFont>());
+        }
+    }
     krimbleSheet += QStringLiteral("\nQMdi--ControlLabel { max-width: 0px; min-width: 0px; }\n");
     qApp->setStyleSheet(krimbleSheet);
 #endif

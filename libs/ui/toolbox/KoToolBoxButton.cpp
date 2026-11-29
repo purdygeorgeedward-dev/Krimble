@@ -5,6 +5,7 @@
  */
 
 #include "KoToolBoxButton_p.h"
+#include "KrimbleCharcoalLook.h"
 
 #include <kis_debug.h>
 
@@ -242,7 +243,22 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
             // painter.fillRect(QRectF(rect()).adjusted(s * 0.05, s * 0.05, -s * 0.05, -s * 0.05), QColor(11, 135, 221));
             // Krimble 2026-11-29 (poo1: "Selection in toolbox should be dark or black."): a near-black flat square, the whole
             // button, as on fork-1.0.71 (QColor(16, 17, 28))
+            // Krimble 2026-11-29 (from fork-1.0.71): Charcoal a darker square; Dark/Light Modern a light gray rounded tile nearly the
+            // whole cell (George: "The selected tool in the modern Spectrum UI is an enlarged rounded box in a lighter grey.", ref 1000445752.webp)
+            if (qApp->property("krimbleCharcoalTheme").toBool()) {
+                // painter.fillRect(rect(), QColor(40, 40, 40));
+                // Krimble 2026-11-29 (George, ref 1000445791.png: "Match the shadow box style for charcoal theme."): a pressed-in box
+                KrimbleCharcoal::paintSunkenBox(painter, QRectF(rect()));
+            } else if (qApp->property("krimbleModernTheme").toBool()) {
+                painter.setRenderHint(QPainter::Antialiasing, true);
+                painter.setPen(Qt::NoPen);
+                const QRectF tile = QRectF(rect()).adjusted(1, 1, -1, -1);
+                const qreal round = qMin(tile.width(), tile.height()) * 0.12;
+                painter.setBrush(qApp->property("krimbleModernLightTheme").toBool() ? QColor(200, 200, 200) : QColor(176, 176, 176));
+                painter.drawRoundedRect(tile, round, round);
+            } else {
             painter.fillRect(rect(), QColor(16, 17, 28));
+            }
         }
     }
     Q_UNUSED(event);
@@ -252,6 +268,21 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         initStyleOption(&opt);
         if (!isDown()) opt.state &= ~QStyle::State_MouseOver;
         if (isChecked()) opt.state &= ~(QStyle::State_On | QStyle::State_Sunken | QStyle::State_Raised);   // Krimble 2026-11-29: the style draws no frame over the dark square (as on the fork)
+        // Krimble 2026-11-29 (ref 1000445752.webp): in Dark Modern the selected symbol is dark gray on its light tile
+        if (isChecked() && qApp->property("krimbleModernTheme").toBool() && !qApp->property("krimbleCharcoalTheme").toBool()
+                && !qApp->property("krimbleModernLightTheme").toBool() && !opt.icon.isNull()) {
+            QPixmap pm = opt.icon.pixmap(opt.iconSize * devicePixelRatioF());
+            pm.setDevicePixelRatio(devicePixelRatioF());
+            QPixmap dark(pm.size());
+            dark.setDevicePixelRatio(pm.devicePixelRatio());
+            dark.fill(Qt::transparent);
+            QPainter q(&dark);
+            q.drawPixmap(0, 0, pm);
+            q.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            q.fillRect(QRect(0, 0, pm.width(), pm.height()), QColor(53, 53, 53));
+            q.end();
+            opt.icon = QIcon(dark);
+        }
         if (isChecked() && qApp->palette().color(QPalette::Window).lightness() > 160 && !opt.icon.isNull()) {
             const qreal dpr = devicePixelRatioF();
             QPixmap white(opt.iconSize * dpr);
@@ -265,6 +296,9 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
             white.setDevicePixelRatio(dpr);
             opt.icon = QIcon(white);
         }
+        // Krimble 2026-11-29 (ref 1000445791.png: "that version of the tool icons has a tiny black shadow edge above and light
+        // shading"): in Charcoal every tool symbol is light gray, shaded top to bottom, with a black edge above
+        if (KrimbleCharcoal::on() && !opt.icon.isNull()) opt.icon = KrimbleCharcoal::chiselIcon(opt.icon, opt.iconSize, devicePixelRatioF());
         stylePainter.drawComplexControl(QStyle::CC_ToolButton, opt);
     }
     if (m_krimbleLongPress) {

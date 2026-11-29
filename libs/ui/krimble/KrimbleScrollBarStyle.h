@@ -26,6 +26,23 @@ public:
     // Cyber keeps its own look ("Cyber is not like other themes").
     static bool krimbleButtonsOff() { return qApp->property("krimbleCyberTheme").toBool(); }
 
+    // Krimble 2026-11-29 (Dark Modern, Light Modern, Charcoal, from fork-1.0.71): an outlined pill with no fill, a gray fill when
+    // pressed or on; the default button a heavier line. Light Modern: dark lines on light.
+    static bool krimbleModern() { return qApp->property("krimbleModernTheme").toBool(); }
+    static void krimblePaintModern(QPainter *p, const QRectF &rect, bool down, bool isDefault)
+    {
+        const QRectF r = rect.adjusted(3.5, 3.5, -3.5, -3.5);
+        if (r.width() < 6 || r.height() < 6) return;
+        const qreal radius = r.height() / 2.0;
+        const bool light = qApp->property("krimbleModernLightTheme").toBool();
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing, true);
+        p->setPen(QPen(isDefault ? (light ? QColor(40, 40, 40) : QColor(230, 230, 230)) : (light ? QColor(110, 110, 110) : QColor(160, 160, 160)), isDefault ? 2.0 : 1.2));
+        p->setBrush(down ? (light ? QColor(205, 205, 205) : QColor(80, 80, 80)) : QColor(Qt::transparent));
+        p->drawRoundedRect(r, radius, radius);
+        p->restore();
+    }
+
     // push buttons anywhere, and tool buttons inside dialogs
     static bool krimbleHandles(const QWidget *w)
     {
@@ -92,6 +109,11 @@ public:
         if ((element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
                 && krimbleHandles(widget)) {
             if (element == PE_FrameButtonTool) return;
+            if (krimbleModern()) {
+                const QStyleOptionButton *mb = qstyleoption_cast<const QStyleOptionButton *>(option);
+                krimblePaintModern(painter, QRectF(option->rect), option->state & (State_Sunken | State_On), mb && (mb->features & QStyleOptionButton::DefaultButton));
+                return;
+            }
             krimblePaintButton(painter, QRectF(option->rect), option->state & (State_Sunken | State_On), option->state & State_Enabled,
                                widget ? widget->devicePixelRatioF() : 1.0);
             return;
@@ -226,7 +248,8 @@ public:
                 const bool selected = tb->state & (State_Sunken | State_On);
                 const bool flat = (tb->state & State_AutoRaise) && !krimbleHandles(widget);
                 if (selected || !flat) {
-                    krimblePaintButton(painter, QRectF(tb->rect), selected, tb->state & State_Enabled, widget ? widget->devicePixelRatioF() : 1.0);
+                    if (krimbleModern()) krimblePaintModern(painter, QRectF(tb->rect), selected, false);
+                    else krimblePaintButton(painter, QRectF(tb->rect), selected, tb->state & State_Enabled, widget ? widget->devicePixelRatioF() : 1.0);
                 }
                 QStyleOptionToolButton copy(*tb);
                 copy.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);

@@ -15,6 +15,9 @@ KrimbleBlueGray.colors
 KrimbleDarkGray.colors   # Krimble 2026-11-15: the theme "Krimble Dark Gray" (flat, no bevels)
 KrimblePainted.colors
 KrimbleLight.colors      # Krimble 2026-11-22: the light theme
+KrimbleModern.colors   # Krimble 2026-11-29: the theme "Dark Modern" (from fork-1.0.71)
+KrimbleModernLight.colors   # Krimble 2026-11-29: the theme "Light Modern"
+KrimbleCharcoal.colors   # Krimble 2026-11-29: the theme "Charcoal" (from fork-1.0.71)
 # KrimbleCyber.colors   # Krimble 2026-11-29 10:54 MST (George: "Cyber theme should already be gone." "Kill it. Novelty crap."): no longer installed
  ${schemefiles} DESTINATION ${KDE_INSTALL_DATADIR}/color-schemes
 )
