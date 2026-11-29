@@ -231,3 +231,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 1000445601.jpg — George, Nov 28 2026 23:16 MST, build 83 (Preferences, File Handling): "The teeny tiny itty bitty icons are back. Tabs. Why did I waste hours trying to get tabs perfect? You threw it all away. It's all shit. You didn't do anything we agreed to. You're a disaster."
 - 1000445603.jpg — George, Nov 28 2026 23:17 MST, build 83 (portrait, Preferences over Tool Options and Layers): "Shitty buttons. Shitty panels. I wasted a week on this shit."
 - 1000445617.jpg — George, Nov 28 2026 23:17 MST (landscape, 8.png open): "Blurry upside down shit." Build: asked.
+- 1000445619.jpg — George, Nov 28 2026 23:18 MST, build .80 (reference for panels): "Beautiful perfect panels from .80 again."
