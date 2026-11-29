@@ -325,3 +325,5 @@ George: ".83 is a senseless shit storm and the upside down blurry bug is back." 
   - 20: "Landscape? There are massive margins I never asked for around the toolbox in every aspect, every theme."
   - 24: "WHY DOES THIS NEVER GET FIXED NOW?????????????????????"
   - 25: "Charcoal is crap."
+30. (1000445567.jpg) "Notice the brushes panel is auto loading again. We fought that for MONTHS."
+31. (Layers select-all and reset buttons) "The new icon buttons in layers were too big. And I don't think anyone will know what they are." Asked: ☰ menu items, or smaller text buttons.
