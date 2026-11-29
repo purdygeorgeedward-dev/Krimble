@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Krimble 2026-11-28: the "Modern" theme's style sheet, after the industry standard's optional modern interface
+// (George's refs docs/krimble-refs/1000445505-15: "Modern theme. Match colors and button style."; "They're not going to get the drop on us.").
+// Neutral dark grays (#1e1e1e, #262626, #323232), rounded panels and menus, dark rounded fields with a gray outline, a blue accent (#1473e6).
+// Outlined pill buttons are drawn by KrimbleButtonStyle. Added after the common sheet so it wins.
+#pragma once
+
+#include <QString>
+
+inline QString krimbleModernStyleSheet()
+{
+    return QStringLiteral(R"KRIMBLE(
+* { color: #d6d6d6; }
+QMainWindow, QStatusBar { background: #1e1e1e; }
+QDialog, QDockWidget > QWidget, QToolBar, QTabWidget::pane { background: #323232; }
+QMenuBar { background: #262626; border: none; }
+QMenuBar::item { background: transparent; color: #d6d6d6; }
+QMenuBar::item:selected, QMenuBar::item:pressed { background: #3d3d3d; }
+QMenu { background: #2c2c2c; border: 1px solid #3f3f3f; border-radius: 8px; }
+QMenu::item { background: transparent; color: #d6d6d6; }
+QMenu::item:selected { background: #1473e6; color: #ffffff; }
+QMenu::item:disabled { color: #7a7a7a; }
+QMenu::separator { height: 1px; background: #3f3f3f; margin: 4px 10px; }
+QDialog { border: 1px solid #1a1a1a; }
+QDockWidget { border: 1px solid #1a1a1a; }
+QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QTextEdit, QPlainTextEdit { background: #1d1d1d; color: #d6d6d6; border: 1px solid #4b4b4b; border-radius: 4px; selection-background-color: #1473e6; selection-color: #ffffff; }
+QAbstractItemView { background: #1d1d1d; color: #d6d6d6; border: 1px solid #3f3f3f; selection-background-color: #1473e6; selection-color: #ffffff; }
+QAbstractItemView::item:selected { background: #1473e6; color: #ffffff; }
+QTabBar::tab { background: #262626; color: #b0b0b0; border-top-left-radius: 8px; border-top-right-radius: 8px; }
+QTabBar::tab:selected { background: #323232; color: #ffffff; font-weight: bold; }
+QToolTip { background: #2c2c2c; color: #d6d6d6; border: 1px solid #4b4b4b; border-radius: 4px; }
+QCheckBox::indicator { border: 1px solid #a0a0a0; border-radius: 3px; background: transparent; }
+QCheckBox::indicator:checked { background: #1473e6; border-color: #1473e6; }
+QScrollBar:vertical { background: #262626; width: 14px; border: none; }
+QScrollBar:horizontal { background: #262626; height: 14px; border: none; }
+QScrollBar::handle { background: #5a5a5a; border-radius: 5px; margin: 2px; }
+QScrollBar::handle:vertical { min-height: 36px; }
+QScrollBar::handle:horizontal { min-width: 36px; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0px; height: 0px; border: none; background: none; }
+QScrollBar::add-page, QScrollBar::sub-page { background: none; }
+)KRIMBLE");
+}

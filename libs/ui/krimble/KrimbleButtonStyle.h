@@ -18,6 +18,7 @@
 #include <QMenu>
 #include <QTabBar>
 #include <QMap>
+#include "KrimbleBWLook.h"
 
 class KrimbleButtonStyle : public QProxyStyle
 {
@@ -346,7 +347,10 @@ public:
                 const QRect r = vertical ? whole.adjusted(0, button, 0, -button) : whole.adjusted(button, 0, -button, 0);
                 const int track = vertical ? r.height() : r.width();
                 const int range = s->maximum - s->minimum;
-                const int len = range > 0 ? track / 2 : track;
+                // const int len = range > 0 ? track / 2 : track;
+                // Krimble 2026-11-29 (George, ref 1000445749.jpg, "All"): in Black and White the scroll box is a small square,
+                // as on the old Mac; other themes keep the handle at half the track
+                const int len = range > 0 ? (krimbleBW() ? qMin(track, vertical ? whole.width() : whole.height()) : track / 2) : track;
                 const int start = range > 0 ? sliderPositionFromValue(s->minimum, s->maximum, s->sliderPosition, track - len, s->upsideDown) : 0;
                 const QRect slider = vertical ? QRect(r.left(), r.top() + start, r.width(), len) : QRect(r.left() + start, r.top(), len, r.height());
                 switch (sc) {
@@ -367,6 +371,27 @@ public:
 
     void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override
     {
+        // Krimble 2026-11-29 (George, ref 1000445749.jpg, "All"): the Black and White scroll bar is the old Mac one: a white bar
+        // with a black frame, a boxed hollow arrow at each end, the 50% dot-pattern gray in between, a small white square box.
+        // All lines on whole screen pixels (KrimbleBWLook.h).
+        if (control == CC_ScrollBar && krimbleBW()) {
+            if (const QStyleOptionSlider *s = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
+                const bool vertical = s->orientation == Qt::Vertical;
+                const QRectF whole(s->rect);
+                const QRectF sub(subControlRect(CC_ScrollBar, s, SC_ScrollBarSubLine, widget));
+                const QRectF add(subControlRect(CC_ScrollBar, s, SC_ScrollBarAddLine, widget));
+                const QRectF groove(subControlRect(CC_ScrollBar, s, SC_ScrollBarGroove, widget));
+                const bool active = (s->state & State_Enabled) && s->maximum > s->minimum;
+                KrimbleBW::paintFrame(*painter, whole, Qt::white);
+                if (active) KrimbleBW::paintDither(*painter, groove);
+                KrimbleBW::paintFrame(*painter, sub, (s->activeSubControls & SC_ScrollBarSubLine) && (s->state & State_Sunken) ? QColor(Qt::black) : QColor(Qt::white));
+                KrimbleBW::paintFrame(*painter, add, (s->activeSubControls & SC_ScrollBarAddLine) && (s->state & State_Sunken) ? QColor(Qt::black) : QColor(Qt::white));
+                KrimbleBW::paintScrollArrow(*painter, sub, vertical ? 0 : 2);
+                KrimbleBW::paintScrollArrow(*painter, add, vertical ? 1 : 3);
+                if (active) KrimbleBW::paintFrame(*painter, QRectF(subControlRect(CC_ScrollBar, s, SC_ScrollBarSlider, widget)), Qt::white);
+                return;
+            }
+        }
         if (control == CC_ScrollBar) {
             if (const QStyleOptionSlider *s = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
                 const QColor window = s->palette.color(QPalette::Window);
@@ -482,8 +507,10 @@ public:
                 const QRect r = t->rect;
                 painter->save();
                 painter->fillRect(r, Qt::white);
-                painter->setPen(QPen(Qt::black, 0));
-                for (int y = r.top() + 3; y < r.bottom() - 2; y += 2) painter->drawLine(r.left() + 3, y, r.right() - 3, y);
+                // painter->setPen(QPen(Qt::black, 0));
+                // for (int y = r.top() + 3; y < r.bottom() - 2; y += 2) painter->drawLine(r.left() + 3, y, r.right() - 3, y);
+                // Krimble 2026-11-29 ("Use real pixels." "Check black and white grips."): stripes on whole screen pixels
+                KrimbleBW::paintStripes(*painter, QRectF(r).adjusted(3, 0, -3, 0));
                 const int tw = painter->fontMetrics().horizontalAdvance(t->text) + 16;
                 const QRect plate(r.center().x() - tw / 2, r.top(), tw, r.height());
                 painter->fillRect(plate, Qt::white);

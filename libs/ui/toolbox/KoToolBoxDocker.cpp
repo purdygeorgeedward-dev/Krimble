@@ -12,6 +12,7 @@
 #include "KoToolBoxScrollArea_p.h"
 #include "KoToolBoxButton_p.h"
 #include "KrimbleToolboxIcons.h"
+#include "KrimbleBWLook.h"
 #include <QStylePainter>
 #include <QCursor>
 #include <QSettings>
@@ -91,23 +92,49 @@ protected:
     void paintEvent(QPaintEvent *) override
     {
         QPainter p(this);
-        p.setRenderHint(QPainter::Antialiasing, true);
-        QColor line = palette().color(QPalette::WindowText);
-        line.setAlpha(160);
-        p.setPen(Qt::NoPen);
-        p.setBrush(line);
-        const qreal sep = 2.0 / qMax<qreal>(1.0, devicePixelRatioF());
-        const qreal cy = (height() - sep) / 2.0, gap = 2.5;
-        const qreal inset = qMin<qreal>(18.0, width() * 0.2);
-        const qreal margin = 6.0;
-        const int lines = qMax(1, int(((height() - sep) - 2.0 * margin - 1.0) / gap) + 1);
-        const qreal first = cy - (lines - 1) * gap / 2.0;
-        for (int i = 0; i < lines; ++i)
-            p.drawRect(QRectF(inset, first + i * gap - 0.5, width() - 2.0 * inset, 1.0));
-        const qreal real = 1.0 / qMax<qreal>(1.0, devicePixelRatioF());
-        p.setRenderHint(QPainter::Antialiasing, false);
-        p.fillRect(QRectF(0, height() - 2.0 * real, width(), real), QColor(0, 0, 0));
-        p.fillRect(QRectF(0, height() - real, width(), real), QColor(255, 255, 255, 110));
+        // Krimble 2026-11-29 (ref 1000445726.jpg): in Black and White the grip is the classic striped title bar
+        if (KrimbleBW::on()) { KrimbleBW::paintTitleStripes(p, QRectF(rect())); return; }
+        // Krimble 2026-11-29 (George, 1000445670.jpg: "We are again having the problem with the grip pixels. Use real pixels. Don't let it do the weird thing."): drawn on whole screen pixels, so every line is the same thickness
+        {
+            const qreal dpr = qMax<qreal>(1.0, devicePixelRatioF());
+            QColor line = palette().color(QPalette::WindowText);
+            line.setAlpha(160);
+            p.save();
+            p.setRenderHint(QPainter::Antialiasing, false);
+            p.scale(1.0 / dpr, 1.0 / dpr);
+            const int W = qRound(width() * dpr);
+            const int H = qRound(height() * dpr);
+            const int px = qMax(1, qRound(dpr));              // one line, in screen pixels
+            const int step = qMax(2 * px, qRound(2.5 * dpr));  // line to line
+            const int sep = 2;                                 // the divider: one dark pixel row above one light one
+            const int margin = qRound(6.0 * dpr);
+            const int inset = qRound(qMin<qreal>(18.0, width() * 0.2) * dpr);
+            const int room = H - sep - 2 * margin;
+            const int lines = qMax(1, (room - px) / step + 1);
+            const int first = (H - sep - ((lines - 1) * step + px)) / 2;
+            for (int n = 0; n < lines; ++n) p.fillRect(QRect(inset, first + n * step, W - 2 * inset, px), line);
+            p.fillRect(QRect(0, H - 2, W, 1), QColor(0, 0, 0));
+            p.fillRect(QRect(0, H - 1, W, 1), QColor(255, 255, 255, 110));
+            p.restore();
+            return;
+        }
+        // p.setRenderHint(QPainter::Antialiasing, true);
+        // QColor line = palette().color(QPalette::WindowText);
+        // line.setAlpha(160);
+        // p.setPen(Qt::NoPen);
+        // p.setBrush(line);
+        // const qreal sep = 2.0 / qMax<qreal>(1.0, devicePixelRatioF());
+        // const qreal cy = (height() - sep) / 2.0, gap = 2.5;
+        // const qreal inset = qMin<qreal>(18.0, width() * 0.2);
+        // const qreal margin = 6.0;
+        // const int lines = qMax(1, int(((height() - sep) - 2.0 * margin - 1.0) / gap) + 1);
+        // const qreal first = cy - (lines - 1) * gap / 2.0;
+        // for (int i = 0; i < lines; ++i)
+        // p.drawRect(QRectF(inset, first + i * gap - 0.5, width() - 2.0 * inset, 1.0));
+        // const qreal real = 1.0 / qMax<qreal>(1.0, devicePixelRatioF());
+        // p.setRenderHint(QPainter::Antialiasing, false);
+        // p.fillRect(QRectF(0, height() - 2.0 * real, width(), real), QColor(0, 0, 0));
+        // p.fillRect(QRectF(0, height() - real, width(), real), QColor(255, 255, 255, 110));
     }
 };
 

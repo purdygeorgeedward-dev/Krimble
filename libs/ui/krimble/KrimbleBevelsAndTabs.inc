@@ -40,6 +40,15 @@ public:
 protected:
     void paintEvent(QPaintEvent *) override
     {
+        // Krimble 2026-11-29 (George, ref 1000445735.png: "It needs an outline to match the picture."): in Black and White the
+        // toolbox gets the classic black outline instead of a bevel
+        if (qApp->property("krimbleBWTheme").toBool()) {
+            if (m_target && m_target->objectName() == QLatin1String("ToolBox")) {
+                QPainter bw(this);
+                KrimbleBW::paintOutline(bw, QRectF(rect()));
+            }
+            return;
+        }
         if (qApp->property("krimbleFlatTheme").toBool()) return;
         if (QMdiSubWindow *krimbleSub = qobject_cast<QMdiSubWindow*>(m_target.data())) {
             if (krimbleSub->isMaximized()) return;

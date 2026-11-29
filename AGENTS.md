@@ -34,6 +34,7 @@ Krimble: a mobile-first Android fork of Krita, aiming at industry-standard edito
 - Save every screenshot he sends in `docs/krimble-refs/`.
 - Components do what they do. Don't invent rules nobody asked for.
 - No new themes while old bugs keep coming back. George, Nov 28 2026: "When we keep having old bugs come back again and again and new ones show up we have no business creating themes." (The four themes from Nov 28 are parked on branch `themes-parked`.)
+  - Nov 29 2026: George brought back Black and White and Modern on fork-1.0.71 ("The two I want to develop are black&white and modern."). Black and White is to look like the industry standard's Macintosh version 1.0 (refs 1000445726, 1000445735, 1000445749). Brimstone and Charcoal stay parked; their files are in this branch's history at e8d7f46a0b (the themes-parked branch was never pushed).
 - Never restore a Krita default over a Krimble change.
 - Never write "Photoshop" in public text. Say "industry standard".
 

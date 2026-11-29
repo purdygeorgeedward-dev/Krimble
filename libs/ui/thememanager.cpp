@@ -49,9 +49,9 @@
 #include <kis_icon.h>
 #include <kis_config_notifier.h>
 #include "KrimbleVisualStyle.h"
-// #include "KrimbleBlackWhiteStyle.h"   // 2026-11-28: theme parked on branch themes-parked
+#include "KrimbleBlackWhiteStyle.h"   // 2026-11-29: back (George: "The two I want to develop are black&white and modern.")
 // #include "KrimbleBrimstoneStyle.h"   // 2026-11-28: theme parked on branch themes-parked
-// #include "KrimbleModernStyle.h"   // 2026-11-28: theme parked on branch themes-parked
+#include "KrimbleModernStyle.h"   // 2026-11-29: back
 // #include "KrimbleCharcoalStyle.h"   // 2026-11-28: theme parked on branch themes-parked
 #include <QFontDatabase>
 #include <QMdiArea>
@@ -314,13 +314,15 @@ void ThemeManager::slotChangePalette()
     // const bool krimbleBW = theme == QStringLiteral("Black and White");
     // 2026-11-28 (George: "Remove all new themes. It's just more unnecessary stress." "I didn't say delete."): Black and White,
     // Brimstone, Modern and Charcoal are parked on branch themes-parked; here they are always off.
-    const bool krimbleBW = false;
+    // const bool krimbleBW = false;
+    const bool krimbleBW = theme == QStringLiteral("Black and White");   // 2026-11-29: back
     qApp->setProperty("krimbleBWTheme", krimbleBW);
     // const bool krimbleBrim = theme == QStringLiteral("Brimstone");
     const bool krimbleBrim = false;
     qApp->setProperty("krimbleBrimstoneTheme", krimbleBrim);
     // const bool krimbleModern = theme == QStringLiteral("Modern");
-    const bool krimbleModern = false;
+    // const bool krimbleModern = false;
+    const bool krimbleModern = theme == QStringLiteral("Modern");   // 2026-11-29: back
     // const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");
     const bool krimbleCharcoal = false;
     qApp->setProperty("krimbleModernTheme", krimbleModern || krimbleCharcoal);   // Charcoal uses Modern's outlined pill buttons
@@ -383,8 +385,10 @@ void ThemeManager::slotChangePalette()
     }
     if (!krimbleSheet.isEmpty() || krimbleBW || krimbleBrim || krimbleModern || krimbleCharcoal) krimbleSheet += krimbleCommonStyleSheet();
     // if (krimbleBW) krimbleSheet += krimbleBlackWhiteStyleSheet();
+    if (krimbleBW) krimbleSheet += krimbleBlackWhiteStyleSheet();   // 2026-11-29: back
     // if (krimbleBrim) krimbleSheet += krimbleBrimstoneStyleSheet();
     // if (krimbleModern) krimbleSheet += krimbleModernStyleSheet();
+    if (krimbleModern) krimbleSheet += krimbleModernStyleSheet();   // 2026-11-29: back
     // if (krimbleCharcoal) krimbleSheet += krimbleCharcoalStyleSheet();
     if (theme == QStringLiteral("Blue-Gray")) krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
     else if (theme == QStringLiteral("Warm Gray")) krimbleSheet = krimbleGraySheet(krimbleSheet);
@@ -412,7 +416,9 @@ void ThemeManager::slotChangePalette()
     // the app for size and grips." "Big enough for a finger" "Middle"): every scroll bar, every theme, 40 units thick
     // krimbleSheet += QStringLiteral("\nQScrollBar:vertical { width: 40px; }\nQScrollBar:horizontal { height: 40px; }\n");
     // 2026-11-28 23:50 (George, build 83: "Giant scrollbars double what they should be." "Fix the scroll bars."): half of 40
-    krimbleSheet += QStringLiteral("\nQScrollBar:vertical { width: 20px; }\nQScrollBar:horizontal { height: 20px; }\n");
+    // krimbleSheet += QStringLiteral("\nQScrollBar:vertical { width: 20px; }\nQScrollBar:horizontal { height: 20px; }\n");
+    // 2026-11-29 (build 84 list 2, poo1: "Scroll bar is too thin"): 24, the same as the app style (this sheet rule wins over it)
+    krimbleSheet += QStringLiteral("\nQScrollBar:vertical { width: 24px; }\nQScrollBar:horizontal { height: 24px; }\n");
     // Krimble 2026-11-29 (George: "Stop using watchers." "move the menu look into the app style"): the menu colors are
     // read from this theme's sheet once, handed to the app style (KrimbleButtonStyle draws every menu with them and with
     // the column dividers), and the menu rules are taken out of the sheet, so the sheet no longer draws menus.

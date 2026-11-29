@@ -5,6 +5,7 @@
  */
 
 #include "KoToolBoxButton_p.h"
+#include "KrimbleBWLook.h"
 
 #include <kis_debug.h>
 
@@ -250,6 +251,12 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         }
         stylePainter.drawComplexControl(QStyle::CC_ToolButton, opt);
     }
+    // Krimble 2026-11-29 (George, ref 1000445726.jpg: "Toolbox in black and white theme needs to look exactly like this."):
+    // in Black and White every tool sits in a cell of a black grid
+    if (krimbleBW) {
+        QPainter grid(this);
+        KrimbleBW::paintCellLines(grid, QRectF(rect()));
+    }
     if (m_krimbleLongPress) {
         QPainter mark(this);
         mark.setRenderHint(QPainter::Antialiasing, true);
@@ -259,6 +266,7 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         tri << QPointF(width() - e, height() - e) << QPointF(width() - e - t, height() - e) << QPointF(width() - e, height() - e - t);
         mark.setPen(Qt::NoPen);
         mark.setBrush(QColor(215, 228, 255, 210));
+        if (krimbleBW) mark.setBrush(isChecked() ? Qt::white : Qt::black);   // Krimble 2026-11-29: one-bit in Black and White
         mark.drawPolygon(tri);
     }
 }

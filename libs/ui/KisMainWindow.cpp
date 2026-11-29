@@ -159,6 +159,7 @@
 #include <KoToolManager.h>
 #include "KoToolDocker.h"
 #include "toolbox/KoToolBoxFactory.h"
+#include "KrimbleBWLook.h"   // Krimble 2026-11-29: Black and White toolbox outline (KrimbleBevelsAndTabs.inc)
 #include <KoDockRegistry.h>
 #include <KoPluginLoader.h>
 #include <KoColorSpaceEngine.h>

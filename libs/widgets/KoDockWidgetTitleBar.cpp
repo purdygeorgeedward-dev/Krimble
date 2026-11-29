@@ -33,6 +33,7 @@
 #include <QApplication>
 
 #include <KSqueezedTextLabel>
+#include "KrimbleBWLook.h"
 
 static inline bool hasFeature(const QDockWidget *dockwidget, QDockWidget::DockWidgetFeature feature)
 {
@@ -152,6 +153,30 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
     titleOpt.floatable = hasFeature(q, QDockWidget::DockWidgetFloatable);
     p.drawControl(QStyle::CE_DockWidgetTitle, titleOpt);
 
+    // Krimble 2026-11-29 (George, refs 1000445726.jpg and 1000445749.jpg: "same lines on title sections of windows", "All"):
+    // in Black and White a panel's title bar is the old Mac one: white, thin black stripes from edge to edge, the title and the
+    // buttons on white, a black line under it. Lines on whole screen pixels.
+    if (KrimbleBW::on()) {
+        p.fillRect(rect(), Qt::white);
+        KrimbleBW::paintStripes(p, QRectF(rect()).adjusted(4, 0, -4, 0));
+        if (d->titleLabel && d->titleLabel->isVisible() && !d->titleLabel->text().isEmpty()) {
+            const QRect g = d->titleLabel->geometry();
+            const int w = d->titleLabel->fontMetrics().horizontalAdvance(d->titleLabel->text());
+            p.fillRect(QRect(g.left() - 8, 0, w + 16, height()), Qt::white);
+        }
+        Q_FOREACH (QAbstractButton *b, QList<QAbstractButton*>() << d->floatButton << d->closeButton << d->lockButton) {
+            if (b && b->isVisible()) p.fillRect(b->geometry().adjusted(-6, 0, 6, 0).intersected(QRect(b->geometry().left() - 6, 0, b->width() + 12, height())), Qt::white);
+        }
+        const qreal dprBW = KrimbleBW::dprOf(p);
+        p.save();
+        p.scale(1.0 / dprBW, 1.0 / dprBW);
+        const int t = KrimbleBW::linePx(dprBW);
+        const int H = qRound(height() * dprBW);
+        p.fillRect(QRect(0, H - t, qRound(width() * dprBW), t), Qt::black);
+        p.restore();
+        return;
+    }
+
     {
         const qreal dpr = devicePixelRatioF();
         int left = 12;
@@ -172,12 +197,25 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
             if (b && b->isVisible()) right = qMin(right, b->geometry().left() - 12);
         }
         if (right - left >= 24) {
-            const qreal thick = 3.0 / dpr;
-            const qreal gap = 9.0 / dpr;
-            QColor c = palette().color(QPalette::WindowText);
-            c.setAlpha(150);
-            const qreal mid = height() / 2.0;
-            for (int i = -1; i <= 1; ++i) p.fillRect(QRectF(left, mid + i * gap - thick / 2, right - left, thick), c);
+            // Krimble 2026-11-29 (George, 1000445670.jpg: "We are again having the problem with the grip pixels. Use real pixels. Don't let it do the weird thing."): drawn on whole screen pixels, so every line is the same thickness
+            // const qreal thick = 3.0 / dpr;
+            // const qreal gap = 9.0 / dpr;
+            // QColor c = palette().color(QPalette::WindowText);
+            // c.setAlpha(150);
+            // const qreal mid = height() / 2.0;
+            // for (int i = -1; i <= 1; ++i) p.fillRect(QRectF(left, mid + i * gap - thick / 2, right - left, thick), c);
+            {
+                QColor c = palette().color(QPalette::WindowText);
+                c.setAlpha(150);
+                p.save();
+                p.setRenderHint(QPainter::Antialiasing, false);
+                p.scale(1.0 / dpr, 1.0 / dpr);
+                const int thickPx = 3, gapPx = 9, lines = 3;
+                const int L = qRound(left * dpr), R = qRound(right * dpr);
+                const int top = (qRound(height() * dpr) - ((lines - 1) * gapPx + thickPx)) / 2;
+                for (int n = 0; n < lines; ++n) p.fillRect(QRect(L, top + n * gapPx, R - L, thickPx), c);
+                p.restore();
+            }
         }
     }
 }

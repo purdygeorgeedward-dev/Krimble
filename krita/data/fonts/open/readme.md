@@ -62,5 +62,6 @@ Added 2026-10-18. 53 families (Noto Emoji added 2026-10-24), picked by George Ed
 | UnifrakturMaguntia | OFL 1.1 | as published |
 | Varela Round | OFL 1.1 | as published |
 | Noto Emoji | OFL 1.1 | as published (the monochrome emoji outlines; used by the Type tool for emoji, 2026-10-24) |
+| ChicagoFLF | Public domain (Robin Casady: "You are free to use them as you wish. I consider those two in the public domain.") | as published, from fontlibrary.org (2026-11-28; back 2026-11-29 for Black and White) |
 
 (Last updated 2026-11-28.)
