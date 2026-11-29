@@ -11,6 +11,7 @@
 #include <QPushButton>
 #include <QToolButton>
 #include <QDialog>
+#include <QTabBar>
 
 class KrimbleScrollBarStyle : public QProxyStyle
 {
@@ -96,14 +97,41 @@ public:
             return;
         }
         if (element == PE_FrameFocusRect && krimbleHandles(widget)) return;
+        // Krimble 2026-11-29 (poo1: "Directional triangles on buttons for sliding tabs should be larger."): the tab bar's
+        // scroll arrows are drawn here as solid triangles filling 60% of the button
+        if ((element == PE_IndicatorArrowLeft || element == PE_IndicatorArrowRight || element == PE_IndicatorArrowUp || element == PE_IndicatorArrowDown)
+                && widget && widget->parentWidget() && qobject_cast<const QTabBar *>(widget->parentWidget())) {
+            const QRectF b = QRectF(widget->rect());
+            const qreal t = qMin(b.width(), b.height()) * 0.60;
+            const QPointF c = b.center();
+            QPolygonF tri;
+            if (element == PE_IndicatorArrowLeft) tri << QPointF(c.x() - t * 0.45, c.y()) << QPointF(c.x() + t * 0.45, c.y() - t / 2) << QPointF(c.x() + t * 0.45, c.y() + t / 2);
+            else if (element == PE_IndicatorArrowRight) tri << QPointF(c.x() + t * 0.45, c.y()) << QPointF(c.x() - t * 0.45, c.y() - t / 2) << QPointF(c.x() - t * 0.45, c.y() + t / 2);
+            else if (element == PE_IndicatorArrowUp) tri << QPointF(c.x(), c.y() - t * 0.45) << QPointF(c.x() - t / 2, c.y() + t * 0.45) << QPointF(c.x() + t / 2, c.y() + t * 0.45);
+            else tri << QPointF(c.x(), c.y() + t * 0.45) << QPointF(c.x() - t / 2, c.y() - t * 0.45) << QPointF(c.x() + t / 2, c.y() - t * 0.45);
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing, true);
+            painter->setPen(Qt::NoPen);
+            QColor arrow = option->palette.color(QPalette::ButtonText);
+            if (!(option->state & State_Enabled)) arrow.setAlpha(90);
+            painter->setBrush(arrow);
+            painter->drawPolygon(tri);
+            painter->restore();
+            return;
+        }
         QProxyStyle::drawPrimitive(element, option, painter, widget);
     }
 
-    static int krimbleScrollExtent() { return 20; }
+    // static int krimbleScrollExtent() { return 20; }
+    // Krimble 2026-11-29 (build 84 list item 2, poo1: "Scroll bar is too thin"): 4 units wider, 24
+    static int krimbleScrollExtent() { return 24; }
 
     int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override
     {
         if (metric == PM_ScrollBarExtent) return krimbleScrollExtent();
+        // Krimble 2026-11-29 (poo1: "X in image tab is too small, hard to hit with fingertip."): tab close button 26 units
+        // (Qt's default is 16)
+        if (metric == PM_TabCloseIndicatorWidth || metric == PM_TabCloseIndicatorHeight) return 26;
         return QProxyStyle::pixelMetric(metric, option, widget);
     }
 

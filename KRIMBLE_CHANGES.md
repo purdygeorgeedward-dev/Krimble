@@ -8293,3 +8293,9 @@ George: "Kill breeze everywhere. And no theme should have the word Krimble in th
 - krita/data/themes/CMakeLists.txt: BreezeDark, BreezeHighContrast, BreezeLight no longer installed (lines commented out). fork-1.0.71 deleted them on Nov 27 (8817598).
 - Theme names now Blue-Gray, Dark Gray, Light, Painted (Name= in each .colors file); thememanager.cpp, KisMainWindow.cpp, KisApplication.cpp compare the new names, old lines commented out. A saved "Krimble …" name is read as the name without "Krimble" (same code as the fork, c6f1d01560). fork-1.0.71 already had this.
 - Not themes, left alone: the Breeze icon sets (krita/CMakeLists.txt) and the Python scripter's Breeze syntax colors.
+
+## Nov 29 2026 11:20 MST — fix-1.0.80: poo1 items (George: "Continue")
+- Scroll bars 24 units (was 20), KrimbleScrollBarStyle.h. Build 84 list item 2 and poo1 ("Scroll bar is too thin").
+- Thinner eyedropper: krita/pics/tools/SVG/16/{dark,light}_krita_tool_color_sampler.svg stroke 1.5 → 1 (the 908th, copied from fork-1.0.71).
+- Toolbox selection: near-black flat square QColor(16, 17, 28) over the whole button, no style frame (KoToolBoxButton.cpp), as on fork-1.0.71. poo1: "Selection in toolbox should be dark or black."
+- Image tabs: close X 26 units (PM_TabCloseIndicatorWidth/Height, Qt default 16); the tab bar's scroll triangles drawn by the app style, solid, 60% of the button. poo1: "X in image tab is too small, hard to hit with fingertip." "Directional triangles on buttons for sliding tabs should be larger." Preview: docs/krimble-refs/2026-11-29_1120_preview-tabs-x-arrows.png.

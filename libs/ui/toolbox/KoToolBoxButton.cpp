@@ -239,7 +239,10 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
             const qreal d = s * 1.1;
             painter.drawImage(QRectF(width() / 2.0 - d / 2.0, height() / 2.0 - d / 2.0, d, d), led);
         } else {
-            painter.fillRect(QRectF(rect()).adjusted(s * 0.05, s * 0.05, -s * 0.05, -s * 0.05), QColor(11, 135, 221));
+            // painter.fillRect(QRectF(rect()).adjusted(s * 0.05, s * 0.05, -s * 0.05, -s * 0.05), QColor(11, 135, 221));
+            // Krimble 2026-11-29 (poo1: "Selection in toolbox should be dark or black."): a near-black flat square, the whole
+            // button, as on fork-1.0.71 (QColor(16, 17, 28))
+            painter.fillRect(rect(), QColor(16, 17, 28));
         }
     }
     Q_UNUSED(event);
@@ -248,6 +251,7 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         QStyleOptionToolButton opt;
         initStyleOption(&opt);
         if (!isDown()) opt.state &= ~QStyle::State_MouseOver;
+        if (isChecked()) opt.state &= ~(QStyle::State_On | QStyle::State_Sunken | QStyle::State_Raised);   // Krimble 2026-11-29: the style draws no frame over the dark square (as on the fork)
         if (isChecked() && qApp->palette().color(QPalette::Window).lightness() > 160 && !opt.icon.isNull()) {
             const qreal dpr = devicePixelRatioF();
             QPixmap white(opt.iconSize * dpr);
