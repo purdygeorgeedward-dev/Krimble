@@ -4,7 +4,7 @@ Krimble: a mobile-first Android fork of Krita, aiming at industry-standard edito
 
 ## Where we are (update this section after every build or release)
 - Working branch: `fork-1.0.71` (1.0.71 plus picked changes, nothing from 1.0.72).
-- Last build: 82 (`1.0.82-test-fork71`, Nov 27 2026). Next build number: 83.
+- Last build: 83 (`1.0.83-beta`, Nov 28 2026, run 46208195355). Next build number: 84.
 - Last public release: v1.0.80-beta. History: `docs/releases/`.
 - Open bugs: the newest list in `KRIMBLE_BUG_LISTS.md`. Older lists are history, not work.
 - What changed since the last build: newest entries at the end of `KRIMBLE_CHANGES.md`.
