@@ -300,3 +300,4 @@ George: ".83 is a senseless shit storm and the upside down blurry bug is back." 
 14. (1000445569.jpg) "QuickAdjust window is still stupidly small because you misunderstood when I wanted to adjust the logo size."
 15. (1000445569.jpg) "We have the whole Krimble QuickAdjust logo back for no reason."
 16. (1000445569.jpg) "Panel tabs are wrong." (Color Lab / Tool Options tabs.) What is wrong: asked.
+17. (1000445571.jpg, Edit menu) "Menus are still chopped off at the bottom."
