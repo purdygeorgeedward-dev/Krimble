@@ -2,9 +2,9 @@
 
 if (FOUNDATION_BUILD)
     install(FILES
-        BreezeDark.colors
-        BreezeHighContrast.colors
-        BreezeLight.colors
+        # BreezeDark.colors   # Krimble 2026-11-29 11:05 MST (George: "Kill breeze everywhere."): no longer installed
+        # BreezeHighContrast.colors   # Krimble 2026-11-29 11:05 MST (George: "Kill breeze everywhere."): no longer installed
+        # BreezeLight.colors   # Krimble 2026-11-29 11:05 MST (George: "Kill breeze everywhere."): no longer installed
          ${schemefiles} DESTINATION ${KDE_INSTALL_DATADIR}/color-schemes
 )
 endif()

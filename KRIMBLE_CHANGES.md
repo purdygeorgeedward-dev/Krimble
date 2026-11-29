@@ -8287,3 +8287,9 @@ George: "In the previous thread we were trying to eliminate all watchers." (touc
 George: "Cyber theme should already be gone." "Kill it. Novelty crap."
 - krita/data/themes/CMakeLists.txt: KrimbleCyber.colors no longer installed (line commented out; the file stays in the repo, unused).
 - libs/ui/thememanager.cpp: a saved "Krimble Cyber" choice falls back to Krimble Blue-Gray (old line commented out). The Cyber code paths stay but can no longer turn on.
+
+## Nov 29 2026 11:06 MST — fix-1.0.80: Breeze themes killed; theme names without "Krimble"
+George: "Kill breeze everywhere. And no theme should have the word Krimble in the title." "Part of why I changed threads is because things were not getting done in the other thread."
+- krita/data/themes/CMakeLists.txt: BreezeDark, BreezeHighContrast, BreezeLight no longer installed (lines commented out). fork-1.0.71 deleted them on Nov 27 (8817598).
+- Theme names now Blue-Gray, Dark Gray, Light, Painted (Name= in each .colors file); thememanager.cpp, KisMainWindow.cpp, KisApplication.cpp compare the new names, old lines commented out. A saved "Krimble …" name is read as the name without "Krimble" (same code as the fork, c6f1d01560). fork-1.0.71 already had this.
+- Not themes, left alone: the Breeze icon sets (krita/CMakeLists.txt) and the Python scripter's Breeze syntax colors.
