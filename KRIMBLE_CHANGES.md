@@ -8350,3 +8350,10 @@ George: ".72 WAS THE CAUSE!! But somehow the .72 code error crept into the recen
 - Found: the 952nd's start-up call (krimbleGuardMenuBar from the KisMainWindow constructor) is what 1.0.72 did (krimbleInstallMenuBarFilter in the constructor). Build 83 had it and the blurry, upside-down image came back; build 82 did not.
 - libs/ui/KisMainWindow.cpp: the start-up call is commented out. The menu bar is set up when the first image opens, as in build 82. The 952nd's spacing (13) and row position stay.
 - AGENTS.md: rule added.
+
+## 957th change — Nov 28 2026 23:30 MST — everything from .72 out
+George: "Remove ANYTHING from .72 completely." "There were things you warned me about being fixes from .72 and those all need to go."
+- libs/ui/KisMainWindow.cpp: the krimbleGuardMenuBar helper is deleted; the menu bar setup in showView is build 82's code again, run only when an image opens.
+- The eye-to-check-box gap (951st) is removed: libs/ui/kis_node_view_color_scheme.cpp is build 82's file again, plugins/dockers/layerdocker/NodeDelegate.cpp has no gap code. Build 72 had the same gap.
+- Check: no line that 1.0.72 added (git diff ba8603a v1.0.72-beta, code files) is in the working tree; KeepAliveService.java is absent. The other .72 item warned about, moving the canvas messages to the status bar, was never added.
+- The 952nd's menu spacing (13 and the row moved left) stays; it is not in .72.

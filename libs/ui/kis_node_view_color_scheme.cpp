@@ -141,11 +141,7 @@ int KisNodeViewColorScheme::indentation() const
 
 int KisNodeViewColorScheme::selectedButtonColumnWidth() const
 {
-    // return visibilityColumnWidth();
-    // Krimble 2026-11-28 (George: "I am still having the problem of accidentally hitting the check instead of the
-    // eye." "Just scoot it over." "Fresh code only."): the check box column starts with an empty strip half
-    // an eye column wide, so a tap there does nothing.
-    return visibilityColumnWidth() + visibilityColumnWidth() / 2;
+    return visibilityColumnWidth();
 }
 
 QRect KisNodeViewColorScheme::relVisibilityRect() const

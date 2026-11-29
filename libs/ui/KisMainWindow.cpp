@@ -478,29 +478,6 @@ public:
 
 static void krimbleStackPanels(QMainWindow *win);   // defined further down
 
-// Krimble 2026-11-28: the menu bar's K corner and menu spacing, as one function so it can run at start-up too
-static void krimbleGuardMenuBar(QMenuBar *bar)
-{
-    if (!bar || bar->property("krimbleCornerGuard").toBool()) return;
-    bar->setProperty("krimbleCornerGuard", true);
-    KrimbleMenuBarFilter *kFilter = new KrimbleMenuBarFilter(bar);
-    bar->installEventFilter(kFilter);
-    KrimbleMenuBarFilter::hideSettingsMenu(bar);
-    Q_FOREACH (QWidget *child, bar->findChildren<QWidget *>()) {
-        if (QByteArray(child->metaObject()->className()).endsWith("ControlLabel")) {
-            KrimbleMenuBarFilter::adopt(child, bar);
-            child->installEventFilter(kFilter);
-        }
-    }
-    if (QWidget *corner = bar->cornerWidget(Qt::TopLeftCorner)) {
-        if (QByteArray(corner->metaObject()->className()).endsWith("ControlLabel")) {
-            KrimbleMenuBarFilter::adopt(corner, bar);
-            corner->installEventFilter(kFilter);
-        }
-    }
-    KrimbleMenuBarFilter::schedulePlaceK(bar);
-}
-
 KisMainWindow::KisMainWindow(QUuid uuid)
     : KXmlGuiWindow()
     , d(new Private(this, uuid))
@@ -984,12 +961,7 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     actionCollection()->addAssociatedWidget(d->canvasWindow);
 
     createActions();
-    // Krimble 2026-11-28 (George: "when the app first opens that is not where the File menu sits." "Yes, if it would
-    // stay there consistently."): the K and the menu spacing are set up at start-up, not only when an image opens
-    // QTimer::singleShot(0, this, [this]() { if (QMenuBar *bar = menuBar()) krimbleGuardMenuBar(bar); });
-    // 2026-11-28 23:25 MST, REMOVED: setting the menu bar up at start-up is the 1.0.72 change (krimbleInstallMenuBarFilter in
-    // the constructor) that brought the blurry, upside-down image. It came back in build 83 and so did the bug.
-    // George: "When we talked about .72 code coming back in, THAT WAS THE ERROR." Never set the menu bar up at start-up.
+    // 2026-11-28: no menu bar setup here. Setting it up at start-up is the 1.0.72 change that brings the blurry, upside-down image.
 
     // the welcome screen needs to grab actions...so make sure this line goes after the createAction() so they exist
     d->welcomePage->setMainWindow(this);
@@ -1296,9 +1268,6 @@ void KisMainWindow::showView(KisView *imageView, QMdiSubWindow *subwin)
         subwin->setAttribute(Qt::WA_DeleteOnClose, true);
         connect(subwin, SIGNAL(destroyed()), SLOT(updateWindowMenu()));
         if (QMenuBar *bar = menuBar()) {
-            krimbleGuardMenuBar(bar);   // 2026-11-28: also done at start-up now (see the constructor)
-        }
-        if (QMenuBar *bar = nullptr) {   // the old in-place code, now in krimbleGuardMenuBar()
             if (!bar->property("krimbleCornerGuard").toBool()) {
                 bar->setProperty("krimbleCornerGuard", true);
                 KrimbleMenuBarFilter *kFilter = new KrimbleMenuBarFilter(bar);

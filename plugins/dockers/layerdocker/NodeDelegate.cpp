@@ -1081,12 +1081,6 @@ void NodeDelegate::drawSelectedButton(QPainter *p, const QStyleOptionViewItem &o
 
     KisNodeViewColorScheme scm;
     QRect rect = option.rect;
-    // Krimble 2026-11-28: draw the check box past the empty strip beside the eye
-    {
-        const int krimbleStrip = qMax(0, rect.width() - scm.visibilityColumnWidth());
-        if (option.direction == Qt::RightToLeft) rect.setRight(rect.right() - krimbleStrip);
-        else rect.setLeft(rect.left() + krimbleStrip);
-    }
 
     // adjust the icon to not touch the borders
     rect = kisGrowRect(rect, -(scm.thumbnailMargin() + scm.border()));
@@ -1194,14 +1188,7 @@ bool NodeDelegate::editorEvent(QEvent *event, QAbstractItemModel *model, const Q
             }
             return false;
         } else if (index.column() == NodeView::SELECTED_COL) {
-            // Krimble 2026-11-28: the empty strip beside the eye does nothing
-            QRect krimbleCheckArea = option.rect;
-            const int krimbleStrip = qMax(0, option.rect.width() - KisNodeViewColorScheme().visibilityColumnWidth());
-            if (option.direction == Qt::RightToLeft) krimbleCheckArea.setRight(krimbleCheckArea.right() - krimbleStrip);
-            else krimbleCheckArea.setLeft(krimbleCheckArea.left() + krimbleStrip);
-            if (krimbleStrip > 0 && !krimbleCheckArea.contains(mouseEvent->pos())) return true;
-            // if (leftButton && option.rect.contains(mouseEvent->pos())) {
-            if (leftButton && krimbleCheckArea.contains(mouseEvent->pos())) {
+            if (leftButton && option.rect.contains(mouseEvent->pos())) {
                 changeSelectionAndCurrentIndex(index);
                 return true;
             }
