@@ -220,3 +220,4 @@ Files named YYYY-MM-DD_HHMM_<id>.jpg, by the time each was sent (MST).
 - 1000445569.jpg — George, Nov 28 2026 23:04 MST, build 83 (QuickAdjust, Color Lab/Tool Options tabs): "QuickAdjust window is still stupidly small because you misunderstood when I wanted to adjust the logo size. We have the whole Krimble QuickAdjust logo back for no reason. Panel tabs are wrong."
 - 1000445571.jpg — George, Nov 28 2026 23:05 MST, build 83 (Edit menu): "Menus are still chopped off at the bottom."
 - 1000445573.jpg — George, Nov 28 2026 23:06 MST, build 83 (Image menu open; toolbox bottom): "The two new toolbox buttons at bottom no longer stack."
+- 1000445575.jpg — George, Nov 28 2026 23:06 MST, build 83 (About, landscape): "About splash still too small."
