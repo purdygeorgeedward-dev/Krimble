@@ -17,6 +17,22 @@
 #include "kis_zoom_and_rotate_action.h"
 #include "kis_input_manager.h"
 #include <KoViewTransformStillPoint.h>
+#include <KisUsageLogger.h>   // KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
+#include <kis_coordinates_converter.h>
+#include <kis_image.h>
+
+static void krimbleLogPinch(const QString &where, KisCanvas2 *canvas)
+{
+    if (!canvas || !canvas->coordinatesConverter()) return;
+    const KisCoordinatesConverter *c = canvas->coordinatesConverter();
+    const QWidget *cw = canvas->canvasWidget();
+    KisImageSP image = canvas->image().toStrongRef();
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-VIEW %1 | canvas widget %2 x %3 | zoom %4% mode %5 effective %6 | rotation %7 | mirror x %8 y %9 | detail level %10")
+            .arg(where).arg(cw ? cw->width() : -1).arg(cw ? cw->height() : -1)
+            .arg(c->zoomInPercent()).arg(int(c->zoomMode())).arg(c->effectiveZoom())
+            .arg(c->rotationAngle()).arg(c->xAxisMirrored() ? 1 : 0).arg(c->yAxisMirrored() ? 1 : 0)
+            .arg(image ? image->currentLevelOfDetail() : -1));
+}
 
 class KisZoomAndRotateAction::Private {
 public:
@@ -73,6 +89,7 @@ void KisZoomAndRotateAction::begin(int shortcut, QEvent *event)
         d->previousAngle = 0;
         d->initialReferenceAngle = 0;
         d->accumRotationAngle = 0;
+        krimbleLogPinch(QStringLiteral("pinch start"), inputManager()->canvas());   // KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
         d->actionStillPoint = inputManager()->canvas()->coordinatesConverter()->makeWidgetStillPoint(d->lastPosition);
     }
 }
@@ -109,7 +126,9 @@ void KisZoomAndRotateAction::inputEvent(QEvent *event)
             const qreal newZoom = canvas->viewConverter()->zoom() * scaleDelta;
             KoViewTransformStillPoint adjustedStillPoint = d->actionStillPoint;
             adjustedStillPoint.second = p0;
+            const bool krimbleFirstStep = qFuzzyCompare(1.0f, 1.0f + d->lastDistance);   // KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
             controller->setZoom(KoZoomMode::ZOOM_CONSTANT, newZoom, adjustedStillPoint);
+            if (krimbleFirstStep) krimbleLogPinch(QStringLiteral("pinch first step"), canvas);
 
             d->lastPosition = p0;
             d->lastDistance = dist;

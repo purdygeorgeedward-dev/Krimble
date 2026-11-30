@@ -8320,3 +8320,11 @@ George: "We need dark modern, light modern, and charcoal. These need to be tweak
 - Tabs in these three themes: no bold on the selected tab (bold words ran past the tab), 4 x 12 units of room around the words.
 - Icons (all themes): crop gets the thin diagonal; eyedropper redrawn after George's examples (long rounded bulb, short wide collar, long thin hollow tube narrowing to the tip). krita/pics/tools/SVG/16/{dark,light}_tool_crop.svg, {dark,light}_krita_tool_color_sampler.svg.
 - Build 85 (1.0.85-beta) started on George's word. Syntax check: no new errors (thememanager.cpp also checked with the Android code on). Previews in docs/krimble-refs.
+
+## Nov 30 2026 12:00 MST — fix-1.0.80: KRIMBLE-VIEW lines in Show Krimble Log (blurry, turned image on open)
+George: "The pinch instantly corrects both blur and rotation and it suddenly zooms way out so the image is instantly tiny." "We already have logging." Asked whether to add the open and pinch lines to Show Krimble Log on .85 and .86 plus builds: "Ok. Do that."
+- Logging only; nothing about the view changes. Each line starts with KRIMBLE-VIEW and records window and canvas size, zoom (percent, mode, effective), rotation, mirror and detail level.
+- KisMainWindow.cpp: a line when an image opens (after guiLoadingFinished), before and after the Android hide-and-show, and on every app state change (in front, behind, hidden; the file picker causes these).
+- KisOpenGLCanvasRenderer.cpp: a line on every GL canvas resize (widget size, device pixels, buffer size).
+- kis_zoom_and_rotate_action.cpp: a line at pinch start and after the first pinch step (the step that fixes the picture).
+- Why: pinch re-applies the stored zoom, so the tiny upright view is the real one; these lines show what the canvas held before and after.
