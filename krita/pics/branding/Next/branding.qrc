@@ -5,6 +5,9 @@
 -->
 <RCC version="1.0">
     <qresource>
-        <file alias="krita-branding.svgz">sc-apps-krita.svgz</file>
+        <!-- <file alias="krita-branding.svgz">sc-apps-krita.svgz</file> -->
+        <!-- 2026-11-30 10:55 MST (.86, George: "Can you use the shape of the white K+pawprint icon to make the icon for the UI?"): the small K by File,
+             on image tabs and windows is now the shape of his white K and paw (krimbleicon700.png), in its orange. The old one stays in the folder. -->
+        <file alias="krita-branding.svgz">sc-apps-krimble-kpaw.svgz</file>
     </qresource>
 </RCC>

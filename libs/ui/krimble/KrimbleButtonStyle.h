@@ -18,12 +18,31 @@
 #include <QMenu>
 #include <QTabBar>
 #include <QMap>
+#include <QImage>
 #include "KrimbleBWLook.h"
 
 class KrimbleButtonStyle : public QProxyStyle
 {
 public:
     explicit KrimbleButtonStyle(QStyle *base) : QProxyStyle(base) {}
+
+    // 2026-11-30 12:45 MST (.86, Cat Grey, George's values from the regular Ps: "#9B9B9B Disabled toolbar icons"): in Cat Grey a
+    // disabled icon is drawn in #9B9B9B (its shape and edges kept); other themes as before
+    QPixmap generatedIconPixmap(QIcon::Mode mode, const QPixmap &pixmap, const QStyleOption *opt) const override
+    {
+        if (mode == QIcon::Disabled && qApp->property("krimbleCharcoalTheme").toBool() && !pixmap.isNull()) {
+            QPixmap out(pixmap.size());
+            out.setDevicePixelRatio(pixmap.devicePixelRatio());
+            out.fill(Qt::transparent);
+            QPainter p(&out);
+            p.drawPixmap(0, 0, pixmap);
+            p.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            p.fillRect(QRect(QPoint(0, 0), pixmap.size()), QColor(0x9b, 0x9b, 0x9b));
+            p.end();
+            return out;
+        }
+        return QProxyStyle::generatedIconPixmap(mode, pixmap, opt);
+    }
 
     static bool krimbleHandles(const QWidget *w)
     {
@@ -56,6 +75,17 @@ public:
             if (p->inherits("KisColorSelectorNgDock") || p->inherits("QTabBar") || p->inherits("QMenuBar") || p->inherits("KoToolBox")) return false;
         }
         return true;
+    }
+
+    // 2026-11-30 10:55 MST (.86, George on the new-image dialog's small icons in wide ovals: "I also don't want buttons that are a wide
+    // line around a tiny icon." "No oval. Just the icon."): a button that shows only an icon (no text) gets no outline in any theme. It
+    // still shows the theme's pressed or on look while pressed or on, so a tap is seen. Color Lab is not touched (krimbleHandles skips it).
+    static bool krimbleIconOnly(const QStyleOption *o)
+    {
+        if (const QStyleOptionButton *b = qstyleoption_cast<const QStyleOptionButton *>(o)) return b->text.isEmpty() && !b->icon.isNull();
+        if (const QStyleOptionToolButton *t = qstyleoption_cast<const QStyleOptionToolButton *>(o))
+            return !t->icon.isNull() && (t->toolButtonStyle == Qt::ToolButtonIconOnly || t->text.isEmpty());
+        return false;
     }
 
     static void krimblePaintPill(QPainter *p, const QRectF &rect, bool selected, bool enabled, qreal dpr)
@@ -260,6 +290,11 @@ public:
     {
         if (krimbleOwnsMenu(widget) && (element == PE_PanelMenu || element == PE_FrameMenu)) {
             if (element == PE_PanelMenu) painter->fillRect(option->rect, qApp->property("krimbleMenuBack").value<QColor>());
+            return;
+        }
+        // 2026-11-30 10:55 MST (.86, George: "No oval. Just the icon."): an icon-only button draws no outline until it is pressed or on
+        if ((element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
+                && krimbleHandles(widget) && krimbleIconOnly(option) && !(option->state & (State_Sunken | State_On))) {
             return;
         }
         if (krimbleModern() && (element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
@@ -530,6 +565,19 @@ public:
             if (const QStyleOptionToolButton *tb = qstyleoption_cast<const QStyleOptionToolButton *>(option)) {
                 QStyleOptionToolButton copy(*tb);
                 const bool selected = tb->state & (State_Sunken | State_On);
+                // 2026-11-30 11:45 MST (.86, George: "Let me see what it looks like as a button with icon and name together." Then: "The
+                // buttons are good."): an icon-and-name tool button keeps its icon inside the rounded outline. The label moves in from both
+                // ends by a quarter of the height, the room sizeFromContents already adds (h / 2).
+                if (tb->toolButtonStyle == Qt::ToolButtonTextBesideIcon && !tb->text.isEmpty()) {
+                    const int inset = tb->rect.height() / 4;
+                    copy.rect.adjust(inset, 0, -inset, 0);
+                }
+                // 2026-11-30 10:55 MST (.86, George: "No oval. Just the icon."): an icon-only tool button in a dialog is just its icon until pressed or on
+                if (!selected && krimbleIconOnly(tb)) {
+                    copy.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);
+                    drawControl(CE_ToolButtonLabel, &copy, painter, widget);
+                    return;
+                }
                 if (krimbleModern()) {
                     krimblePaintModern(painter, QRectF(tb->rect), selected, false);
                     copy.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);
@@ -559,7 +607,9 @@ public:
             if (const QStyleOptionToolButton *tb = qstyleoption_cast<const QStyleOptionToolButton *>(option)) {
                 const bool selected = tb->state & (State_Sunken | State_On);
                 const bool flat = tb->state & State_AutoRaise;
-                if (selected || !flat) {
+                // if (selected || !flat) {
+                // 2026-11-30 10:55 MST (.86, George: "No oval. Just the icon."): an icon-only panel button shows no outline until pressed or on, like a flat one
+                if (selected || (!flat && !krimbleIconOnly(tb))) {
                     krimblePaintPill(painter, QRectF(tb->rect), selected, tb->state & State_Enabled, widget ? widget->devicePixelRatioF() : 1.0);
                 }
                 QStyleOptionToolButton copy(*tb);
@@ -588,10 +638,31 @@ public:
                         const QColor text = qApp->property("krimbleMenuText").value<QColor>().isValid() ? qApp->property("krimbleMenuText").value<QColor>() : item.palette.color(QPalette::Text);
                         const bool selected = (item.state & State_Selected) && (item.state & State_Enabled);
                         if (selected) painter->fillRect(item.rect, qApp->property("krimbleMenuSelected").value<QColor>());
-                        const QColor ink = selected ? QColor(255, 255, 255) : text;
+                        // const QColor ink = selected ? QColor(255, 255, 255) : text;
+                        // 2026-11-30 12:10 MST (.86, George: "the charcoal theme has dark menus that are unreadable"): white words on a dark
+                        // highlight, black words on a light one (Charcoal's light blue), so the hovered item stays readable in every theme
+                        const QColor highlight = qApp->property("krimbleMenuSelected").value<QColor>();
+                        const QColor ink = selected ? (highlight.lightness() > 160 ? QColor(0, 0, 0) : QColor(255, 255, 255)) : text;
                         for (QPalette::ColorRole role : {QPalette::Text, QPalette::WindowText, QPalette::ButtonText, QPalette::HighlightedText}) item.palette.setColor(QPalette::Active, role, ink), item.palette.setColor(QPalette::Inactive, role, ink);
                         item.palette.setColor(QPalette::Window, back);
                         item.palette.setColor(QPalette::Button, back);
+                        // 2026-11-30 12:15 MST (.86, George: "the charcoal theme has dark menus that are unreadable and everything looks
+                        // ghosted."): the app picks light icons for a dark theme, and on a light menu (Charcoal) they faded into the
+                        // paper. On a light menu in a dark theme, the gray parts of each icon take the words' color; colored parts stay.
+                        if (!item.icon.isNull() && back.lightness() > 160 && qApp->palette().color(QPalette::Window).lightness() < 128) {
+                            const int side = proxy()->pixelMetric(PM_SmallIconSize, &item, widget);
+                            QImage img = item.icon.pixmap(QSize(side, side), (item.state & State_Enabled) ? QIcon::Normal : QIcon::Disabled)
+                                             .toImage().convertToFormat(QImage::Format_ARGB32);
+                            const QColor iconInk = (item.state & State_Enabled) ? ink : item.palette.color(QPalette::Disabled, QPalette::Text);
+                            for (int y = 0; y < img.height(); ++y) {
+                                QRgb *line = reinterpret_cast<QRgb *>(img.scanLine(y));
+                                for (int x = 0; x < img.width(); ++x) {
+                                    const QColor c = QColor::fromRgba(line[x]);
+                                    if (qAlpha(line[x]) && c.hsvSaturation() < 60) line[x] = qRgba(iconInk.red(), iconInk.green(), iconInk.blue(), qAlpha(line[x]));
+                                }
+                            }
+                            item.icon = QIcon(QPixmap::fromImage(img));   // the image keeps the pixmap's device pixel ratio
+                        }
                         item.state &= ~State_Selected;
                         QProxyStyle::drawControl(element, &item, painter, widget);
                     }

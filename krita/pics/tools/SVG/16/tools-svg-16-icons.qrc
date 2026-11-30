@@ -36,6 +36,7 @@
         <file>dark_select.svg</file>
         <file>dark_tool_contiguous_selection.svg</file>
         <file>dark_tool_crop.svg</file>
+        <file>dark_tool_crop_plain.svg</file>
         <file>dark_tool_elliptical_selection.svg</file>
         <file>dark_tool_magnetic_selection.svg</file>
         <file>dark_tool_outline_selection.svg</file>
@@ -83,6 +84,7 @@
         <file>light_select.svg</file>
         <file>light_tool_contiguous_selection.svg</file>
         <file>light_tool_crop.svg</file>
+        <file>light_tool_crop_plain.svg</file>
         <file>light_tool_elliptical_selection.svg</file>
         <file>light_tool_outline_selection.svg</file>
         <file>light_tool_magnetic_selection.svg</file>

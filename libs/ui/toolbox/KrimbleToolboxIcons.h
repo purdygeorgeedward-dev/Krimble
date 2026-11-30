@@ -13,6 +13,7 @@
 #include <KSharedConfig>
 #include <KConfigGroup>
 #include <KoIcon.h>
+#include <QCoreApplication>
 
 namespace KrimbleToolboxIcons {
 
@@ -104,6 +105,9 @@ inline QIcon icon(const QString &iconName)
             if (!picture.isNull()) return picture;
         }
     }
+    // 2026-11-30 12:40 MST (.86, George, crop of the regular Ps toolbox: "also note the crop without the extra line added"): in Cat Grey
+    // the crop symbol is the plain one, two corners with no line through the middle (other themes keep the line George asked for Nov 29)
+    if (iconName == QStringLiteral("tool_crop") && qApp && qApp->property("krimbleCharcoalTheme").toBool()) return kisIcon(QStringLiteral("tool_crop_plain"));
     return kisIcon(iconName);
 }
 

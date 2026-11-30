@@ -640,7 +640,8 @@ void KoToolBoxDocker::krimbleSetLocked(bool locked)
         m_unlockedMin = minimumSize();
         m_unlockedMax = maximumSize();
         setFeatures(features() & ~(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable));
-        setFixedSize(size());
+        // setFixedSize(size());
+        setFixedSize(width(), qMax(height(), minimumSizeHint().height()));   // 2026-11-30 (.86, "No cutoffs."): a locked box is never shorter than its tools
         if (m_snapTimer) m_snapTimer->stop();
         if (m_screenTimer) m_screenTimer->stop();
         ++m_edgeDockToken;
@@ -890,9 +891,10 @@ void KoToolBoxDocker::fitHeightToContents(bool setWidthToo)
     const int titleAndFrame = height() - widget()->height();
     const int scrollFrame = m_scrollArea->height() - m_scrollArea->viewport()->height();
     int target = titleAndFrame + margins.top() + margins.bottom() + scrollFrame + toolsHeight;
-    if (QScreen *screenPtr = screen() ? screen() : QGuiApplication::primaryScreen()) {
-        target = qMin(target, int(screenPtr->availableGeometry().height() * 0.95));
-    }
+    // if (QScreen *screenPtr = screen() ? screen() : QGuiApplication::primaryScreen()) {
+    //     target = qMin(target, int(screenPtr->availableGeometry().height() * 0.95));
+    // }
+    // 2026-11-30 (.86, George: "All tools should be visible at all times unless it goes off screen, which is fine. No cutoffs."): no cap at the screen height
     if (target > 0) {
         setMaximumHeight(target);
     }
@@ -1130,6 +1132,7 @@ void KoToolBoxDocker::krimbleFitFloatingShape()
 void KoToolBoxDocker::updateFloating(bool v)
 {
     m_toolBox->setFloating(v);
+    if (m_scrollArea) m_scrollArea->updateGeometry();   // 2026-11-30 (.86): floating changes the smallest height (KoToolBoxScrollArea::minimumSizeHint)
 }
 
 void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
@@ -1139,6 +1142,8 @@ void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
 
         // Krimble 2026-11-28 (George: "A lock on the toolbar so it won't move or re-size or change columns or anything.")
         m_lockAction = m_contextMenu->addAction(i18n("Lock Toolbox"));
+        // 2026-11-30 12:55 MST (George: "add a lock icon next to the lock at the top")
+        m_lockAction->setIcon(kisIcon(QStringLiteral("locked")));
         m_lockAction->setCheckable(true);
         connect(m_lockAction, &QAction::triggered, this, [this](bool on) { krimbleSetLocked(on); });
         m_contextMenu->addSeparator();
@@ -1160,21 +1165,25 @@ void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
         m_contextMenu->addSection(i18nc("Toolbox layout", "Layout"));
         QActionGroup *layoutActionGroup = new QActionGroup(m_contextMenu);
 
-        QAction *layoutAuto = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Automatic"));
+        // 2026-11-30 12:55 MST (George: "Automatic should say Auto-sort. Then left-to-right sorting and right-to-left sorting." / "Change Auto to Default order.")
+        // QAction *layoutAuto = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Automatic"));
+        QAction *layoutAuto = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Default order"));
         layoutAuto->setActionGroup(layoutActionGroup);
         layoutAuto->setCheckable(true);
         connect(layoutAuto, &QAction::triggered, this, [this]() {
             changeLayoutDir(Qt::LayoutDirectionAuto);
         });
 
-        QAction *layoutLtr = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Left-to-right"));
+        // QAction *layoutLtr = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Left-to-right"));
+        QAction *layoutLtr = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Left-to-right order"));
         layoutLtr->setActionGroup(layoutActionGroup);
         layoutLtr->setCheckable(true);
         connect(layoutLtr, &QAction::triggered, this, [this]() {
             changeLayoutDir(Qt::LeftToRight);
         });
 
-        QAction *layoutRtl = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Right-to-left"));
+        // QAction *layoutRtl = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Right-to-left"));
+        QAction *layoutRtl = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Right-to-left order"));
         layoutRtl->setActionGroup(layoutActionGroup);
         layoutRtl->setCheckable(true);
         connect(layoutRtl, &QAction::triggered, this, [this]() {
@@ -1196,21 +1205,25 @@ void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
         m_contextMenu->addSection(i18nc("Toolbox orientation", "Orientation"));
         QActionGroup *orientActionGroup = new QActionGroup(m_contextMenu);
 
-        QAction *orientAuto = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Automatic"));
+        // 2026-11-30 12:55 MST (George: "Then Auto-alignment Horizontal alignment Vertical alignment")
+        // QAction *orientAuto = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Automatic"));
+        QAction *orientAuto = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Auto-alignment"));
         orientAuto->setActionGroup(orientActionGroup);
         orientAuto->setCheckable(true);
         connect(orientAuto, &QAction::triggered, this, [this]() {
             changeOrientation(Auto);
         });
 
-        QAction *orientHorizontal = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Horizontal"));
+        // QAction *orientHorizontal = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Horizontal"));
+        QAction *orientHorizontal = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Horizontal alignment"));
         orientHorizontal->setActionGroup(orientActionGroup);
         orientHorizontal->setCheckable(true);
         connect(orientHorizontal, &QAction::triggered, this, [this]() {
             changeOrientation(Horizontal);
         });
 
-        QAction *orientVertical = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Vertical"));
+        // QAction *orientVertical = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Vertical"));
+        QAction *orientVertical = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Vertical alignment"));
         orientVertical->setActionGroup(orientActionGroup);
         orientVertical->setCheckable(true);
         connect(orientVertical, &QAction::triggered, this, [this]() {
@@ -1255,6 +1268,9 @@ void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
         };
         for (int i = 0; i < 4; ++i) {
             QAction *dockAction = m_contextMenu->addAction(dockEntries[i].text);
+            // 2026-11-30 12:55 MST (George: "arrow icons next to each docking option")
+            static const char *const dockArrows[] = {"arrow-left", "arrow-right", "arrow-up", "arrow-down"};
+            dockAction->setIcon(kisIcon(QLatin1String(dockArrows[i])));
             dockAction->setCheckable(true);
             m_dockActions[i] = dockAction;
             const Qt::DockWidgetArea area = dockEntries[i].area;

@@ -38,12 +38,14 @@ inline void paintSunkenBox(QPainter &p, const QRectF &cell)
     p.drawRoundedRect(QRectF(c).translated(0, t), round, round);
     p.setBrush(QColor(0x24, 0x24, 0x24));                       // the dark line around the box
     p.drawRoundedRect(QRectF(c), round, round);
-    QLinearGradient face(c.topLeft(), c.bottomLeft());
-    face.setColorAt(0.0, QColor(0x40, 0x40, 0x40));
-    face.setColorAt(1.0, QColor(0x37, 0x37, 0x37));
-    p.setBrush(face);
+    // QLinearGradient face(c.topLeft(), c.bottomLeft());
+    // face.setColorAt(0.0, QColor(0x40, 0x40, 0x40));
+    // face.setColorAt(1.0, QColor(0x37, 0x37, 0x37));
+    // p.setBrush(face);
+    // 2026-11-30 12:40 MST (.86, Cat Grey, George's value from the regular Ps: "#393939 inside the selected tool."): one flat color
+    p.setBrush(QColor(0x39, 0x39, 0x39));
     p.drawRoundedRect(QRectF(c).adjusted(t, t, -t, 0), qMax<qreal>(0.0, round - t), qMax<qreal>(0.0, round - t));
-    p.fillRect(QRect(c.left() + t + qRound(round / 2), c.top() + t, c.width() - 2 * t - 2 * qRound(round / 2), t), QColor(0x33, 0x33, 0x33));   // a second dark line inside the top
+    // p.fillRect(QRect(c.left() + t + qRound(round / 2), c.top() + t, c.width() - 2 * t - 2 * qRound(round / 2), t), QColor(0x33, 0x33, 0x33));   // a second dark line inside the top
     p.restore();
 }
 
@@ -72,10 +74,13 @@ inline QIcon chiselIcon(const QIcon &icon, const QSize &size, qreal dpr)
             QPainter l(&light);
             l.drawPixmap(0, 0, src);
             l.setCompositionMode(QPainter::CompositionMode_SourceIn);
-            QLinearGradient shade(0, 0, 0, light.height());
-            shade.setColorAt(0.0, QColor(0xd2, 0xd2, 0xd2));
-            shade.setColorAt(1.0, QColor(0xa8, 0xa8, 0xa8));
-            l.fillRect(light.rect(), shade);
+            // QLinearGradient shade(0, 0, 0, light.height());
+            // shade.setColorAt(0.0, QColor(0xd2, 0xd2, 0xd2));
+            // shade.setColorAt(1.0, QColor(0xa8, 0xa8, 0xa8));
+            // l.fillRect(light.rect(), shade);
+            // 2026-11-30 12:40 MST (.86, Cat Grey, George's value from the regular Ps: "toolbox icons in #E7E7E7"): one flat color
+            // l.fillRect(light.rect(), QColor(0xe7, 0xe7, 0xe7));
+            l.fillRect(light.rect(), QColor(0xdc, 0xdc, 0xdc));   // 12:45 MST: George's newer value, "#DCDCDC Tool icons"
         }
         QPainter o(&out);
         o.drawPixmap(0, -t, black);   // the black edge above

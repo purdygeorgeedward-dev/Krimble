@@ -15,6 +15,7 @@
 #include <QScroller>
 #include <QStyleOption>
 #include <QToolButton>
+#include <QResizeEvent>
 #include <KisKineticScroller.h>
 
 class KoToolBoxScrollArea : public QScrollArea
@@ -70,7 +71,17 @@ public:
 
     QSize minimumSizeHint() const override
     {
-        return m_toolBox->minimumSizeHint();
+        // return m_toolBox->minimumSizeHint();
+        // 2026-11-30 10:15 MST (.86, George: "The minimum height for the toolbox should always be defined by the contents. All tools should be visible at all times unless it goes off screen, which is fine. No cutoffs. No scrolling. A solid box.")
+        // Floating and vertical: the smallest height is every tool at the current width, so Qt's own layout keeps the
+        // floating box from being made shorter than its tools (no watcher, no timer). Docked, it is as before, so the
+        // main window is never made taller than the screen.
+        QSize s = m_toolBox->minimumSizeHint();
+        if (m_orientation == Qt::Vertical && m_toolBox->isFloating()) {
+            const int frame = height() - viewport()->height();
+            s.setHeight(qMax(s.height(), m_toolBox->toolBoxLayout()->heightForWidth(viewport()->width()) + frame));
+        }
+        return s;
     }
 
     QSize sizeHint() const override
@@ -107,6 +118,8 @@ protected:
         layoutItems();
         QScrollArea::resizeEvent(event);
         updateScrollButtons();
+        // 2026-11-30 (.86): a new width means a new number of columns, so a new smallest height (minimumSizeHint above)
+        if (event->size().width() != event->oldSize().width()) updateGeometry();
     }
 
     void wheelEvent(QWheelEvent *event) override

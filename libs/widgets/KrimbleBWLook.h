@@ -37,7 +37,11 @@ inline QRect toPx(const QRectF &r, qreal dpr)
 }
 
 // each tool cell draws its right and bottom line; the toolbox outline gives the left and top line, so the cells make one grid
-inline void paintCellLines(QPainter &p, const QRectF &r)
+// 2026-11-30 10:15 MST (.86, George: "On the black and white theme it needs an outer black line and white interior to match the proportions of the old Mac version. A frame." refs mac-toolbox.png and the old Mac about box):
+// the grid now sits inside a white margin, as on the old Mac, so the lines are only between cells: the cell in the last
+// column of its row leaves out its right line (rightLine false), so no line runs down beside the white margin
+// inline void paintCellLines(QPainter &p, const QRectF &r)
+inline void paintCellLines(QPainter &p, const QRectF &r, bool rightLine = true)
 {
     const qreal dpr = dprOf(p);
     const int t = linePx(dpr);
@@ -45,7 +49,8 @@ inline void paintCellLines(QPainter &p, const QRectF &r)
     p.save();
     p.setRenderHint(QPainter::Antialiasing, false);
     p.scale(1.0 / dpr, 1.0 / dpr);
-    p.fillRect(QRect(c.left() + c.width() - t, c.top(), t, c.height()), Qt::black);
+    // p.fillRect(QRect(c.left() + c.width() - t, c.top(), t, c.height()), Qt::black);
+    if (rightLine) p.fillRect(QRect(c.left() + c.width() - t, c.top(), t, c.height()), Qt::black);
     p.fillRect(QRect(c.left(), c.top() + c.height() - t, c.width(), t), Qt::black);
     p.restore();
 }

@@ -71,6 +71,7 @@ public Q_SLOTS:
     bool isCompact();
 
     void setFloating(bool v);
+    bool isFloating() const;   // 2026-11-30 (.86): read by KoToolBoxScrollArea::minimumSizeHint (the floating toolbox's smallest height is all its tools)
 
     KoToolBoxLayout *toolBoxLayout() const;
 

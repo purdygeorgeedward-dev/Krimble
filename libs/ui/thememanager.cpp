@@ -208,6 +208,9 @@ void ThemeManager::setCurrentTheme(const QString& name)
     QString krimbleName = name;
     if (krimbleName.startsWith(QStringLiteral("Krimble ")) && krimbleName != QStringLiteral("Krimble dark")) krimbleName = krimbleName.mid(8);
     d->currentThemeName = (krimbleName == QStringLiteral("Krimble dark") || krimbleName == QStringLiteral("Blue") || krimbleName.contains(QStringLiteral("Krita"), Qt::CaseInsensitive)) ? QStringLiteral("Blue-Gray") : krimbleName;
+    // 2026-11-30 12:40 MST (.86, George: "charcoal is not a perfect fit as a name. It's not that dark. How about Cat Grey?"):
+    // the theme is now "Cat Grey"; a saved "Charcoal" opens as Cat Grey
+    if (d->currentThemeName == QStringLiteral("Charcoal")) d->currentThemeName = QStringLiteral("Cat Grey");
 
     if (d->themeMenuAction  && d->themeMenuActionGroup) {
         QList<QAction*> list = d->themeMenuActionGroup->actions();
@@ -332,7 +335,8 @@ void ThemeManager::slotChangePalette()
         qApp->setProperty("krimbleModernLightTheme", false);
     // const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");
     // const bool krimbleCharcoal = false;
-    const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");   // 2026-11-29: back
+    // const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");   // 2026-11-29: back
+    const bool krimbleCharcoal = theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal");   // 2026-11-30 12:40 MST: renamed Cat Grey
     qApp->setProperty("krimbleModernTheme", krimbleModern || krimbleCharcoal);   // Charcoal uses Modern's outlined pill buttons
     qApp->setProperty("krimbleCharcoalTheme", krimbleCharcoal);
     {
@@ -409,7 +413,10 @@ void ThemeManager::slotChangePalette()
     // (picklist 45); Krimble Light and Cyber are not in this branch.
     if (!krimbleSheet.isEmpty()) {
         const QColor panel = theme == QStringLiteral("Painted") ? QColor(0x35, 0x42, 0x65) : qApp->palette().color(QPalette::Window);
-        const QColor behind = panel.darker(200);
+        // const QColor behind = panel.darker(200);
+        // 2026-11-30 12:40 MST (.86, George's Cat Grey values from the regular Ps: "Large UI areas show as #535353"): in Cat Grey the
+        // strip behind the document tabs is #535353, as in his screenshot; other themes as before
+        const QColor behind = krimbleCharcoal ? QColor(0x53, 0x53, 0x53) : panel.darker(200);
         const QColor unselected = panel.darker(120);
         krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar { background: %1; }\nQMainWindow > QTabBar::tab:!selected { background: %2; }\n")
                             .arg(behind.name(), unselected.name());
@@ -422,6 +429,14 @@ void ThemeManager::slotChangePalette()
         else if (theme == QStringLiteral("Warm Gray")) tabLine = krimbleGraySheet(tabLine);
         else if (theme == QStringLiteral("Painted")) tabLine = QStringLiteral("#8a9acd");
         krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:!selected { border-bottom: %2px solid %1; }\nQMainWindow > QTabBar { border-bottom: %2px solid %1; }\n")
+                            .arg(tabLine).arg(tabLineWidth);
+        // 2026-11-30 10:15 MST (.86, George: "marked the top of the panel area for one long hilight if possible"):
+        // dialog tabs (QTabWidget) get the same light line as the panel tabs (design rule 5): the top edge of the
+        // panel area, one unbroken line under the whole tab row. The pane is pulled up 1 unit under the tabs, and the
+        // selected tab's bottom edge is already the pane's color (KrimbleCommonStyle.h), so the line stays open only
+        // where the selected tab merges into the panel. Never black, never on the unselected tabs themselves (RULE, Nov 29).
+        // The unselected dialog tabs stop 1 unit short (margin), so the line shows under them instead of being covered.
+        krimbleSheet += QStringLiteral("\nQTabWidget::pane { border-top: %2px solid %1; top: -%2px; }\nQTabWidget > QTabBar::tab:!selected { margin-bottom: %2px; }\n")
                             .arg(tabLine).arg(tabLineWidth);
     }
     // Krimble 2026-11-28 (George: "the scrollbar on the layers is too small and has no grips. Check all scroll bars in
@@ -440,7 +455,12 @@ void ThemeManager::slotChangePalette()
             QRegularExpression re(pattern);
             QRegularExpressionMatch m = re.match(krimbleSheet);
             while (m.hasMatch()) {
-                if (block.isEmpty()) block = m.captured(0);
+                // if (block.isEmpty()) block = m.captured(0);
+                // 2026-11-30 12:10 MST (.86, George: "the charcoal theme has dark menus that are unreadable and everything looks
+                // ghosted." "Themes are universal."): keep every block, in sheet order, not only the first. The shared rules
+                // (KrimbleCommonStyle.h) come before Charcoal's own, and their colorless QMenu block was the one kept, so Charcoal's
+                // light menu color was thrown away and its dark menu words were drawn on the dark panel gray.
+                block += m.captured(0) + QLatin1Char('\n');
                 krimbleSheet.remove(m.capturedStart(0), m.capturedLength(0));
                 m = re.match(krimbleSheet);
             }
@@ -448,14 +468,31 @@ void ThemeManager::slotChangePalette()
         };
         auto krimbleValue = [](const QString &block, const QString &name) {
             const QString clean = QString(block).remove(QRegularExpression(QStringLiteral("/\\*.*?\\*/")));
-            QRegularExpressionMatch m = QRegularExpression(QStringLiteral("(?:^|[\\s;{])") + name + QStringLiteral("\\s*:\\s*([^;}]+)")).match(clean);
-            return m.hasMatch() ? QColor(m.captured(1).trimmed()) : QColor();
+            // QRegularExpressionMatch m = QRegularExpression(QStringLiteral("(?:^|[\\s;{])") + name + QStringLiteral("\\s*:\\s*([^;}]+)")).match(clean);
+            // return m.hasMatch() ? QColor(m.captured(1).trimmed()) : QColor();
+            // 2026-11-30 12:10 MST (.86, Charcoal menus): the last value wins, as it does in a style sheet
+            QColor found;
+            QRegularExpressionMatchIterator it = QRegularExpression(QStringLiteral("(?:^|[\\s;{])") + name + QStringLiteral("\\s*:\\s*([^;}]+)")).globalMatch(clean);
+            while (it.hasNext()) {
+                const QColor c(it.next().captured(1).trimmed());
+                if (c.isValid()) found = c;
+            }
+            return found;
         };
         const QString menuBlock = krimbleTake(QStringLiteral("(?<![>\\w#.:-])(?<!>\\s)QMenu\\s*\\{[^}]*\\}"));
         const QString selectedBlock = krimbleTake(QStringLiteral("(?<![>\\w#.:-])QMenu::item:selected\\s*\\{[^}]*\\}"));
         krimbleTake(QStringLiteral("(?<![>\\w#.:-])QMenu::separator\\s*\\{[^}]*\\}"));
         const QColor menuBack = krimbleValue(menuBlock, QStringLiteral("background"));
-        const QColor menuText = krimbleValue(menuBlock, QStringLiteral("color"));
+        // const QColor menuText = krimbleValue(menuBlock, QStringLiteral("color"));
+        // 2026-11-30 12:10 MST (.86, Charcoal menus): a theme may give its menu words on QMenu::item (Charcoal does: #1a1a1a);
+        // read that block too, without taking it out, so the words get that color and not the light panel text
+        QColor menuText = krimbleValue(menuBlock, QStringLiteral("color"));
+        if (!menuText.isValid()) {
+            QString itemBlocks;
+            QRegularExpressionMatchIterator it = QRegularExpression(QStringLiteral("(?<![>\\w#.:-])QMenu::item\\s*\\{[^}]*\\}")).globalMatch(krimbleSheet);
+            while (it.hasNext()) itemBlocks += it.next().captured(0) + QLatin1Char('\n');
+            menuText = krimbleValue(itemBlocks, QStringLiteral("color"));
+        }
         const QColor menuSelected = krimbleValue(selectedBlock, QStringLiteral("background"));
         qApp->setProperty("krimbleMenuBack", menuBack.isValid() ? menuBack : QColor());
         qApp->setProperty("krimbleMenuText", menuText.isValid() ? menuText : QColor());

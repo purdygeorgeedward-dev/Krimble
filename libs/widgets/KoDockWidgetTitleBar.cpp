@@ -153,6 +153,12 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
     titleOpt.floatable = hasFeature(q, QDockWidget::DockWidgetFloatable);
     p.drawControl(QStyle::CE_DockWidgetTitle, titleOpt);
 
+    // Krimble 2026-11-30 12:40 MST (.86, Cat Grey, George's values from the regular Ps; "#424242" picked on the top strip of the
+    // toolbox): in Cat Grey the toolbox's title bar is #424242; the grip lines are drawn on it below
+    if (qApp->property("krimbleCharcoalTheme").toBool() && q && q->objectName() == QLatin1String("ToolBox")) {
+        p.fillRect(rect(), QColor(0x42, 0x42, 0x42));
+    }
+
     // Krimble 2026-11-29 (George, refs 1000445726.jpg and 1000445749.jpg: "same lines on title sections of windows", "All"):
     // in Black and White a panel's title bar is the old Mac one: white, thin black stripes from edge to edge, the title and the
     // buttons on white, a black line under it. Lines on whole screen pixels.
@@ -194,7 +200,10 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
         }
         int right = width() - 12;
         Q_FOREACH (QAbstractButton *b, QList<QAbstractButton*>() << d->floatButton << d->closeButton << d->lockButton) {
-            if (b && b->isVisible()) right = qMin(right, b->geometry().left() - 12);
+            // if (b && b->isVisible()) right = qMin(right, b->geometry().left() - 12);
+            // 2026-11-30 10:55 MST (.86, George: "I want the grips from the other version on the panels." "The one where the lines are on
+            // the ColorLab logo and prominently featured on the other panels."): as in .85, the grip stops 70 screen pixels before the buttons
+            if (b && b->isVisible()) right = qMin(right, b->geometry().left() - qRound(70.0 / gapDpr));
         }
         if (right - left >= 24) {
             // Krimble 2026-11-29 (George, 1000445670.jpg: "We are again having the problem with the grip pixels. Use real pixels. Don't let it do the weird thing."): drawn on whole screen pixels, so every line is the same thickness
@@ -210,7 +219,8 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
                 p.save();
                 p.setRenderHint(QPainter::Antialiasing, false);
                 p.scale(1.0 / dpr, 1.0 / dpr);
-                const int thickPx = 3, gapPx = 9, lines = 3;
+                // const int thickPx = 3, gapPx = 9, lines = 3;
+                const int thickPx = 3, gapPx = 9, lines = 6;   // 2026-11-30 10:55 MST (.86, George, as above): six lines, as in .85
                 const int L = qRound(left * dpr), R = qRound(right * dpr);
                 const int top = (qRound(height() * dpr) - ((lines - 1) * gapPx + thickPx)) / 2;
                 for (int n = 0; n < lines; ++n) p.fillRect(QRect(L, top + n * gapPx, R - L, thickPx), c);

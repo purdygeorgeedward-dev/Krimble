@@ -21,6 +21,15 @@ NodeView::item { background: transparent; color: #f1f4fc; border: none; }
 NodeView::item:selected { background: transparent; color: #ffffff; border: none; border-radius: 0px; }
 
 QSlider:horizontal { min-height: 14px; }
+/* 2026-11-30 10:15 MST (.86, George: "I'd like to see those pretty percentage sliders taller."): the percentage sliders in
+   dialogs (export Options Quality and the like) are 34 units tall, the same as the Layers panel's opacity bar (LayerBox.cpp).
+   Dialogs only, so the top toolbar's Size and Opacity sliders keep their height. */
+QDialog KisSliderSpinBox, QDialog KisDoubleSliderSpinBox { min-height: 34px; }
+/* 2026-11-30 10:15 MST (.86, George: "Reduce buttons to bare minimum sizes and configurations and make it smaller."): the Configure
+   Toolbars dialog's buttons (Defaults, OK, Cancel, Apply, Change Icon, the four arrows) get small padding instead of the
+   usual 12 x 24, so the dialog fits a small screen. The arrows are 36 x 36 (kedittoolbar.cpp); 4 units leaves room for their icons. */
+KisKEditToolBar QPushButton { padding: 4px 12px; }
+KisKEditToolBar QToolButton { padding: 4px; }
 QSlider::handle:horizontal { width: 12px; height: 12px; margin: -6px 0; border: none; background: transparent; border-image: url(:/krimble-ball-bearing-small.png) 0 0 0 0 stretch stretch; }
 
 QMainWindow > QTabBar { qproperty-drawBase: 0; }

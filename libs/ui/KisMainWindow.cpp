@@ -1501,6 +1501,8 @@ void KisMainWindow::customizeTabBar()
         closeButtonImageUrl = QStringLiteral(":/light_close-tab.svg");
         closeButtonHoverColor = QStringLiteral("darkred");
     }
+    // 2026-11-30 12:40 MST (.86, Cat Grey, George's value from the regular Ps: #A5A5A5 picked on the X of the document tab)
+    if (qApp->property("krimbleCharcoalTheme").toBool()) closeButtonImageUrl = QStringLiteral(":/krimble_close-tab-catgrey.svg");
     QString tabStyleSheet = QStringLiteral(R"(
             QTabBar::tab {
                 padding-left: 7px;

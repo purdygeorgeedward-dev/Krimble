@@ -24,6 +24,10 @@ QMenu::separator { height: 1px; background: #808080; margin: 3px 0px; }
 QDialog { border: 2px solid #000000; }
 QStatusBar { border-top: 1px solid #000000; }
 QDockWidget { border: 1px solid #000000; }
+/* 2026-11-30 10:15 MST (.86, George: "On the black and white theme it needs an outer black line and white interior to match the
+   proportions of the old Mac version. A frame."): white room between the toolbox's black outline and its tool grid. On the old Mac
+   the outline is 1 line, the white room 2 lines and a tool cell about 21 lines; here a cell is about 36 units, so 4 units of white. */
+KoToolBoxScrollArea { background: #ffffff; margin: 4px; }
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QAbstractItemView, QTextEdit, QPlainTextEdit { background: #ffffff; color: #000000; border: 1px solid #000000; selection-background-color: #000000; selection-color: #ffffff; }
 QAbstractItemView::item:selected { background: #000000; color: #ffffff; }
 QComboBox QAbstractItemView { border: 1px solid #000000; }

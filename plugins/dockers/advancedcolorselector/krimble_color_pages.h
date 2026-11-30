@@ -792,7 +792,13 @@ protected:
         QPainter p(this);
         const qreal dpr = devicePixelRatioF();
         const qreal thick = 3.0 / dpr, gap = 9.0 / dpr, mid = height() / 2.0;
-        for (int i = -1; i <= 1; ++i) p.fillRect(QRectF(0, mid + i * gap - thick / 2, width(), thick), QColor(150, 158, 190));
+        // for (int i = -1; i <= 1; ++i) p.fillRect(QRectF(0, mid + i * gap - thick / 2, width(), thick), QColor(150, 158, 190));
+        // 2026-11-30 10:55 MST (.86, George: "The one where the lines are on the ColorLab logo and prominently featured on the other panels."):
+        // the .85 grip: lines 9 screen pixels apart over 80% of the band's height, in the panel grip's color (the theme's text at 150)
+        const int n = qBound(1, int((height() * dpr * 0.8 - 3.0) / 9.0) + 1, 9);
+        QColor c = palette().color(QPalette::WindowText);
+        c.setAlpha(150);
+        for (int i = 0; i < n; ++i) p.fillRect(QRectF(0, mid + (i - (n - 1) / 2.0) * gap - thick / 2, width(), thick), c);
     }
 };
 
@@ -837,12 +843,21 @@ protected:
         if (!m_lines) { m_lines = new KrimbleBandGrabLines(this); m_lines->setAttribute(Qt::WA_TransparentForMouseEvents); m_lines->show(); }
         {
             const qreal dpr = devicePixelRatioF();
-            int l = int(width() * 0.62), r = m_float->x() - qRound(12 * scale());
-            const int most = int(120.0 / dpr);
+            // int l = int(width() * 0.62), r = m_float->x() - qRound(12 * scale());
+            // const int most = int(120.0 / dpr);
             // if (r - l > most) { const int extra = (r - l) - most; l += extra / 2; r -= extra - extra / 2; }
-            Q_UNUSED(most);
+            // Q_UNUSED(most);
+            // m_lines->setGeometry(l, 0, qMax(0, r - l), height());
+            // m_lines->setVisible(false);
+            // 2026-11-30 10:55 MST (.86, George, as above): as in .85, the lines run from just after the B of the logo (the logo is drawn
+            // 1.2 times the band's height; its letters end at 851 of its 900 columns) to just before the float button, 24 screen pixels clear
+            // of each, and show when there are at least 48 screen pixels of room
+            const qreal lh = height() * 1.2, lw = lh * 900.0 / 211.0;
+            const int lettersEnd = qRound(24 * scale() - 0.0514 * lw + lw * 851.0 / 900.0);
+            const int margin = qRound(24.0 / dpr);
+            const int l = lettersEnd + margin, r = m_float->x() - margin;
             m_lines->setGeometry(l, 0, qMax(0, r - l), height());
-            m_lines->setVisible(false);
+            m_lines->setVisible(r - l >= qRound(48.0 / dpr));
         }
         m_close->setIconSize(QSize(side - 6, side - 6));
         m_float->setIconSize(QSize(side - 6, side - 6));

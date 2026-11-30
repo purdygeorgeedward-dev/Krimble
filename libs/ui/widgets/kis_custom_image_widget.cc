@@ -155,6 +155,15 @@ KisCustomImageWidget::KisCustomImageWidget(QWidget* parent, qint32 defWidth, qin
     connect(doubleHeight, SIGNAL(valueChanged(double)), this, SLOT(switchPortraitLandscape()));
     bnSavePreset->setIcon(KisIconUtils::loadIcon("document-save"));
     connect(bnSavePreset, SIGNAL(clicked()), this, SLOT(saveAsPredefined()));
+    // Krimble 2026-11-30 11:40 MST (.86, George: "The names should be farther from the icons. Let me see what it looks like as a
+    // button with icon and name together." Then, on the preview: "The buttons are good."): Save and Orientation are buttons holding
+    // their icon and their name, a wide gap between the two, outlined like Cancel and Create (KrimbleButtonStyle draws the outline).
+    for (QToolButton *bn : {bnSavePreset, bnOrientation}) {
+        bn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        bn->setAutoRaise(false);
+    }
+    bnSavePreset->setText(QStringLiteral("   ") + i18n("Save"));
+    bnOrientation->setText(QStringLiteral("   ") + i18n("Orientation"));
 
     colorSpaceSelector->setCurrentColorModel(KoID(defColorModel));
     colorSpaceSelector->setCurrentColorDepth(KoID(defColorDepth));

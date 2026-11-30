@@ -57,6 +57,9 @@ KisColorSpaceSelector::KisColorSpaceSelector(QWidget *parent)
 
     d->colorSpaceSelector->bnInstallProfile->setIcon(koIcon("document-import-16"));
     d->colorSpaceSelector->bnInstallProfile->setToolTip(i18n("Import profile"));
+    // Krimble 2026-11-30 11:40 MST (.86, George: "Let me see what it looks like as a button with icon and name together."
+    // Then: "The buttons are good."): the profile import button holds its icon and its name, a wide gap between the two
+    d->colorSpaceSelector->bnInstallProfile->setText(QStringLiteral("   ") + i18n("Import"));
     d->colorSpaceSelector->bnAdvanced->setIcon(KisIconUtils::loadIcon("krimble-color-space"));
 
     connect(d->colorSpaceSelector->cmbColorModels, SIGNAL(activated(KoID)),

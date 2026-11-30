@@ -230,8 +230,14 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         // Krimble 2026-11-29 (George: "The selected tool in the modern Spectrum UI is an enlarged rounded box in a lighter grey.";
         // ref 1000445752.webp: a light gray tile #b0b0b0 nearly the whole cell, small rounded corners, the symbol dark on it):
         // the tile fills the cell less one unit on each side, corners 12% of its size
-        const QRectF tile = QRectF(rect()).adjusted(1, 1, -1, -1);
-        const qreal round = qMin(tile.width(), tile.height()) * 0.12;
+        // const QRectF tile = QRectF(rect()).adjusted(1, 1, -1, -1);
+        // const qreal round = qMin(tile.width(), tile.height()) * 0.12;
+        // Krimble 2026-11-30 12:25 MST (.86, George: "Note the enlarged lighter rounded box selection in the toolbox in the new Ps UI"
+        // "we have a smaller than needed selection box for modern"): measured on his screenshot, the tile is 30 of a 36-pixel cell
+        // (3 in from each side) and its corners 5 of 30. The cell is larger in Modern now (KoToolBox.cpp krimbleButtonMargin).
+        const qreal inset = qMin(width(), height()) * 3.0 / 36.0;
+        const QRectF tile = QRectF(rect()).adjusted(inset, inset, -inset, -inset);
+        const qreal round = qMin(tile.width(), tile.height()) * 5.0 / 30.0;
         painter.setBrush(qApp->property("krimbleModernLightTheme").toBool() ? QColor(200, 200, 200) : QColor(176, 176, 176));
         painter.drawRoundedRect(tile, round, round);
     } else if (isChecked() && !krimbleBrim) {
@@ -282,7 +288,16 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
     // in Black and White every tool sits in a cell of a black grid
     if (krimbleBW) {
         QPainter grid(this);
-        KrimbleBW::paintCellLines(grid, QRectF(rect()));
+        // KrimbleBW::paintCellLines(grid, QRectF(rect()));
+        // 2026-11-30 10:15 MST (.86, George: "an outer black line and white interior to match the proportions of the old Mac
+        // version. A frame."): no right line on the last tool of a row, so the grid stops at the white margin as on the old Mac
+        bool lastInRow = true;
+        if (parentWidget()) {
+            Q_FOREACH (QToolButton *other, parentWidget()->findChildren<QToolButton*>(QString(), Qt::FindDirectChildrenOnly)) {
+                if (other != this && other->isVisible() && other->y() == y() && other->x() > x()) { lastInRow = false; break; }
+            }
+        }
+        KrimbleBW::paintCellLines(grid, QRectF(rect()), !lastInRow);
     }
     if (m_krimbleLongPress) {
         QPainter mark(this);

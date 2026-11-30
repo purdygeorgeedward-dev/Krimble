@@ -8491,3 +8491,64 @@ George: "The pinch instantly corrects both blur and rotation and it suddenly zoo
 - KisOpenGLCanvasRenderer.cpp: a line on every GL canvas resize (widget size, device pixels, buffer size).
 - kis_zoom_and_rotate_action.cpp: a line at pinch start and after the first pinch step (the step that fixes the picture).
 - Why: pinch re-applies the stored zoom, so the tiny upright view is the real one; these lines show what the canvas held before and after.
+
+## Nov 30 2026 10:15 MST — 1.0.86-beta code: taller sliders, dialog tab line, smaller toolbar editor, toolbox fits its tools, Black and White toolbox frame (NOT COMMITTED, waiting for George's yes)
+George (16:49 UTC): "1. I'd like to see those pretty percentage sliders taller. Also marked the top of the panel area for one long hilight if possible. 2. I want to make those directional controls small like the nudge controls and I'd like to be able to reduce the editor to a size that works on my tiny screen. Figure out how to cut the fat. Reduce buttons to bare minimum sizes and configurations and make it smaller. 3. The minimum height for the toolbox should always be defined by the contents. All tools should be visible at all times unless it goes off screen, which is fine. No cutoffs. No scrolling. A solid box. 4. On the black and white theme it needs an outer black line and white interior to match the proportions of the old Mac version. A frame." "Yes." "All edits go into 1.0.86-beta from now on."
+- Sliders: percentage sliders in dialogs 34 units tall, as the Layers opacity bar (KrimbleCommonStyle.h). Dialogs only; the top toolbar's sliders unchanged.
+- Dialog tabs: one light line (the panel tab line color) along the top of the panel area under the whole tab row, open only under the selected tab (design rule 5); unselected dialog tabs stop 1 unit short so the line shows (thememanager.cpp). Never black, never on the unselected tabs.
+- Configure Toolbars: the four arrows 36 x 36 with 24-unit icons (the nudge buttons' size); "Toolbar:" beside its list on one row; edges 6 → 2, gaps 4 → 2; lists' smallest size 100 x 80 everywhere; the dialog's buttons 4 x 12 padding (kedittoolbar.cpp, KrimbleCommonStyle.h). Smallest dialog 527 x 311 → 356 x 222 units.
+- Toolbox: floating and in columns, its smallest height is all its tools at the current width (KoToolBoxScrollArea::minimumSizeHint, KoToolBox::isFloating), so Qt's own layout keeps it from being made shorter; no 95% screen cap in fitHeightToContents; locking keeps at least that height (KoToolBoxDocker.cpp). Docked, as before.
+- Black and White toolbox: 4 units of white between the black outline and the tool grid (KrimbleBlackWhiteStyle.h); the last tool in a row draws no right line, so grid lines are only between cells, as on the old Mac (KoToolBoxButton.cpp, KrimbleBWLook.h). Outline stays 2 units.
+- Pictures from the real code (desktop rig, phone scale 2.625): krimble-preview/1-sliders-before-after.png, 2-toolbar-editor-*.png, 3-toolbox-before-after.png, 4-bw-frame-before-after.png. Syntax check: no errors (thememanager.cpp also with the Android code on). Not built.
+
+## Nov 30 2026 10:55 MST — 1.0.86-beta code: icon-only buttons, UI icon, panel grips from .85 (NOT COMMITTED, waiting for George's yes)
+George: "I also don't want buttons that are a wide line around a tiny icon." "No oval. Just the icon." "Can you use the shape of the white K+pawprint icon to make the icon for the UI?" "I want the grips from the other version on the panels." "The one where the lines are on the ColorLab logo and prominently featured on the other panels." Then: "Yes, all four".
+- Icon-only buttons (no text) draw no outline in any theme until pressed or on; then the theme's pressed look shows (KrimbleButtonStyle.h, krimbleIconOnly). Color Lab untouched.
+- UI icon (by File, on image tabs and windows): the shape of George's white K and paw (krimbleicon700.png), in its orange, new file sc-apps-krimble-kpaw.svgz; branding.qrc points to it, old line commented out, old file kept.
+- Panel title bars: six grip lines (was three), stopping 70 screen pixels before the buttons, as in .85 (KoDockWidgetTitleBar.cpp).
+- Color Lab header: the .85 grip lines shown again, from after the B to before the float button (krimble_color_pages.h).
+
+## Nov 30 2026 11:40 AM MST — 1.0.86-beta code: icon-and-name buttons in the New Image dialog (NOT COMMITTED, waiting for George's yes)
+George: "The names should be farther from the icons. Let me see what it looks like as a button with icon and name together." On the preview: "The buttons are good."
+- libs/ui/widgets/kis_custom_image_widget.cc: Save and Orientation are buttons with their icon and name (text beside icon, a wide gap, not auto-raised, so outlined like Cancel and Create).
+- libs/ui/widgets/kis_color_space_selector.cc: the profile import button shows "Import" beside its icon. This selector is shared, so every dialog using it shows the name.
+- libs/ui/krimble/KrimbleButtonStyle.h: an icon-and-name tool button in a dialog draws its label inset from both ends, so the icon stays inside the rounded outline.
+
+## Nov 30 2026 12:03 PM MST — 1.0.86-beta code: Charcoal menus readable (NOT COMMITTED, waiting for George's yes; .85 later)
+George: "Also the charcoal theme has dark menus that are unreadable and everything looks ghosted." "Themes are universal."
+- Cause: thememanager.cpp reads the menu colors from the first QMenu block in the sheet. The shared rules (KrimbleCommonStyle.h) come before Charcoal's own, and their QMenu block has no colors, so Charcoal's light menu was dropped and its dark words were drawn on dark gray.
+- thememanager.cpp: every menu block is read in sheet order and the last color wins, as in a style sheet; menu word color is also read from QMenu::item (Charcoal keeps it there). Old lines commented out.
+- KrimbleButtonStyle.h: a hovered menu item gets black words on a light highlight (Charcoal's light blue), white on a dark one; on a light menu in a dark theme, the gray parts of menu icons take the word color (they were light icons fading into the light menu).
+- Also changes: Dark Modern and Light Modern menus now get their own sheet's menu color and dividers (same problem, milder). Blue-Gray, Painted, Visual, Warm Gray and Black and White menus unchanged in the test pictures.
+
+## Nov 30 2026 12:19 PM MST — 1.0.86-beta code: Modern selected-tool box larger, as the new Ps (NOT COMMITTED, waiting for George's yes)
+George: "Note the enlarged lighter rounded box selection in the toolbox in the new Ps UI while the old one was smaller and darker." Restated as Dark Modern gets the larger lighter rounded box, Charcoal keeps the old smaller darker box: "Yes." Then: "But I think we have a smaller than needed selection box for modern currently."
+- Measured on George's screenshot of the new toolbox: cell 36, tile 30 (3 in from each side), corners 5, symbol about 17 pixels; tile color #b3b3b3 there (#a9a9a9 in his before/after shot); ours stays #b0b0b0.
+- KoToolBox.cpp: in Dark and Light Modern each tool cell is 2.1 times the symbol (was symbol + 10). The toolbox gets larger in those themes. Read once when the size is set.
+- KoToolBoxButton.cpp: the Modern tile is 3/36 of the cell in from each side, corners 5/30 of the tile (was cell less 1, corners 12%). At the phone's 16-unit symbol: tile 28 (1.75 times the symbol) instead of 24 (1.5 times).
+- Charcoal unchanged: already a smaller box darker than its panel.
+
+## Nov 30 2026 12:35 PM MST — 1.0.86-beta code: Charcoal renamed Cat Grey, George's colors (NOT COMMITTED, waiting for George's yes)
+George: "Charcoal regular Ps values (also note the crop without the extra line added) Also, charcoal is not a perfect fit as a name. It's not that dark. How about Cat Grey?" On where each value goes: "Large UI areas show as #535353, toolbox icons in #E7E7E7, #393939 inside the selected tool. So yeah."
+- Theme name "Cat Grey" (KrimbleCharcoal.colors Name; thememanager.cpp). A saved "Charcoal" opens as Cat Grey.
+- Toolbox top strip #424242 (KoDockWidgetTitleBar.cpp, toolbox only, Cat Grey only).
+- Selected tool box face #393939, one flat color (was #404040 to #373737 and a #333333 line; KrimbleCharcoalLook.h).
+- Tool symbols #E7E7E7, one flat color (was #d2d2d2 to #a8a8a8; KrimbleCharcoalLook.h).
+- Selected tab words #E7E7E7 (was #ffffff); strip behind the document tabs #535353 (was the panel darkened).
+- X on the document tab #A5A5A5 (new krimble_close-tab-catgrey.svg; KisMainWindow.cpp).
+- Crop symbol without the line in Cat Grey (new light/dark_tool_crop_plain.svg; KrimbleToolboxIcons.h). Other themes keep the line George asked for Nov 29.
+- Panels already #535353. Every other color unchanged until George gives values.
+
+## Nov 30 2026 12:42 PM MST — 1.0.86-beta code: Cat Grey foreground and selection colors (NOT COMMITTED, waiting for George's yes)
+George: "Foreground colors #EFEFED Document title text #DCDCDC Tool icons #9B9B9B Disabled toolbar icons" and "Use our blue selection color and white text for selection"
+- Tool symbols #DCDCDC (replaces #E7E7E7; KrimbleCharcoalLook.h). Selected tab words #EFEFED (replaces #E7E7E7).
+- Disabled icons #9B9B9B in Cat Grey (KrimbleButtonStyle.h generatedIconPixmap).
+- Selection: Krimble's blue #0B87DD (KrimbleCommonStyle.h, also the button blue) with white words for menus, lists and text (was #91c9f7 menus, #696969 lists, #1471af text and the palette).
+
+## Nov 30 2026 12:58 PM MST — toolbox pop-up menu words and icons (.86 and .85)
+George: "Default should say Default layout. I didn't ask for headings. Ugh. Full color should just say color icons. Silhouette should say Silhouette icons. Flat should say flat buttons. Raised should say raised buttons. Automatic should say Auto-sort. Then left-to-right sorting and right-to-left sorting. Then Auto-alignment Horizontal alignment Vertical alignment. Also add a lock icon next to the lock at the top and arrow icons next to each docking option." "Change Auto to Default order." "Both." "Commit"
+- KoToolBox.cpp: Default → Default layout; Full color → Color icons; Silhouette → Silhouette icons; Flat → Flat buttons; Raised → Raised buttons. Old lines commented out.
+- KoToolBoxDocker.cpp: Automatic → Default order, Left-to-right → Left-to-right order, Right-to-left → Right-to-left order; Automatic → Auto-alignment, Horizontal → Horizontal alignment, Vertical → Vertical alignment. Old lines commented out.
+- Icons from the app's own set: "locked" beside Lock Toolbox; "arrow-left", "arrow-right", "arrow-up", "arrow-down" beside Dock Left, Right, Top, Bottom. With an icon, a ticked item shows a pressed box around the icon instead of a tick (Qt's way).
+- Group headings stay hidden, as before (the menu painter draws them as plain lines).
+- Picture: krimble-preview/12-toolbox-menu.png (Blue-Gray, desktop rig, scale 2).
