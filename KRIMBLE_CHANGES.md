@@ -8328,3 +8328,10 @@ George: "The pinch instantly corrects both blur and rotation and it suddenly zoo
 - KisOpenGLCanvasRenderer.cpp: a line on every GL canvas resize (widget size, device pixels, buffer size).
 - kis_zoom_and_rotate_action.cpp: a line at pinch start and after the first pinch step (the step that fixes the picture).
 - Why: pinch re-applies the stored zoom, so the tiny upright view is the real one; these lines show what the canvas held before and after.
+
+## Nov 30 2026 12:58 PM MST — toolbox pop-up menu words and dock arrows (.85)
+George: "Default should say Default layout. ... Flat should say flat buttons. Raised should say raised buttons. Automatic should say Auto-sort. Then left-to-right sorting and right-to-left sorting. Then Auto-alignment Horizontal alignment Vertical alignment. Also add a lock icon next to the lock at the top and arrow icons next to each docking option." "Change Auto to Default order." "Both." "Commit"
+- KoToolBox.cpp: Default → Default layout; Flat → Flat buttons; Raised → Raised buttons. Old lines commented out.
+- KoToolBoxDocker.cpp: Default order, Left-to-right order, Right-to-left order; Auto-alignment, Horizontal alignment, Vertical alignment. Old lines commented out.
+- Arrow icons ("arrow-left", "arrow-right", "arrow-up", "arrow-down") beside Dock Left, Right, Top, Bottom.
+- Not on .85: Lock Toolbox and the Full color / Silhouette items don't exist in this version, so no lock icon and no icon-style words here.

@@ -557,7 +557,9 @@ void KoToolBox::slotContextIconSize()
 void KoToolBox::setupIconSizeMenu(QMenu *menu)
 {
     if (d->contextIconSizes.isEmpty()) {
-        d->defaultIconSizeAction = menu->addAction(i18nc("@item:inmenu Icon size", "Default"),
+        // 2026-11-30 12:55 MST (George: "Default should say Default layout.")
+        // d->defaultIconSizeAction = menu->addAction(i18nc("@item:inmenu Icon size", "Default"),
+        d->defaultIconSizeAction = menu->addAction(i18nc("@item:inmenu Icon size", "Default layout"),
                                                    this, SLOT(slotContextIconSize()));
 
         QActionGroup *sizeGroup = new QActionGroup(menu);
@@ -578,8 +580,11 @@ void KoToolBox::setupIconSizeMenu(QMenu *menu)
 void KoToolBox::setupButtonStyleMenu(QMenu *menu)
 {
     QActionGroup *styleGroup = new QActionGroup(menu);
-    QAction *flatAction = menu->addAction(i18n("Flat"));
-    QAction *raisedAction = menu->addAction(i18n("Raised"));
+    // 2026-11-30 12:55 MST (George: "Flat should say flat buttons. Raised should say raised buttons.")
+    // QAction *flatAction = menu->addAction(i18n("Flat"));
+    // QAction *raisedAction = menu->addAction(i18n("Raised"));
+    QAction *flatAction = menu->addAction(i18n("Flat buttons"));
+    QAction *raisedAction = menu->addAction(i18n("Raised buttons"));
     for (QAction *action : {flatAction, raisedAction}) {
         action->setActionGroup(styleGroup);
         action->setCheckable(true);

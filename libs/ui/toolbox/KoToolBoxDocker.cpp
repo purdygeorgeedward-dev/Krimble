@@ -1083,21 +1083,25 @@ void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
         m_contextMenu->addSection(i18nc("Toolbox layout", "Layout"));
         QActionGroup *layoutActionGroup = new QActionGroup(m_contextMenu);
 
-        QAction *layoutAuto = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Automatic"));
+        // 2026-11-30 12:55 MST (George: "Automatic should say Auto-sort. Then left-to-right sorting and right-to-left sorting." / "Change Auto to Default order.")
+        // QAction *layoutAuto = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Automatic"));
+        QAction *layoutAuto = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Default order"));
         layoutAuto->setActionGroup(layoutActionGroup);
         layoutAuto->setCheckable(true);
         connect(layoutAuto, &QAction::triggered, this, [this]() {
             changeLayoutDir(Qt::LayoutDirectionAuto);
         });
 
-        QAction *layoutLtr = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Left-to-right"));
+        // QAction *layoutLtr = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Left-to-right"));
+        QAction *layoutLtr = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Left-to-right order"));
         layoutLtr->setActionGroup(layoutActionGroup);
         layoutLtr->setCheckable(true);
         connect(layoutLtr, &QAction::triggered, this, [this]() {
             changeLayoutDir(Qt::LeftToRight);
         });
 
-        QAction *layoutRtl = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Right-to-left"));
+        // QAction *layoutRtl = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Right-to-left"));
+        QAction *layoutRtl = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox layout direction", "&Right-to-left order"));
         layoutRtl->setActionGroup(layoutActionGroup);
         layoutRtl->setCheckable(true);
         connect(layoutRtl, &QAction::triggered, this, [this]() {
@@ -1119,21 +1123,25 @@ void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
         m_contextMenu->addSection(i18nc("Toolbox orientation", "Orientation"));
         QActionGroup *orientActionGroup = new QActionGroup(m_contextMenu);
 
-        QAction *orientAuto = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Automatic"));
+        // 2026-11-30 12:55 MST (George: "Then Auto-alignment Horizontal alignment Vertical alignment")
+        // QAction *orientAuto = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Automatic"));
+        QAction *orientAuto = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Auto-alignment"));
         orientAuto->setActionGroup(orientActionGroup);
         orientAuto->setCheckable(true);
         connect(orientAuto, &QAction::triggered, this, [this]() {
             changeOrientation(Auto);
         });
 
-        QAction *orientHorizontal = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Horizontal"));
+        // QAction *orientHorizontal = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Horizontal"));
+        QAction *orientHorizontal = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Horizontal alignment"));
         orientHorizontal->setActionGroup(orientActionGroup);
         orientHorizontal->setCheckable(true);
         connect(orientHorizontal, &QAction::triggered, this, [this]() {
             changeOrientation(Horizontal);
         });
 
-        QAction *orientVertical = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Vertical"));
+        // QAction *orientVertical = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Vertical"));
+        QAction *orientVertical = m_contextMenu->addAction(i18nc("@item:inmenu Toolbox orientation", "&Vertical alignment"));
         orientVertical->setActionGroup(orientActionGroup);
         orientVertical->setCheckable(true);
         connect(orientVertical, &QAction::triggered, this, [this]() {
@@ -1178,6 +1186,9 @@ void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
         };
         for (int i = 0; i < 4; ++i) {
             QAction *dockAction = m_contextMenu->addAction(dockEntries[i].text);
+            // 2026-11-30 12:55 MST (George: "arrow icons next to each docking option")
+            static const char *const dockArrows[] = {"arrow-left", "arrow-right", "arrow-up", "arrow-down"};
+            dockAction->setIcon(kisIcon(QLatin1String(dockArrows[i])));
             dockAction->setCheckable(true);
             m_dockActions[i] = dockAction;
             const Qt::DockWidgetArea area = dockEntries[i].area;
