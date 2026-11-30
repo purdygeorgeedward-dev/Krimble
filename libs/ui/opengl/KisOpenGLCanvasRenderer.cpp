@@ -39,6 +39,7 @@
 #include <KoColorModelStandardIds.h>
 #include "KisOpenGLBufferCircularStorage.h"
 #include "kis_painting_tweaks.h"
+#include <KisUsageLogger.h>   // KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
 #include <KisOptimizedBrushOutline.h>
 #include <KisDisplayConfig.h>
 
@@ -366,6 +367,11 @@ void KisOpenGLCanvasRenderer::resizeGL(int width, int height)
         format.setInternalTextureFormat(d->canvasBridge->internalTextureFormat());
         d->canvasFBO.reset(new QOpenGLFramebufferObject(d->viewportDevicePixelSize, format));
     }
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-VIEW GL canvas resize | %1 x %2 | dpr %3 | device pixels %4 x %5 | view size %6 x %7 | buffer %8")   // KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
+            .arg(width).arg(height).arg(devicePixelRatioF())
+            .arg(d->viewportDevicePixelSize.width()).arg(d->viewportDevicePixelSize.height())
+            .arg(d->pixelAlignedWidgetSize.width()).arg(d->pixelAlignedWidgetSize.height())
+            .arg(d->canvasFBO ? QStringLiteral("%1 x %2").arg(d->canvasFBO->width()).arg(d->canvasFBO->height()) : QStringLiteral("none")));
 }
 
 void KisOpenGLCanvasRenderer::paintCanvasOnly(const QRect &canvasImageDirtyRect, const QRect &viewportUpdateRect)

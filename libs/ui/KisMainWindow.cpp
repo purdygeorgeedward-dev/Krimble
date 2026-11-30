@@ -271,6 +271,7 @@
 #include "krimble/KrimbleBevelsAndTabs.inc"
 #include "krimble/KrimbleHexGrid.inc"
 #include "krimble/KrimbleGlowAndDocking.inc"
+static void krimbleLogView(const QString &where, QWidget *window, KisView *view);   // KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
 class ToolDockerFactory : public KoDockFactoryBase
 {
 public:
@@ -727,6 +728,9 @@ KisMainWindow::KisMainWindow(QUuid uuid)
 #ifdef Q_OS_ANDROID
     qApp->installEventFilter(new KrimbleEdgeCollapseFilter(this));
     Q_FOREACH (int delay, QList<int>({300, 1000, 2000})) QTimer::singleShot(delay, this, [this]() { menuBar()->update(); });
+    connect(qApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {   // KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
+        krimbleLogView(QStringLiteral("app state %1 (4 = in front, 2 = behind, 1 = hidden)").arg(int(state)), this, activeView());
+    });
     KisUsageLogger::log(QStringLiteral("KRIMBLE-TABS the tab tear-off filter is installed (application level)"));
     QTimer::singleShot(2500, this, [this]() { krimbleStackToolBars(this); krimbleInstallHelpExtras(this); krimbleInstallFileExtras(this);
         krimbleInstallDockEdgeGrabs(this);
@@ -1688,6 +1692,30 @@ void KisMainWindow::showDocument(KisDocument *document) {
     addViewAndNotifyLoadingCompleted(document);
 }
 
+// KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
+static void krimbleLogView(const QString &where, QWidget *window, KisView *view)
+{
+    QString line = QStringLiteral("KRIMBLE-VIEW %1 | window %2 x %3 visible %4")
+            .arg(where).arg(window ? window->width() : -1).arg(window ? window->height() : -1).arg(window && window->isVisible() ? 1 : 0);
+    KisCanvas2 *canvas = view ? view->canvasBase() : nullptr;
+    if (canvas && canvas->coordinatesConverter()) {
+        const KisCoordinatesConverter *c = canvas->coordinatesConverter();
+        const QWidget *cw = canvas->canvasWidget();
+        const QSizeF cs = c->getCanvasWidgetSize();
+        line += QStringLiteral(" | canvas widget %1 x %2 visible %3 dpr %4 | view size %5 x %6")
+                .arg(cw ? cw->width() : -1).arg(cw ? cw->height() : -1).arg(cw && cw->isVisible() ? 1 : 0).arg(cw ? cw->devicePixelRatioF() : 0.0)
+                .arg(cs.width()).arg(cs.height());
+        line += QStringLiteral(" | zoom %1% mode %2 effective %3 | rotation %4 | mirror x %5 y %6")
+                .arg(c->zoomInPercent()).arg(int(c->zoomMode())).arg(c->effectiveZoom())
+                .arg(c->rotationAngle()).arg(c->xAxisMirrored() ? 1 : 0).arg(c->yAxisMirrored() ? 1 : 0);
+        KisImageSP image = view->image().toStrongRef();
+        line += QStringLiteral(" | detail level %1").arg(image ? image->currentLevelOfDetail() : -1);
+    } else {
+        line += QStringLiteral(" | no canvas");
+    }
+    KisUsageLogger::log(line);
+}
+
 KisView* KisMainWindow::addViewAndNotifyLoadingCompleted(KisDocument *document,
                                                          QMdiSubWindow *subWindow)
 {
@@ -1697,6 +1725,7 @@ KisView* KisMainWindow::addViewAndNotifyLoadingCompleted(KisDocument *document,
     addView(view, subWindow);
 
     Q_EMIT guiLoadingFinished();
+    krimbleLogView(QStringLiteral("image open, view added"), this, view);   // KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
 
 #ifdef Q_OS_ANDROID
     // HACK: When opening documents on Android, the main window sometimes fails
@@ -2518,9 +2547,11 @@ void KisMainWindow::slotFlashWindowHack()
     if (!d->flashWindowHackInProgress) {
         d->flashWindowHackInProgress = true;
         QTimer::singleShot(0, this, [this] {
+            krimbleLogView(QStringLiteral("Android hide-and-show, before hide"), this, activeView());   // KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
             hide();
             QTimer::singleShot(0, this, [this] {
                 show();
+                krimbleLogView(QStringLiteral("Android hide-and-show, after show"), this, activeView());
                 d->flashWindowHackInProgress = false;
             });
         });
