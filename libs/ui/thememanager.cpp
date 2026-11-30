@@ -388,6 +388,11 @@ void ThemeManager::slotChangePalette()
         // if (theme == QStringLiteral("Krimble Painted")) {
         if (theme == QStringLiteral("Painted")) {
             krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:selected { background: %1; }\n").arg(panel.name());
+            // Krimble 2026-11-30 05:46 MST (George, start-screen shot: "Arrows point to menu bar which has nothing to separate it
+            // from the gradient below. It needs a shadow line in painted theme." "Both."): a dark shadow line under the menu bar,
+            // Painted only (Cyber keeps its own menu bar, KrimbleCyberTheme.h). Black, as the other shadow edges in Painted
+            // (tab right edges, menu separators). Set once with the sheet; no watcher, no event filter.
+            krimbleSheet += QStringLiteral("\nQMenuBar { border-bottom: 1px solid #000000; }\n");
         }
         // if (theme == QStringLiteral("Krimble Light")) {
         if (theme == QStringLiteral("Light")) {
