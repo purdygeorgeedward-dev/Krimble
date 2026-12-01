@@ -825,7 +825,9 @@ void KisCoordinatesConverter::recalculateZoomLevelLimits()
         minDimension = m_d->imageBounds.height() * resolutionY() / m_d->imageYRes;
     }
 
-    m_d->minZoom = qMin(100.0 / minDimension, 0.1);
+    // m_d->minZoom = qMin(100.0 / minDimension, 0.1);
+    // George, 2026-11-30 9:13 PM MST: "We need to make a rule like 1% is the absolute lowest zoom level. It's like preventing the divide by zero error." (9:13 PM: "Both.") The lowest zoom offered (zoom levels, slider, clamping) is 1% too.
+    m_d->minZoom = qMax(0.01, qMin(100.0 / minDimension, 0.1));
     m_d->maxZoom = 90.0;
     m_d->standardZoomLevels.clear();
 }

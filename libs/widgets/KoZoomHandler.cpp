@@ -59,6 +59,13 @@ void KoZoomHandler::setZoomedResolution( qreal zoomedResolutionX, qreal zoomedRe
 
 void KoZoomHandler::setZoom( qreal zoom )
 {
+    // George, 2026-11-30 9:13 PM MST: "We need to make a rule like 1% is the absolute lowest zoom level. It's like preventing the divide by zero error." (9:13 PM: "Both.")
+    // Every zoom change passes here (fit to page, width or height, pinch, menus, sliders), so this is the floor:
+    // never below 1%. A fit into a canvas narrower than its margins used to come out negative, which drew the
+    // image flipped (upside down) and crushed (blurry). The !(>=) form also catches a NaN.
+    if (!(zoom >= 0.01)) {
+        zoom = 0.01;
+    }
     if (qFuzzyCompare(zoom, qreal(1.0))) {
         zoom = 1.0;
     }

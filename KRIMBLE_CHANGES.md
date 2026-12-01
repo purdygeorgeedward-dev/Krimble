@@ -8351,3 +8351,10 @@ George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons 
 - **Toolbox divider.** George, 8:15 PM MST: "The divider at the top of the toolbox needs to go all the way through and should double in thickness." The grip (`KrimbleToolBoxGrip`, libs/ui/toolbox/KoToolBoxDocker.cpp) no longer draws the divider; the new `KoToolBoxDocker::paintEvent` draws it at the bottom of the grip across the whole toolbox, over the frame on both sides: two dark screen-pixel rows above two light ones (was one and one). Old lines kept commented out.
 - **File type dialog.** George, 8:15 PM MST: "Buttons in file type dialog and lots of negative space? Why? Cut the fat around the buttons." `KrimbleTypeListFit::fit` (libs/widgetutils/KoFileDialog.cpp): layout margins 8 and spacing 6, no size grip, the list fixed to the height of its rows (capped to the screen), and the window sized to its layout, so it ends right under Cancel and OK. Old lines kept commented out.
 
+## 2026-11-30 — Zoom never below 1%
+
+George, 9:13 PM MST: "We need to make a rule like 1% is the absolute lowest zoom level. It's like preventing the divide by zero error." (9:13 PM: "Both.")
+- Cause it guards against (.85 log, c3747fe, 8:58 PM): images opened into a canvas 40 wide; fit to page subtracts a 24 margin on each side, (40 - 48) / image width = a negative zoom (-2%), which drew the image flipped and crushed (the upside-down blurry image). A pinch set a fixed positive zoom, so it turned upright, sharp and tiny.
+- `KoZoomHandler::setZoom` (libs/widgets/KoZoomHandler.cpp), which every zoom change passes through: a zoom below 0.01 (or not a number) becomes 0.01.
+- `KisCoordinatesConverter::recalculateZoomLevelLimits`: the lowest zoom offered (zoom levels, slider, clamping) is at least 1%. Old line kept commented out.
+
