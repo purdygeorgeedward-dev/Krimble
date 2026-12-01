@@ -514,8 +514,15 @@ void KisCanvasController::updateCanvasWidgetSizeInternal(const QSize &newSize, q
         const QSizeF oldSize = m_d->coordinatesConverter->getCanvasWidgetSize();
         if (!m_d->krimbleSettle.isValid() && !newSize.isEmpty()) m_d->krimbleSettle.start();
         const bool krimbleSettled = m_d->krimbleSettle.isValid() && m_d->krimbleSettle.hasExpired(3000);
-        const bool krimbleShrinks = newSize.width() < oldSize.width() || newSize.height() < oldSize.height();
-        if (krimbleSettled && krimbleShrinks && !oldSize.isEmpty() && oldSize != QSizeF(newSize) && windowSize.isValid() && windowSize == m_d->krimbleLastWindowSize
+        // 2026-11-30 8:07 PM MST, George: "I don't want the zoom level to change on a rotate
+        // or a resize based on panels popping in and out." Once the canvas has settled, any
+        // later size change (rotation, panels in or out, growing or shrinking) holds the
+        // current zoom level instead of re-fitting. The old rule, kept below, held it only
+        // when the canvas shrank and the window size stayed the same.
+        // const bool krimbleShrinks = newSize.width() < oldSize.width() || newSize.height() < oldSize.height();
+        // if (krimbleSettled && krimbleShrinks && !oldSize.isEmpty() && oldSize != QSizeF(newSize) && windowSize.isValid() && windowSize == m_d->krimbleLastWindowSize
+        //     && m_d->coordinatesConverter->zoomMode() != KoZoomMode::ZOOM_CONSTANT) {
+        if (krimbleSettled && !oldSize.isEmpty() && oldSize != QSizeF(newSize)
             && m_d->coordinatesConverter->zoomMode() != KoZoomMode::ZOOM_CONSTANT) {
             m_d->coordinatesConverter->setZoom(KoZoomMode::ZOOM_CONSTANT,
                                                m_d->coordinatesConverter->zoom(),
