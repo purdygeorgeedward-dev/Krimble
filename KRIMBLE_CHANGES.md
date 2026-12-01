@@ -8552,3 +8552,12 @@ George: "Default should say Default layout. I didn't ask for headings. Ugh. Full
 - Icons from the app's own set: "locked" beside Lock Toolbox; "arrow-left", "arrow-right", "arrow-up", "arrow-down" beside Dock Left, Right, Top, Bottom. With an icon, a ticked item shows a pressed box around the icon instead of a tick (Qt's way).
 - Group headings stay hidden, as before (the menu painter draws them as plain lines).
 - Picture: krimble-preview/12-toolbox-menu.png (Blue-Gray, desktop rig, scale 2).
+
+## Nov 30 2026 1:05 PM MST — Dark Modern colors (NOT COMMITTED, waiting for George's yes; .86 and .85)
+George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct."
+- Panels and toolbox #323232 → #2C2C2C (KrimbleModernStyle.h; KrimbleModern.colors Window 50 → 44).
+- Image area #1E1E1E → #222222 (thememanager.cpp).
+- Selected tool box #B0B0B0 → #A9A9A9; symbol on it #353535 → #242424 (KoToolBoxButton.cpp).
+- Tool symbols #D2D2D2 → #DCDCDC, one-color icons only (KoToolBoxButton.cpp).
+- New flag krimbleDarkModernTheme (thememanager.cpp), so Light Modern keeps its values. Old lines commented out. Every other Dark Modern value unchanged.
+- Picture: krimble-preview/13-dark-modern.png.

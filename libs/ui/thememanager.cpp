@@ -338,6 +338,8 @@ void ThemeManager::slotChangePalette()
     // const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");   // 2026-11-29: back
     const bool krimbleCharcoal = theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal");   // 2026-11-30 12:40 MST: renamed Cat Grey
     qApp->setProperty("krimbleModernTheme", krimbleModern || krimbleCharcoal);   // Charcoal uses Modern's outlined pill buttons
+    // 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct."): Dark Modern alone (not Light Modern, which shares the Modern code) gets his toolbox values
+    qApp->setProperty("krimbleDarkModernTheme", krimbleModern && !krimbleModernLight);
     qApp->setProperty("krimbleCharcoalTheme", krimbleCharcoal);
     {
         // these themes use a bundled font for the whole interface (Black and White: ChicagoFLF; Brimstone: Arimo Bold; Modern and Charcoal: Open Sans); other themes get the font they had before
@@ -383,7 +385,9 @@ void ThemeManager::slotChangePalette()
             } else if (krimbleModernLight) {
                 area->setBackground(QColor(0x24, 0x24, 0x24));   // 2026-11-29: Light Modern image area (ref 1000445754.jpg)
             } else if (krimbleModern) {
-                area->setBackground(QColor(0x1e, 0x1e, 0x1e));
+                // area->setBackground(QColor(0x1e, 0x1e, 0x1e));
+                // 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct.") image area #222222 from his screenshot
+                area->setBackground(QColor(0x22, 0x22, 0x22));
             } else if (krimbleCharcoal) {
                 area->setBackground(QColor(0x28, 0x28, 0x28));
             } else {

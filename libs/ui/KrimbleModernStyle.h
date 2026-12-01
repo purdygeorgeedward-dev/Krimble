@@ -12,7 +12,9 @@ inline QString krimbleModernStyleSheet()
     return QStringLiteral(R"KRIMBLE(
 * { color: #d6d6d6; }
 QMainWindow, QStatusBar { background: #1e1e1e; }
-QDialog, QDockWidget > QWidget, QToolBar, QTabWidget::pane { background: #323232; }
+/* QDialog, QDockWidget > QWidget, QToolBar, QTabWidget::pane { background: #323232; } */
+/* 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct."): core #2C2C2C */
+QDialog, QDockWidget > QWidget, QToolBar, QTabWidget::pane { background: #2c2c2c; }
 /* QMenuBar { background: #262626; border: none; } */
 /* QMenuBar::item:selected, QMenuBar::item:pressed { background: #3d3d3d; } */
 /* Krimble 2026-11-29 (George, ref 1000445751.jpg: "Match the menu bar color for dark modern."): sampled #4d4d4d */
