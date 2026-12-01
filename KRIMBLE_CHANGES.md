@@ -8561,3 +8561,10 @@ George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons 
 - Tool symbols #D2D2D2 → #DCDCDC, one-color icons only (KoToolBoxButton.cpp).
 - New flag krimbleDarkModernTheme (thememanager.cpp), so Light Modern keeps its values. Old lines commented out. Every other Dark Modern value unchanged.
 - Picture: krimble-preview/13-dark-modern.png.
+
+## 2026-11-30 — Zoom holds on rotate and panel resize; toolbox divider edge to edge; file type dialog trimmed (.86)
+
+- **Zoom.** George, 8:07 PM MST: "I don't want the zoom level to change on a rotate or a resize based on panels popping in and out." (8:07 PM: "Yes. If possible.") `KisCanvasController::updateCanvasWidgetSizeInternal` (libs/ui/canvas/kis_canvas_controller.cpp): once the canvas has settled (3 s after its first size), any later size change, growing or shrinking, window size changed or not, switches a fit mode to a constant zoom at the current level instead of re-fitting. The old rule (shrink only, same window size) is kept commented out.
+- **Toolbox divider.** George, 8:15 PM MST: "The divider at the top of the toolbox needs to go all the way through and should double in thickness." The grip (`KrimbleToolBoxGrip`, libs/ui/toolbox/KoToolBoxDocker.cpp) no longer draws the divider; the new `KoToolBoxDocker::paintEvent` draws it at the bottom of the grip across the whole toolbox, over the frame on both sides: two dark screen-pixel rows above two light ones (was one and one). Old lines kept commented out.
+- **File type dialog.** George, 8:15 PM MST: "Buttons in file type dialog and lots of negative space? Why? Cut the fat around the buttons." `KrimbleTypeListFit::fit` (libs/widgetutils/KoFileDialog.cpp): layout margins 8 and spacing 6, no size grip, the list fixed to the height of its rows (capped to the screen), and the window sized to its layout, so it ends right under Cancel and OK. Old lines kept commented out.
+

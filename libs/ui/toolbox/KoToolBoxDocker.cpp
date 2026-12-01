@@ -106,15 +106,17 @@ protected:
             const int H = qRound(height() * dpr);
             const int px = qMax(1, qRound(dpr));              // one line, in screen pixels
             const int step = qMax(2 * px, qRound(2.5 * dpr));  // line to line
-            const int sep = 2;                                 // the divider: one dark pixel row above one light one
+            // const int sep = 2;                                 // the divider: one dark pixel row above one light one
+            const int sep = 4;                                 // George, 2026-11-30 8:15 PM MST: "The divider at the top of the toolbox needs to go all the way through and should double in thickness." Two dark rows above two light ones, drawn by KoToolBoxDocker::paintEvent across the whole toolbox
             const int margin = qRound(6.0 * dpr);
             const int inset = qRound(qMin<qreal>(18.0, width() * 0.2) * dpr);
             const int room = H - sep - 2 * margin;
             const int lines = qMax(1, (room - px) / step + 1);
             const int first = (H - sep - ((lines - 1) * step + px)) / 2;
             for (int n = 0; n < lines; ++n) p.fillRect(QRect(inset, first + n * step, W - 2 * inset, px), line);
-            p.fillRect(QRect(0, H - 2, W, 1), QColor(0, 0, 0));
-            p.fillRect(QRect(0, H - 1, W, 1), QColor(255, 255, 255, 110));
+            // p.fillRect(QRect(0, H - 2, W, 1), QColor(0, 0, 0));
+            // p.fillRect(QRect(0, H - 1, W, 1), QColor(255, 255, 255, 110));
+            // (the divider moved to KoToolBoxDocker::paintEvent, so it runs through the frame edge to edge)
             p.restore();
             return;
         }
@@ -526,6 +528,26 @@ void KoToolBoxDocker::slotUpdateDisplayRenderer()
     } else if (m_viewManager->viewCount() == 0) {
         m_dualColorButton->setDisplayRenderer();
     }
+}
+
+// George, 2026-11-30 8:15 PM MST: "The divider at the top of the toolbox needs to go all the way through and should double in thickness."
+// The grip sits inside the floating toolbox frame, so a divider drawn by the grip stopped short of the
+// frame on both sides. It is drawn here instead, over the frame, from edge to edge, at the bottom of the
+// grip: two dark screen-pixel rows above two light ones (it was one and one).
+void KoToolBoxDocker::paintEvent(QPaintEvent *event)
+{
+    QDockWidget::paintEvent(event);
+    QWidget *grip = titleBarWidget();
+    if (!grip || !grip->isVisible()) return;
+    if (KrimbleBW::on()) return;   // Black and White keeps its striped title bar
+    QPainter p(this);
+    const qreal dpr = qMax<qreal>(1.0, devicePixelRatioF());
+    p.setRenderHint(QPainter::Antialiasing, false);
+    p.scale(1.0 / dpr, 1.0 / dpr);
+    const int W = qRound(width() * dpr);
+    const int bottom = qRound((grip->geometry().y() + grip->height()) * dpr);
+    p.fillRect(QRect(0, bottom - 4, W, 2), QColor(0, 0, 0));
+    p.fillRect(QRect(0, bottom - 2, W, 2), QColor(255, 255, 255, 110));
 }
 
 void KoToolBoxDocker::resizeEvent(QResizeEvent *event)

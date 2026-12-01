@@ -16,6 +16,7 @@
 #include <QInputDialog>
 #include <QScrollBar>
 #include <QListView>
+#include <QLayout>
 #include <QTimer>
 #include <QMessageBox>
 
@@ -201,9 +202,25 @@ public:
         list->setTextElideMode(Qt::ElideRight);
         list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         list->setWordWrap(false);
-        const int extraH = qMax(0, dialog->height() - list->height());   // the label, the buttons, the margins
+        // George, 2026-11-30 8:15 PM MST: "Buttons in file type dialog and lots of negative space? Why? Cut the fat around the buttons."
+        // Tight margins and spacing, no size grip, and the list set to the height of its rows, so the
+        // window ends right under the Cancel and OK buttons instead of leaving empty space around them.
+        if (QLayout *lay = dialog->layout()) {
+            lay->setContentsMargins(8, 8, 8, 8);
+            lay->setSpacing(6);
+        }
+        dialog->setSizeGripEnabled(false);
+        // const int extraH = qMax(0, dialog->height() - list->height());   // the label, the buttons, the margins
+        // const int extraW = qMax(0, dialog->width() - list->width());
+        // const int h = qMin(wantListH + extraH, int(avail.height() * 0.98));
+        // the label, the buttons and the margins: the layout's height without the list (its hint as the layout uses it)
+        const int listHint = list->sizeHint().expandedTo(list->minimumSize()).boundedTo(list->maximumSize()).height();
+        const int otherH = dialog->layout() ? qMax(0, dialog->layout()->sizeHint().height() - listHint) : 0;
+        const int listH = qMax(list->sizeHintForRow(0) + frame, qMin(wantListH, int(avail.height() * 0.98) - otherH));
+        list->setFixedHeight(listH);
+        if (dialog->layout()) dialog->layout()->activate();
         const int extraW = qMax(0, dialog->width() - list->width());
-        const int h = qMin(wantListH + extraH, int(avail.height() * 0.98));
+        const int h = dialog->layout() ? dialog->layout()->sizeHint().height() : dialog->height();
         // const int w = qMin(qMax(240, wantListW + extraW), int(avail.width() * 0.95));
         const int w = qMin(qMax(240, wantListW + extraW), int(avail.width() * 0.60));   // never wide: at most 60% of the screen
         if (qAbs(h - dialog->height()) > 2 || qAbs(w - dialog->width()) > 2) {
