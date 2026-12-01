@@ -424,6 +424,8 @@ void ThemeManager::slotChangePalette()
         const bool krimbleModern = theme == QStringLiteral("Dark Modern") || krimbleModernLight;
         const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");
         qApp->setProperty("krimbleModernTheme", krimbleModern || krimbleCharcoal);   // Charcoal uses Modern's pill buttons
+        // 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct."): Dark Modern alone (not Light Modern, which shares the Modern code) gets his toolbox values
+        qApp->setProperty("krimbleDarkModernTheme", krimbleModern && !krimbleModernLight);
         // qApp->setProperty("krimbleModernLightTheme", krimbleModernLight);
         // 2026-11-29 (ref 1000445754.jpg): Light Modern is medium gray, so buttons and the selected tool are drawn as in Dark Modern
         qApp->setProperty("krimbleModernLightTheme", false);
@@ -435,7 +437,9 @@ void ThemeManager::slotChangePalette()
             qApp->setProperty("krimbleSelectionGradient", false);
             krimbleSheet += krimbleCommonStyleSheet();
             krimbleSheet += krimbleCharcoal ? krimbleCharcoalStyleSheet() : (krimbleModernLight ? krimbleModernLightStyleSheet() : krimbleModernStyleSheet());
-            const QColor area = krimbleCharcoal ? QColor(0x28, 0x28, 0x28) : (krimbleModernLight ? QColor(0x24, 0x24, 0x24) : QColor(0x1e, 0x1e, 0x1e));
+            // const QColor area = krimbleCharcoal ? QColor(0x28, 0x28, 0x28) : (krimbleModernLight ? QColor(0x24, 0x24, 0x24) : QColor(0x1e, 0x1e, 0x1e));
+            // 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct.") Dark Modern image area #222222 from his screenshot
+            const QColor area = krimbleCharcoal ? QColor(0x28, 0x28, 0x28) : (krimbleModernLight ? QColor(0x24, 0x24, 0x24) : QColor(0x22, 0x22, 0x22));
             krimbleSheet += QStringLiteral("\nQMdiArea { background: %1; }\nKisWelcomePageWidget { background: %1; }\n").arg(area.name());
             Q_FOREACH (QWidget *w, QApplication::allWidgets()) {
                 if (QMdiArea *mdi = qobject_cast<QMdiArea *>(w)) mdi->setBackground(area);

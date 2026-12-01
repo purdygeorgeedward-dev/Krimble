@@ -8335,3 +8335,12 @@ George: "Default should say Default layout. ... Flat should say flat buttons. Ra
 - KoToolBoxDocker.cpp: Default order, Left-to-right order, Right-to-left order; Auto-alignment, Horizontal alignment, Vertical alignment. Old lines commented out.
 - Arrow icons ("arrow-left", "arrow-right", "arrow-up", "arrow-down") beside Dock Left, Right, Top, Bottom.
 - Not on .85: Lock Toolbox and the Full color / Silhouette items don't exist in this version, so no lock icon and no icon-style words here.
+
+## Nov 30 2026 1:05 PM MST — Dark Modern colors (NOT COMMITTED, waiting for George's yes; .86 and .85)
+George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct."
+- Panels and toolbox #323232 → #2C2C2C (KrimbleModernStyle.h; KrimbleModern.colors Window 50 → 44).
+- Image area #1E1E1E → #222222 (thememanager.cpp).
+- Selected tool box #B0B0B0 → #A9A9A9; symbol on it #353535 → #242424 (KoToolBoxButton.cpp).
+- Tool symbols #D2D2D2 → #DCDCDC, one-color icons only (KoToolBoxButton.cpp).
+- New flag krimbleDarkModernTheme (thememanager.cpp), so Light Modern keeps its values. Old lines commented out. Every other Dark Modern value unchanged.
+- Picture: krimble-preview/13-dark-modern.png.

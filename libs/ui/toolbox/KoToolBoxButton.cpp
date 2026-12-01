@@ -254,7 +254,9 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
                 painter.setPen(Qt::NoPen);
                 const QRectF tile = QRectF(rect()).adjusted(1, 1, -1, -1);
                 const qreal round = qMin(tile.width(), tile.height()) * 0.12;
-                painter.setBrush(qApp->property("krimbleModernLightTheme").toBool() ? QColor(200, 200, 200) : QColor(176, 176, 176));
+                // painter.setBrush(qApp->property("krimbleModernLightTheme").toBool() ? QColor(200, 200, 200) : QColor(176, 176, 176));
+                // 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct."): Dark Modern tile #A9A9A9; Light Modern unchanged
+                painter.setBrush(qApp->property("krimbleDarkModernTheme").toBool() ? QColor(0xa9, 0xa9, 0xa9) : (qApp->property("krimbleModernLightTheme").toBool() ? QColor(200, 200, 200) : QColor(176, 176, 176)));
                 painter.drawRoundedRect(tile, round, round);
             } else {
             painter.fillRect(rect(), QColor(16, 17, 28));
@@ -279,9 +281,25 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
             QPainter q(&dark);
             q.drawPixmap(0, 0, pm);
             q.setCompositionMode(QPainter::CompositionMode_SourceIn);
-            q.fillRect(QRect(0, 0, pm.width(), pm.height()), QColor(53, 53, 53));
+            // q.fillRect(QRect(0, 0, pm.width(), pm.height()), QColor(53, 53, 53));
+            // 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct."): the symbol on the Dark Modern tile #242424 (his screenshot); Light Modern unchanged
+            q.fillRect(QRect(0, 0, pm.width(), pm.height()), qApp->property("krimbleDarkModernTheme").toBool() ? QColor(0x24, 0x24, 0x24) : QColor(53, 53, 53));
             q.end();
             opt.icon = QIcon(dark);
+        }
+        // 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct."): in Dark Modern the unselected tool symbols are #DCDCDC (one-color icon styles only; color styles keep their colors)
+        if (qApp->property("krimbleDarkModernTheme").toBool() && !isChecked() && !KrimbleToolboxIcons::colorMode() && !opt.icon.isNull()) {
+            QPixmap pm = opt.icon.pixmap(opt.iconSize * devicePixelRatioF());
+            pm.setDevicePixelRatio(devicePixelRatioF());
+            QPixmap ink(pm.size());
+            ink.setDevicePixelRatio(pm.devicePixelRatio());
+            ink.fill(Qt::transparent);
+            QPainter q(&ink);
+            q.drawPixmap(0, 0, pm);
+            q.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            q.fillRect(QRect(0, 0, pm.width(), pm.height()), QColor(0xdc, 0xdc, 0xdc));
+            q.end();
+            opt.icon = QIcon(ink);
         }
         if (isChecked() && qApp->palette().color(QPalette::Window).lightness() > 160 && !opt.icon.isNull()) {
             const qreal dpr = devicePixelRatioF();

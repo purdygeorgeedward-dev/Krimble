@@ -92,7 +92,9 @@ ForegroundVisited=214,214,214
 
 [Colors:Window]
 BackgroundAlternate=44,44,44
-BackgroundNormal=50,50,50
+# BackgroundNormal=50,50,50
+# 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C"): 44,44,44
+BackgroundNormal=44,44,44
 DecorationFocus=20,115,230
 DecorationHover=20,115,230
 ForegroundActive=214,214,214
