@@ -33,7 +33,8 @@ static void krimblePaintAquaButton(QAbstractButton *button)
     QPainter p(button);
     const QRectF r = QRectF(button->rect()).adjusted(1, 1, -1, -1);
     const qreal radius = qMin(r.width(), r.height()) * 0.22;
-    krimblePaintAqua(p, r, radius, button->isDown() ? QColor(0x00, 0x57, 0xe0) : QColor(11, 135, 221));
+    // krimblePaintAqua(p, r, radius, button->isDown() ? QColor(0x00, 0x57, 0xe0) : QColor(11, 135, 221));
+    Q_UNUSED(radius);   // 2026-12-01 (George: "No Aqua!!!"): no aqua; this painter is unhooked (line ~208)
     if (button->isDown()) {
         p.save();
         p.setRenderHint(QPainter::Antialiasing, true);
@@ -387,13 +388,110 @@ static void krimbleInstallHexMenus(KisMainWindow *win)
 class KrimbleMdiTitleStyle : public QProxyStyle
 {
 public:
-    KrimbleMdiTitleStyle() : QProxyStyle(QApplication::style()->objectName()) {}
+    // KrimbleMdiTitleStyle() : QProxyStyle(QApplication::style()->objectName()) {}
+    // Krimble 2026-12-01 (George, .85 c66ebcb: "9. There are tiny little skinny scrollbars on the images in tab view, and with no
+    // ridge lines for grips. Fix it so all scrollbars everywhere in the app look the same. Always"): this style is set on each
+    // image window, and with the app's style sheet everything inside the window (the image area's scroll bars too) inherits it.
+    // It was built on a plain base style, so those scroll bars skipped the app style: thin, no ridges. It is now built on the
+    // same chain as the app style (KisApplication.cpp), so the image's scroll bars are the app's: 24 wide, with ridges.
+    KrimbleMdiTitleStyle() : QProxyStyle(new KrimbleScrollBarStyle(new KisWideDockSeparatorStyle(QApplication::style()))) {}
+    // 2026-12-01: the old drawing, before George's answers on the image title bar (commented, not deleted):
+    // int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override
+    // {
+    //     const int base = QProxyStyle::pixelMetric(metric, option, widget);
+    //     if (metric == QStyle::PM_TitleBarHeight) return int(base * 1.25);
+    //     return base;
+    // }
+    // void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override
+    // {
+    //     if (control == QStyle::CC_TitleBar) {
+    //         if (const QStyleOptionTitleBar *titleBar = qstyleoption_cast<const QStyleOptionTitleBar*>(option)) {
+    //             QStyleOptionTitleBar copy(*titleBar);
+    //             copy.palette.setColor(QPalette::Highlight, QColor(55, 57, 82));
+    //             copy.palette.setColor(QPalette::HighlightedText, QColor(230, 230, 230));
+    //             const QString title = copy.text;
+    //             copy.text = QString();
+    //             copy.subControls &= ~QStyle::SC_TitleBarSysMenu;
+    //             QProxyStyle::drawComplexControl(control, &copy, painter, widget);
+    //             if (!titleBar->icon.isNull()) {
+    //                 const int kSize = QProxyStyle::pixelMetric(QStyle::PM_SmallIconSize, titleBar, widget);
+    //                 const qreal dpr = widget ? widget->devicePixelRatioF() : qApp->devicePixelRatio();
+    //                 const QPixmap kPix = titleBar->icon.pixmap(kSize, kSize);
+    //                 const QImage kImage = kPix.toImage().convertToFormat(QImage::Format_ARGB32);
+    //                 int kBlank = kImage.width();
+    //                 for (int y = 0; y < kImage.height(); ++y) {
+    //                     for (int x = 0; x < kBlank; ++x) {
+    //                         if (qAlpha(kImage.pixel(x, y)) > 40) { kBlank = x; break; }
+    //                     }
+    //                 }
+    //                 if (kBlank >= kImage.width()) kBlank = 0;
+    //                 const qreal kPixDpr = qMax<qreal>(1.0, kPix.devicePixelRatioF());
+    //                 const qreal kLeft = titleBar->rect.left() + 17.0 / qMax<qreal>(1.0, dpr) - kBlank / kPixDpr;
+    //                 const QRectF kRect(kLeft, titleBar->rect.top() + (titleBar->rect.height() - kSize) / 2.0, kSize, kSize);
+    //                 painter->drawPixmap(kRect, kPix, QRectF(QPointF(0, 0), QSizeF(kPix.size())));
+    //             }
+    //             const QRect textRect = subControlRect(control, titleBar, QStyle::SC_TitleBarLabel, widget);
+    //             painter->save();
+    //             QFont titleFont = painter->font();
+    //             titleFont.setBold(true);
+    //             painter->setFont(titleFont);
+    //             painter->setPen(QColor(230, 230, 230));
+    //             painter->drawText(textRect, Qt::AlignHCenter | Qt::AlignVCenter,
+    //                               QFontMetrics(titleFont).elidedText(title, Qt::ElideRight, textRect.width()));
+    //             painter->restore();
+    //             return;
+    //         }
+    //     }
+    //     QProxyStyle::drawComplexControl(control, option, painter, widget);
+    // }
+    // 2026-12-01 (George: "The title bar is too tall also."): the image window's title bar was made 1.25 times the normal height;
+    // it is back to the normal height
     int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override
     {
-        const int base = QProxyStyle::pixelMetric(metric, option, widget);
-        if (metric == QStyle::PM_TitleBarHeight) return int(base * 1.25);
-        return base;
+        return QProxyStyle::pixelMetric(metric, option, widget);
     }
+
+    // 2026-12-01 (George: "The icon on the image title bar is too small because it does not scale to fit the title bar." and "The X on
+    // the title bar is too far to the right."): the title bar's parts are placed here, so the drawing and the taps agree. The icon is a
+    // square as tall as the bar less a small margin, its left edge the same distance in from the window's left edge as the X's right
+    // edge is in from the window's right edge (the X sat almost against the right edge)
+    static qreal krimbleDpr(const QWidget *widget) { return qMax<qreal>(1.0, widget ? widget->devicePixelRatioF() : qApp->devicePixelRatio()); }
+    static int krimbleEdge(const QWidget *widget) { return qRound(17.0 / krimbleDpr(widget)); }
+    static bool krimbleRightButton(SubControl sc)
+    {
+        return sc == SC_TitleBarCloseButton || sc == SC_TitleBarMaxButton || sc == SC_TitleBarMinButton || sc == SC_TitleBarNormalButton
+            || sc == SC_TitleBarShadeButton || sc == SC_TitleBarUnshadeButton || sc == SC_TitleBarContextHelpButton;
+    }
+    QRect krimbleIconRect(const QStyleOptionTitleBar *tb, const QWidget *widget) const
+    {
+        const int margin = qMax(1, tb->rect.height() / 8);
+        const int side = qMax(1, tb->rect.height() - 2 * margin);
+        return QRect(tb->rect.left() + krimbleEdge(widget), tb->rect.top() + margin, side, side);
+    }
+    int krimbleRightShift(const QStyleOptionTitleBar *tb, const QWidget *widget) const
+    {
+        const QRect close = QProxyStyle::subControlRect(CC_TitleBar, tb, SC_TitleBarCloseButton, widget);
+        if (!close.isValid()) return 0;
+        return qMax(0, krimbleEdge(widget) - (tb->rect.right() - close.right()));
+    }
+    QRect subControlRect(ComplexControl control, const QStyleOptionComplex *option, SubControl sc, const QWidget *widget = nullptr) const override
+    {
+        QRect r = QProxyStyle::subControlRect(control, option, sc, widget);
+        if (control != CC_TitleBar) return r;
+        const QStyleOptionTitleBar *tb = qstyleoption_cast<const QStyleOptionTitleBar*>(option);
+        if (!tb) return r;
+        if (sc == SC_TitleBarSysMenu && r.isValid()) return krimbleIconRect(tb, widget);
+        if (krimbleRightButton(sc) && r.isValid()) return r.translated(-krimbleRightShift(tb, widget), 0);
+        if (sc == SC_TitleBarLabel && r.isValid()) {
+            int left = r.left(), right = r.right();
+            if (tb->titleBarFlags & Qt::WindowSystemMenuHint) left = qMax(left, krimbleIconRect(tb, widget).right() + 1 + krimbleEdge(widget));
+            const QRect close = QProxyStyle::subControlRect(CC_TitleBar, tb, SC_TitleBarCloseButton, widget);
+            if (close.isValid()) right = qMin(right, r.right() - krimbleRightShift(tb, widget));
+            return QRect(QPoint(left, r.top()), QPoint(qMax(left, right), r.bottom()));
+        }
+        return r;
+    }
+
     void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override
     {
         if (control == QStyle::CC_TitleBar) {
@@ -403,33 +501,74 @@ public:
                 copy.palette.setColor(QPalette::HighlightedText, QColor(230, 230, 230));
                 const QString title = copy.text;
                 copy.text = QString();
-                copy.subControls &= ~QStyle::SC_TitleBarSysMenu;
+                copy.subControls &= ~QStyle::SC_TitleBarSysMenu;   // the icon is drawn below, scaled to the bar
                 QProxyStyle::drawComplexControl(control, &copy, painter, widget);
-                if (!titleBar->icon.isNull()) {
-                    const int kSize = QProxyStyle::pixelMetric(QStyle::PM_SmallIconSize, titleBar, widget);
-                    const qreal dpr = widget ? widget->devicePixelRatioF() : qApp->devicePixelRatio();
-                    const QPixmap kPix = titleBar->icon.pixmap(kSize, kSize);
-                    const QImage kImage = kPix.toImage().convertToFormat(QImage::Format_ARGB32);
-                    int kBlank = kImage.width();
-                    for (int y = 0; y < kImage.height(); ++y) {
-                        for (int x = 0; x < kBlank; ++x) {
-                            if (qAlpha(kImage.pixel(x, y)) > 40) { kBlank = x; break; }
+                const qreal dpr = krimbleDpr(widget);
+                painter->save();
+                painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
+
+                // the icon: its visible part (transparent rows and columns around it trimmed) scaled to fill the square
+                QRect iconRect;
+                if ((titleBar->subControls & QStyle::SC_TitleBarSysMenu) && (titleBar->titleBarFlags & Qt::WindowSystemMenuHint) && !titleBar->icon.isNull()) {
+                    iconRect = krimbleIconRect(titleBar, widget);
+                    const QSize biggest = titleBar->icon.actualSize(QSize(512, 512));
+                    const QImage image = titleBar->icon.pixmap(biggest).toImage().convertToFormat(QImage::Format_ARGB32);
+                    QRect seen;
+                    for (int y = 0; y < image.height(); ++y) {
+                        const QRgb *row = reinterpret_cast<const QRgb*>(image.constScanLine(y));
+                        for (int x = 0; x < image.width(); ++x) {
+                            if (qAlpha(row[x]) > 40) seen |= QRect(x, y, 1, 1);
                         }
                     }
-                    if (kBlank >= kImage.width()) kBlank = 0;
-                    const qreal kPixDpr = qMax<qreal>(1.0, kPix.devicePixelRatioF());
-                    const qreal kLeft = titleBar->rect.left() + 17.0 / qMax<qreal>(1.0, dpr) - kBlank / kPixDpr;
-                    const QRectF kRect(kLeft, titleBar->rect.top() + (titleBar->rect.height() - kSize) / 2.0, kSize, kSize);
-                    painter->drawPixmap(kRect, kPix, QRectF(QPointF(0, 0), QSizeF(kPix.size())));
+                    if (seen.isEmpty()) seen = image.rect();
+                    QSizeF fit = QSizeF(seen.size()).scaled(QSizeF(iconRect.size()), Qt::KeepAspectRatio);
+                    const QRectF target(iconRect.left(), iconRect.top() + (iconRect.height() - fit.height()) / 2.0, fit.width(), fit.height());
+                    painter->drawImage(target, image, QRectF(seen));
                 }
+
                 const QRect textRect = subControlRect(control, titleBar, QStyle::SC_TitleBarLabel, widget);
-                painter->save();
                 QFont titleFont = painter->font();
                 titleFont.setBold(true);
                 painter->setFont(titleFont);
                 painter->setPen(QColor(230, 230, 230));
-                painter->drawText(textRect, Qt::AlignHCenter | Qt::AlignVCenter,
-                                  QFontMetrics(titleFont).elidedText(title, Qt::ElideRight, textRect.width()));
+                const QString shown = QFontMetrics(titleFont).elidedText(title, Qt::ElideRight, textRect.width());
+                painter->drawText(textRect, Qt::AlignHCenter | Qt::AlignVCenter, shown);
+
+                // 2026-12-01 (George: "Can we have lines inside the title bar for grips?"): the panels' grip lines (KoDockWidgetTitleBar),
+                // six lines 3 screen pixels thick every 9, on whole screen pixels, on each side of the title: 36 screen pixels clear of the
+                // icon and the title, 70 clear of the buttons, as on the panels
+                {
+                    const int textWidth = QFontMetrics(titleFont).horizontalAdvance(shown);
+                    const int textLeft = textRect.left() + (textRect.width() - textWidth) / 2;
+                    const int textRight = textLeft + textWidth;
+                    const int clear = qRound(36.0 / dpr), clearButtons = qRound(70.0 / dpr);
+                    int buttonsLeft = titleBar->rect.right();
+                    for (SubControl sc : {SC_TitleBarCloseButton, SC_TitleBarMaxButton, SC_TitleBarMinButton, SC_TitleBarNormalButton,
+                                          SC_TitleBarShadeButton, SC_TitleBarUnshadeButton, SC_TitleBarContextHelpButton}) {
+                        if (!(titleBar->subControls & sc)) continue;
+                        const QRect b = subControlRect(control, titleBar, sc, widget);
+                        if (b.isValid()) buttonsLeft = qMin(buttonsLeft, b.left());
+                    }
+                    const int startLeft = (iconRect.isValid() ? iconRect.right() + 1 : titleBar->rect.left() + krimbleEdge(widget)) + clear;
+                    QColor c = titleBar->palette.color(QPalette::WindowText);
+                    c.setAlpha(150);
+                    const int thickPx = 3, gapPx = 9, lines = 6;
+                    painter->setRenderHint(QPainter::Antialiasing, false);
+                    painter->scale(1.0 / dpr, 1.0 / dpr);
+                    const int H = qRound(titleBar->rect.height() * dpr);
+                    const int top = qRound(titleBar->rect.top() * dpr) + (H - ((lines - 1) * gapPx + thickPx)) / 2;
+                    auto block = [&](int from, int to) {
+                        if (to - from < 24) return;
+                        const int L = qRound(from * dpr), R = qRound(to * dpr);
+                        for (int n = 0; n < lines; ++n) painter->fillRect(QRect(L, top + n * gapPx, R - L, thickPx), c);
+                    };
+                    if (shown.isEmpty()) {
+                        block(startLeft, buttonsLeft - clearButtons);
+                    } else {
+                        block(startLeft, textLeft - clear);
+                        block(textRight + clear, buttonsLeft - clearButtons);
+                    }
+                }
                 painter->restore();
                 return;
             }

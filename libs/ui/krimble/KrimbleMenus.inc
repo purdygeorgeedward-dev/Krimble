@@ -23,7 +23,14 @@ public:
         if (watched == m_menu && event->type() == QEvent::Show && m_bar && m_menu->isWindow()) {
             const qreal dpr = qMax<qreal>(1.0, m_menu->devicePixelRatioF());
             const QRect nameRect = m_bar->actionGeometry(m_action);
-            QPoint wanted = m_bar->mapToGlobal(QPoint(nameRect.left(), qMin(m_bar->height(), nameRect.bottom() + 1)));
+            // QPoint wanted = m_bar->mapToGlobal(QPoint(nameRect.left(), qMin(m_bar->height(), nameRect.bottom() + 1)));
+            // Krimble 2026-12-01 4:58 AM MST (George, .85 c66ebcb: "3. File still opens under orange K." "Didn't we just move the file
+            // menu a few pixels to the right to fix this?"): the Nov 20 change moved the word File, not the menu. The File item is
+            // wider than its word (the word is centered in it), and its left edge starts under the K. The menu now starts where the
+            // word starts. Same on .85 and .86.
+            const QString krimbleTitle = m_action ? QString(m_action->text()).remove(QLatin1Char('&')) : QString();
+            const int krimbleWordInset = qMax(0, (nameRect.width() - QFontMetrics(m_bar->font()).horizontalAdvance(krimbleTitle)) / 2);
+            QPoint wanted = m_bar->mapToGlobal(QPoint(nameRect.left() + krimbleWordInset, qMin(m_bar->height(), nameRect.bottom() + 1)));
             Q_UNUSED(dpr);
             QScreen *screen = QGuiApplication::screenAt(wanted);
             if (!screen) screen = QGuiApplication::primaryScreen();

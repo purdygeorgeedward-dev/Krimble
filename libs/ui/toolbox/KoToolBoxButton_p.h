@@ -27,6 +27,8 @@ public:
     KoToolAction *krimbleToolAction() const { return m_toolAction; }
     void krimbleSetIconOverride(const QString &iconName) { if (m_krimbleIconOverride == iconName) return; m_krimbleIconOverride = iconName; krimbleRefreshIcon(); }
     static void krimblePaintRaisedBox(QWidget *widget, bool down);
+    // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): one closed grid cell in Black and White (tool buttons and the Undo button)
+    static void krimblePaintBWCell(QToolButton *button);
 
 Q_SIGNALS:
     void krimbleLongPressed();

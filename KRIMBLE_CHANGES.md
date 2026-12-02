@@ -8358,3 +8358,44 @@ George, 9:13 PM MST: "We need to make a rule like 1% is the absolute lowest zoom
 - `KoZoomHandler::setZoom` (libs/widgets/KoZoomHandler.cpp), which every zoom change passes through: a zoom below 0.01 (or not a number) becomes 0.01.
 - `KisCoordinatesConverter::recalculateZoomLevelLimits`: the lowest zoom offered (zoom levels, slider, clamping) is at least 1%. Old line kept commented out.
 
+
+## 2026-12-01 — George's answers on six .86 screenshots (on .85 and .86)
+1. "The dark shadow pixel intrudes into the hilight below. It must die.": the selected panel tab's black right edge ran down over the light line under the tab row. The selected panel tab has no right edge now (thememanager.cpp).
+2. "Shrink buttons to fit content": New dialog Save, Orientation, Import and Color Space Browser stretched across their columns; they are now their own size (kis_custom_image_widget.cc, kis_color_space_selector.cc).
+3. "Panels (most of them) need margins" / checkbox that "changes shape": a ticked box had a 2px edge against 1px unticked, so it grew and Snap to Assistants was cut. The ticked box is 14px inside its 2px edge, 18px outside like the unticked one (KrimbleVisualStyle.h, KrimbleVisualStylePainted.h).
+4. "Yes. Margins.": already on .85 (title 28 screen pixels in, Tool Options 28/12).
+5. "Shorten the space between tabs ... Hidden tab names are a bad thing.": the gap between tabs is 2 instead of 6; panel and dialog tabs never cut names with "..." now and slide with arrows when the row is too long (KrimbleVisualStyle.h, KrimbleCommonStyle.h). .85 also gets .86's tab rule (no black line under unselected tabs, no edges on unselected tabs, #373852, dialog background #242536); the old .85 rule is kept in a comment.
+6. Image title bar: normal height (was 1.25 times), the icon scaled to fill the bar, the X moved in to the same distance from the right edge as the icon from the left, six grip lines on each side of the title like the panels (KrimbleGlowAndDocking.inc, KrimbleMdiTitleStyle).
+
+## 2026-12-01 — George's test list from .85 c66ebcb (items 3 to 12), on .85 and .86
+
+George tested .85 c66ebcb and sent a 12-item list. Rule he gave with it: "BOTH FORKS SHOULD BE MOVING TOWARD... VISUAL CONSISTENCY", so every change below is on both unless it says otherwise. Old code is kept commented out with dated notes.
+- **1. Blur.** "No blur. We may have nailed it!" Result added to docs/dev-log/2026-11-30-blur-bug.md.
+- **2. Holiday splash.** Not changed yet; waiting on George.
+- **3. File menu under the K.** KrimbleMenus.inc: the menu bar words start further right, clear of the K.
+- **4. Old K.** "DELETE EVERY INSTANCE OF OLD ICON FROM REPO AND ANYWHERE ELSE YOU FIND IT." `sc-apps-krita.svgz` removed from krita/pics/branding/Next; its CMake line commented out.
+- **5. Toolbox.** "Add a slender margin inside. Remove the giant hilight on top. No giant hilight or shadow. Normalize the graphics!!!!" KrimbleBevelsAndTabs.inc: the toolbox no longer gets its own band, brighter top or thicker shadow; its edge is drawn like every other panel. KoToolBoxDocker.cpp: 2 px margin inside.
+- **6. Aqua (.85; .86 had none).** "There should be no trace of aqua!!!!!!! ... Restore the gradient for the hilight in ColorLab." Aqua painter calls and includes commented out (thememanager.cpp, KrimbleVisualStyle.h, KoGroupButton.cpp, KoToolBoxButton.cpp, KisMainWindow.cpp, NodeDelegate.cpp, KrimbleGlowAndDocking.inc). Color Lab's selected highlight (krimble_color_paint.h) uses .86's blue gradient, copied as is.
+- **7. Triangles and color wells.** Tab triangles 0.35 of the old size. "Make color wells at bottom of toolbox centered and more like Ps color wells. The foreground should overlap with outline effect." KoDualColorButton.cpp: with the property `krimblePsWells` (set by KoToolBoxDocker.cpp), the wells scale with the button and are centered; foreground on top, overlapping the background, each with a dark outer and white inner line; swap arrow top right, reset mark bottom left. Other users of KoDualColorButton are unchanged.
+- **8. Close X.** "Put in an X." New krimble_close-tab-x-{dark,light,catgrey}.svg, mapped in KisMainWindow.cpp.
+- **9. Scroll bars.** "Fix it so all scrollbars everywhere in the app look the same. Always." The image tab title style is built on the app style, and the QScrollBar rules in KrimbleModernStyle.h, KrimbleCharcoalStyle.h and KrimbleModernLightStyle.h are commented out, so the app style draws every scroll bar (thick, grip ridges, theme colors).
+- **10. Sliders.** "Those beautiful percentage sliders should all be thick, consistent. Like opacity in layers." KrimbleCommonStyle.h: every KisSliderSpinBox and KisDoubleSliderSpinBox is 34 high, as Layers opacity.
+- **11. Layers (.85; .86 already had them).** "Layers menu needs the new buttons and lighter colors for the layers listed." From .86 (8aa197ef, 84af5921, caf4326f, 81821ca0, fc0c2592): ALL and reset buttons, white and pale yellow rows with dark text, a Colors section in the configure menu (LayerBox.cpp, NodeDelegate.cpp).
+- **12. New dialog buttons.** "STILL HAS NO TEXT BESIDE THE ICONS IN THE BUTTONS!!!!!!!" and "Don't forget text next to icons in those buttons with tiny icons." Save and Orientation show their names beside the icons (kis_custom_image_widget.cc); dialog buttons get room around the icon (KrimbleScrollBarStyle.h on .85, ported from .86).
+- **.85 brought up to .86's UI.** .86's toolbox, title bar, New dialog and edit toolbar changes cherry-picked into .85 by hand; .85's own structure kept, nothing from Black and White or Lock Toolbox.
+
+## 2026-12-01 — Leaner New dialog (on .85 and .86)
+
+- **Leaner New dialog.** George: "Can we make the dialog leaner now?" The dialog was as wide as its two widest rows: the preset list with Save and Orientation beside it, and the color profile list with Import beside it. kis_custom_image_widget.cc: Save and Orientation move to their own row under the preset list (`gridLayout_5`, row 1, both columns). kis_color_space_selector.cc: Import gets its own row under the profile list (`QFormLayout::insertRow(3, ...)`). Old lines kept as comments.
+
+## 2026-12-01 — No strip beside the panel line (on .85 and .86)
+
+- **No strip between docked panels and the image area.** George: "What I saw was a shadow area to the right of the edge defining black line... It looks like bleed area." Cause: the base style's 6-unit dock separator draws nothing, so the window color showed through as a strip. KisWideDockSeparatorStyle.cpp (Android): PM_DockWidgetSeparatorExtent is 1, Qt's smallest gap that can still be dragged (Qt widens its touch zone invisibly; panel sides also resize from KrimbleDockEdgeGrab). Every theme. Old line kept as a comment.
+
+## 2026-12-01 — Black and White on .85 (from .86)
+
+- **Black and White theme ported to .85** so both forks match. George: "Once the theme is complete, it should go to both." "Yes. I think so." Same files and code as .86: KrimbleBWLook.h, KrimbleBlackWhiteStyle.h, KrimbleBlackAndWhite.colors, ChicagoFLF.ttf; theme setup in thememanager.cpp; one-bit scroll bars, title bars, tool buttons and pressed text in KrimbleScrollBarStyle.h (.85's app style); toolbox outline (KrimbleBevelsAndTabs.inc); one grid of closed cells, Undo included, groups flowing together, striped grip, outlined well and mode boxes (KoToolBoxButton.cpp, KoToolBoxDocker.cpp, KoToolBoxLayout_p.h); one-bit wells (KoDualColorButton.cpp); striped panel title bars (KoDockWidgetTitleBar.cpp).
+
+## 2026-12-02 9:20 AM MST — Push and build 1.0.88 (.85)
+
+- George (Dec 1, 10:49 AM MST): "Commit and push all changes and then start both builds." Everything uncommitted on this branch is committed and pushed, `krimbleBuildNumber = 88`, and the build is started by dispatch with the label 1.0.88-beta. The other fork builds 1.0.87 (one shared count). Commit hash and run id are in the build log entry after the build.

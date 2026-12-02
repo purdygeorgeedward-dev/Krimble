@@ -42,6 +42,17 @@
 
 #define BUTTON_MARGIN 10
 
+// Krimble 2026-11-30 12:25 MST (.86, George: "Note the enlarged lighter rounded box selection in the toolbox in the new Ps UI while
+// the old one was smaller and darker." "But I think we have a smaller than needed selection box for modern currently."): in Dark and
+// Light Modern each tool cell is 2.1 times the symbol, so the selected tile (KoToolBoxButton.cpp) can be 1.75 times the symbol, as in
+// George's screenshot of the new toolbox (cell 36, tile 30, symbol 17 pixels). Every other theme keeps BUTTON_MARGIN. Read once,
+// when the size is set (a theme change shows after the next start).
+static int krimbleButtonMargin(int iconSize)
+{
+    const bool spectrum = qApp->property("krimbleModernTheme").toBool() && !qApp->property("krimbleCharcoalTheme").toBool();
+    return spectrum ? qRound(iconSize * 1.1) : BUTTON_MARGIN;
+}
+
 static int buttonSize(int screen)
 {
     KIS_SAFE_ASSERT_RECOVER_RETURN_VALUE(screen < QGuiApplication::screens().size() && screen >= 0, 16);
@@ -187,7 +198,8 @@ void KoToolBox::applyIconSize()
     }
 
     Q_FOREACH (Section *section, d->sections.values())  {
-        section->setButtonSize(QSize(d->iconSize + BUTTON_MARGIN,  d->iconSize + BUTTON_MARGIN));
+        // section->setButtonSize(QSize(d->iconSize + BUTTON_MARGIN,  d->iconSize + BUTTON_MARGIN));
+        section->setButtonSize(QSize(d->iconSize + krimbleButtonMargin(d->iconSize), d->iconSize + krimbleButtonMargin(d->iconSize)));   // 2026-11-30: Modern cells
     }
 }
 
@@ -287,7 +299,8 @@ void KoToolBox::addActionButton(QToolButton *button, int priority)
     }
     sectionWidget->addButton(button, priority);
     button->setIconSize(QSize(d->iconSize, d->iconSize));
-    sectionWidget->setButtonSize(QSize(d->iconSize + BUTTON_MARGIN, d->iconSize + BUTTON_MARGIN));
+    // sectionWidget->setButtonSize(QSize(d->iconSize + BUTTON_MARGIN, d->iconSize + BUTTON_MARGIN));
+    sectionWidget->setButtonSize(QSize(d->iconSize + krimbleButtonMargin(d->iconSize), d->iconSize + krimbleButtonMargin(d->iconSize)));   // 2026-11-30: Modern cells
 }
 
 void KoToolBox::setActiveTool(KoCanvasController *canvas)
@@ -520,6 +533,11 @@ bool KoToolBox::isCompact()
 void KoToolBox::setFloating(bool v)
 {
     d->floating = v;
+}
+
+bool KoToolBox::isFloating() const
+{
+    return d->floating;
 }
 
 void KoToolBox::toolAdded(KoToolAction *toolAction, KoCanvasController *canvas)

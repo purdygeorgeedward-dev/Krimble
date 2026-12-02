@@ -40,6 +40,15 @@ public:
 protected:
     void paintEvent(QPaintEvent *) override
     {
+        // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): in Black and White the toolbox gets the classic black
+        // outline instead of a bevel
+        if (qApp->property("krimbleBWTheme").toBool()) {
+            if (m_target && m_target->objectName() == QLatin1String("ToolBox")) {
+                QPainter bw(this);
+                KrimbleBW::paintOutline(bw, QRectF(rect()));
+            }
+            return;
+        }
         if (qApp->property("krimbleFlatTheme").toBool()) return;
         if (QMdiSubWindow *krimbleSub = qobject_cast<QMdiSubWindow*>(m_target.data())) {
             if (krimbleSub->isMaximized()) return;
@@ -50,7 +59,11 @@ protected:
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing, false);
         const bool menuBarTarget = qobject_cast<QMenuBar*>(m_target.data()) != nullptr;
-        const bool krimbleToolBoxTarget = m_target && m_target->objectName() == QLatin1String("ToolBox");
+        // const bool krimbleToolBoxTarget = m_target && m_target->objectName() == QLatin1String("ToolBox");
+        // 2026-12-01 (George: "Fix the damned toolbox!!!!! Add a slender margin inside. Remove the giant hilight on top. No giant hilight
+        // or shadow. Normalize the graphics!!!!"): the toolbox edge is drawn like every other panel, no wide bands, no brighter top,
+        // no thicker shadow (the toolbox-only branches below stay in, switched off by this)
+        const bool krimbleToolBoxTarget = false;
         const qreal one = 3.0 / qMax<qreal>(1.0, devicePixelRatioF());
         const bool recessed = qobject_cast<QMenu*>(m_target.data()) != nullptr;
         if (krimbleToolBoxTarget && !recessed) {

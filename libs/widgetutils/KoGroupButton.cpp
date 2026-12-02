@@ -10,7 +10,7 @@
 #include <QAction>
 #include <QStyleOptionToolButton>
 #include <QStylePainter>
-#include "KrimbleAquaPaint.h"
+// #include "KrimbleAquaPaint.h"   (2026-12-01: no aqua)
 
 #include <KLocalizedString>
 
@@ -108,12 +108,15 @@ void KoGroupButton::paintEvent(QPaintEvent* event)
         }
     }
 
-    if (isChecked()) {
-        painter.setOpacity(1.0);
-        krimblePaintAqua(painter, QRectF(rect()).adjusted(1, 1, -1, -1), qMin(width(), height()) * 0.22);
-    } else {
-        painter.drawPrimitive(QStyle::PE_PanelButtonTool, panelOpt);
-    }
+    // if (isChecked()) {
+    //     painter.setOpacity(1.0);
+    //     krimblePaintAqua(painter, QRectF(rect()).adjusted(1, 1, -1, -1), qMin(width(), height()) * 0.22);
+    // } else {
+    //     painter.drawPrimitive(QStyle::PE_PanelButtonTool, panelOpt);
+    // }
+    // Krimble 2026-12-01 (George, .85 c66ebcb: "6. There should be no trace of aqua!!!!!!! No buttons. No hilights."): the
+    // checked group button (the Picker tab and the like) is no longer aqua; drawn by the style as on .86
+    painter.drawPrimitive(QStyle::PE_PanelButtonTool, panelOpt);
     painter.setOpacity(1.0);
 
     const int y1 = opt.rect.top() + 1;

@@ -1,4 +1,5 @@
 # Krimble 2026-11-28: the scheme "Krimble Charcoal": the industry standard's pre-Spectrum dark interface (refs 1000445517-32: "Emulate this style perfectly. Tabs, everything."; name: "Charcoal is perfect."). Mid grays, light menus.
+# Krimble 2026-11-30 12:40 MST (.86, George: "How about Cat Grey?"): the theme is named Cat Grey (was Charcoal).
 [ColorEffects:Disabled]
 Color=20,20,20
 ColorAmount=-0.5
@@ -48,8 +49,9 @@ ForegroundPositive=214,214,214
 ForegroundVisited=214,214,214
 
 [Colors:Selection]
-BackgroundAlternate=20,113,175
-BackgroundNormal=20,113,175
+# Krimble 2026-11-30 12:50 MST (George: "Use our blue selection color and white text for selection"): Krimble's blue #0b87dd (was 20,113,175)
+BackgroundAlternate=11,135,221
+BackgroundNormal=11,135,221
 DecorationFocus=20,113,175
 DecorationHover=20,113,175
 ForegroundActive=255,255,255
@@ -104,8 +106,8 @@ ForegroundPositive=214,214,214
 ForegroundVisited=214,214,214
 
 [General]
-ColorScheme=Krimble Charcoal
-Name=Charcoal
+ColorScheme=Krimble Cat Grey
+Name=Cat Grey
 shadeSortColumn=true
 
 [KDE]

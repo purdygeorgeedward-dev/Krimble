@@ -18,6 +18,7 @@ KrimbleLight.colors      # Krimble 2026-11-22: the light theme
 KrimbleModern.colors   # Krimble 2026-11-29: the theme "Dark Modern" (from fork-1.0.71)
 KrimbleModernLight.colors   # Krimble 2026-11-29: the theme "Light Modern"
 KrimbleCharcoal.colors   # Krimble 2026-11-29: the theme "Charcoal" (from fork-1.0.71)
+KrimbleBlackAndWhite.colors   # Krimble 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): the theme "Black and White"
 # KrimbleCyber.colors   # Krimble 2026-11-29 10:54 MST (George: "Cyber theme should already be gone." "Kill it. Novelty crap."): no longer installed
  ${schemefiles} DESTINATION ${KDE_INSTALL_DATADIR}/color-schemes
 )

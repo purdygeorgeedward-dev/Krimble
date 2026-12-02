@@ -11,7 +11,7 @@
 #include <QFontMetricsF>
 #include "krimble_color_symbols.h"
 #include "krimble_color_icons.h"
-#include "KrimbleAquaPaint.h"
+// #include "KrimbleAquaPaint.h"   (2026-12-01: no aqua)
 
 inline void krimbleSetSheet(QWidget *w, const QString &sheet)
 {
@@ -214,7 +214,42 @@ public:
     static void paintSelected(QPainter &p, const QRectF &rect, qreal radius, qreal s)
     {
         Q_UNUSED(s);
-        krimblePaintAqua(p, rect.adjusted(0.5, 0.5, -0.5, -0.5), radius);
+        // krimblePaintAqua(p, rect.adjusted(0.5, 0.5, -0.5, -0.5), radius);
+        // 2026-12-01 (George: "No Aqua!!!"): the selected look from .86, a deep blue face, a cyan outline and a glow
+        const qreal real = 1.0 / qMax<qreal>(1.0, p.device() ? p.device()->devicePixelRatioF() : 1.0);
+        const QRectF r = rect.adjusted(real, real, -real, -real);
+        if (r.width() < 2 || r.height() < 2) return;
+        const qreal pill = qMin(radius, qMin(r.width(), r.height()) / 2.0);
+        p.save();
+        p.setRenderHint(QPainter::Antialiasing, true);
+        p.setPen(Qt::NoPen);
+        // a soft glow 9 real pixels wide, its fall-off sampled outside the Picker tab in the Color Lab mockup
+        static const qreal fall[9] = {0.90, 0.85, 0.80, 0.65, 0.50, 0.35, 0.22, 0.10, 0.03};
+        p.setBrush(Qt::NoBrush);
+        for (int i = 0; i < 9; ++i) {
+            QColor c(45, 145, 192);
+            c.setAlphaF(fall[i]);
+            p.setPen(QPen(c, real));
+            const qreal d = (2.0 + i + 0.5) * real;
+            p.drawRoundedRect(r.adjusted(-d, -d, d, d), pill + d, pill + d);
+        }
+        p.setPen(Qt::NoPen);
+        QLinearGradient face(r.topLeft(), r.bottomLeft());
+        // sampled down the middle of the Picker tab in the Color Lab mockup (krimble-artwork/mockups/color-lab-wishlist-2026-11-16.jpg)
+        face.setColorAt(0.00, QColor(14, 134, 197));
+        face.setColorAt(0.10, QColor(12, 117, 182));
+        face.setColorAt(0.20, QColor(9, 105, 167));
+        face.setColorAt(0.30, QColor(9, 91, 149));
+        face.setColorAt(0.40, QColor(9, 80, 131));
+        face.setColorAt(0.50, QColor(6, 66, 116));
+        face.setColorAt(0.57, QColor(7, 60, 108));
+        face.setColorAt(0.70, QColor(7, 65, 115));
+        face.setColorAt(0.85, QColor(9, 69, 123));
+        face.setColorAt(1.00, QColor(6, 72, 128));
+        p.setBrush(face);
+        p.setPen(QPen(QColor(117, 224, 255), 4.0 * real));
+        p.drawRoundedRect(r, pill, pill);
+        p.restore();
     }
     static void paintColorBox(QPainter &p, const QRectF &rect, const QColor &c, qreal radius, qreal s, bool glow)
     {

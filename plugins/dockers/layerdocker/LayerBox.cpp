@@ -49,6 +49,14 @@
 #include <kis_icon.h>
 #include <KoColorSpace.h>
 #include <KoCompositeOpRegistry.h>
+// 2026-12-01 (.85, from .86): for the Layers ALL and reset buttons and the row colors
+#include <QColorDialog>
+#include <KSharedConfig>
+#include <KConfigGroup>
+#include <KoColorSpaceConstants.h>
+#include <KoCompositeOp.h>
+#include <QtMath>
+#include <QPainterPath>
 #include <KisDocument.h>
 #include <kis_time_span.h>
 
@@ -364,6 +372,88 @@ LayerBox::LayerBox()
                 else if (krimbleTypeFont.pixelSize() > 0) krimbleTypeFont.setPixelSize(qRound(krimbleTypeFont.pixelSize() * 1.10));
                 krimbleTypeLabel->setFont(krimbleTypeFont);
                 krimbleTypeLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+                // 2026-12-01 (.85, from .86; George Dec 1: "Layers menu needs the new buttons"): ALL and reset, left of Type:
+                // Krimble 2026-11-28 (George: "Layers panel needs a reset button for opacity to go back to 100% and
+                // mode to go normal on the selected layer(s)." "To the left of Type:")
+                {
+                    // Krimble 2026-11-28 (George: "Also a select all for layers?" "How about bigger icons with well defined
+                    // bevels?" "One tap of all selects all layers, second tap deselects all layers."): ALL, left of reset.
+                    // One layer always stays active, so the second tap leaves only the active layer selected.
+                    QToolButton *krimbleSelectAll = new QToolButton(mainWidget);
+                    krimbleSelectAll->setIcon(KisIconUtils::loadIcon("select-all"));
+                    krimbleSelectAll->setToolTip(i18n("Select all layers (tap again to deselect)"));
+                    krimbleSelectAll->setIconSize(QSize(26, 26));
+                    krimbleSelectAll->setAutoRaise(true);   // 2026-11-29 (George: "Those new icon buttons are still ugly. Take off the outlines.")
+                    krimbleSelectAll->setFixedSize(34, 34);
+                    connect(krimbleSelectAll, &QToolButton::clicked, this, [this]() {
+                        if (!m_canvas || !m_nodeManager || !m_image) return;
+                        const KisNodeList all = KisLayerUtils::findNodesWithProps(m_image->root(), KoProperties(), true);
+                        if (all.isEmpty()) return;
+                        KisNodeSP active = m_nodeManager->activeNode();
+                        if (KritaUtils::compareListsUnordered(all, m_nodeManager->selectedNodes())) {
+                            if (active) m_nodeManager->slotImageRequestNodeReselection(active, KisNodeList() << active);
+                        } else {
+                            m_nodeManager->slotImageRequestNodeReselection(active && all.contains(active) ? active : all.last(), all);
+                        }
+                    });
+                    topRow->addWidget(krimbleSelectAll);
+                    QToolButton *krimbleResetBlend = new QToolButton(mainWidget);
+                    // krimbleResetBlend->setIcon(KisIconUtils::loadIcon("view-refresh"));
+                    // 2026-11-29 (George: "Make the reset button better. It's too insubstantial." "Counter-clockwise." "Make it two
+                    // pieces like the previous version." "Position it like the other one." "I guess that will work."): drawn in code
+                    {
+                        const QColor c = palette().color(QPalette::ButtonText);
+                        QIcon resetIcon;
+                        for (int sz : {26, 52, 78}) {
+                            QPixmap pm(sz, sz);
+                            pm.fill(Qt::transparent);
+                            QPainter pt(&pm);
+                            pt.setRenderHint(QPainter::Antialiasing, true);
+                            const qreal u = sz / 26.0;
+                            const QPointF ctr(13 * u, 13 * u);
+                            const qreal R = 8.2 * u;
+                            for (int k = 0; k < 2; ++k) {
+                                const qreal start = -20 + 180 * k, span = 125;
+                                pt.setPen(QPen(c, 3.0 * u, Qt::SolidLine, Qt::FlatCap));
+                                pt.setBrush(Qt::NoBrush);
+                                pt.drawArc(QRectF(ctr.x() - R, ctr.y() - R, 2 * R, 2 * R), int(start * 16), int(span * 16));
+                                const qreal e = qDegreesToRadians(start + span);
+                                const QPointF tip(ctr.x() + R * qCos(e), ctr.y() - R * qSin(e));
+                                const QPointF t(-qSin(e), -qCos(e)), n(qCos(e), -qSin(e));
+                                QPainterPath head;
+                                head.moveTo(tip + t * 4.6 * u);
+                                head.lineTo(tip + n * 3.6 * u);
+                                head.lineTo(tip - n * 3.6 * u);
+                                head.closeSubpath();
+                                pt.setPen(Qt::NoPen);
+                                pt.setBrush(c);
+                                pt.drawPath(head);
+                            }
+                            pt.end();
+                            resetIcon.addPixmap(pm);
+                        }
+                        krimbleResetBlend->setIcon(resetIcon);
+                    }
+                    krimbleResetBlend->setToolTip(i18n("Reset selected layer(s) to 100% opacity and Normal"));
+                    krimbleResetBlend->setIconSize(QSize(26, 26));
+                    krimbleResetBlend->setAutoRaise(true);   // 2026-11-29 (George: "Those new icon buttons are still ugly. Take off the outlines.")
+                    krimbleResetBlend->setFixedSize(34, 34);
+                    connect(krimbleResetBlend, &QToolButton::clicked, this, [this]() {
+                        if (!m_canvas || !m_nodeManager) return;
+                        KisNodeList nodes = m_nodeManager->selectedNodes();
+                        if (nodes.isEmpty() && m_activeNode) nodes << m_activeNode;
+                        for (KisNodeSP node : nodes) {
+                            if (!node || !node->isEditable(false)) continue;
+                            m_nodeManager->setNodeOpacity(node, OPACITY_OPAQUE_U8);
+                            if (node->colorSpace()) {
+                                if (const KoCompositeOp *normal = node->colorSpace()->compositeOp(COMPOSITE_OVER)) {
+                                    m_nodeManager->setNodeCompositeOp(node, normal);
+                                }
+                            }
+                        }
+                    });
+                    topRow->addWidget(krimbleResetBlend);
+                }
                 topRow->addWidget(krimbleTypeLabel);
             }
             topRow->addWidget(blend);
@@ -632,6 +722,30 @@ LayerBox::LayerBox()
     QWidgetAction *layerSelectionAction = new QWidgetAction(this);
     layerSelectionAction->setDefaultWidget(layerSelectionCheckBox);
     configureMenu->addAction(layerSelectionAction);
+    // 2026-12-01 (.85, from .86 8aa197ef; George Dec 1: "lighter colors for the layers listed"): white rows, pale yellow selected rows,
+    // each changeable in the menu; the list scrolls with a bar
+    {
+        KConfigGroup rowColors = KSharedConfig::openConfig()->group("KrimbleLayerRows");
+        qApp->setProperty("krimbleLayerSelectedColor", rowColors.readEntry("selected", QColor(0xff, 0xf3, 0xb0)));
+        qApp->setProperty("krimbleLayerUnselectedColor", rowColors.readEntry("unselected", QColor(0xff, 0xff, 0xff)));
+        configureMenu->addSection(i18nc("@item:inmenu Layers Panel settings", "Colors"));
+        auto addColorItem = [this, configureMenu](const QString &text, const char *property, const char *key) {
+            QAction *action = configureMenu->addAction(text);
+            connect(action, &QAction::triggered, this, [this, property, key]() {
+                const QColor current = qApp->property(property).value<QColor>();
+                const QColor picked = QColorDialog::getColor(current, this);
+                if (!picked.isValid()) return;
+                qApp->setProperty(property, picked);
+                KSharedConfig::openConfig()->group("KrimbleLayerRows").writeEntry(key, picked);
+                m_wdgLayerBox->listLayers->viewport()->update();
+            });
+        };
+        addColorItem(i18nc("@item:inmenu Layers Panel settings", "Selected layer(s)..."), "krimbleLayerSelectedColor", "selected");
+        addColorItem(i18nc("@item:inmenu Layers Panel settings", "Unselected layer(s)..."), "krimbleLayerUnselectedColor", "unselected");
+    }
+
+    // the layer list shows a scrollbar when its layers don't fit (George, Nov 28 2026: "give me scrollbars for the layers")
+    m_wdgLayerBox->listLayers->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     connect(layerSelectionCheckBox, SIGNAL(stateChanged(int)), SLOT(slotUpdateUseLayerSelectionCheckbox()));
 }
 

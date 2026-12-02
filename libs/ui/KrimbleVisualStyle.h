@@ -40,17 +40,37 @@ QPushButton, QDialog QToolButton {
 QPushButton:disabled, QDialog QToolButton:disabled {
     color: #7a8199;
 }
+/* 2026-12-01: .85 tab rule before .86's was brought over (George: "BOTH FORKS SHOULD BE MOVING TOWARD A CONSISTENT IDENTITY."):
 QTabBar::tab {
     color: #e3e8f6;
     padding: 4px 13px;    border: 1px solid #000000;
     border-bottom: 1px solid #000000;
     border-top-left-radius: 6px;
     border-top-right-radius: 6px;
-    /* task 28: raised edge (light #3b456b top and left) */
+    ( task 28: raised edge (light #3b456b top and left) )
     border-top: 1px solid #3b456b;
     border-left: 1px solid #3b456b;
     background: #1d2438;
 }
+*/
+QTabBar::tab {
+    color: #e3e8f6;
+    padding: 4px 13px;    /* border: 1px solid #000000; */
+    /* border-bottom: 1px solid #000000; */
+    border-bottom: none;   /* RULE (George, Nov 29 2026): "Do not put a black line under the unselected tabs!!!!!! Write it as a rule set in stone." */
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    /* task 28: raised edge (light #3b456b top and left) */
+    /* border-top: 1px solid #3b456b; */
+    /* border-left: 1px solid #3b456b; */
+    border: none;   /* 2026-11-29 03:58 (George: "Looks bad. Remove bevels from unselected tabs."): no edges at all on unselected tabs */
+    /* background: #1d2438; */
+    /* background: palette(window); */   /* 2026-11-29 (build 83 list 5, 27; George: "Unselected tab is darker than background."): the window's own color */
+    background: #373852;   /* 2026-11-29 03:59 "Make unselected a little brighter. They look gray." (was #303147); 00:17 (George: "Make the tabs darker, then make the background even darker.") */
+    /* margin-right: 6px; */   /* 2026-11-29 00:18 (George: "More space between tabs.") */
+    margin-right: 2px;   /* 2026-12-01 (George: "Shorten the space between tabs so we can see the tabs better" and "The tabs above have too much space between them.") */
+}
+QDialog { background: #242536; }   /* 2026-11-29 00:17: the window behind the tabs, darker than the unselected tabs (brought from .86 2026-12-01) */
 QTabBar::tab:selected {
     color: white;
     border: 1px solid #000000;
@@ -101,7 +121,7 @@ QSlider::sub-page:horizontal {
     height: 5px;
     border: none;
     border-radius: 2px;
-    /* background: #0b87dd; */ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #06538a, stop:0.05 #8fc2e6, stop:0.49 #1a7fc8, stop:0.5 #0872bd, stop:0.85 #2a8fd4, stop:1 #45a0dd);
+    /* qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #06538a, stop:0.05 #8fc2e6, stop:0.49 #1a7fc8, stop:0.5 #0872bd, stop:0.85 #2a8fd4, stop:1 #45a0dd) (gloss, removed 2026-12-01: "No Aqua!!!") */ background: #0b87dd;
 }
 QSlider::handle:horizontal {
     width: 18px;
@@ -121,9 +141,15 @@ QCheckBox::indicator {
 }
 QCheckBox::indicator:checked {
     image: url(:/krimble-checkmark.svg);
+    /* 2026-12-01 (George: "there is a checkbox which changes shape in this panel at the top, and there is one that looks better
+       below it."): the checked border is 2px against the unchecked 1px, so ticking a box grew it 2px and the box beside a name
+       (Snap to Assistants) no longer fit its row and was cut. The checked box is now 14px inside its 2px border, the same
+       18px outside as the unchecked one, so a box never changes size */
+    width: 14px;
+    height: 14px;
     border: 2px solid #0b87dd; /* border-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #9bd6ff, stop:0.5 #0b87dd, stop:1 #075a96); */ border-color: #0b87dd;
     /* background: #1d7cb2; */
-    /* background: #0b87dd; */ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #06538a, stop:0.05 #8fc2e6, stop:0.49 #1a7fc8, stop:0.5 #0872bd, stop:0.85 #2a8fd4, stop:1 #45a0dd);}
+    /* qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #06538a, stop:0.05 #8fc2e6, stop:0.49 #1a7fc8, stop:0.5 #0872bd, stop:0.85 #2a8fd4, stop:1 #45a0dd) (gloss, removed 2026-12-01: "No Aqua!!!") */ background: #0b87dd;}
 QMenuBar {
     color: #f1f4fc;
     background: #3e4b78;
@@ -203,7 +229,7 @@ QProgressBar {
 }
 QProgressBar::chunk {
     border-radius: 0px;
-    /* background: #0b87dd; */ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #06538a, stop:0.05 #8fc2e6, stop:0.49 #1a7fc8, stop:0.5 #0872bd, stop:0.85 #2a8fd4, stop:1 #45a0dd);
+    /* qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #06538a, stop:0.05 #8fc2e6, stop:0.49 #1a7fc8, stop:0.5 #0872bd, stop:0.85 #2a8fd4, stop:1 #45a0dd) (gloss, removed 2026-12-01: "No Aqua!!!") */ background: #0b87dd;
 }
 QToolTip {
     color: #eef1fa;

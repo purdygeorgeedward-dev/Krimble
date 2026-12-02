@@ -5,7 +5,7 @@
 
   SPDX-License-Identifier: LGPL-2.0-or-later
 */
-#include "KrimbleAquaPaint.h"
+// #include "KrimbleAquaPaint.h"   (2026-12-01: no aqua)
 #include "kis_config.h"
 #include "NodeDelegate.h"
 #include "kis_node_model.h"
@@ -116,6 +116,22 @@ QSize NodeDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelInd
     return QSize(option.rect.width(), d->rowHeight);
 }
 
+// 2026-12-01 (.85, from .86): on a light row, light symbols take the dark words' color
+static QPixmap krimbleRowTint(const QPixmap &pixmap, const QStyleOptionViewItem &option)
+{
+    const QColor text = option.palette.color(QPalette::Text);
+    if (pixmap.isNull() || text.lightness() >= 128) return pixmap;
+    QPixmap out(pixmap.size());
+    out.setDevicePixelRatio(pixmap.devicePixelRatio());
+    out.fill(Qt::transparent);
+    QPainter q(&out);
+    q.drawPixmap(0, 0, pixmap);
+    q.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    q.fillRect(QRect(0, 0, pixmap.width(), pixmap.height()), text);
+    q.end();
+    return out;
+}
+
 void NodeDelegate::paint(QPainter *p, const QStyleOptionViewItem &o, const QModelIndex &index) const
 {
     p->save();
@@ -126,14 +142,22 @@ void NodeDelegate::paint(QPainter *p, const QStyleOptionViewItem &o, const QMode
         style->drawPrimitive(QStyle::PE_PanelItemViewItem, &option, p, option.widget);
         {
             const bool krimbleSel = option.state & QStyle::State_Selected;
-            if (krimbleSel) {
-                p->fillRect(option.rect, QColor(0x0b, 0x87, 0xdd));
-                option.palette.setColor(QPalette::HighlightedText, QColor(0xff, 0xff, 0xff));
-                option.palette.setColor(QPalette::Text, QColor(0xff, 0xff, 0xff));
-            } else {
-                p->fillRect(option.rect, option.palette.color(QPalette::Active, QPalette::Base));
-                option.palette.setColor(QPalette::Text, option.palette.color(QPalette::Active, QPalette::Base).lightness() < 128 ? QColor(0xf1, 0xf4, 0xfc) : QColor(0x10, 0x12, 0x18));
-            }
+            // if (krimbleSel) {
+            // p->fillRect(option.rect, QColor(0x0b, 0x87, 0xdd));
+            // option.palette.setColor(QPalette::HighlightedText, QColor(0xff, 0xff, 0xff));
+            // option.palette.setColor(QPalette::Text, QColor(0xff, 0xff, 0xff));
+            // } else {
+            // p->fillRect(option.rect, option.palette.color(QPalette::Active, QPalette::Base));
+            // option.palette.setColor(QPalette::Text, option.palette.color(QPalette::Active, QPalette::Base).lightness() < 128 ? QColor(0xf1, 0xf4, 0xfc) : QColor(0x10, 0x12, 0x18));
+            // }
+            // 2026-12-01 (.85, from .86 8aa197ef; George Dec 1: "lighter colors for the layers listed"): white rows, pale yellow selected
+            // rows (or the colors picked in the Layers menu), dark words on them
+            QColor row = qApp->property(krimbleSel ? "krimbleLayerSelectedColor" : "krimbleLayerUnselectedColor").value<QColor>();
+            if (!row.isValid()) row = krimbleSel ? QColor(0xff, 0xf3, 0xb0) : QColor(0xff, 0xff, 0xff);
+            p->fillRect(option.rect, row);
+            const QColor text = row.lightness() < 128 ? QColor(0xf1, 0xf4, 0xfc) : QColor(0x10, 0x12, 0x18);
+            option.palette.setColor(QPalette::HighlightedText, text);
+            option.palette.setColor(QPalette::Text, text);
         }
 
         bool shouldGrayOut = index.data(KisNodeModel::ShouldGrayOutRole).toBool();
@@ -827,7 +851,7 @@ void NodeDelegate::drawIcons(QPainter *p, const QStyleOptionViewItem &option, co
                 p->fillRect(colorRect, index.data(KisNodeModel::LayerColorOverlayColorRole).value<QColor>());
                 p->drawRect(colorRect);
             } else {
-                p->drawPixmap(x, y, icon.pixmap(scm.iconSize(), QIcon::Normal));
+                p->drawPixmap(x, y, krimbleRowTint(icon.pixmap(scm.iconSize(), QIcon::Normal), option));   // 2026-12-01 (from .86)
             }
             p->setOpacity(oldOpacity);
         }
@@ -907,7 +931,7 @@ void NodeDelegate::drawVisibilityIcon(QPainter *p, const QStyleOptionViewItem &o
         p->setOpacity(0.35);
     }
 
-    QPixmap pixmapIcon(icon.pixmap(scm.visibilitySize(), QIcon::Active));
+    QPixmap pixmapIcon(krimbleRowTint(icon.pixmap(scm.visibilitySize(), QIcon::Active), option));   // 2026-12-01 (from .86)
     p->drawPixmap(fitRect.x(), fitRect.center().y() - scm.visibilitySize() / 2, pixmapIcon);
 
     if (prop->isInStasis) {
@@ -945,7 +969,7 @@ void NodeDelegate::drawDecoration(QPainter *p, const QStyleOptionViewItem &optio
             p->setOpacity(0.35);
         }
 
-        p->drawPixmap(rc.topLeft()-QPoint(0, 1), pixmap);
+        p->drawPixmap(rc.topLeft()-QPoint(0, 1), krimbleRowTint(pixmap, option));   // 2026-12-01 (from .86)
 
         p->setOpacity(oldOpacity);
     }
@@ -968,7 +992,7 @@ void NodeDelegate::drawExpandButton(QPainter *p, const QStyleOptionViewItem &opt
     QPixmap pixmap = icon.pixmap(rc.width(),
                                  (option.state & QStyle::State_Enabled) ?
                                  QIcon::Normal : QIcon::Disabled);
-    p->drawPixmap(rc.bottomLeft()-QPoint(0, scm.decorationSize()-1), pixmap);
+    p->drawPixmap(rc.bottomLeft()-QPoint(0, scm.decorationSize()-1), krimbleRowTint(pixmap, option));   // 2026-12-01 (from .86)
 }
 
 void NodeDelegate::drawAnimatedDecoration(QPainter *p, const QStyleOptionViewItem &option, const QModelIndex &index) const {

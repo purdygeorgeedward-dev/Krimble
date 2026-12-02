@@ -6,6 +6,7 @@
 
 #include "KoToolBoxButton_p.h"
 #include "KrimbleCharcoalLook.h"
+#include "KrimbleBWLook.h"
 
 #include <kis_debug.h>
 
@@ -29,7 +30,7 @@
 #include <QKeySequence>
 #include <KoIcon.h>
 #include "KrimbleToolboxIcons.h"
-#include "KrimbleAquaPaint.h"
+// #include "KrimbleAquaPaint.h"   (2026-12-01: no aqua)
 #include "../KrimbleCyberTheme.h"
 
 KoToolBoxButton::KoToolBoxButton(KoToolAction *toolAction, QWidget *parent)
@@ -220,6 +221,36 @@ void KoToolBoxButton::krimblePaintRaisedBox(QWidget *widget, bool down)
     box.setBrush(bottomTone); box.drawPolygon(poly);
 }
 
+// 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): a closed grid cell: every cell draws its
+// right and bottom line, and also its left line when no tool sits to its left and its top line when no tool sits above it, so the
+// lines meet into one grid, one line thick, closed on every side. Neighbours are looked for across all the toolbox's groups.
+void KoToolBoxButton::krimblePaintBWCell(QToolButton *button)
+{
+    QWidget *section = button->parentWidget();
+    QWidget *box = section ? section->parentWidget() : nullptr;
+    bool left = true, top = true;
+    if (box) {
+        const QRect me(button->mapTo(box, QPoint(0, 0)), button->size());
+        Q_FOREACH (QToolButton *other, box->findChildren<QToolButton*>()) {
+            if (other == button || !other->isVisible()) continue;
+            if (!qobject_cast<KoToolBoxButton*>(other) && other->objectName() != QLatin1String("krimbleUndoButton")) continue;
+            const QRect o(other->mapTo(box, QPoint(0, 0)), other->size());
+            if (qAbs(o.top() - me.top()) <= 1 && qAbs(o.right() + 1 - me.left()) <= 1) left = false;
+            if (qAbs(o.left() - me.left()) <= 1 && qAbs(o.bottom() + 1 - me.top()) <= 1) top = false;
+        }
+    }
+    QPainter p(button);
+    const qreal dpr = KrimbleBW::dprOf(p);
+    const int t = KrimbleBW::linePx(dpr);
+    const QRect c = KrimbleBW::toPx(QRectF(button->rect()), dpr);
+    p.setRenderHint(QPainter::Antialiasing, false);
+    p.scale(1.0 / dpr, 1.0 / dpr);
+    p.fillRect(QRect(c.left() + c.width() - t, c.top(), t, c.height()), Qt::black);
+    p.fillRect(QRect(c.left(), c.top() + c.height() - t, c.width(), t), Qt::black);
+    if (left) p.fillRect(QRect(c.left(), c.top(), t, c.height()), Qt::black);
+    if (top) p.fillRect(QRect(c.left(), c.top(), c.width(), t), Qt::black);
+}
+
 void KoToolBoxButton::paintEvent(QPaintEvent *event)
 {
     if (KrimbleToolboxIcons::buttonStyle() == 1 && !isChecked() && !qApp->property("krimbleNoRaisedButtons").toBool()) {
@@ -252,14 +283,21 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
             } else if (qApp->property("krimbleModernTheme").toBool()) {
                 painter.setRenderHint(QPainter::Antialiasing, true);
                 painter.setPen(Qt::NoPen);
-                const QRectF tile = QRectF(rect()).adjusted(1, 1, -1, -1);
-                const qreal round = qMin(tile.width(), tile.height()) * 0.12;
+                // const QRectF tile = QRectF(rect()).adjusted(1, 1, -1, -1);
+                // const qreal round = qMin(tile.width(), tile.height()) * 0.12;
+                // 2026-12-01 (.85, from .86 f9b16883; George Nov 30 12:25 MST: "we have a smaller than needed selection box for modern"):
+                // the tile is 30 of a 36-pixel cell (3 in from each side), corners 5 of 30
+                const qreal inset = qMin(width(), height()) * 3.0 / 36.0;
+                const QRectF tile = QRectF(rect()).adjusted(inset, inset, -inset, -inset);
+                const qreal round = qMin(tile.width(), tile.height()) * 5.0 / 30.0;
                 // painter.setBrush(qApp->property("krimbleModernLightTheme").toBool() ? QColor(200, 200, 200) : QColor(176, 176, 176));
                 // 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct."): Dark Modern tile #A9A9A9; Light Modern unchanged
                 painter.setBrush(qApp->property("krimbleDarkModernTheme").toBool() ? QColor(0xa9, 0xa9, 0xa9) : (qApp->property("krimbleModernLightTheme").toBool() ? QColor(200, 200, 200) : QColor(176, 176, 176)));
                 painter.drawRoundedRect(tile, round, round);
             } else {
-            painter.fillRect(rect(), QColor(16, 17, 28));
+            // painter.fillRect(rect(), QColor(16, 17, 28));
+            // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): pure black in Black and White
+            painter.fillRect(rect(), qApp->property("krimbleBWTheme").toBool() ? QColor(0, 0, 0) : QColor(16, 17, 28));
             }
         }
     }
@@ -319,6 +357,10 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         if (KrimbleCharcoal::on() && !opt.icon.isNull()) opt.icon = KrimbleCharcoal::chiselIcon(opt.icon, opt.iconSize, devicePixelRatioF());
         stylePainter.drawComplexControl(QStyle::CC_ToolButton, opt);
     }
+    // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): in Black and White every tool sits
+    // in a closed cell of one black grid (the selected symbol is already white on black: the window is light, above)
+    const bool krimbleBW = qApp->property("krimbleBWTheme").toBool();
+    if (krimbleBW) krimblePaintBWCell(this);
     if (m_krimbleLongPress) {
         QPainter mark(this);
         mark.setRenderHint(QPainter::Antialiasing, true);
@@ -328,6 +370,7 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         tri << QPointF(width() - e, height() - e) << QPointF(width() - e - t, height() - e) << QPointF(width() - e, height() - e - t);
         mark.setPen(Qt::NoPen);
         mark.setBrush(QColor(215, 228, 255, 210));
+        if (krimbleBW) mark.setBrush(isChecked() ? Qt::white : Qt::black);   // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): one-bit
         mark.drawPolygon(tri);
     }
 }

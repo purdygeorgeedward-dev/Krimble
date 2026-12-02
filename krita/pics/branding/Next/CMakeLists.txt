@@ -9,6 +9,8 @@ ICONS
 48-apps-krita.png
 512-apps-krita.png
 64-apps-krita.png
-sc-apps-krita.svgz
+# sc-apps-krita.svgz
+# Krimble 2026-12-01 (George: "DELETE EVERY INSTANCE OF OLD ICON FROM REPO AND ANYWHERE ELSE YOU FIND IT."): the old K file is deleted;
+# the K is sc-apps-krimble-kpaw.svgz, loaded as krita-branding (branding.qrc).
 DESTINATION
  ${KDE_INSTALL_ICONDIR} )

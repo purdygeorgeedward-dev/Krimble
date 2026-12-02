@@ -9,6 +9,7 @@
 #include "KoDockWidgetTitleBar.h"
 #include "KoDockWidgetTitleBar_p.h"
 #include "KoDockWidgetTitleBarButton.h"
+#include "KrimbleBWLook.h"
 
 #include <KoIcon.h>
 #include <kis_icon_utils.h>
@@ -156,6 +157,36 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
     titleOpt.closable = hasFeature(q, QDockWidget::DockWidgetClosable);
     titleOpt.floatable = hasFeature(q, QDockWidget::DockWidgetFloatable);
     p.drawControl(QStyle::CE_DockWidgetTitle, titleOpt);
+
+    // Krimble 2026-11-30 12:40 MST (.86, Cat Grey, George's values from the regular Ps; "#424242" picked on the top strip of the
+    // toolbox): in Cat Grey the toolbox's title bar is #424242; the grip lines are drawn on it below
+    if (qApp->property("krimbleCharcoalTheme").toBool() && q && q->objectName() == QLatin1String("ToolBox")) {
+        p.fillRect(rect(), QColor(0x42, 0x42, 0x42));
+    }
+
+    // (2026-12-01: .86's Black and White title bar is not here; .85 has no Black and White theme yet)
+    // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): in Black and White a panel's title bar is the old Mac one: white, thin
+    // black stripes from edge to edge, the title and the buttons on white, a black line under it. Lines on whole screen pixels.
+    if (KrimbleBW::on()) {
+        p.fillRect(rect(), Qt::white);
+        KrimbleBW::paintStripes(p, QRectF(rect()).adjusted(4, 0, -4, 0));
+        if (d->titleLabel && d->titleLabel->isVisible() && !d->titleLabel->text().isEmpty()) {
+            const QRect g = d->titleLabel->geometry();
+            const int w = d->titleLabel->fontMetrics().horizontalAdvance(d->titleLabel->text());
+            p.fillRect(QRect(g.left() - 8, 0, w + 16, height()), Qt::white);
+        }
+        Q_FOREACH (QAbstractButton *b, QList<QAbstractButton*>() << d->floatButton << d->closeButton << d->lockButton) {
+            if (b && b->isVisible()) p.fillRect(b->geometry().adjusted(-6, 0, 6, 0).intersected(QRect(b->geometry().left() - 6, 0, b->width() + 12, height())), Qt::white);
+        }
+        const qreal dprBW = KrimbleBW::dprOf(p);
+        p.save();
+        p.scale(1.0 / dprBW, 1.0 / dprBW);
+        const int t = KrimbleBW::linePx(dprBW);
+        const int H = qRound(height() * dprBW);
+        p.fillRect(QRect(0, H - t, qRound(width() * dprBW), t), Qt::black);
+        p.restore();
+        return;
+    }
 
     {
         const qreal dpr = devicePixelRatioF();

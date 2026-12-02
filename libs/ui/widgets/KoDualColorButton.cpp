@@ -201,8 +201,88 @@ void KoDualColorButton::setPopDialog( bool popDialog )
     d->popDialog = popDialog;
 }
 
+
+// 2026-12-01 (George: "Make color wells at bottom of toolbox centered and more like Ps color wells. The foreground should overlap
+// with outline effect." "Yes. Color wells like this." refs ps-current-toolbar.png): measured on his reference, in a block 61 units
+// square: each well 36 units, the foreground at the top left, the background 23 units right and down under it, each with a dark
+// outer line (#171717) and a white inner line; the swap arrow top right, the default-colors mark bottom left. Only the toolbox's
+// wells (property krimblePsWells), scaled to the widget and centered in it.
+static bool krimblePsWells(const QWidget *w) { return w->property("krimblePsWells").toBool(); }
+
+struct KrimbleWellLayout {
+    QRectF block, fg, bg, swap, reset;
+    qreal unit = 1.0;
+};
+
+static KrimbleWellLayout krimbleWellLayout(const QWidget *w)
+{
+    KrimbleWellLayout l;
+    const qreal d = qMin(w->width(), w->height());
+    l.block = QRectF((w->width() - d) / 2.0, (w->height() - d) / 2.0, d, d);
+    l.unit = d / 61.0;
+    const qreal u = l.unit;
+    const QPointF o = l.block.topLeft();
+    l.fg = QRectF(o.x() + 1 * u, o.y(), 36 * u, 36 * u);
+    l.bg = QRectF(o.x() + 24 * u, o.y() + 23 * u, 36 * u, 36 * u);
+    l.swap = QRectF(o.x() + 47 * u, o.y(), 14 * u, 14 * u);
+    l.reset = QRectF(o.x(), o.y() + 47 * u, 14 * u, 14 * u);
+    return l;
+}
+
+static void krimblePaintWell(QPainter &p, const QRectF &r, const QColor &c, qreal line)
+{
+    // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): in Black
+    // and White a well is one-bit, a plain one-line black frame around the color, no white inner line
+    if (qApp->property("krimbleBWTheme").toBool()) {
+        p.fillRect(r, Qt::black);
+        p.fillRect(r.adjusted(line, line, -line, -line), c);
+        return;
+    }
+    p.fillRect(r, QColor(0x17, 0x17, 0x17));
+    p.fillRect(r.adjusted(line, line, -line, -line), Qt::white);
+    p.fillRect(r.adjusted(2 * line, 2 * line, -2 * line, -2 * line), c);
+}
+
+static void krimbleUpdateWellRects(KoDualColorButton *b)
+{
+    if (!krimblePsWells(b)) return;
+    const KrimbleWellLayout l = krimbleWellLayout(b);
+    b->foregroundRect = l.fg.toAlignedRect();
+    b->backgroundRect = l.bg.toAlignedRect();
+}
+
 void KoDualColorButton::paintEvent(QPaintEvent *)
 {
+    if (krimblePsWells(this)) {
+        krimbleUpdateWellRects(this);
+        const KrimbleWellLayout l = krimbleWellLayout(this);
+        QPainter painter(this);
+        QColor fgColor = getColorFromDisplayRenderer(d->foregroundColor);
+        QColor bgColor = getColorFromDisplayRenderer(d->backgroundColor);
+        if (resetColours) { fgColor = Qt::black; bgColor = Qt::white; }
+        const qreal line = qMax<qreal>(1.0 / qMax<qreal>(1.0, devicePixelRatioF()), l.unit);
+        krimblePaintWell(painter, l.bg, bgColor, line);
+        krimblePaintWell(painter, l.fg, fgColor, line);
+        // the swap arrow, in the text color, drawn at its own size for a sharp line
+        const QColor ink = palette().windowText().color();
+        const qreal dpr = devicePixelRatioF();
+        QPixmap arrow = KisIconUtils::loadIcon("swap_arrow").pixmap((l.swap.size() * dpr).toSize());
+        if (!arrow.isNull()) {
+            QPainter tint(&arrow);
+            tint.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            tint.fillRect(arrow.rect(), ink);
+            tint.end();
+            arrow.setDevicePixelRatio(dpr);
+            painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+            painter.drawPixmap(l.swap.topLeft(), arrow);
+        }
+        // the default colors mark: a small black well over a small white one, as in the reference
+        const qreal small = 9 * l.unit;
+        const qreal thin = qMax<qreal>(1.0 / qMax<qreal>(1.0, dpr), l.unit * 0.8);
+        krimblePaintWell(painter, QRectF(l.reset.left() + 5 * l.unit, l.reset.top() + 5 * l.unit, small, small), Qt::white, thin);
+        krimblePaintWell(painter, QRectF(l.reset.left(), l.reset.top(), small, small), Qt::black, thin);
+        return;
+    }
 
     QPainter painter( this );
 
@@ -339,6 +419,24 @@ void KoDualColorButton::mousePressEvent( QMouseEvent *event )
 
     d->dragFlag = false;
 
+    // 2026-12-01: the toolbox's wells are laid out like the reference; the swap arrow is the top right corner and the default
+    // colors mark the bottom left corner (the old tests below go by the old fixed squares)
+    krimbleUpdateWellRects(this);
+    if (krimblePsWells(this) && !foregroundRect.contains(d->dragPosition) && !backgroundRect.contains(d->dragPosition)) {
+        const KrimbleWellLayout l = krimbleWellLayout(this);
+        if (event->pos().x() > l.fg.right() && event->pos().y() < l.bg.top()) {
+            swapColours();
+            d->miniCtlFlag = true;
+        } else if (event->pos().x() < l.bg.left() && event->pos().y() > l.fg.bottom()) {
+            ResetColours();
+            d->miniCtlFlag = true;
+        } else {
+            d->miniCtlFlag = true;   // between the wells: nothing
+        }
+        update();
+        return;
+    }
+
     if ( foregroundRect.contains( d->dragPosition ) ) {
         d->tmpSelection = Foreground;
         d->miniCtlFlag = false;
@@ -407,6 +505,7 @@ void KoDualColorButton::mouseReleaseEvent( QMouseEvent *event )
     KConfigGroup cfg =  KSharedConfig::openConfig()->group("colorselector");
     bool usePlatformDialog = cfg.readEntry("UsePlatformColorDialog", false);
 
+    krimbleUpdateWellRects(this);   // 2026-12-01: the toolbox's wells (see paintEvent)
     if (foregroundRect.contains( event->pos())) {
         if (d->tmpSelection == Foreground) {
             foregroundSelect(usePlatformDialog);

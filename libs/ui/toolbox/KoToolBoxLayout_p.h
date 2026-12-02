@@ -357,7 +357,11 @@ private:
         const int iconWidth = qMax(1, isVertical ? iconSize.width() : iconSize.height());
         const int iconHeight = qMax(1, isVertical ? iconSize.height() : iconSize.width());
 
-        const Section::Separators separator = m_compact ?
+        // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): in Black and White the groups flow into one unbroken grid, as on the old Mac
+        // (no gap, no separator line, no empty half row). The saved Compact setting is not changed.
+        const bool compact = m_compact || qApp->property("krimbleBWTheme").toBool();
+        // const Section::Separators separator = m_compact ?
+        const Section::Separators separator = compact ?
             Section::SeparatorNone
         : isVertical ?
             Section::SeparatorTop
@@ -379,7 +383,7 @@ private:
                 continue;
             }
 
-            const int onset = m_compact ? offset : 0;
+            const int onset = compact ? offset : 0;   // was m_compact
             const int usedColumns = onset + buttonCount;
             offset = usedColumns % maxColumns;
 
@@ -388,7 +392,7 @@ private:
             if (firstSection) {
                 firstSection = false;
             } else {
-                if (m_compact) {
+                if (compact) {   // was m_compact
                     y += (onset == 0) ? iconHeight : 0;
                 } else {
                     y += iconHeight + spacing();

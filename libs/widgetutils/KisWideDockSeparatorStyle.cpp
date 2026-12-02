@@ -31,7 +31,12 @@ int KisWideDockSeparatorStyle::pixelMetric(PixelMetric metric, const QStyleOptio
 #endif
     if (metric == QStyle::PM_DockWidgetSeparatorExtent) {
 #ifdef Q_OS_ANDROID
-        return QProxyStyle::pixelMetric(metric, option, widget);
+        // return QProxyStyle::pixelMetric(metric, option, widget);
+        // 2026-12-01 (George: "What I saw was a shadow area to the right of the edge defining black line. That's not how it's
+        // supposed to be drawn. It looks like bleed area."): the gap between docked panels and the image area was the base
+        // style's 6-unit dock separator, which draws nothing, so the window color showed through as a strip. 1 is Qt's
+        // smallest gap that can still be dragged (Qt widens its touch zone invisibly); panel sides also resize from the edge grab
+        return 1;
 #else
         return QProxyStyle::pixelMetric(metric, option, widget) * 2;
 #endif

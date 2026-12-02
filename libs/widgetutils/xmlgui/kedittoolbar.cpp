@@ -579,6 +579,11 @@ void KisKEditToolBarPrivate::init()
     q->setModal(false);
 
     m_layout = new QVBoxLayout(q);
+    // m_layout->setContentsMargins(6, 6, 6, 6);
+    // m_layout->setSpacing(4);
+    // 2026-11-30 10:15 MST (.86, George: "make those directional controls small like the nudge controls" "reduce the editor to a size that works on my tiny screen. Figure out how to cut the fat."): thinner edge and gaps
+    m_layout->setContentsMargins(2, 2, 2, 2);
+    m_layout->setSpacing(2);
 
     m_layout->addWidget(m_widget);
 
@@ -938,8 +943,10 @@ void KisKEditToolBarWidgetPrivate::setupLayout()
     m_inactiveList = new ToolBarListWidget(m_widget);
     m_inactiveList->setDragEnabled(true);
     m_inactiveList->setActiveList(false);
-    m_inactiveList->setMinimumSize(narrow ? 100 : 130, narrow ? 80 : 150);
-    m_inactiveList->setDropIndicatorShown(false);
+    // m_inactiveList->setMinimumSize(narrow ? 100 : 130, narrow ? 80 : 150);
+    m_inactiveList->setMinimumSize(100, 80);   // 2026-11-30 10:15 MST (.86, George: "make those directional controls small like the nudge controls" "reduce the editor to a size that works on my tiny screen. Figure out how to cut the fat."): the small size everywhere, so the dialog can shrink to a small screen
+
+    m_inactiveList->setDropIndicatorShown(false); // #165663
     inactive_label->setBuddy(m_inactiveList);
     QObject::connect(m_inactiveList, SIGNAL(itemSelectionChanged()),
                      m_widget,       SLOT(slotInactiveSelectionChanged()));
@@ -964,7 +971,9 @@ void KisKEditToolBarWidgetPrivate::setupLayout()
     m_activeList = new ToolBarListWidget(m_widget);
     m_activeList->setDragEnabled(true);
     m_activeList->setActiveList(true);
-    m_activeList->setMinimumSize(m_inactiveList->minimumWidth(), narrow ? 80 : 100);
+    // With Qt-4.1 only setting MiniumWidth results in a 0-width icon column ...
+    // m_activeList->setMinimumSize(m_inactiveList->minimumWidth(), narrow ? 80 : 100);
+    m_activeList->setMinimumSize(m_inactiveList->minimumWidth(), 80);   // 2026-11-30 (.86): as above
     active_label->setBuddy(m_activeList);
 
     QObject::connect(m_activeList, SIGNAL(itemSelectionChanged()),
@@ -1015,6 +1024,13 @@ void KisKEditToolBarWidgetPrivate::setupLayout()
     m_downAction->setAutoRepeat(true);
     QObject::connect(m_downAction, SIGNAL(clicked()), m_widget, SLOT(slotDownButton()));
 
+    // 2026-11-30 10:15 MST (.86, George: "make those directional controls small like the nudge controls" "reduce the editor to a size that works on my tiny screen. Figure out how to cut the fat."):
+    // the four direction buttons are the nudge buttons' size (kis_tool_move.cc: 36 x 36, 24-unit icons)
+    for (QToolButton *b : {m_upAction, m_insertAction, m_removeAction, m_downAction}) {
+        b->setIconSize(QSize(24, 24));
+        b->setFixedSize(36, 36);
+    }
+
     if (narrow) {
         m_insertAction->setIcon(KisIconUtils::loadIcon(QStringLiteral("arrow-down")));
         m_removeAction->setIcon(KisIconUtils::loadIcon(QStringLiteral("arrow-up")));
@@ -1026,7 +1042,8 @@ void KisKEditToolBarWidgetPrivate::setupLayout()
     QVBoxLayout *top_layout = new QVBoxLayout(m_widget);
     top_layout->setContentsMargins(0, 0, 0, 0);
 
-    QVBoxLayout *name_layout = new QVBoxLayout();
+    // QVBoxLayout *name_layout = new QVBoxLayout();
+    QHBoxLayout *name_layout = new QHBoxLayout();   // 2026-11-30 (.86, "cut the fat"): "Toolbar:" beside its list, one row instead of two
     QHBoxLayout *list_layout = new QHBoxLayout();
 
     QVBoxLayout *inactive_layout = new QVBoxLayout();
@@ -1035,7 +1052,10 @@ void KisKEditToolBarWidgetPrivate::setupLayout()
     QGridLayout *button_layout = new QGridLayout();
 
     name_layout->addWidget(m_comboLabel);
-    name_layout->addWidget(m_toolbarCombo);
+    // name_layout->addWidget(m_toolbarCombo);
+    name_layout->addWidget(m_toolbarCombo, 1);
+//  name_layout->addWidget(new_toolbar);
+//  name_layout->addWidget(del_toolbar);
 
     button_layout->setSpacing(0);
     button_layout->setRowStretch(0, 10);
@@ -1086,6 +1106,10 @@ void KisKEditToolBarWidgetPrivate::setupLayout()
         stacked_layout->addLayout(active_layout, 1);
     }
 
+    // top_layout->setSpacing(4);
+    // name_layout->setSpacing(2);
+    top_layout->setSpacing(2);   // 2026-11-30 (.86, "cut the fat")
+    name_layout->setSpacing(6);   // 2026-11-30 (.86): the gap between "Toolbar:" and its list, now side by side
     top_layout->addLayout(name_layout);
     top_layout->addWidget(m_comboSeparator);
     if (narrow) top_layout->addLayout(stacked_layout, 10);

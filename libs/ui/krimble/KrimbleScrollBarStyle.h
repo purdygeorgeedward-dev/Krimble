@@ -12,6 +12,7 @@
 #include <QToolButton>
 #include <QDialog>
 #include <QTabBar>
+#include "KrimbleBWLook.h"   // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): Black and White
 
 class KrimbleScrollBarStyle : public QProxyStyle
 {
@@ -40,6 +41,28 @@ public:
         p->setPen(QPen(isDefault ? (light ? QColor(40, 40, 40) : QColor(230, 230, 230)) : (light ? QColor(110, 110, 110) : QColor(160, 160, 160)), isDefault ? 2.0 : 1.2));
         p->setBrush(down ? (light ? QColor(205, 205, 205) : QColor(80, 80, 80)) : QColor(Qt::transparent));
         p->drawRoundedRect(r, radius, radius);
+        p->restore();
+    }
+
+    // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): the Black and White theme's buttons, the
+    // old Mac look: a thin black rounded box, black when pressed or on; the default button a heavy ring (same as .86 KrimbleButtonStyle.h)
+    static bool krimbleBW() { return qApp->property("krimbleBWTheme").toBool(); }
+    static void krimblePaintBW(QPainter *p, const QRectF &rect, bool selected, bool isDefault, qreal dpr)
+    {
+        const qreal real = 1.0 / qMax<qreal>(1.0, dpr);
+        QRectF r = rect.adjusted(4.0 * real, 4.0 * real, -4.0 * real, -4.0 * real);
+        if (r.width() < 2 || r.height() < 2) return;
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing, true);
+        if (isDefault) {
+            p->setPen(QPen(Qt::black, 3.0));
+            p->setBrush(Qt::NoBrush);
+            p->drawRoundedRect(r.adjusted(1.5, 1.5, -1.5, -1.5), 9, 9);
+            r = r.adjusted(4.5, 4.5, -4.5, -4.5);
+        }
+        p->setPen(QPen(Qt::black, 1.0));
+        p->setBrush(selected ? Qt::black : Qt::white);
+        p->drawRoundedRect(r, 6, 6);
         p->restore();
     }
 
@@ -74,6 +97,16 @@ public:
         return true;
     }
 
+    // 2026-12-01 (.85, from .86 f9b16883; George Nov 30 10:55 MST: "I also don't want buttons that are a wide line around a tiny
+    // icon." "No oval. Just the icon."): a button that shows only an icon (no text) gets no outline until pressed or on
+    static bool krimbleIconOnly(const QStyleOption *o)
+    {
+        if (const QStyleOptionButton *b = qstyleoption_cast<const QStyleOptionButton *>(o)) return b->text.isEmpty() && !b->icon.isNull();
+        if (const QStyleOptionToolButton *t = qstyleoption_cast<const QStyleOptionToolButton *>(o))
+            return !t->icon.isNull() && (t->toolButtonStyle == Qt::ToolButtonIconOnly || t->text.isEmpty());
+        return false;
+    }
+
     // the button itself: rounded rectangle (corner up to 24 units, pill ends), outline 3 in the text color (alpha 200, 90 disabled),
     // or flat #0b87dd when selected or pressed
     static void krimblePaintButton(QPainter *p, const QRectF &rect, bool selected, bool enabled, qreal dpr)
@@ -106,9 +139,20 @@ public:
 
     void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override
     {
+        // 2026-12-01 (.85, from .86; George: "No oval. Just the icon."): an icon-only button draws no outline until it is pressed or on
+        if ((element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
+                && krimbleHandles(widget) && krimbleIconOnly(option) && !(option->state & (State_Sunken | State_On))) {
+            return;
+        }
         if ((element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
                 && krimbleHandles(widget)) {
             if (element == PE_FrameButtonTool) return;
+            if (krimbleBW()) {   // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so.")
+                const QStyleOptionButton *bb = qstyleoption_cast<const QStyleOptionButton *>(option);
+                krimblePaintBW(painter, QRectF(option->rect), option->state & (State_Sunken | State_On),
+                               bb && (bb->features & QStyleOptionButton::DefaultButton), widget ? widget->devicePixelRatioF() : 1.0);
+                return;
+            }
             if (krimbleModern()) {
                 const QStyleOptionButton *mb = qstyleoption_cast<const QStyleOptionButton *>(option);
                 krimblePaintModern(painter, QRectF(option->rect), option->state & (State_Sunken | State_On), mb && (mb->features & QStyleOptionButton::DefaultButton));
@@ -124,7 +168,9 @@ public:
         if ((element == PE_IndicatorArrowLeft || element == PE_IndicatorArrowRight || element == PE_IndicatorArrowUp || element == PE_IndicatorArrowDown)
                 && widget && widget->parentWidget() && qobject_cast<const QTabBar *>(widget->parentWidget())) {
             const QRectF b = QRectF(widget->rect());
-            const qreal t = qMin(b.width(), b.height()) * 0.60;
+            // const qreal t = qMin(b.width(), b.height()) * 0.60;
+            // Krimble 2026-12-01 (George, .85 c66ebcb: "7. Make triangles smaller in tabbed image UI."): 35% of the button (was 60%), both versions
+            const qreal t = qMin(b.width(), b.height()) * 0.35;
             const QPointF c = b.center();
             QPolygonF tri;
             if (element == PE_IndicatorArrowLeft) tri << QPointF(c.x() - t * 0.45, c.y()) << QPointF(c.x() + t * 0.45, c.y() - t / 2) << QPointF(c.x() + t * 0.45, c.y() + t / 2);
@@ -169,7 +215,10 @@ public:
                 const QRect r = vertical ? whole.adjusted(0, button, 0, -button) : whole.adjusted(button, 0, -button, 0);
                 const int track = vertical ? r.height() : r.width();
                 const int range = s->maximum - s->minimum;
-                const int len = range > 0 ? track / 2 : track;
+                // const int len = range > 0 ? track / 2 : track;
+                // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): in Black and White the scroll box is a small
+                // square, as on the old Mac; other themes keep the handle at half the track
+                const int len = range > 0 ? (krimbleBW() ? qMin(track, vertical ? whole.width() : whole.height()) : track / 2) : track;
                 const int start = range > 0 ? sliderPositionFromValue(s->minimum, s->maximum, s->sliderPosition, track - len, s->upsideDown) : 0;
                 const QRect slider = vertical ? QRect(r.left(), r.top() + start, r.width(), len) : QRect(r.left() + start, r.top(), len, r.height());
                 switch (sc) {
@@ -188,6 +237,48 @@ public:
 
     void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override
     {
+        // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): the Black and White scroll bar is the old Mac
+        // one: a white bar with a black frame, a boxed hollow arrow at each end, the 50% dot-pattern gray in between, a small white
+        // square box. All lines on whole screen pixels (KrimbleBWLook.h).
+        if (control == CC_ScrollBar && krimbleBW()) {
+            if (const QStyleOptionSlider *s = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
+                const bool vertical = s->orientation == Qt::Vertical;
+                const QRectF whole(s->rect);
+                const QRectF sub(subControlRect(CC_ScrollBar, s, SC_ScrollBarSubLine, widget));
+                const QRectF add(subControlRect(CC_ScrollBar, s, SC_ScrollBarAddLine, widget));
+                const QRectF groove(subControlRect(CC_ScrollBar, s, SC_ScrollBarGroove, widget));
+                const bool active = (s->state & State_Enabled) && s->maximum > s->minimum;
+                KrimbleBW::paintFrame(*painter, whole, Qt::white);
+                if (active) KrimbleBW::paintDither(*painter, groove);
+                KrimbleBW::paintFrame(*painter, sub, (s->activeSubControls & SC_ScrollBarSubLine) && (s->state & State_Sunken) ? QColor(Qt::black) : QColor(Qt::white));
+                KrimbleBW::paintFrame(*painter, add, (s->activeSubControls & SC_ScrollBarAddLine) && (s->state & State_Sunken) ? QColor(Qt::black) : QColor(Qt::white));
+                KrimbleBW::paintScrollArrow(*painter, sub, vertical ? 0 : 2);
+                KrimbleBW::paintScrollArrow(*painter, add, vertical ? 1 : 3);
+                if (active) KrimbleBW::paintFrame(*painter, QRectF(subControlRect(CC_ScrollBar, s, SC_ScrollBarSlider, widget)), Qt::white);
+                return;
+            }
+        }
+        // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): a striped white title bar, the title on a white
+        // plate in the middle, a close box at the left
+        if (control == CC_TitleBar && krimbleBW()) {
+            if (const QStyleOptionTitleBar *t = qstyleoption_cast<const QStyleOptionTitleBar *>(option)) {
+                const QRect r = t->rect;
+                painter->save();
+                painter->fillRect(r, Qt::white);
+                KrimbleBW::paintStripes(*painter, QRectF(r).adjusted(3, 0, -3, 0));
+                const int tw = painter->fontMetrics().horizontalAdvance(t->text) + 16;
+                const QRect plate(r.center().x() - tw / 2, r.top(), tw, r.height());
+                painter->fillRect(plate, Qt::white);
+                painter->setPen(Qt::black);
+                painter->drawText(plate, Qt::AlignCenter, t->text);
+                const QRect box(r.left() + 8, r.center().y() - 5, 11, 11);
+                painter->fillRect(box.adjusted(-2, 0, 2, 0), Qt::white);
+                painter->drawRect(box);
+                painter->drawLine(r.bottomLeft(), r.bottomRight());
+                painter->restore();
+                return;
+            }
+        }
         if (control == CC_ScrollBar) {
             if (const QStyleOptionSlider *s = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
                 const QColor window = s->palette.color(QPalette::Window);
@@ -247,17 +338,61 @@ public:
             if (const QStyleOptionToolButton *tb = qstyleoption_cast<const QStyleOptionToolButton *>(option)) {
                 const bool selected = tb->state & (State_Sunken | State_On);
                 const bool flat = (tb->state & State_AutoRaise) && !krimbleHandles(widget);
-                if (selected || !flat) {
-                    if (krimbleModern()) krimblePaintModern(painter, QRectF(tb->rect), selected, false);
+                // 2026-12-01 (.85, from .86; George Nov 30 11:45 MST: "Let me see what it looks like as a button with icon and name
+                // together." "The buttons are good."; Dec 1: "The New menu is crowding the icons a little"): an icon-and-name tool button
+                // keeps its icon inside the rounded outline; the label moves in from both ends by a quarter of the height
+                QStyleOptionToolButton inner(*tb);
+                if (tb->toolButtonStyle == Qt::ToolButtonTextBesideIcon && !tb->text.isEmpty()) {
+                    const int inset = tb->rect.height() / 4;
+                    inner.rect.adjust(inset, 0, -inset, 0);
+                }
+                // 2026-12-01 (.85, from .86; George: "No oval. Just the icon."): an icon-only tool button in a dialog is just its icon until pressed or on
+                if (!selected && krimbleHandles(widget) && krimbleIconOnly(tb)) {
+                    inner.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);
+                    drawControl(CE_ToolButtonLabel, &inner, painter, widget);
+                    return;
+                }
+                // if (selected || !flat) {
+                if (selected || (!flat && !krimbleIconOnly(tb))) {
+                    if (krimbleBW()) krimblePaintBW(painter, QRectF(tb->rect), selected, false, widget ? widget->devicePixelRatioF() : 1.0);   // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so.")
+                    else if (krimbleModern()) krimblePaintModern(painter, QRectF(tb->rect), selected, false);
                     else krimblePaintButton(painter, QRectF(tb->rect), selected, tb->state & State_Enabled, widget ? widget->devicePixelRatioF() : 1.0);
                 }
-                QStyleOptionToolButton copy(*tb);
+                // QStyleOptionToolButton copy(*tb);
+                QStyleOptionToolButton copy(inner);   // 2026-12-01: with the icon-and-name inset
                 copy.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);
                 if (selected && krimbleHandlesPanelTool(widget)) copy.palette.setColor(QPalette::ButtonText, Qt::white);
+                if (selected && krimbleBW()) copy.palette.setColor(QPalette::ButtonText, Qt::white);   // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): white on black
                 drawControl(CE_ToolButtonLabel, &copy, painter, widget);
                 return;
             }
         }
         QProxyStyle::drawComplexControl(control, option, painter, widget);
+    }
+    // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): a pressed or switched-on push button is black in
+    // Black and White, so its words are white
+    void drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override
+    {
+        if (element == CE_PushButtonLabel && krimbleBW() && krimbleHandles(widget) && (option->state & (State_Sunken | State_On))) {
+            if (const QStyleOptionButton *b = qstyleoption_cast<const QStyleOptionButton *>(option)) {
+                QStyleOptionButton copy(*b);
+                copy.palette.setColor(QPalette::ButtonText, Qt::white);
+                QProxyStyle::drawControl(element, &copy, painter, widget);
+                return;
+            }
+        }
+        QProxyStyle::drawControl(element, option, painter, widget);
+    }
+    // 2026-12-01 (.85, from .86; George: "The New menu is crowding the icons a little"): dialog buttons at least 36 high, with half
+    // their height more width, the room the icon-and-name inset above uses
+    QSize sizeFromContents(ContentsType type, const QStyleOption *option, const QSize &size, const QWidget *widget) const override
+    {
+        QSize s = QProxyStyle::sizeFromContents(type, option, size, widget);
+        if ((type == CT_PushButton || type == CT_ToolButton) && krimbleHandles(widget)) {
+            const int h = qMax(s.height(), 36);
+            s.setHeight(h);
+            s.setWidth(qMax(s.width() + h / 2, h + h / 2));
+        }
+        return s;
     }
 };

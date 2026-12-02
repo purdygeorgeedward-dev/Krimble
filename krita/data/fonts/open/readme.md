@@ -69,5 +69,6 @@ Added 2026-10-18. 53 families (Noto Emoji added 2026-10-24), picked by George Ed
 ## Added Nov 22, 2026
 
 | Liberation Serif, Liberation Sans, Liberation Mono (2.1.5) | OFL 1.1 | Regular, Bold, Italic, Bold Italic; same letter widths as Times New Roman, Arial/Helvetica and Courier New. License: licenses/Liberation-OFL.txt |
+| ChicagoFLF | Public domain (Robin Casady: "You are free to use them as you wish. I consider those two in the public domain.") | as published, from fontlibrary.org (2026-11-28; back 2026-11-29 for Black and White) |
 
 George (1.0.74 list, item 7): "We absolutely must have some version of Times New Roman, Helvetica/Arial, and Courier. These are absolutely necessary fonts. Make it happen."

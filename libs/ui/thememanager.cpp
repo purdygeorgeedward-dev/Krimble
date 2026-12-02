@@ -48,13 +48,14 @@
 #include <kis_icon.h>
 #include <kis_config_notifier.h>
 #include "KrimbleVisualStyle.h"
-#include "KrimbleAquaPaint.h"
+// #include "KrimbleAquaPaint.h"   (2026-12-01: no aqua)
 #include "KrimbleCommonStyle.h"
 #include "KrimbleVisualStylePainted.h"
 #include "KrimbleCyberTheme.h"
 #include "KrimbleModernStyle.h"   // 2026-11-29: Dark Modern (from fork-1.0.71)
 #include "KrimbleModernLightStyle.h"   // 2026-11-29: Light Modern
 #include "KrimbleCharcoalStyle.h"   // 2026-11-29: Charcoal (from fork-1.0.71)
+#include "KrimbleBlackWhiteStyle.h"   // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so.")
 #include <QFontDatabase>
 #include <QMdiArea>
 #include <QFontInfo>
@@ -238,6 +239,9 @@ void ThemeManager::setCurrentTheme(const QString& name)
     QString krimbleName = name;
     if (krimbleName.startsWith(QStringLiteral("Krimble ")) && krimbleName != QStringLiteral("Krimble dark")) krimbleName = krimbleName.mid(8);
     d->currentThemeName = (krimbleName == QStringLiteral("Krimble dark") || krimbleName == QStringLiteral("Blue") || krimbleName == QStringLiteral("Cyber") || krimbleName.contains(QStringLiteral("Krita"), Qt::CaseInsensitive)) ? QStringLiteral("Blue-Gray") : krimbleName;
+    // 2026-11-30 12:40 MST (.86, George: "charcoal is not a perfect fit as a name. It's not that dark. How about Cat Grey?"):
+    // the theme is now "Cat Grey"; a saved "Charcoal" opens as Cat Grey (brought to .85 on 2026-12-01: "the same features")
+    if (d->currentThemeName == QStringLiteral("Charcoal")) d->currentThemeName = QStringLiteral("Cat Grey");
 
     if (d->themeMenuAction  && d->themeMenuActionGroup) {
         QList<QAction*> list = d->themeMenuActionGroup->actions();
@@ -310,7 +314,10 @@ void ThemeManager::slotChangePalette()
 #ifdef Q_OS_ANDROID
     // const bool krimbleCyber = theme == QStringLiteral("Krimble Cyber");
     const bool krimbleCyber = theme == QStringLiteral("Cyber");
+    const bool krimbleCharcoal = theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal");   // 2026-12-01 (.86 Nov 30 12:40 MST): renamed Cat Grey
     qApp->setProperty("krimbleCyberTheme", krimbleCyber);
+    const bool krimbleBW = theme == QStringLiteral("Black and White");   // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so.")
+    qApp->setProperty("krimbleBWTheme", krimbleBW);
     qApp->setProperty("krimbleSeeThroughMenus", krimbleCyber);
     // qApp->setProperty("krimblePaintedTheme", theme == QStringLiteral("Krimble Painted") || krimbleCyber);
     qApp->setProperty("krimblePaintedTheme", theme == QStringLiteral("Painted") || krimbleCyber);
@@ -356,32 +363,41 @@ void ThemeManager::slotChangePalette()
     }
     // if (!krimbleSheet.isEmpty()) krimbleSheet += (theme == QStringLiteral("Krimble Light") ? krimbleLightSheet(krimbleCommonStyleSheet()) : krimbleCommonStyleSheet());
     if (!krimbleSheet.isEmpty()) krimbleSheet += (theme == QStringLiteral("Light") ? krimbleLightSheet(krimbleCommonStyleSheet()) : krimbleCommonStyleSheet());
+    // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): Black and White has no base sheet; the common sheet,
+    // then its own sheet after it so it wins (as .86)
+    if (krimbleBW) krimbleSheet += krimbleCommonStyleSheet() + krimbleBlackWhiteStyleSheet();
     // if (theme == QStringLiteral("Krimble Blue-Gray")) krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
     if (theme == QStringLiteral("Blue-Gray")) krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
     // else if (theme == QStringLiteral("Krimble Dark Gray")) krimbleSheet = krimbleGraySheet(krimbleSheet);
     else if (theme == QStringLiteral("Dark Gray")) krimbleSheet = krimbleGraySheet(krimbleSheet);
-    if (!krimbleSheet.isEmpty()) {
-        const QString aquaDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
-        QDir().mkpath(aquaDir);
-        const QString aquaSquare = aquaDir + QStringLiteral("/krimble-aqua-square.png");
-        const QString aquaWide = aquaDir + QStringLiteral("/krimble-aqua-wide.png");
-        QImage square(48, 48, QImage::Format_ARGB32_Premultiplied);
-        square.fill(Qt::transparent);
-        { QPainter p(&square); krimblePaintAqua(p, QRectF(1, 1, 46, 46), 5); }
-        square.save(aquaSquare);
-        QImage wide(192, 24, QImage::Format_ARGB32_Premultiplied);
-        wide.fill(Qt::transparent);
-        { QPainter p(&wide); krimblePaintAqua(p, QRectF(0, 0, 192, 24), 3); }
-        wide.save(aquaWide);
-        krimbleSheet += QStringLiteral(
-            "\nQCheckBox::indicator:checked { background: none; border: none; border-image: url(%1) 0 0 0 0 stretch; }"
-            "\nQSlider::sub-page:horizontal { background: none; border: none; border-image: url(%2) 0 0 0 0 stretch; }"
-            "\nQProgressBar::chunk { background: none; border: none; border-image: url(%2) 0 0 0 0 stretch; }\n").arg(aquaSquare, aquaWide);
-    }
+    // Krimble 2026-12-01 (George, .85 c66ebcb: "6. There should be no trace of aqua!!!!!!! No buttons. No hilights. No Aqua!!!
+    // Remove it!!"): the glossy aqua pictures for checked boxes, slider fills and progress fills (percentage sliders such as
+    // Opacity and Quality) are no longer made or used. The sheet's own flat #0b87dd rules draw them, as on .86.
+//     if (!krimbleSheet.isEmpty()) {
+//         const QString aquaDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+//         QDir().mkpath(aquaDir);
+//         const QString aquaSquare = aquaDir + QStringLiteral("/krimble-aqua-square.png");
+//         const QString aquaWide = aquaDir + QStringLiteral("/krimble-aqua-wide.png");
+//         QImage square(48, 48, QImage::Format_ARGB32_Premultiplied);
+//         square.fill(Qt::transparent);
+//         { QPainter p(&square); krimblePaintAqua(p, QRectF(1, 1, 46, 46), 5); }
+//         square.save(aquaSquare);
+//         QImage wide(192, 24, QImage::Format_ARGB32_Premultiplied);
+//         wide.fill(Qt::transparent);
+//         { QPainter p(&wide); krimblePaintAqua(p, QRectF(0, 0, 192, 24), 3); }
+//         wide.save(aquaWide);
+//         krimbleSheet += QStringLiteral(
+//             "\nQCheckBox::indicator:checked { background: none; border: none; border-image: url(%1) 0 0 0 0 stretch; }"
+//             "\nQSlider::sub-page:horizontal { background: none; border: none; border-image: url(%2) 0 0 0 0 stretch; }"
+//             "\nQProgressBar::chunk { background: none; border: none; border-image: url(%2) 0 0 0 0 stretch; }\n").arg(aquaSquare, aquaWide);
+//     }
     if (!krimbleSheet.isEmpty()) {
         // const QColor panel = theme == QStringLiteral("Krimble Painted") ? QColor(0x35, 0x42, 0x65) : qApp->palette().color(QPalette::Window);
         const QColor panel = theme == QStringLiteral("Painted") ? QColor(0x35, 0x42, 0x65) : qApp->palette().color(QPalette::Window);
-        const QColor behind = panel.darker(200);
+        // const QColor behind = panel.darker(200);
+        // 2026-11-30 12:40 MST (.86, George's Cat Grey values from the regular Ps: "Large UI areas show as #535353"): in Cat Grey the
+        // strip behind the document tabs is #535353, as in his screenshot; other themes as before
+        const QColor behind = krimbleCharcoal ? QColor(0x53, 0x53, 0x53) : panel.darker(200);
         const QColor unselected = panel.darker(120);
         krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar { background: %1; }\nQMainWindow > QTabBar::tab:!selected { background: %2; }\n")
                             .arg(behind.name(), unselected.name());
@@ -413,6 +429,19 @@ void ThemeManager::slotChangePalette()
         else if (theme == QStringLiteral("Light")) { tabLine = QStringLiteral("#ffffff"); tabLineWidth = 2; }
         krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:!selected { border-bottom: %2px solid %1; }\nQMainWindow > QTabBar { border-bottom: %2px solid %1; }\n")
                             .arg(tabLine).arg(tabLineWidth);
+        // 2026-12-01 (George: "There's a pixel out of place. The dark shadow pixel intrudes into the hilight below. It must die."):
+        // the selected panel tab's black right edge (KrimbleVisualStyle.h, QTabBar::tab:selected) ran down through the tab
+        // row's bottom unit, cutting the light line under the next tab. The selected panel tab now has no right edge; the
+        // dark gap beside it marks its side, and the light line runs unbroken up to the tab
+        krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:selected { border-right: none; }\n");
+        // 2026-11-30 10:15 MST (.86, George: "marked the top of the panel area for one long hilight if possible"):
+        // dialog tabs (QTabWidget) get the same light line as the panel tabs (design rule 5): the top edge of the
+        // panel area, one unbroken line under the whole tab row. The pane is pulled up 1 unit under the tabs, and the
+        // selected tab's bottom edge is already the pane's color (KrimbleCommonStyle.h), so the line stays open only
+        // where the selected tab merges into the panel. Never black, never on the unselected tabs themselves (RULE, Nov 29).
+        // The unselected dialog tabs stop 1 unit short (margin), so the line shows under them instead of being covered.
+        krimbleSheet += QStringLiteral("\nQTabWidget::pane { border-top: %2px solid %1; top: -%2px; }\nQTabWidget > QTabBar::tab:!selected { margin-bottom: %2px; }\n")
+                            .arg(tabLine).arg(tabLineWidth);
     }
     if (krimbleCyber) {
         const int basePx = QFontInfo(qApp->font()).pixelSize();
@@ -427,7 +456,7 @@ void ThemeManager::slotChangePalette()
     {
         const bool krimbleModernLight = theme == QStringLiteral("Light Modern");
         const bool krimbleModern = theme == QStringLiteral("Dark Modern") || krimbleModernLight;
-        const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");
+        // const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");   (2026-12-01: set above, as Cat Grey or Charcoal)
         qApp->setProperty("krimbleModernTheme", krimbleModern || krimbleCharcoal);   // Charcoal uses Modern's pill buttons
         // 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct."): Dark Modern alone (not Light Modern, which shares the Modern code) gets his toolbox values
         qApp->setProperty("krimbleDarkModernTheme", krimbleModern && !krimbleModernLight);
@@ -453,6 +482,36 @@ void ThemeManager::slotChangePalette()
             QStringList candidates;
             Q_FOREACH (const QString &dir, KoResourcePaths::assetDirs("data")) candidates << dir + QStringLiteral("/fonts/OpenSans-Regular.ttf");
             candidates << QStringLiteral("assets:/krita/fonts/OpenSans-Regular.ttf");
+            Q_FOREACH (const QString &path, candidates) {
+                if (!QFile::exists(path)) continue;
+                const int id = QFontDatabase::addApplicationFont(path);
+                if (id >= 0) { family = QFontDatabase::applicationFontFamilies(id).value(0); break; }
+            }
+            if (!family.isEmpty()) {
+                QFont f = qApp->property("krimbleFontBefore").value<QFont>();
+                f.setFamily(family);
+                qApp->setFont(f);
+            }
+        } else if (krimbleBW) {
+            // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): flat look, no raised buttons, the ChicagoFLF font for
+            // the whole interface, and the image area a 50% black-and-white dither (as .86)
+            qApp->setProperty("krimbleFlatTheme", true);
+            qApp->setProperty("krimbleNoRaisedButtons", true);
+            qApp->setProperty("krimbleSelectionGradient", false);
+            Q_FOREACH (QWidget *w, QApplication::allWidgets()) {
+                if (QMdiArea *mdi = qobject_cast<QMdiArea *>(w)) {
+                    QImage dot(2, 2, QImage::Format_RGB32);
+                    dot.setPixel(0, 0, 0xff000000); dot.setPixel(1, 1, 0xff000000);
+                    dot.setPixel(1, 0, 0xffffffff); dot.setPixel(0, 1, 0xffffffff);
+                    QPixmap pattern = QPixmap::fromImage(dot);
+                    pattern.setDevicePixelRatio(mdi->devicePixelRatioF());
+                    mdi->setBackground(QBrush(pattern));
+                }
+            }
+            QString family;
+            QStringList candidates;
+            Q_FOREACH (const QString &dir, KoResourcePaths::assetDirs("data")) candidates << dir + QStringLiteral("/fonts/ChicagoFLF.ttf");
+            candidates << QStringLiteral("assets:/krita/fonts/ChicagoFLF.ttf");
             Q_FOREACH (const QString &path, candidates) {
                 if (!QFile::exists(path)) continue;
                 const int id = QFontDatabase::addApplicationFont(path);
