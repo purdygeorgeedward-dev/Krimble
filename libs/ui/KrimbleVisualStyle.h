@@ -63,7 +63,8 @@ QTabBar::tab {
     /* background: #1d2438; */
     /* background: palette(window); */   /* 2026-11-29 (build 83 list 5, 27; George: "Unselected tab is darker than background."): the window's own color */
     background: #373852;   /* 2026-11-29 03:59 "Make unselected a little brighter. They look gray." (was #303147); 00:17 (George: "Make the tabs darker, then make the background even darker.") */
-    margin-right: 6px;   /* 2026-11-29 00:18 (George: "More space between tabs.") */
+    /* margin-right: 6px; */   /* 2026-11-29 00:18 (George: "More space between tabs.") */
+    margin-right: 2px;   /* 2026-12-01 (George: "Shorten the space between tabs so we can see the tabs better" and "The tabs above have too much space between them.") */
 }
 QDialog { background: #242536; }   /* 2026-11-29 00:17: the window behind the tabs, darker than the unselected tabs */
 QTabBar::tab:selected {
@@ -98,7 +99,8 @@ QComboBox {
     background: #141926;
 }
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {
-    border: 1px solid #3bd5f7;
+    /* border: 1px solid #3bd5f7; (aqua, removed 2026-12-01 as on .85: "No Aqua!!!") */
+    border: 1px solid #0b87dd;
 }
 QAbstractItemView::item:selected {
     color: white;
@@ -136,7 +138,14 @@ QCheckBox::indicator {
 }
 QCheckBox::indicator:checked {
     image: url(:/krimble-checkmark.svg);
-    border: 2px solid #3bd5f7;
+    /* 2026-12-01 (George: "there is a checkbox which changes shape in this panel at the top, and there is one that looks better
+       below it."): the checked border is 2px against the unchecked 1px, so ticking a box grew it 2px and the box beside a name
+       (Snap to Assistants) no longer fit its row and was cut. The checked box is now 14px inside its 2px border, the same
+       18px outside as the unchecked one, so a box never changes size */
+    width: 14px;
+    height: 14px;
+    /* border: 2px solid #3bd5f7; (aqua, removed 2026-12-01 as on .85: "No Aqua!!!") */
+    border: 2px solid #0b87dd;
     /* background: #1d7cb2; */
     background: #0b87dd;}
 QMenuBar {
@@ -222,7 +231,8 @@ QProgressBar::chunk {
 }
 QToolTip {
     color: #eef1fa;
-    border: 1px solid #3bd5f7;
+    /* border: 1px solid #3bd5f7; (aqua, removed 2026-12-01 as on .85: "No Aqua!!!") */
+    border: 1px solid #0b87dd;
     background: #232a42;
 }
 QWidget#krimbleStudioCard {

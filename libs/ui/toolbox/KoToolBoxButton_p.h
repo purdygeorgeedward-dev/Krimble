@@ -28,6 +28,8 @@ public:
     // a picture other than the tool's own (the Transform button shows the Transform mode in use); empty: the tool's own
     void krimbleSetIconOverride(const QString &iconName) { if (m_krimbleIconOverride == iconName) return; m_krimbleIconOverride = iconName; krimbleRefreshIcon(); }
     static void krimblePaintRaisedBox(QWidget *widget, bool down);
+    // 2026-12-01 (George, old Mac ref: "Black and white theme still has unfinished toolbar. It should look like this."): one closed grid cell in Black and White (tool buttons and the Undo button)
+    static void krimblePaintBWCell(QToolButton *button);
 
 Q_SIGNALS:
     void krimbleLongPressed();

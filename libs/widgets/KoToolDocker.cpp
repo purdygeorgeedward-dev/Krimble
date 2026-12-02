@@ -182,7 +182,13 @@ KoToolDocker::KoToolDocker(QWidget *parent)
 
     d->housekeeperWidget = new QWidget();
     d->housekeeperLayout = new QGridLayout;
-    d->housekeeperLayout->setContentsMargins(4,4,4,0);
+    // d->housekeeperLayout->setContentsMargins(4,4,4,0);
+    // 2026-12-01 (George: "Panels (most of them) need margins. ... the others needs them."): Tool Options sits in a scroll area,
+    // so the panel margin set in KisMainWindow::createDockWidget never reached it and its contents ran 4 units from the left
+    // edge. Now 28 screen pixels on the left and 12 on the right, the same as .85 and the other panels
+    const qreal krimbleMarginDpr = qMax<qreal>(1.0, qApp->devicePixelRatio());
+    const int krimbleLeft = qRound(28.0 / krimbleMarginDpr), krimbleRight = qRound(12.0 / krimbleMarginDpr);
+    d->housekeeperLayout->setContentsMargins(krimbleLeft, 4, krimbleRight, 0);
     d->housekeeperLayout->setSizeConstraint(QLayout::SetMinAndMaxSize);
     d->housekeeperMainLayout =
         new QBoxLayout(QBoxLayout::TopToBottom, d->housekeeperWidget);
@@ -198,7 +204,8 @@ KoToolDocker::KoToolDocker(QWidget *parent)
         nameFont.setBold(true);
         d->toolNameLabel->setFont(nameFont);
     }
-    d->toolNameLabel->setStyleSheet(QStringLiteral("QLabel#krimbleToolOptionsName { color: #ffffff; padding: 3px 6px; border-bottom: 1px solid #343c57; }"));
+    d->toolNameLabel->setStyleSheet(QStringLiteral("QLabel#krimbleToolOptionsName { color: #ffffff; padding: 3px 0px; border-bottom: 1px solid #343c57; }"));
+    d->toolNameLabel->setContentsMargins(krimbleLeft, 0, krimbleRight, 0);
     d->housekeeperMainLayout->insertWidget(0, d->toolNameLabel);
     d->updateToolName();
     connect(KoToolManager::instance(), &KoToolManager::changedTool, this, [this](KoCanvasController *) { d->updateToolName(); });

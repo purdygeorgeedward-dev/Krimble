@@ -77,7 +77,11 @@ KoDockWidgetTitleBar::KoDockWidgetTitleBar(QDockWidget* dockWidget)
     d->titleLabel->setText(dockWidget->windowTitle());
 
     QHBoxLayout *layout = new QHBoxLayout(this);
-    layout->setContentsMargins(2, 0, 2, 0);
+    // layout->setContentsMargins(2, 0, 2, 0);
+    // 2026-12-01 (George: "Panels (most of them) need margins ... Negative space guides the viewer to the positive space." and
+    // "Yes. Margins."): the panel name sat 2 units from the panel's left edge; it now starts 28 screen pixels in, the same
+    // inset .85 already had and the same as the panel contents below it
+    layout->setContentsMargins(2 + qRound(28.0 / qMax<qreal>(1.0, qApp->devicePixelRatio())), 0, 2, 0);
     layout->setSpacing(SPACING);
     layout->addWidget(d->titleLabel, 1);
     layout->addWidget(d->floatButton);

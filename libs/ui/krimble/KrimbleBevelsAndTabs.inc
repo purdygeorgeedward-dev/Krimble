@@ -59,7 +59,11 @@ protected:
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing, false);
         const bool menuBarTarget = qobject_cast<QMenuBar*>(m_target.data()) != nullptr;
-        const bool krimbleToolBoxTarget = m_target && m_target->objectName() == QLatin1String("ToolBox");
+        // const bool krimbleToolBoxTarget = m_target && m_target->objectName() == QLatin1String("ToolBox");
+        // 2026-12-01 (George: "Fix the damned toolbox!!!!! Add a slender margin inside. Remove the giant hilight on top. No giant hilight
+        // or shadow. Normalize the graphics!!!!"): the toolbox edge is drawn like every other panel, no wide bands, no brighter top,
+        // no thicker shadow (the toolbox-only branches below stay in, switched off by this)
+        const bool krimbleToolBoxTarget = false;
         const qreal one = 3.0 / qMax<qreal>(1.0, devicePixelRatioF());
         const bool recessed = qobject_cast<QMenu*>(m_target.data()) != nullptr;
         if (recessed) {

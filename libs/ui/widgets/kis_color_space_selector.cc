@@ -8,6 +8,7 @@
  */
 
 #include "kis_color_space_selector.h"
+#include <QFormLayout>
 #include <kis_icon_utils.h>
 #include "kis_advanced_color_space_selector.h"
 
@@ -61,6 +62,17 @@ KisColorSpaceSelector::KisColorSpaceSelector(QWidget *parent)
     // Then: "The buttons are good."): the profile import button holds its icon and its name, a wide gap between the two
     d->colorSpaceSelector->bnInstallProfile->setText(QStringLiteral("   ") + i18n("Import"));
     d->colorSpaceSelector->bnAdvanced->setIcon(KisIconUtils::loadIcon("krimble-color-space"));
+    // 2026-12-01 (George: "Shrink buttons to fit content ... This is our basic design premise generally."): Import and Color Space
+    // Browser were stretched across their grid columns; they now stay the size of their icon and name
+    d->colorSpaceSelector->bnInstallProfile->setSizePolicy(QSizePolicy::Maximum, d->colorSpaceSelector->bnInstallProfile->sizePolicy().verticalPolicy());
+    d->colorSpaceSelector->bnAdvanced->setSizePolicy(QSizePolicy::Maximum, d->colorSpaceSelector->bnAdvanced->sizePolicy().verticalPolicy());
+    // 2026-12-01 (George: "Can we make the dialog leaner now?"): Import sat on the Profile row beside the profile list, making that row
+    // (name + list + Import) the widest in the Color section. Import now has its own row under the list, so the section is only as
+    // wide as a name and its list
+    if (QFormLayout *krimbleForm = qobject_cast<QFormLayout*>(d->colorSpaceSelector->formLayout)) {
+        d->colorSpaceSelector->horizontalLayout_2->removeWidget(d->colorSpaceSelector->bnInstallProfile);
+        krimbleForm->insertRow(3, QString(), d->colorSpaceSelector->bnInstallProfile);
+    }
 
     connect(d->colorSpaceSelector->cmbColorModels, SIGNAL(activated(KoID)),
             this, SLOT(slotModelsComboBoxActivated(KoID)));

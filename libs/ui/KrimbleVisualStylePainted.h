@@ -137,7 +137,14 @@ QCheckBox::indicator {
 }
 QCheckBox::indicator:checked {
     image: url(:/krimble-checkmark.svg);
-    border: 2px solid #3be0f6;
+    /* 2026-12-01 (George: "there is a checkbox which changes shape in this panel at the top, and there is one that looks better
+       below it."): the checked border is 2px against the unchecked 1px, so ticking a box grew it 2px and the box beside a name
+       (Snap to Assistants) no longer fit its row and was cut. The checked box is now 14px inside its 2px border, the same
+       18px outside as the unchecked one, so a box never changes size */
+    width: 14px;
+    height: 14px;
+    /* border: 2px solid #3be0f6; (aqua, removed 2026-12-01 as on .85: "No Aqua!!!") */
+    border: 2px solid #0b87dd;
     background: #14233f;
 }
 QMenuBar {

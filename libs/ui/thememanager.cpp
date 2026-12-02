@@ -434,6 +434,11 @@ void ThemeManager::slotChangePalette()
         else if (theme == QStringLiteral("Painted")) tabLine = QStringLiteral("#8a9acd");
         krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:!selected { border-bottom: %2px solid %1; }\nQMainWindow > QTabBar { border-bottom: %2px solid %1; }\n")
                             .arg(tabLine).arg(tabLineWidth);
+        // 2026-12-01 (George: "There's a pixel out of place. The dark shadow pixel intrudes into the hilight below. It must die."):
+        // the selected panel tab's black right edge (KrimbleVisualStyle.h, QTabBar::tab:selected) ran down through the tab
+        // row's bottom unit, cutting the light line under the next tab. The selected panel tab now has no right edge; the
+        // dark gap beside it marks its side, and the light line runs unbroken up to the tab
+        krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:selected { border-right: none; }\n");
         // 2026-11-30 10:15 MST (.86, George: "marked the top of the panel area for one long hilight if possible"):
         // dialog tabs (QTabWidget) get the same light line as the panel tabs (design rule 5): the top edge of the
         // panel area, one unbroken line under the whole tab row. The pane is pulled up 1 unit under the tabs, and the

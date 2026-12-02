@@ -287,7 +287,8 @@ android {
     // def krimbleBuildNumber = 71   // 2026-11-20 (branch krimble-cleanup; George: "Build it.")
     // def krimbleBuildNumber = 82   // 2026-11-27 (branch fork-1.0.71, special test build 1.0.82-test-fork71)
     // def krimbleBuildNumber = 83   // 2026-11-28 (branch fork-1.0.71; George: "Build.")
-    def krimbleBuildNumber = 86   // 2026-11-29 fork-1.0.71 (George: "push all and start both builds.")
+    // def krimbleBuildNumber = 86   // 2026-11-29 fork-1.0.71 (George: "push all and start both builds.")
+    def krimbleBuildNumber = 87   // 2026-12-02 (George, Dec 1 10:49 AM MST: "Commit and push all changes and then start both builds.")
     // (counter-file reading, replaced by the hand-set number above)
     // def krimbleBuildNumber = 0
     // try {

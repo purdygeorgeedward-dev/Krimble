@@ -164,6 +164,15 @@ KisCustomImageWidget::KisCustomImageWidget(QWidget* parent, qint32 defWidth, qin
     }
     bnSavePreset->setText(QStringLiteral("   ") + i18n("Save"));
     bnOrientation->setText(QStringLiteral("   ") + i18n("Orientation"));
+    // 2026-12-01 (George: "Shrink buttons to fit content so we can shrink panels and windows to fit content so more content fits on
+    // the tiny mobile screen. This is our basic design premise generally."): Save and Orientation were stretched to fill their grid
+    // column, with empty room after the name; they now stay the size of their icon and name
+    for (QToolButton *bn : {bnSavePreset, bnOrientation}) bn->setSizePolicy(QSizePolicy::Maximum, bn->sizePolicy().verticalPolicy());
+    // 2026-12-01 (George: "Can we make the dialog leaner now?"): the preset list, Save and Orientation shared one row, the widest in
+    // the dialog, so the dialog could not be narrower than the three side by side. Save and Orientation now sit on their own row under
+    // the preset list
+    gridLayout_5->removeWidget(widget_5);
+    gridLayout_5->addWidget(widget_5, 1, 0, 1, 2);
 
     colorSpaceSelector->setCurrentColorModel(KoID(defColorModel));
     colorSpaceSelector->setCurrentColorDepth(KoID(defColorDepth));

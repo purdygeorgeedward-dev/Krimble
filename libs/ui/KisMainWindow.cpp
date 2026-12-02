@@ -270,6 +270,8 @@
 #include "krimble/KrimblePanelsAndLayout.inc"
 #include "krimble/KrimbleBevelsAndTabs.inc"
 #include "krimble/KrimbleHexGrid.inc"
+#include "krimble/KrimbleButtonStyle.h"   // 2026-12-01: the image window style is built on the app's own style (KrimbleMdiTitleStyle)
+#include "KisWideDockSeparatorStyle.h"
 #include "krimble/KrimbleGlowAndDocking.inc"
 static void krimbleLogView(const QString &where, QWidget *window, KisView *view);   // KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
 class ToolDockerFactory : public KoDockFactoryBase
@@ -1503,6 +1505,12 @@ void KisMainWindow::customizeTabBar()
     }
     // 2026-11-30 12:40 MST (.86, Cat Grey, George's value from the regular Ps: #A5A5A5 picked on the X of the document tab)
     if (qApp->property("krimbleCharcoalTheme").toBool()) closeButtonImageUrl = QStringLiteral(":/krimble_close-tab-catgrey.svg");
+    // Krimble 2026-12-01 (George, .85 c66ebcb: "8. This version still has a scribble instead of an X to close windows. Fix it.
+    // Put in an X."): the X files above are 16 units, blown up about 5 times on the phone and smeared out of shape. The same X,
+    // same colors, drawn at 128 so it stays sharp. Same on .85 and .86.
+    if (closeButtonImageUrl == QStringLiteral(":/dark_close-tab.svg")) closeButtonImageUrl = QStringLiteral(":/krimble_close-tab-x-dark.svg");
+    else if (closeButtonImageUrl == QStringLiteral(":/light_close-tab.svg")) closeButtonImageUrl = QStringLiteral(":/krimble_close-tab-x-light.svg");
+    else if (closeButtonImageUrl == QStringLiteral(":/krimble_close-tab-catgrey.svg")) closeButtonImageUrl = QStringLiteral(":/krimble_close-tab-x-catgrey.svg");
     QString tabStyleSheet = QStringLiteral(R"(
             QTabBar::tab {
                 padding-left: 7px;

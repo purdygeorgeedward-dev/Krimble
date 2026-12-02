@@ -28,6 +28,9 @@ QDockWidget { border: 1px solid #000000; }
    proportions of the old Mac version. A frame."): white room between the toolbox's black outline and its tool grid. On the old Mac
    the outline is 1 line, the white room 2 lines and a tool cell about 21 lines; here a cell is about 36 units, so 4 units of white. */
 KoToolBoxScrollArea { background: #ffffff; margin: 4px; }
+/* 2026-12-01 (George, old Mac ref: "Black and white theme still has unfinished toolbar. It should look like this."): under the
+   tool grid, the color wells and the two gadgets each sit in their own black-outlined box, as on the old Mac */
+QFrame#krimbleWellsBox, QFrame#krimbleModesBox { background: #ffffff; border: 1px solid #000000; padding: 4px; }
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QAbstractItemView, QTextEdit, QPlainTextEdit { background: #ffffff; color: #000000; border: 1px solid #000000; selection-background-color: #000000; selection-color: #ffffff; }
 QAbstractItemView::item:selected { background: #000000; color: #ffffff; }
 QComboBox QAbstractItemView { border: 1px solid #000000; }

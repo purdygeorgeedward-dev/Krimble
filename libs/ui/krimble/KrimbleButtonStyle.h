@@ -333,7 +333,9 @@ public:
         if ((element == PE_IndicatorArrowLeft || element == PE_IndicatorArrowRight || element == PE_IndicatorArrowUp || element == PE_IndicatorArrowDown)
                 && widget && widget->parentWidget() && qobject_cast<const QTabBar *>(widget->parentWidget())) {
             const QRectF b = QRectF(widget->rect());
-            const qreal t = qMin(b.width(), b.height()) * 0.60;
+            // const qreal t = qMin(b.width(), b.height()) * 0.60;
+            // Krimble 2026-12-01 (George, .85 c66ebcb: "7. Make triangles smaller in tabbed image UI."): 35% of the button (was 60%), both versions
+            const qreal t = qMin(b.width(), b.height()) * 0.35;
             const QPointF c = b.center();
             QPolygonF tri;
             if (element == PE_IndicatorArrowLeft) tri << QPointF(c.x() - t * 0.45, c.y()) << QPointF(c.x() + t * 0.45, c.y() - t / 2) << QPointF(c.x() + t * 0.45, c.y() + t / 2);

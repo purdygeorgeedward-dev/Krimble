@@ -48,12 +48,13 @@ QTabBar::tab:selected { background: #535353; color: #efefed; }   /* 12:45 MST: G
 QToolTip { background: #f0f0f0; color: #1a1a1a; border: 1px solid #c8c8c8; }
 QCheckBox::indicator { border: 1px solid #a0a0a0; border-radius: 2px; background: #454545; }
 QCheckBox::indicator:checked { background: #1471af; border-color: #1471af; }
-QScrollBar:vertical { background: #424242; width: 14px; border: none; }
-QScrollBar:horizontal { background: #424242; height: 14px; border: none; }
-QScrollBar::handle { background: #6e6e6e; border-radius: 3px; margin: 2px; }
-QScrollBar::handle:vertical { min-height: 36px; }
-QScrollBar::handle:horizontal { min-width: 36px; }
-QScrollBar::add-line, QScrollBar::sub-line { width: 0px; height: 0px; border: none; background: none; }
-QScrollBar::add-page, QScrollBar::sub-page { background: none; }
+/* 2026-12-01 (George: "Fix it so all scrollbars everywhere in the app look the same. Always"): this theme's own scroll bar rules are off, so the app style draws every scroll bar (thick, with grip ridges, colored from the theme) */
+/* QScrollBar:vertical { background: #424242; width: 14px; border: none; } */
+/* QScrollBar:horizontal { background: #424242; height: 14px; border: none; } */
+/* QScrollBar::handle { background: #6e6e6e; border-radius: 3px; margin: 2px; } */
+/* QScrollBar::handle:vertical { min-height: 36px; } */
+/* QScrollBar::handle:horizontal { min-width: 36px; } */
+/* QScrollBar::add-line, QScrollBar::sub-line { width: 0px; height: 0px; border: none; background: none; } */
+/* QScrollBar::add-page, QScrollBar::sub-page { background: none; } */
 )KRIMBLE");
 }

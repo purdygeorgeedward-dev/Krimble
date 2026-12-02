@@ -201,6 +201,37 @@ void KoToolBoxButton::krimblePaintRaisedBox(QWidget *widget, bool down)
     box.setBrush(bottomTone); box.drawPolygon(poly);
 }
 
+// 2026-12-01 (George, old Mac ref: "Black and white theme still has unfinished toolbar. It should look like this."):
+// a closed grid cell: every cell draws its right and bottom line, and also its left line when no tool sits to its left and
+// its top line when no tool sits above it, so the lines meet into one grid, one line thick, closed on every side.
+// Neighbours are looked for across all the toolbox's groups (the groups flow into one grid in Black and White, KoToolBoxLayout_p.h).
+void KoToolBoxButton::krimblePaintBWCell(QToolButton *button)
+{
+    QWidget *section = button->parentWidget();
+    QWidget *box = section ? section->parentWidget() : nullptr;
+    bool left = true, top = true;
+    if (box) {
+        const QRect me(button->mapTo(box, QPoint(0, 0)), button->size());
+        Q_FOREACH (QToolButton *other, box->findChildren<QToolButton*>()) {
+            if (other == button || !other->isVisible()) continue;
+            if (!qobject_cast<KoToolBoxButton*>(other) && other->objectName() != QLatin1String("krimbleUndoButton")) continue;
+            const QRect o(other->mapTo(box, QPoint(0, 0)), other->size());
+            if (qAbs(o.top() - me.top()) <= 1 && qAbs(o.right() + 1 - me.left()) <= 1) left = false;
+            if (qAbs(o.left() - me.left()) <= 1 && qAbs(o.bottom() + 1 - me.top()) <= 1) top = false;
+        }
+    }
+    QPainter p(button);
+    const qreal dpr = KrimbleBW::dprOf(p);
+    const int t = KrimbleBW::linePx(dpr);
+    const QRect c = KrimbleBW::toPx(QRectF(button->rect()), dpr);
+    p.setRenderHint(QPainter::Antialiasing, false);
+    p.scale(1.0 / dpr, 1.0 / dpr);
+    p.fillRect(QRect(c.left() + c.width() - t, c.top(), t, c.height()), Qt::black);
+    p.fillRect(QRect(c.left(), c.top() + c.height() - t, c.width(), t), Qt::black);
+    if (left) p.fillRect(QRect(c.left(), c.top(), t, c.height()), Qt::black);
+    if (top) p.fillRect(QRect(c.left(), c.top(), c.width(), t), Qt::black);
+}
+
 void KoToolBoxButton::paintEvent(QPaintEvent *event)
 {
     const bool krimbleBrim = qApp->property("krimbleBrimstoneTheme").toBool();
@@ -315,7 +346,13 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
                 if (other != this && other->isVisible() && other->y() == y() && other->x() > x()) { lastInRow = false; break; }
             }
         }
-        KrimbleBW::paintCellLines(grid, QRectF(rect()), !lastInRow);
+        // KrimbleBW::paintCellLines(grid, QRectF(rect()), !lastInRow);
+        // 2026-12-01 (George, old Mac ref: "Black and white theme still has unfinished toolbar. It should look like this."):
+        // the ref has every tool in a closed cell; the old rule left the first row with no top line, the first column with no
+        // left line and the last column with no right line, so the grid was open on three sides
+        Q_UNUSED(lastInRow);
+        grid.end();
+        krimblePaintBWCell(this);
     }
     if (m_krimbleLongPress) {
         QPainter mark(this);

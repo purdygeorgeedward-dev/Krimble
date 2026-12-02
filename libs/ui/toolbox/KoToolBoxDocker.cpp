@@ -81,6 +81,12 @@ protected:
         initStyleOption(&opt);
         if (!isDown()) opt.state &= ~QStyle::State_MouseOver;
         stylePainter.drawComplexControl(QStyle::CC_ToolButton, opt);
+        // 2026-12-01 (George, old Mac ref: "Black and white theme still has unfinished toolbar."): Undo sits in the tool grid,
+        // but had no cell lines in Black and White, so it left a hole in the grid
+        if (KrimbleBW::on()) {
+            stylePainter.end();
+            KoToolBoxButton::krimblePaintBWCell(this);
+        }
     }
 };
 
@@ -223,7 +229,9 @@ KoToolBoxDocker::KoToolBoxDocker(KoToolBox *toolBox)
 {
     QWidget *toolBoxContainer = new QWidget(this);
     m_containerLayout = new QVBoxLayout(toolBoxContainer);
-    m_containerLayout->setContentsMargins(0, 0, 0, 0);
+    // m_containerLayout->setContentsMargins(0, 0, 0, 0);
+    // 2026-12-01 (George: "Add a slender margin inside."): 2 units inside the toolbox edge all round
+    m_containerLayout->setContentsMargins(2, 2, 2, 2);
     m_containerLayout->setSpacing(4);
     m_containerLayout->addWidget(m_scrollArea, 0);
     // m_containerLayout->addWidget(new KrimbleToolBoxFoot(toolBoxContainer), 0);
@@ -420,11 +428,21 @@ void KoToolBoxDocker::setViewManager(KisViewManager *viewManager)
         m_dualColorButton = new KoDualColorButton(viewManager->canvasResourceProvider(), displayRenderer,
                                                     viewManager->mainWindowAsQWidget(), viewManager->mainWindowAsQWidget());
         m_dualColorButton->setFixedSize(28, 28);
+        m_dualColorButton->setProperty("krimblePsWells", true);   // 2026-12-01 (George: "Yes. Color wells like this."): the reference layout (KoDualColorButton.cpp)
         QWidget *trailingBox = new QWidget(m_toolBox);
         QVBoxLayout *trailingLayout = new QVBoxLayout(trailingBox);
         trailingLayout->setContentsMargins(0, 4, 0, 0);
         trailingLayout->setSpacing(4);
-        trailingLayout->addWidget(m_dualColorButton, 0, Qt::AlignHCenter);
+        // trailingLayout->addWidget(m_dualColorButton, 0, Qt::AlignHCenter);
+        // 2026-12-01 (George, old Mac ref: "Black and white theme still has unfinished toolbar. It should look like this."): the
+        // color wells and the two gadgets each sit in a frame of their own (krimbleWellsBox, krimbleModesBox). The frames draw
+        // nothing; only the Black and White sheet gives them a black outline (KrimbleBlackWhiteStyle.h), as the boxes on the old Mac.
+        QFrame *wellsBox = new QFrame(trailingBox);
+        wellsBox->setObjectName(QStringLiteral("krimbleWellsBox"));
+        QVBoxLayout *wellsLayout = new QVBoxLayout(wellsBox);
+        wellsLayout->setContentsMargins(0, 0, 0, 0);
+        wellsLayout->addWidget(m_dualColorButton, 0, Qt::AlignHCenter);
+        trailingLayout->addWidget(wellsBox);
         {
             // Krimble: the two gadgets under the color swatches, as in the industry-standard toolbox
             // (docs/krimble-refs/2026-11-21_0428_ps-toolbox-bottom-quickmask-screenmode.jpg): Quick Mask on the left,
@@ -448,7 +466,12 @@ void KoToolBoxDocker::setViewManager(KisViewManager *viewManager)
             screenMode->setToolTip(i18n("Screen Mode: the picture only (tap the X to come back)"));
             gadgets->addWidget(quickMask, 0, Qt::AlignHCenter);
             gadgets->addWidget(screenMode, 0, Qt::AlignHCenter);
-            trailingLayout->addLayout(gadgets);
+            // trailingLayout->addLayout(gadgets);
+            // 2026-12-01 (George, old Mac ref): the gadgets in their own frame, outlined in Black and White only
+            QFrame *modesBox = new QFrame(trailingBox);
+            modesBox->setObjectName(QStringLiteral("krimbleModesBox"));
+            modesBox->setLayout(gadgets);
+            trailingLayout->addWidget(modesBox);
 
             QPointer<KisViewManager> vm = viewManager;
             connect(quickMask, &QToolButton::toggled, this, [vm, quickMask](bool on) {
@@ -563,7 +586,10 @@ void KoToolBoxDocker::resizeEvent(QResizeEvent *event)
         }
     }
     if (m_dualColorButton && m_scrollArea) {
-        const int wellSize = qBound(28, m_scrollArea->viewport()->width() - 8, 72);
+        // const int wellSize = qBound(28, m_scrollArea->viewport()->width() - 8, 72);
+        // 2026-12-01 (George, old Mac ref): in Black and White the wells sit inside a box with a 1 line border and 4 of padding
+        // on each side (KrimbleBlackWhiteStyle.h), so they are 10 smaller there, to keep the box's right edge in view
+        const int wellSize = qBound(28, m_scrollArea->viewport()->width() - (KrimbleBW::on() ? 18 : 8), 72);
         if (m_dualColorButton->width() != wellSize) {
             m_dualColorButton->setFixedSize(wellSize, wellSize);
             if (m_toolBox && m_toolBox->layout()) m_toolBox->layout()->invalidate();
