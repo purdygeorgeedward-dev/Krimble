@@ -8419,3 +8419,8 @@ George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey
 
 ## 2026-12-04 6:09 AM MST — Push (.85)
 George, Dec 4: "Go. Do it all." This commit holds the gray-theme outlines, raised buttons in any theme, and Brimstone. Pushed; no build started (George says when to build).
+
+## 2026-12-04 6:22 AM MST — Push and build 1.0.88 (.85)
+George, Dec 4: "Our previous builds were .85 and .86, so the next builds should be .88 and .89 respectively." "I need all new code checked in from all threads. I need these committed and pushed and then new builds started."
+- All threads checked: the blurry-image thread's work was already pushed (logging, 1% zoom floor); the Painted menu-bar line was missing on .86 only and is in this commit; the Nov 30 .86 fix diffs are already in.
+- build.gradle krimbleBuildNumber 88. Build started with label 1.0.88-beta.

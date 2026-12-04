@@ -301,7 +301,8 @@ android {
     // def krimbleBuildNumber = 80   // 2026-11-24 (v1.0.80-beta)
     // def krimbleBuildNumber = 84   // 2026-11-29 fix-1.0.80, no watcher (George: "Build it.")
     // def krimbleBuildNumber = 85   // 2026-11-29 fix-1.0.80 (George: "push all and start both builds.")
-    def krimbleBuildNumber = 88   // 2026-12-02 (George, Dec 1 10:49 AM MST: "Commit and push all changes and then start both builds.")
+    // def krimbleBuildNumber = 88   // 2026-12-02 (George, Dec 1 10:49 AM MST: "Commit and push all changes and then start both builds.")
+    def krimbleBuildNumber = 88   // 2026-12-04 (George, Dec 4: "Our previous builds were .85 and .86, so the next builds should be .88 and .89 respectively." "I need these committed and pushed and then new builds started.")
     // (counter-file reading, replaced by the hand-set number above)
     // def krimbleBuildNumber = 0
     // try {
