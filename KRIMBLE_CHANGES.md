@@ -8399,3 +8399,23 @@ George tested .85 c66ebcb and sent a 12-item list. Rule he gave with it: "BOTH F
 ## 2026-12-02 9:20 AM MST — Push and build 1.0.88 (.85)
 
 - George (Dec 1, 10:49 AM MST): "Commit and push all changes and then start both builds." Everything uncommitted on this branch is committed and pushed, `krimbleBuildNumber = 88`, and the build is started by dispatch with the label 1.0.88-beta. The other fork builds 1.0.87 (one shared count). Commit hash and run id are in the build log entry after the build.
+
+## 2026-12-04 — Ps outlines on the gray themes (on .85 and .86)
+George, Dec 1: "Just the panel and menu outlines." "Like you showed. Everything was good."
+- Gray themes (.86: Warm Gray, Cat Grey, Dark Modern, Light Modern; .85: Dark Gray, Light, Cat Grey, Dark Modern, Light Modern) set `krimblePsEdges` (thememanager.cpp).
+- KrimbleBevelOverlay draws a 1-device-pixel outline #514F50 (Ps v4 outline, sampled from his Ps toolbars image) around docks and menus only. Menu bar, toolbars, image windows and toolbox buttons are unchanged.
+
+## 2026-12-04 — Raised toolbox buttons in any theme (on .85 and .86)
+George, Dec 1: "Offer a raised button option that is agnostic and works with any theme, not just one."
+- The toolbox menu's "Raised buttons" choice (Krimble/ToolboxButtonStyle) now works in every theme: the `krimbleNoRaisedButtons` gate is commented out in KoToolBoxButton::paintEvent and KrimbleUndoButton::paintEvent.
+- krimblePaintRaisedBox takes its colors from the theme: face = palette Button; top/left edges = the theme's window LightShade, right/bottom = its DarkShade (swapped when pressed). thememanager.cpp stores the shades as `krimbleRaisedHi`/`krimbleRaisedLo` before the Android Light override (which is Blue-Gray's 4A5074 in every theme).
+- .85 keeps its custom face and glow face options.
+
+## 2026-12-04 — Brimstone back (on .85 and .86)
+George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey shaded buttons in toolbox would be ideal for that." Dec 4: "Go. Do it all."
+- New on .85, copied from .86: KrimbleBrimstone.colors (CMakeLists line), KrimbleBrimstoneStyle.h, the theme check, its sheet, the cream image area and Arimo Bold (thememanager.cpp); the gray raised buttons, default-button line and navy title bar in the app style (KrimbleScrollBarStyle.h); the raised toolbox with the selected tool pressed in (KoToolBoxButton.cpp).
+- The toolbox in Brimstone: every tool a raised gray box, the selected tool pressed in. The box colors come from the theme (the raised-buttons change above), so in Brimstone they are its own grays.
+- Not built, not tested on a device.
+
+## 2026-12-04 6:09 AM MST — Push (.85)
+George, Dec 4: "Go. Do it all." This commit holds the gray-theme outlines, raised buttons in any theme, and Brimstone. Pushed; no build started (George says when to build).

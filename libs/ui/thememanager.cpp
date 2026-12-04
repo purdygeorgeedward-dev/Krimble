@@ -56,6 +56,7 @@
 #include "KrimbleModernLightStyle.h"   // 2026-11-29: Light Modern
 #include "KrimbleCharcoalStyle.h"   // 2026-11-29: Charcoal (from fork-1.0.71)
 #include "KrimbleBlackWhiteStyle.h"   // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so.")
+#include "KrimbleBrimstoneStyle.h"   // 2026-12-04 (.85, from .86; George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey shaded buttons in toolbox would be ideal for that." Dec 4: "Go. Do it all.")
 #include <QFontDatabase>
 #include <QMdiArea>
 #include <QFontInfo>
@@ -299,6 +300,12 @@ void ThemeManager::slotChangePalette()
         palette.setColor(state, QPalette::Mid,             schemeWindow.shade(KColorScheme::MidShade));
         palette.setColor(state, QPalette::Dark,            schemeWindow.shade(KColorScheme::DarkShade));
         palette.setColor(state, QPalette::Shadow,          schemeWindow.shade(KColorScheme::ShadowShade));
+        // 2026-12-04 (George, Dec 1: "Offer a raised button option that is agnostic and works with any theme, not just one."): the raised toolbox buttons take their edges
+        // from the theme's own shades, kept before the Android Light override below (that override is the Blue-Gray color in every theme)
+        if (state == QPalette::Active) {
+            qApp->setProperty("krimbleRaisedHi", schemeWindow.shade(KColorScheme::LightShade));
+            qApp->setProperty("krimbleRaisedLo", schemeWindow.shade(KColorScheme::DarkShade));
+        }
 #ifdef Q_OS_ANDROID
         palette.setColor(state, QPalette::Light,           QColor(0x4A, 0x50, 0x74));
         palette.setColor(state, QPalette::Midlight,        QColor(0x41, 0x46, 0x6A));
@@ -318,6 +325,8 @@ void ThemeManager::slotChangePalette()
     qApp->setProperty("krimbleCyberTheme", krimbleCyber);
     const bool krimbleBW = theme == QStringLiteral("Black and White");   // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so.")
     qApp->setProperty("krimbleBWTheme", krimbleBW);
+    const bool krimbleBrim = theme == QStringLiteral("Brimstone");   // 2026-12-04 (.85, from .86; George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey shaded buttons in toolbox would be ideal for that." Dec 4: "Go. Do it all.")
+    qApp->setProperty("krimbleBrimstoneTheme", krimbleBrim);
     qApp->setProperty("krimbleSeeThroughMenus", krimbleCyber);
     // qApp->setProperty("krimblePaintedTheme", theme == QStringLiteral("Krimble Painted") || krimbleCyber);
     qApp->setProperty("krimblePaintedTheme", theme == QStringLiteral("Painted") || krimbleCyber);
@@ -325,6 +334,9 @@ void ThemeManager::slotChangePalette()
     // Krimble 2026-11-29 11:05 MST (George: "no theme should have the word Krimble in the title."): theme names without "Krimble", as on fork-1.0.71
     const bool krimbleOwn = theme == QStringLiteral("Blue") || theme == QStringLiteral("Blue-Gray") || theme == QStringLiteral("Dark Gray") || theme == QStringLiteral("Light") || theme == QStringLiteral("Painted") || theme == QStringLiteral("Cyber");
     qApp->setProperty("krimbleFlatTheme", theme == QStringLiteral("Dark Gray") || !krimbleOwn);
+    // 2026-12-04 (George, Dec 1: "Just the panel and menu outlines." "Like you showed. Everything was good."; colors sampled from his Ps toolbars image, v4): the gray themes outline
+    // their panels and menus with the Ps v4 outline color #514F50 (KrimbleBevelsAndTabs.inc)
+    qApp->setProperty("krimblePsEdges", theme == QStringLiteral("Dark Gray") || theme == QStringLiteral("Light") || theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal") || theme == QStringLiteral("Dark Modern") || theme == QStringLiteral("Light Modern"));
     // qApp->setProperty("krimbleNoRaisedButtons", theme == QStringLiteral("Krimble Dark Gray") || krimbleCyber);
     qApp->setProperty("krimbleNoRaisedButtons", theme == QStringLiteral("Dark Gray") || krimbleCyber);
     // qApp->setProperty("krimbleSelectionGradient", theme.startsWith(QStringLiteral("Krimble")) && theme != QStringLiteral("Krimble Dark Gray"));
@@ -366,6 +378,7 @@ void ThemeManager::slotChangePalette()
     // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): Black and White has no base sheet; the common sheet,
     // then its own sheet after it so it wins (as .86)
     if (krimbleBW) krimbleSheet += krimbleCommonStyleSheet() + krimbleBlackWhiteStyleSheet();
+    if (krimbleBrim) krimbleSheet += krimbleCommonStyleSheet() + krimbleBrimstoneStyleSheet();   // 2026-12-04 (.85, from .86): Brimstone, its sheet after the common one
     // if (theme == QStringLiteral("Krimble Blue-Gray")) krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
     if (theme == QStringLiteral("Blue-Gray")) krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
     // else if (theme == QStringLiteral("Krimble Dark Gray")) krimbleSheet = krimbleGraySheet(krimbleSheet);
@@ -520,6 +533,30 @@ void ThemeManager::slotChangePalette()
             if (!family.isEmpty()) {
                 QFont f = qApp->property("krimbleFontBefore").value<QFont>();
                 f.setFamily(family);
+                qApp->setFont(f);
+            }
+        } else if (krimbleBrim) {
+            // 2026-12-04 (.85, from .86; George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey shaded buttons in toolbox would be ideal for that." Dec 4: "Go. Do it all."): flat look, the toolbox drawn raised by KoToolBoxButton,
+            // a cream image area and the bundled Arimo Bold for the whole interface (as .86)
+            qApp->setProperty("krimbleFlatTheme", true);
+            qApp->setProperty("krimbleNoRaisedButtons", true);
+            qApp->setProperty("krimbleSelectionGradient", false);
+            Q_FOREACH (QWidget *w, QApplication::allWidgets()) {
+                if (QMdiArea *mdi = qobject_cast<QMdiArea *>(w)) mdi->setBackground(QColor(0xff, 0xfb, 0xf0));
+            }
+            QString family;
+            QStringList candidates;
+            Q_FOREACH (const QString &dir, KoResourcePaths::assetDirs("data")) candidates << dir + QStringLiteral("/fonts/Arimo-Bold.ttf");
+            candidates << QStringLiteral("assets:/krita/fonts/Arimo-Bold.ttf");
+            Q_FOREACH (const QString &path, candidates) {
+                if (!QFile::exists(path)) continue;
+                const int id = QFontDatabase::addApplicationFont(path);
+                if (id >= 0) { family = QFontDatabase::applicationFontFamilies(id).value(0); break; }
+            }
+            if (!family.isEmpty()) {
+                QFont f = qApp->property("krimbleFontBefore").value<QFont>();
+                f.setFamily(family);
+                f.setBold(true);
                 qApp->setFont(f);
             }
         } else {

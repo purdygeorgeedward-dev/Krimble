@@ -47,6 +47,36 @@ public:
     // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): the Black and White theme's buttons, the
     // old Mac look: a thin black rounded box, black when pressed or on; the default button a heavy ring (same as .86 KrimbleButtonStyle.h)
     static bool krimbleBW() { return qApp->property("krimbleBWTheme").toBool(); }
+    // 2026-12-04 (.85, from .86; George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey shaded buttons in toolbox would be ideal for that." Dec 4: "Go. Do it all.")
+    static bool krimbleBrim() { return qApp->property("krimbleBrimstoneTheme").toBool(); }
+    // the Brimstone theme: a gray raised box with a thin black line and a two-unit white and dark gray bevel, pressed in when down or on;
+    // the default button gets an extra black line (George, Nov 28 2026, refs 1000445500-02)
+    static void krimblePaintBrim(QPainter *p, const QRectF &rect, bool down, bool isDefault)
+    {
+        QRectF f = rect.adjusted(3, 3, -3, -3);
+        if (f.width() < 6 || f.height() < 6) return;
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing, false);
+        if (isDefault) {
+            p->setPen(QPen(Qt::black, 1));
+            p->setBrush(Qt::NoBrush);
+            p->drawRect(f.adjusted(-1.5, -1.5, 0.5, 0.5));
+        }
+        p->fillRect(f, QColor(192, 192, 192));
+        const QColor hi = down ? QColor(128, 128, 128) : QColor(255, 255, 255);
+        const QColor lo = down ? QColor(255, 255, 255) : QColor(128, 128, 128);
+        const QRectF i = f.adjusted(1, 1, -1, -1);
+        const qreal t = 2;
+        p->fillRect(QRectF(i.left(), i.top(), i.width(), t), hi);
+        p->fillRect(QRectF(i.left(), i.top(), t, i.height()), hi);
+        p->fillRect(QRectF(i.left(), i.bottom() - t, i.width(), t), lo);
+        p->fillRect(QRectF(i.right() - t, i.top(), t, i.height()), lo);
+        p->setPen(QPen(Qt::black, 1));
+        p->setBrush(Qt::NoBrush);
+        p->drawRect(f.adjusted(0.5, 0.5, -0.5, -0.5));
+        p->restore();
+    }
+
     static void krimblePaintBW(QPainter *p, const QRectF &rect, bool selected, bool isDefault, qreal dpr)
     {
         const qreal real = 1.0 / qMax<qreal>(1.0, dpr);
@@ -147,6 +177,11 @@ public:
         if ((element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
                 && krimbleHandles(widget)) {
             if (element == PE_FrameButtonTool) return;
+            if (krimbleBrim()) {   // 2026-12-04 (.85, from .86; George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey shaded buttons in toolbox would be ideal for that." Dec 4: "Go. Do it all.")
+                const QStyleOptionButton *rb = qstyleoption_cast<const QStyleOptionButton *>(option);
+                krimblePaintBrim(painter, QRectF(option->rect), option->state & (State_Sunken | State_On), rb && (rb->features & QStyleOptionButton::DefaultButton));
+                return;
+            }
             if (krimbleBW()) {   // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so.")
                 const QStyleOptionButton *bb = qstyleoption_cast<const QStyleOptionButton *>(option);
                 krimblePaintBW(painter, QRectF(option->rect), option->state & (State_Sunken | State_On),
@@ -258,6 +293,35 @@ public:
                 return;
             }
         }
+        // 2026-12-04 (.85, from .86; George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey shaded buttons in toolbox would be ideal for that." Dec 4: "Go. Do it all.")
+        if (control == CC_TitleBar && krimbleBrim()) {
+            // the Brimstone theme: a navy title bar, the title in white, a gray system box at the left and arrow boxes at the right
+            if (const QStyleOptionTitleBar *t = qstyleoption_cast<const QStyleOptionTitleBar *>(option)) {
+                const QRect r = t->rect;
+                const int h = r.height();
+                painter->save();
+                painter->fillRect(r, QColor(0, 0, 128));
+                QFont f = painter->font();
+                f.setBold(true);
+                painter->setFont(f);
+                painter->setPen(Qt::white);
+                painter->drawText(r.adjusted(h, 0, -2 * h, 0), Qt::AlignCenter, t->text);
+                const QRect sys(r.left(), r.top(), h, h);
+                krimblePaintBrim(painter, QRectF(sys).adjusted(-3, -3, 3, 3), false, false);
+                painter->fillRect(QRect(sys.left() + h / 4, sys.center().y() - 1, h / 2, 3), Qt::white);
+                painter->setPen(Qt::black);
+                painter->drawRect(QRect(sys.left() + h / 4, sys.center().y() - 1, h / 2, 3));
+                const QRect up(r.right() - h + 1, r.top(), h, h), dn(r.right() - 2 * h + 1, r.top(), h, h);
+                krimblePaintBrim(painter, QRectF(up).adjusted(-3, -3, 3, 3), false, false);
+                krimblePaintBrim(painter, QRectF(dn).adjusted(-3, -3, 3, 3), false, false);
+                painter->setBrush(Qt::black);
+                painter->setPen(Qt::NoPen);
+                painter->drawPolygon(QPolygon() << QPoint(up.center().x(), up.top() + h / 3) << QPoint(up.left() + h / 4, up.bottom() - h / 3) << QPoint(up.right() - h / 4, up.bottom() - h / 3));
+                painter->drawPolygon(QPolygon() << QPoint(dn.center().x(), dn.bottom() - h / 3) << QPoint(dn.left() + h / 4, dn.top() + h / 3) << QPoint(dn.right() - h / 4, dn.top() + h / 3));
+                painter->restore();
+                return;
+            }
+        }
         // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so."): a striped white title bar, the title on a white
         // plate in the middle, a close box at the left
         if (control == CC_TitleBar && krimbleBW()) {
@@ -354,7 +418,8 @@ public:
                 }
                 // if (selected || !flat) {
                 if (selected || (!flat && !krimbleIconOnly(tb))) {
-                    if (krimbleBW()) krimblePaintBW(painter, QRectF(tb->rect), selected, false, widget ? widget->devicePixelRatioF() : 1.0);   // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so.")
+                    if (krimbleBrim()) krimblePaintBrim(painter, QRectF(tb->rect), selected, false);   // 2026-12-04 (.85, from .86): Brimstone
+                    else if (krimbleBW()) krimblePaintBW(painter, QRectF(tb->rect), selected, false, widget ? widget->devicePixelRatioF() : 1.0);   // 2026-12-01 (.85, from .86; George: "Once the theme is complete, it should go to both." "Yes. I think so.")
                     else if (krimbleModern()) krimblePaintModern(painter, QRectF(tb->rect), selected, false);
                     else krimblePaintButton(painter, QRectF(tb->rect), selected, tb->state & State_Enabled, widget ? widget->devicePixelRatioF() : 1.0);
                 }

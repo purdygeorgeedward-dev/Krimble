@@ -49,6 +49,24 @@ protected:
             }
             return;
         }
+        // 2026-12-04 (George, Dec 1: "Just the panel and menu outlines." "Like you showed. Everything was good."; colors sampled from his Ps toolbars image, v4): in the gray themes
+        // (thememanager.cpp krimblePsEdges) every panel and menu gets the outline from the Ps v4 toolbox, #514F50, one line
+        // on whole screen pixels, all four sides, in place of any other edge. Toolbox buttons stay flat ("The recent ps
+        // versions don't do raised buttons"). Menu bar, toolbars and image windows keep what the theme gives them.
+        if (qApp->property("krimblePsEdges").toBool() && (qobject_cast<QDockWidget*>(m_target.data()) || qobject_cast<QMenu*>(m_target.data()))) {
+            QPainter ps(this);
+            const qreal dpr = qMax<qreal>(1.0, devicePixelRatioF());
+            const int t = qMax(1, qRound(dpr));
+            const int W = qRound(width() * dpr), H = qRound(height() * dpr);
+            ps.setRenderHint(QPainter::Antialiasing, false);
+            ps.scale(1.0 / dpr, 1.0 / dpr);
+            const QColor outline(0x51, 0x4f, 0x50);
+            ps.fillRect(QRect(0, 0, W, t), outline);
+            ps.fillRect(QRect(0, H - t, W, t), outline);
+            ps.fillRect(QRect(0, 0, t, H), outline);
+            ps.fillRect(QRect(W - t, 0, t, H), outline);
+            return;
+        }
         if (qApp->property("krimbleFlatTheme").toBool()) return;
         if (QMdiSubWindow *krimbleSub = qobject_cast<QMdiSubWindow*>(m_target.data())) {
             if (krimbleSub->isMaximized()) return;

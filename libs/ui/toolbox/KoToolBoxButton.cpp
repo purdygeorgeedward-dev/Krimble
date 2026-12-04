@@ -198,17 +198,28 @@ void KoToolBoxButton::krimblePaintRaisedBox(QWidget *widget, bool down)
     const QRect r = widget->rect().adjusted(1, 1, -1, -1);
     const QColor krimbleWindow = qApp->palette().color(QPalette::Window);
     const bool krimbleLight = KrimbleToolboxIcons::lightGray() || krimbleWindow.lightness() > 150;
-    const QColor face = KrimbleToolboxIcons::customFace() ? KrimbleToolboxIcons::lightGrayFace()
-                      : (krimbleLight ? krimbleWindow.darker(108) : krimbleWindow.lighter(150));
+    // const QColor face = KrimbleToolboxIcons::customFace() ? KrimbleToolboxIcons::lightGrayFace()
+    // : (krimbleLight ? krimbleWindow.darker(108) : krimbleWindow.lighter(150));
+    // 2026-12-04 (George, Dec 1: "Offer a raised button option that is agnostic and works with any theme, not just one."): the raised box is
+    // drawn from the theme's own palette in every theme: face = Button, raised edges = Light (top, left) and Dark (right, bottom), swapped when pressed
+    const QColor face = KrimbleToolboxIcons::customFace() ? KrimbleToolboxIcons::lightGrayFace() : qApp->palette().color(QPalette::Button);
     const int t = qMax(2, qRound(qMin(r.width(), r.height()) * 0.075));
     if (KrimbleToolboxIcons::glowFace()) KrimbleToolboxIcons::paintGlowTile(box, QRectF(r));
     else box.fillRect(r, face);
     const int hiTop = krimbleLight ? 255 : 85;
     const int hiLeft = krimbleLight ? 170 : 40;
-    const QColor topTone    = down ? QColor(0, 0, 0, 90)            : QColor(255, 255, 255, hiTop);
-    const QColor leftTone   = down ? QColor(0, 0, 0, 55)            : QColor(255, 255, 255, hiLeft);
-    const QColor rightTone  = down ? QColor(255, 255, 255, hiLeft)  : QColor(0, 0, 0, 55);
-    const QColor bottomTone = down ? QColor(255, 255, 255, hiTop)   : QColor(0, 0, 0, 90);
+    // const QColor topTone    = down ? QColor(0, 0, 0, 90)            : QColor(255, 255, 255, hiTop);
+    // const QColor leftTone   = down ? QColor(0, 0, 0, 55)            : QColor(255, 255, 255, hiLeft);
+    // const QColor rightTone  = down ? QColor(255, 255, 255, hiLeft)  : QColor(0, 0, 0, 55);
+    // const QColor bottomTone = down ? QColor(255, 255, 255, hiTop)   : QColor(0, 0, 0, 90);
+    Q_UNUSED(hiTop); Q_UNUSED(hiLeft);
+    // 2026-12-04: the theme's own light and dark shades (thememanager.cpp); palette Light is overridden on Android
+    const QColor krimbleHi = qApp->property("krimbleRaisedHi").isValid() ? qApp->property("krimbleRaisedHi").value<QColor>() : qApp->palette().color(QPalette::Light);
+    const QColor krimbleLo = qApp->property("krimbleRaisedLo").isValid() ? qApp->property("krimbleRaisedLo").value<QColor>() : qApp->palette().color(QPalette::Dark);
+    const QColor topTone    = down ? krimbleLo : krimbleHi;
+    const QColor leftTone   = down ? krimbleLo : krimbleHi;
+    const QColor rightTone  = down ? krimbleHi : krimbleLo;
+    const QColor bottomTone = down ? krimbleHi : krimbleLo;
     box.setPen(Qt::NoPen);
     QPolygon poly;
     poly << r.topLeft() << r.topRight() << QPoint(r.right() - t, r.top() + t) << QPoint(r.left() + t, r.top() + t);
@@ -253,7 +264,13 @@ void KoToolBoxButton::krimblePaintBWCell(QToolButton *button)
 
 void KoToolBoxButton::paintEvent(QPaintEvent *event)
 {
-    if (KrimbleToolboxIcons::buttonStyle() == 1 && !isChecked() && !qApp->property("krimbleNoRaisedButtons").toBool()) {
+    // 2026-12-04 (.85, from .86; George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey shaded buttons in toolbox would be ideal for that." Dec 4: "Go. Do it all."): every tool is a raised gray box, the selected tool pressed in
+    // (George, Nov 28: "The toolbox should default to raised")
+    const bool krimbleBrim = qApp->property("krimbleBrimstoneTheme").toBool();
+    if (krimbleBrim) {
+        krimblePaintRaisedBox(this, isDown() || isChecked());
+    } else
+    if (KrimbleToolboxIcons::buttonStyle() == 1 && !isChecked() /* && !qApp->property("krimbleNoRaisedButtons").toBool()   2026-12-04: the setting works in every theme */) {
         krimblePaintRaisedBox(this, isDown());
     } else if (KrimbleToolboxIcons::glowFace() && !isChecked()) {
         QPainter face(this);
@@ -262,7 +279,8 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         QPainter face(this);
         face.fillRect(rect().adjusted(1, 1, -1, -1), KrimbleToolboxIcons::lightGrayFace());
     }
-    if (isChecked()) {
+    // if (isChecked()) {
+    if (isChecked() && !krimbleBrim) {   // 2026-12-04: Brimstone draws its selected tool pressed in above
         QPainter painter(this);
         const qreal s = qMin(width(), height());
         if (qApp->property("krimbleCyberTheme").toBool()) {
