@@ -8434,3 +8434,9 @@ George: "Stop all builds now!!!" Cancelled: 47339575157 (.86 1.0.87, a7787d39), 
 
 ## 2026-12-04 6:41 AM MST — Push and build 1.0.87-beta (.85)
 George, 6:39 AM MST: "Go. Do it." to: .85 becomes 1.0.87 and .86 becomes 1.0.88; commit the number with the pending notes; push both; check on GitHub that both commits landed and nothing is left uncommitted; only then start both builds. Rule: a build starts only after both forks are pushed and checked.
+
+## 2026-12-04 10:34 AM MST — Builds 1.0.87 / 1.0.88 failed; new K under the old name; push and build 1.0.87-beta again (.87 (fix-1.0.80))
+- 1.0.87 (run 47346234544) and 1.0.88 (run 47346240815) failed at 87% of the native build: branding.qrc still had the old K's file entry inside an XML comment, the build read it and stopped because sc-apps-krita.svgz had been deleted. No APK.
+- George: "You were supposed to replace the old icon with the new one. It obviously needs to have the same filenames and be in the same location as the old file." sc-apps-krita.svgz is back, now holding the new K (copy of sc-apps-krimble-kpaw.svgz); branding.qrc and the icon install list point at it. Every .qrc entry in the fork checked: none missing.
+- Build number stays 87: the build failed, so the number is used again (George: "You don't create a new build number after a failed build. You only create a new build number after a successful build." "Do it all.").
+- Handoff file section 10: today's rules (fork names, build numbers only after a successful build, release after every build, report each build the moment it ends, icon replacement, no commented-out .qrc entries).
