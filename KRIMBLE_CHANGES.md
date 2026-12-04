@@ -8645,3 +8645,12 @@ George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey
 
 ## 2026-12-04 6:09 AM MST — Push (.86)
 George, Dec 4: "Go. Do it all." This commit holds the gray-theme outlines, raised buttons in any theme, and Brimstone. Pushed; no build started (George says when to build).
+
+## 2026-12-04 — Painted: shadow line under the menu bar (.86; .85 has it since 65fdb792)
+George, Nov 30 5:45 AM: "Arrows point to menu bar which has nothing to separate it from the gradient below. It needs a shadow line in painted theme." "Both." Dec 4: "I need all new code checked in from all threads."
+- libs/ui/thememanager.cpp: `QMenuBar { border-bottom: 1px solid #000000; }` in the Painted block (the saved diff from that thread, menubar_shadow_fork-1.0.71.diff).
+
+## 2026-12-04 6:22 AM MST — Push and build 1.0.89 (.86)
+George, Dec 4: "Our previous builds were .85 and .86, so the next builds should be .88 and .89 respectively." "I need all new code checked in from all threads. I need these committed and pushed and then new builds started."
+- All threads checked: the blurry-image thread's work was already pushed (logging, 1% zoom floor); the Painted menu-bar line was missing on .86 only and is in this commit; the Nov 30 .86 fix diffs are already in.
+- build.gradle krimbleBuildNumber 89. Build started with label 1.0.89-beta.
