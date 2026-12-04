@@ -8658,3 +8658,9 @@ George, Dec 4: "Our previous builds were .85 and .86, so the next builds should 
 ## 2026-12-04 6:25 AM MST — Push: one build queue per fork (.86)
 George: "Yes" (to giving .85 and .86 each their own build queue). .github/workflows/android-build.yml: concurrency group krimble-android-<branch> (was one shared group krimble-android; old lines commented out).
 - Correction to the 6:22 AM push notes: .86 build 1.0.89 (run 47343123096) was started but cancelled at once under the shared queue; it is started again after this push. The first .85 1.0.88 run (47339579924, older code b0251784) was cancelled the same way; the .85 1.0.88 run on 92964a37 (47343128422) stays queued.
+
+## 2026-12-04 6:28 AM MST — All builds stopped
+George: "Stop all builds now!!!" Cancelled: 47339575157 (.86 1.0.87, a7787d39), 47343642511 (.86 1.0.89, 14155663), 47343128422 (.85 1.0.88, 92964a37). Already cancelled by the old shared queue: 47343123096 (.86 1.0.89, c5d64e94), 47339579924 (.85 1.0.88, b0251784). None finished; no APK from any of them. Nothing running or queued.
+
+## 2026-12-04 6:41 AM MST — Push and build 1.0.88-beta (.86)
+George, 6:39 AM MST: "Go. Do it." to: .85 becomes 1.0.87 and .86 becomes 1.0.88; commit the number with the pending notes; push both; check on GitHub that both commits landed and nothing is left uncommitted; only then start both builds. Rule: a build starts only after both forks are pushed and checked.
