@@ -73,7 +73,9 @@ public:
 protected:
     void paintEvent(QPaintEvent *) override
     {
-        if (KrimbleToolboxIcons::buttonStyle() == 1 && !qApp->property("krimbleNoRaisedButtons").toBool()) {
+        // if (KrimbleToolboxIcons::buttonStyle() == 1 && !qApp->property("krimbleNoRaisedButtons").toBool()) {
+        // 2026-12-04 (George, Dec 1: "Offer a raised button option that is agnostic and works with any theme, not just one.")
+        if (KrimbleToolboxIcons::buttonStyle() == 1) {
             KoToolBoxButton::krimblePaintRaisedBox(this, isDown());
         }
         QStylePainter stylePainter(this);

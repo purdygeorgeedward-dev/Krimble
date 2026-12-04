@@ -51,6 +51,7 @@
 #include "KrimbleVisualStyle.h"
 #include "KrimbleBlackWhiteStyle.h"   // 2026-11-29: back (George: "The two I want to develop are black&white and modern.")
 // #include "KrimbleBrimstoneStyle.h"   // 2026-11-28: theme parked on branch themes-parked
+#include "KrimbleBrimstoneStyle.h"   // 2026-12-04 (George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey shaded buttons in toolbox would be ideal for that." Dec 4: "Go. Do it all.")
 #include "KrimbleModernStyle.h"   // 2026-11-29: back
 #include "KrimbleModernLightStyle.h"   // 2026-11-29: Light Modern
 #include "KrimbleCharcoalStyle.h"   // 2026-11-29: back
@@ -274,6 +275,12 @@ void ThemeManager::slotChangePalette()
         palette.setColor(state, QPalette::Mid,             schemeWindow.shade(KColorScheme::MidShade));
         palette.setColor(state, QPalette::Dark,            schemeWindow.shade(KColorScheme::DarkShade));
         palette.setColor(state, QPalette::Shadow,          schemeWindow.shade(KColorScheme::ShadowShade));
+        // 2026-12-04 (George, Dec 1: "Offer a raised button option that is agnostic and works with any theme, not just one."): the raised toolbox buttons take their edges
+        // from the theme's own shades, kept before the Android Light override below (that override is the Blue-Gray color in every theme)
+        if (state == QPalette::Active) {
+            qApp->setProperty("krimbleRaisedHi", schemeWindow.shade(KColorScheme::LightShade));
+            qApp->setProperty("krimbleRaisedLo", schemeWindow.shade(KColorScheme::DarkShade));
+        }
 #ifdef Q_OS_ANDROID
         palette.setColor(state, QPalette::Light,           QColor(0x4A, 0x50, 0x74));
         palette.setColor(state, QPalette::Midlight,        QColor(0x41, 0x46, 0x6A));
@@ -292,6 +299,9 @@ void ThemeManager::slotChangePalette()
     qApp->setProperty("krimblePaintedTheme", theme == QStringLiteral("Painted"));
     const bool krimbleOwn = theme == QStringLiteral("Blue") || theme == QStringLiteral("Blue-Gray") || theme == QStringLiteral("Warm Gray") || theme == QStringLiteral("Painted");
     qApp->setProperty("krimbleFlatTheme", theme == QStringLiteral("Warm Gray") || !krimbleOwn);
+    // 2026-12-04 (George, Dec 1: "Just the panel and menu outlines." "Like you showed. Everything was good."; colors sampled from his Ps toolbars image, v4): the gray themes outline
+    // their panels and menus with the Ps v4 outline color #514F50 (KrimbleBevelsAndTabs.inc)
+    qApp->setProperty("krimblePsEdges", theme == QStringLiteral("Warm Gray") || theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal") || theme == QStringLiteral("Dark Modern") || theme == QStringLiteral("Modern") || theme == QStringLiteral("Light Modern"));
     qApp->setProperty("krimbleNoRaisedButtons", theme == QStringLiteral("Warm Gray"));
     qApp->setProperty("krimbleSelectionGradient", krimbleOwn && theme != QStringLiteral("Warm Gray"));
     QString krimbleSheet;
@@ -322,7 +332,8 @@ void ThemeManager::slotChangePalette()
     const bool krimbleBW = theme == QStringLiteral("Black and White");   // 2026-11-29: back
     qApp->setProperty("krimbleBWTheme", krimbleBW);
     // const bool krimbleBrim = theme == QStringLiteral("Brimstone");
-    const bool krimbleBrim = false;
+    // const bool krimbleBrim = false;
+    const bool krimbleBrim = theme == QStringLiteral("Brimstone");   // 2026-12-04 (George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey shaded buttons in toolbox would be ideal for that." Dec 4: "Go. Do it all.")
     qApp->setProperty("krimbleBrimstoneTheme", krimbleBrim);
     // const bool krimbleModern = theme == QStringLiteral("Modern");
     // const bool krimbleModern = false;
@@ -405,6 +416,7 @@ void ThemeManager::slotChangePalette()
     // if (krimbleBW) krimbleSheet += krimbleBlackWhiteStyleSheet();
     if (krimbleBW) krimbleSheet += krimbleBlackWhiteStyleSheet();   // 2026-11-29: back
     // if (krimbleBrim) krimbleSheet += krimbleBrimstoneStyleSheet();
+    if (krimbleBrim) krimbleSheet += krimbleBrimstoneStyleSheet();   // 2026-12-04: back
     // if (krimbleModern) krimbleSheet += krimbleModernStyleSheet();
     // if (krimbleModern) krimbleSheet += krimbleModernStyleSheet();   // 2026-11-29: back
     if (krimbleModern) krimbleSheet += krimbleModernLight ? krimbleModernLightStyleSheet() : krimbleModernStyleSheet();   // 2026-11-29: Dark or Light Modern
