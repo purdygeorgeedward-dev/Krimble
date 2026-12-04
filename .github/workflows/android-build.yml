@@ -39,8 +39,14 @@ on:
         # default: "1.0.69-beta"   # KRIMBLE 2026-11-08: strict renumbering: this label is always 1.0.<krimbleBuildNumber>-beta (build.gradle); the build stops if they differ   # Krimble 2026-11-20: build 69 is built
         default: "1.0.71-beta"   # KRIMBLE 2026-11-08: strict renumbering: this label is always 1.0.<krimbleBuildNumber>-beta (build.gradle); the build stops if they differ
 
+# concurrency:
+#   group: krimble-android
+#   cancel-in-progress: false
+# Krimble 2026-12-04 (George: "Yes", to: "I can change it so .85 and .86 each get their own queue and stop knocking each other out"):
+# one queue per branch. The shared group let one build run and one wait across both forks, and a newer waiting build cancelled the
+# older one (run 47343123096, .86 1.0.89, was cancelled that way).
 concurrency:
-  group: krimble-android
+  group: krimble-android-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
