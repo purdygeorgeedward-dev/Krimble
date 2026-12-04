@@ -8654,3 +8654,7 @@ George, Nov 30 5:45 AM: "Arrows point to menu bar which has nothing to separate 
 George, Dec 4: "Our previous builds were .85 and .86, so the next builds should be .88 and .89 respectively." "I need all new code checked in from all threads. I need these committed and pushed and then new builds started."
 - All threads checked: the blurry-image thread's work was already pushed (logging, 1% zoom floor); the Painted menu-bar line was missing on .86 only and is in this commit; the Nov 30 .86 fix diffs are already in.
 - build.gradle krimbleBuildNumber 89. Build started with label 1.0.89-beta.
+
+## 2026-12-04 6:25 AM MST — Push: one build queue per fork (.86)
+George: "Yes" (to giving .85 and .86 each their own build queue). .github/workflows/android-build.yml: concurrency group krimble-android-<branch> (was one shared group krimble-android; old lines commented out).
+- Correction to the 6:22 AM push notes: .86 build 1.0.89 (run 47343123096) was started but cancelled at once under the shared queue; it is started again after this push. The first .85 1.0.88 run (47339579924, older code b0251784) was cancelled the same way; the .85 1.0.88 run on 92964a37 (47343128422) stays queued.
