@@ -290,7 +290,9 @@ android {
     // def krimbleBuildNumber = 86   // 2026-11-29 fork-1.0.71 (George: "push all and start both builds.")
     // def krimbleBuildNumber = 87   // 2026-12-02 (George, Dec 1 10:49 AM MST: "Commit and push all changes and then start both builds.")
     // def krimbleBuildNumber = 89   // 2026-12-04 (George, Dec 4: "Our previous builds were .85 and .86, so the next builds should be .88 and .89 respectively." "I need these committed and pushed and then new builds started.")
-    def krimbleBuildNumber = 88   // 2026-12-04 (George, Dec 4 6:39 AM MST: "Go. Do it." to: .85 becomes 1.0.87 and .86 becomes 1.0.88)
+    // def krimbleBuildNumber = 88   // 2026-12-04 (George, Dec 4 6:39 AM MST: "Go. Do it." to: .85 becomes 1.0.87 and .86 becomes 1.0.88)
+    // def krimbleBuildNumber = 90   // 2026-12-04 (George, Dec 4 10:28 AM MST: "From now on it follows the progression with new numbers every time." 10:33 AM: "Do it all.")
+    def krimbleBuildNumber = 88   // 2026-12-04 (George, Dec 4 10:34 AM MST: "You don't create a new build number after a failed build. You only create a new build number after a successful build.")
     // (counter-file reading, replaced by the hand-set number above)
     // def krimbleBuildNumber = 0
     // try {

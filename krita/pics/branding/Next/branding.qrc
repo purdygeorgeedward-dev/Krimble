@@ -5,9 +5,12 @@
 -->
 <RCC version="1.0">
     <qresource>
-        <!-- <file alias="krita-branding.svgz">sc-apps-krita.svgz</file> -->
         <!-- 2026-11-30 10:55 MST (.86, George: "Can you use the shape of the white K+pawprint icon to make the icon for the UI?"): the small K by File,
-             on image tabs and windows is now the shape of his white K and paw (krimbleicon700.png), in its orange. The old one stays in the folder. -->
-        <file alias="krita-branding.svgz">sc-apps-krimble-kpaw.svgz</file>
+             on image tabs and windows is now the shape of his white K and paw (krimbleicon700.png), in its orange. -->
+        <!-- Krimble 2026-12-04 (George: "You were supposed to replace the old icon with the new one. It obviously needs to have the same filenames and be in the same location as the old file."):
+             sc-apps-krita.svgz is now the new K (a copy of sc-apps-krimble-kpaw.svgz), so the entry is back to the old file name.
+             The entry before this pointed at sc-apps-krimble-kpaw.svgz. Never leave a commented-out file entry in a .qrc: the build still reads it
+             inside a comment and stops when that file is missing (builds 1.0.87 and 1.0.88 failed this way). -->
+        <file alias="krita-branding.svgz">sc-apps-krita.svgz</file>
     </qresource>
 </RCC>
