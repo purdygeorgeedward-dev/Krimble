@@ -80,7 +80,9 @@ inline void paintTitleStripes(QPainter &p, const QRectF &r)
 inline void paintOutline(QPainter &p, const QRectF &r)
 {
     const qreal dpr = dprOf(p);
-    const int t = 2 * linePx(dpr);
+    // const int t = 2 * linePx(dpr);
+    // 2026-12-05 1:55 AM MST (George, 1.0.88: "In black and white theme the black lines in the toolbox should be thicker." "I think the lines of the scrollbar could be thicker."): the toolbox outline is three units, one more than its grid lines
+    const int t = 3 * linePx(dpr);
     const QRect c = toPx(r, dpr);
     p.save();
     p.setRenderHint(QPainter::Antialiasing, false);
@@ -131,10 +133,13 @@ inline void paintDither(QPainter &p, const QRectF &r)
 }
 
 // a black frame one line wide around a rectangle, on whole screen pixels
-inline void paintFrame(QPainter &p, const QRectF &r, const QColor &fill = QColor())
+// inline void paintFrame(QPainter &p, const QRectF &r, const QColor &fill = QColor())
+// 2026-12-05 1:55 AM MST (George, 1.0.88: "In black and white theme the black lines in the toolbox should be thicker." "I think the lines of the scrollbar could be thicker."): weight sets how many screen units wide the frame is (scroll bars pass 2)
+inline void paintFrame(QPainter &p, const QRectF &r, const QColor &fill = QColor(), int weight = 1)
 {
     const qreal dpr = dprOf(p);
-    const int t = linePx(dpr);
+    // const int t = linePx(dpr);
+    const int t = qMax(1, weight) * linePx(dpr);
     const QRect c = toPx(r, dpr);
     p.save();
     p.setRenderHint(QPainter::Antialiasing, false);

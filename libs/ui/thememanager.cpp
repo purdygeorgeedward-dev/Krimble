@@ -56,6 +56,7 @@
 #include "KrimbleModernLightStyle.h"   // 2026-11-29: Light Modern
 #include "KrimbleCharcoalStyle.h"   // 2026-11-29: back
 #include <QFontDatabase>
+#include <QFontMetrics>
 #include <QMdiArea>
 #include "KrimbleCommonStyle.h"
 #include "KrimbleVisualStylePainted.h"
@@ -101,6 +102,22 @@ ThemeManager::~ThemeManager()
     delete d;
 }
 
+// 2026-12-05 1:10 AM MST (George: "I think mauve is okay, but the pained one is true blue." "They just need name changes." "Mauve and True Blue."): the
+// themes Blue-Gray and Painted are shown as "Mauve" and "True Blue". Only the shown name changes: inside the app, in saved settings and
+// in the theme files they keep their old names, so every theme check and every saved choice keeps working.
+static QString krimbleThemeLabel(const QString &id)
+{
+    if (id == QStringLiteral("Blue-Gray")) return QStringLiteral("Mauve");
+    if (id == QStringLiteral("Painted")) return QStringLiteral("True Blue");
+    return id;
+}
+static QString krimbleThemeId(const QString &label)
+{
+    if (label == QStringLiteral("Mauve")) return QStringLiteral("Blue-Gray");
+    if (label == QStringLiteral("True Blue")) return QStringLiteral("Painted");
+    return label;
+}
+
 QString ThemeManager::currentThemeName() const
 {
     //qDebug() << "getting current themename";
@@ -109,7 +126,8 @@ QString ThemeManager::currentThemeName() const
 
         QAction* action = d->themeMenuActionGroup->checkedAction();
         if (action) {
-            themeName = action->text().remove('&');
+            // themeName = action->text().remove('&');
+            themeName = krimbleThemeId(action->text().remove('&'));   // 2026-12-05 1:10 AM MST (George: "Mauve and True Blue."): the shown name back to the theme's own name
         }
 
         //qDebug() << "\tthemename from action" << themeName;
@@ -206,7 +224,8 @@ static QString krimbleGraySheet(const QString &sheet)
 
 void ThemeManager::setCurrentTheme(const QString& name)
 {
-    QString krimbleName = name;
+    // QString krimbleName = name;
+    QString krimbleName = krimbleThemeId(name);   // 2026-12-05 1:10 AM MST (George: "Mauve and True Blue."): a shown name (Mauve, True Blue) is taken as its theme
     if (krimbleName.startsWith(QStringLiteral("Krimble ")) && krimbleName != QStringLiteral("Krimble dark")) krimbleName = krimbleName.mid(8);
     d->currentThemeName = (krimbleName == QStringLiteral("Krimble dark") || krimbleName == QStringLiteral("Blue") || krimbleName.contains(QStringLiteral("Krita"), Qt::CaseInsensitive)) ? QStringLiteral("Blue-Gray") : krimbleName;
     // 2026-11-30 12:40 MST (.86, George: "charcoal is not a perfect fit as a name. It's not that dark. How about Cat Grey?"):
@@ -217,7 +236,8 @@ void ThemeManager::setCurrentTheme(const QString& name)
         QList<QAction*> list = d->themeMenuActionGroup->actions();
         Q_FOREACH (QAction* action, list) {
             // if (action->text().remove('&') == name) {
-            if (action->text().remove('&') == d->currentThemeName) {   // 695th: the mapped name, so the default's entry is checked when an old name was saved
+            // if (action->text().remove('&') == d->currentThemeName) {   // 695th: the mapped name, so the default's entry is checked when an old name was saved
+            if (krimbleThemeId(action->text().remove('&')) == d->currentThemeName) {   // 2026-12-05 1:10 AM MST (George: "Mauve and True Blue."): compared by the theme's own name
                 action->setChecked(true);
             }
         }
@@ -302,6 +322,12 @@ void ThemeManager::slotChangePalette()
     // 2026-12-04 (George, Dec 1: "Just the panel and menu outlines." "Like you showed. Everything was good."; colors sampled from his Ps toolbars image, v4): the gray themes outline
     // their panels and menus with the Ps v4 outline color #514F50 (KrimbleBevelsAndTabs.inc)
     qApp->setProperty("krimblePsEdges", theme == QStringLiteral("Warm Gray") || theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal") || theme == QStringLiteral("Dark Modern") || theme == QStringLiteral("Modern") || theme == QStringLiteral("Light Modern"));
+    // 2026-12-05 1:40 AM MST (George, 1.0.88: "Cat grey has no defining lines or bevels around anything." "Fix it." "Light modern needs edges."):
+    // #514F50 sits two shades from Cat Grey's #535353 panels and Light Modern's #4c4c4c, so the outline vanished there. Those two themes
+    // outline in the dark line their own style sheets already give panels (Cat Grey #282828, Light Modern #333333), with a one-line highlight
+    // inside on the top and left, drawn from the panel color (KrimbleBevelsAndTabs.inc)
+    qApp->setProperty("krimblePsEdgeColor", (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) ? QColor(0x28, 0x28, 0x28) : (theme == QStringLiteral("Light Modern") ? QColor(0x33, 0x33, 0x33) : QColor(0x51, 0x4f, 0x50)));
+    qApp->setProperty("krimblePsEdgeBevel", theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal") || theme == QStringLiteral("Light Modern"));
     qApp->setProperty("krimbleNoRaisedButtons", theme == QStringLiteral("Warm Gray"));
     qApp->setProperty("krimbleSelectionGradient", krimbleOwn && theme != QStringLiteral("Warm Gray"));
     QString krimbleSheet;
@@ -370,10 +396,31 @@ void ThemeManager::slotChangePalette()
                 QFont f = qApp->property("krimbleFontBeforeBW").value<QFont>();
                 f.setFamily(family);
                 f.setBold(krimbleBrim);
+                // 2026-12-05 1:45 AM MST (George, 1.0.88: "Brimstone needs larger text."): Brimstone's words a size larger everywhere
+                if (krimbleBrim && f.pointSizeF() > 0) f.setPointSizeF(f.pointSizeF() * 1.15);
                 qApp->setFont(f);
+                // 2026-12-05 1:45 AM MST (George: "Cat grey ... Fonts in menus too thin. Fix it."): no Open Sans between Regular and Bold is bundled,
+                // so Cat Grey's menus use the bundled Open Sans Bold
+                QFont krimbleMenuFont = f;
+                if (krimbleCharcoal) {
+                    QStringList krimbleBoldFiles;
+                    Q_FOREACH (const QString &dir, KoResourcePaths::assetDirs("data")) krimbleBoldFiles << dir + QStringLiteral("/fonts/OpenSans-Bold.ttf");
+                    krimbleBoldFiles << QStringLiteral("assets:/krita/fonts/OpenSans-Bold.ttf");
+                    Q_FOREACH (const QString &path, krimbleBoldFiles) {
+                        if (QFile::exists(path) && QFontDatabase::addApplicationFont(path) >= 0) break;
+                    }
+                    krimbleMenuFont.setBold(true);
+                }
+                // 2026-12-05 1:45 AM MST (George: "In black and white theme ... Menu text should be a little larger."): Black and White menus a size larger
+                if (krimbleBW && krimbleMenuFont.pointSizeF() > 0) krimbleMenuFont.setPointSizeF(krimbleMenuFont.pointSizeF() * 1.15);
+                QApplication::setFont(krimbleMenuFont, "QMenuBar");
+                QApplication::setFont(krimbleMenuFont, "QMenu");
             }
         } else {
             qApp->setFont(qApp->property("krimbleFontBeforeBW").value<QFont>());
+            // 2026-12-05 1:45 AM MST: menus go back to the app font when leaving a theme that changed them
+            QApplication::setFont(qApp->property("krimbleFontBeforeBW").value<QFont>(), "QMenuBar");
+            QApplication::setFont(qApp->property("krimbleFontBeforeBW").value<QFont>(), "QMenu");
         }
     }
     if (krimbleBW || krimbleBrim || krimbleModern || krimbleCharcoal) {
@@ -456,6 +503,11 @@ void ThemeManager::slotChangePalette()
         // row's bottom unit, cutting the light line under the next tab. The selected panel tab now has no right edge; the
         // dark gap beside it marks its side, and the light line runs unbroken up to the tab
         krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:selected { border-right: none; }\n");
+        // 2026-12-05 12:30 AM MST (George, 1.0.88 list: "Same visual issues as the other build."; 1.0.87 list: "5. Selected image tab title
+        // looks weird. Very thick black shadow on right." "Fix it."): the image tabs (the tab bar inside the image area) still had the
+        // selected tab's black right edge, which with the dark gap beside it read as a thick black shadow. The selected image tab has
+        // no right edge either, like the panel tabs above
+        krimbleSheet += QStringLiteral("\nQMdiArea > QTabBar::tab:selected { border-right: none; }\n");
         // 2026-11-30 10:15 MST (.86, George: "marked the top of the panel area for one long hilight if possible"):
         // dialog tabs (QTabWidget) get the same light line as the panel tabs (design rule 5): the top edge of the
         // panel area, one unbroken line under the whole tab row. The pane is pulled up 1 unit under the tabs, and the
@@ -524,6 +576,16 @@ void ThemeManager::slotChangePalette()
         qApp->setProperty("krimbleMenuText", menuText.isValid() ? menuText : QColor());
         qApp->setProperty("krimbleMenuSelected", menuSelected.isValid() ? menuSelected : QColor(0x0b, 0x87, 0xdd));
     }
+    // 2026-12-05 12:30 AM MST (George, 1.0.88 list: "Same visual issues as the other build."; 1.0.87 list: "2. Orange K icon on top of
+    // File menu title." "Good fix."): the K is painted at the menu bar's far left (KrimbleBevelsAndTabs.inc), but the menu bar's own
+    // padding is only set once an image is open (KrimbleMenuBarFilter::placeK, installed when the first image window is added), so
+    // on the start screen "File" sat under the K. Now a fixed left padding in the sheet from the start, no new watcher: the same room
+    // placeK gives (the K's size, the font's height, at least 14, plus 2, less 8; George Nov 28: "13 then."). Only where the K is
+    // painted from the start: not Black and White or the flat themes.
+    if (!krimbleBW && !qApp->property("krimbleFlatTheme").toBool()) {
+        const int krimbleKSize = qMax(14, QFontMetrics(qApp->font("QMenuBar")).height());
+        krimbleSheet += QStringLiteral("\nQMenuBar { padding-left: %1px; }\n").arg(qMax(0, 2 + krimbleKSize - 8));
+    }
     qApp->setStyleSheet(krimbleSheet);   // 696th: the one and only call
 #endif
     KisConfigNotifier::instance()->notifyColorThemeChanged(filename);
@@ -566,10 +628,12 @@ void ThemeManager::populateThemeMenu()
         QIcon icon = createSchemePreviewIcon(config);
         KConfigGroup group(config, "General");
         const QString name = group.readEntry("Name", info.completeBaseName());
-        action = new QAction(name, d->themeMenuActionGroup);
+        // action = new QAction(name, d->themeMenuActionGroup);
+        action = new QAction(krimbleThemeLabel(name), d->themeMenuActionGroup);   // 2026-12-05 1:10 AM MST (George: "Mauve and True Blue."): the shown name
         action->setIcon(icon);
         action->setCheckable(true);
-        actionMap.insert(name, action);
+        // actionMap.insert(name, action);
+        actionMap.insert(krimbleThemeLabel(name), action);   // 2026-12-05 1:10 AM MST (George: "Mauve and True Blue."): listed in order of the shown names
     }
 
 #ifdef Q_OS_MAC
@@ -587,7 +651,8 @@ void ThemeManager::populateThemeMenu()
     const QString requestedThemeName = d->currentThemeName.isEmpty() ? QStringLiteral("Blue-Gray")
                                                                      : d->currentThemeName;
     Q_FOREACH (const QString& name, actionMapKeys) {
-        if (name == requestedThemeName) {
+        // if (name == requestedThemeName) {
+        if (krimbleThemeId(name) == requestedThemeName) {   // 2026-12-05 1:10 AM MST (George: "Mauve and True Blue."): compared by the theme's own name
             actionMap.value(name)->setChecked(true);
         }
         d->themeMenuAction->addAction(actionMap.value(name));

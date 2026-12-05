@@ -1305,6 +1305,13 @@ void KisMainWindow::showView(KisView *imageView, QMdiSubWindow *subwin)
         subwin->setOption(QMdiSubWindow::RubberBandResize, cfg.readEntry<int>("mdi_rubberband", krimbleRubberBandDefault(cfg)));
         subwin->setWindowIcon(qApp->windowIcon());
 #ifdef Q_OS_ANDROID
+        // 2026-12-05 12:30 AM MST (George, 1.0.88 list: "Same visual issues as the other build."; 1.0.87 list: "4. K icon on image window
+        // title too small and too close to edge." "Fix it."): the tab's K is the image window's icon, shown at the tab bar's small default
+        // icon size. The icon size is now the height of the tab text, so the K is larger and the title moves over to make room for it.
+        if (QTabBar *krimbleTabs = d->findTabBarHACK()) {
+            const int krimbleTabKSize = QFontMetrics(krimbleTabs->font()).height();
+            if (krimbleTabs->iconSize() != QSize(krimbleTabKSize, krimbleTabKSize)) krimbleTabs->setIconSize(QSize(krimbleTabKSize, krimbleTabKSize));
+        }
         {
             KrimbleMdiTitleStyle *titleStyle = new KrimbleMdiTitleStyle();
             titleStyle->setParent(subwin);

@@ -233,7 +233,9 @@ void KoToolBoxButton::krimblePaintBWCell(QToolButton *button)
     }
     QPainter p(button);
     const qreal dpr = KrimbleBW::dprOf(p);
-    const int t = KrimbleBW::linePx(dpr);
+    // const int t = KrimbleBW::linePx(dpr);
+    // 2026-12-05 1:55 AM MST (George, 1.0.88: "In black and white theme the black lines in the toolbox should be thicker." "I think the lines of the scrollbar could be thicker."): the grid lines are two screen units
+    const int t = 2 * KrimbleBW::linePx(dpr);
     const QRect c = KrimbleBW::toPx(QRectF(button->rect()), dpr);
     p.setRenderHint(QPainter::Antialiasing, false);
     p.scale(1.0 / dpr, 1.0 / dpr);

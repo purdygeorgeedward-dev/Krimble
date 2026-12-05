@@ -8670,3 +8670,16 @@ George, 6:39 AM MST: "Go. Do it." to: .85 becomes 1.0.87 and .86 becomes 1.0.88;
 - George: "You were supposed to replace the old icon with the new one. It obviously needs to have the same filenames and be in the same location as the old file." sc-apps-krita.svgz is back, now holding the new K (copy of sc-apps-krimble-kpaw.svgz); branding.qrc and the icon install list point at it. Every .qrc entry in the fork checked: none missing.
 - Build number stays 88: the build failed, so the number is used again (George: "You don't create a new build number after a failed build. You only create a new build number after a successful build." "Do it all.").
 - Handoff file section 10: today's rules (fork names, build numbers only after a successful build, release after every build, report each build the moment it ends, icon replacement, no commented-out .qrc entries).
+
+## 2026-12-05 12:31 AM MST — Commit: 1.0.88 test fixes and theme names (.88)
+George, testing 1.0.88 (Dec 5 12:23 AM MST), and "Commit." (12:31 AM). Committed only; not pushed, no build.
+- "Same visual issues as the other build": the .87 fixes for the menu-bar K room, image tab K size, swap arrow and selected tab edge (thememanager.cpp, KisMainWindow.cpp, KoDualColorButton.cpp).
+- "QuickAdjust: make logo and bearings slightly bigger. Change button shapes...": logo 410 (was 360), slider knobs 14 (was 12), rounder row, field and button corners (KrimbleMenuBarAndQuickAdjust.inc).
+- "About Krimble splash is now even smaller... Make it big.": the picture width comes from the screen, not the main window (kis_about_application.cpp).
+- "Make the scrollbars a couple of pixels thinner": the handle is 2 units narrower on each side across the track (KrimbleButtonStyle.h).
+- "Cat grey has no defining lines or bevels... Fix it." "Light modern needs edges.": the panel outline #514F50 matched those panels; they now use the dark line their own style sheets give panels (Cat Grey #282828, Light Modern #333333), with a one-line highlight inside top and left from the panel color (thememanager.cpp, KrimbleBevelsAndTabs.inc).
+- "Fonts in menus too thin": Cat Grey menus use the bundled Open Sans Bold (no weight between Regular and Bold is bundled).
+- Black and White: toolbox grid lines 2 units (was 1), toolbox outline 3 (was 2), scroll bar frames 2 (was 1); menus a size larger (KoToolBoxButton.cpp, KrimbleBWLook.h, KrimbleButtonStyle.h, thememanager.cpp).
+- "Brimstone needs larger text.": Brimstone's text a size larger (thememanager.cpp).
+- Theme names: Blue-Gray shows as "Mauve", Painted as "True Blue". Names only; ids and saved choices unchanged (thememanager.cpp).
+- Handoff section 10: a fix goes on a fork only if the bug is on it; a docked panel's edges are not chosen by the side it is docked on.

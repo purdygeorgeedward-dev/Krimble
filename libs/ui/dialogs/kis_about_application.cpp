@@ -64,8 +64,18 @@ KisAboutApplication::KisAboutApplication(QWidget *parent)
         pageLayout->setContentsMargins(6, 6, 6, 6);
         const qreal dpr = qApp->devicePixelRatio();
         int pageWidth = 600;
-        const bool sideways = parent && parent->window() && parent->window()->width() > parent->window()->height();
-        if (parent && parent->window()) pageWidth = int(parent->window()->width() * (sideways ? 0.40 : 0.86));
+        // const bool sideways = parent && parent->window() && parent->window()->width() > parent->window()->height();
+        // if (parent && parent->window()) pageWidth = int(parent->window()->width() * (sideways ? 0.40 : 0.86));
+        // 2026-12-05 12:50 AM MST (George, 1.0.88 list: "About Krimble splash is now even smaller???? Why???? Make it big."): the picture
+        // was sized from the main window's width, which can be narrower than the screen when the dialog is made; the picture shrank
+        // with it. It is now sized from the screen, as the dialog itself is (92% of the screen, below): the full page width in
+        // portrait (the dialog's 92% less its margins), half the screen sideways (the links go beside it)
+        bool sideways = parent && parent->window() && parent->window()->width() > parent->window()->height();
+        if (QScreen *krimbleScreen = QGuiApplication::primaryScreen()) {
+            const QRect krimbleAvail = krimbleScreen->availableGeometry();
+            sideways = krimbleAvail.width() > krimbleAvail.height();
+            pageWidth = int(krimbleAvail.width() * (sideways ? 0.50 : 0.92)) - 48;
+        }
         QPixmap picture(QStringLiteral(":/splash/hd.jpg"));
         QLabel *pictureLabel = new QLabel(page);
         if (!picture.isNull()) {

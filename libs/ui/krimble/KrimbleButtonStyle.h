@@ -421,13 +421,21 @@ public:
                 const QRectF add(subControlRect(CC_ScrollBar, s, SC_ScrollBarAddLine, widget));
                 const QRectF groove(subControlRect(CC_ScrollBar, s, SC_ScrollBarGroove, widget));
                 const bool active = (s->state & State_Enabled) && s->maximum > s->minimum;
-                KrimbleBW::paintFrame(*painter, whole, Qt::white);
+                // KrimbleBW::paintFrame(*painter, whole, Qt::white);
+                // if (active) KrimbleBW::paintDither(*painter, groove);
+                // KrimbleBW::paintFrame(*painter, sub, (s->activeSubControls & SC_ScrollBarSubLine) && (s->state & State_Sunken) ? QColor(Qt::black) : QColor(Qt::white));
+                // KrimbleBW::paintFrame(*painter, add, (s->activeSubControls & SC_ScrollBarAddLine) && (s->state & State_Sunken) ? QColor(Qt::black) : QColor(Qt::white));
+                // KrimbleBW::paintScrollArrow(*painter, sub, vertical ? 0 : 2);
+                // KrimbleBW::paintScrollArrow(*painter, add, vertical ? 1 : 3);
+                // if (active) KrimbleBW::paintFrame(*painter, QRectF(subControlRect(CC_ScrollBar, s, SC_ScrollBarSlider, widget)), Qt::white);
+                // 2026-12-05 1:55 AM MST (George, 1.0.88: "In black and white theme the black lines in the toolbox should be thicker." "I think the lines of the scrollbar could be thicker."): every scroll bar frame two units wide
+                KrimbleBW::paintFrame(*painter, whole, Qt::white, 2);
                 if (active) KrimbleBW::paintDither(*painter, groove);
-                KrimbleBW::paintFrame(*painter, sub, (s->activeSubControls & SC_ScrollBarSubLine) && (s->state & State_Sunken) ? QColor(Qt::black) : QColor(Qt::white));
-                KrimbleBW::paintFrame(*painter, add, (s->activeSubControls & SC_ScrollBarAddLine) && (s->state & State_Sunken) ? QColor(Qt::black) : QColor(Qt::white));
+                KrimbleBW::paintFrame(*painter, sub, (s->activeSubControls & SC_ScrollBarSubLine) && (s->state & State_Sunken) ? QColor(Qt::black) : QColor(Qt::white), 2);
+                KrimbleBW::paintFrame(*painter, add, (s->activeSubControls & SC_ScrollBarAddLine) && (s->state & State_Sunken) ? QColor(Qt::black) : QColor(Qt::white), 2);
                 KrimbleBW::paintScrollArrow(*painter, sub, vertical ? 0 : 2);
                 KrimbleBW::paintScrollArrow(*painter, add, vertical ? 1 : 3);
-                if (active) KrimbleBW::paintFrame(*painter, QRectF(subControlRect(CC_ScrollBar, s, SC_ScrollBarSlider, widget)), Qt::white);
+                if (active) KrimbleBW::paintFrame(*painter, QRectF(subControlRect(CC_ScrollBar, s, SC_ScrollBarSlider, widget)), Qt::white, 2);
                 return;
             }
         }
@@ -447,7 +455,13 @@ public:
                     if (ends.subControls) QProxyStyle::drawComplexControl(CC_ScrollBar, &ends, painter, widget);
                 }
                 if (s->maximum > s->minimum) {
-                    const QRectF h = QRectF(subControlRect(CC_ScrollBar, s, SC_ScrollBarSlider, widget)).adjusted(1, 1, -1, -1);
+                    // const QRectF h = QRectF(subControlRect(CC_ScrollBar, s, SC_ScrollBarSlider, widget)).adjusted(1, 1, -1, -1);
+                    // 2026-12-05 1:00 AM MST (George, 1.0.88 list: "Make the scrollbars a couple of pixels thinner so more track is visible on
+                    // the sides."): the handle stands 3 in from the track's sides (was 1), so 2 more of the track shows on each side of it;
+                    // along the track it keeps 1
+                    const bool krimbleVerticalBar = s->orientation == Qt::Vertical;
+                    const QRectF h = QRectF(subControlRect(CC_ScrollBar, s, SC_ScrollBarSlider, widget))
+                                         .adjusted(krimbleVerticalBar ? 3 : 1, krimbleVerticalBar ? 1 : 3, krimbleVerticalBar ? -3 : -1, krimbleVerticalBar ? -1 : -3);
                     painter->fillRect(h, handleColor);
                     const QRectF b = h.adjusted(0.5, 0.5, -0.5, -0.5);
                     painter->setPen(QPen(light, 1));

@@ -450,7 +450,9 @@ public:
             QFrame *frame = new QFrame(content);
             frame->setObjectName(QStringLiteral("krimbleQuickRow"));
             frame->setStyleSheet(QStringLiteral("QFrame#krimbleQuickRow { background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #282a41, stop:1 #1f2235); border: 1px solid #404565; border-radius: 6px; }"));
-            frame->setStyleSheet(QStringLiteral("QFrame#krimbleQuickRow { background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #202141, stop:1 #13142b); border: 1px solid #6058aa; border-radius: 10px; }"));
+            // frame->setStyleSheet(QStringLiteral("QFrame#krimbleQuickRow { background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #202141, stop:1 #13142b); border: 1px solid #6058aa; border-radius: 10px; }"));
+            // 2026-12-05 12:40 AM MST (George, 1.0.88 list: "QuickAdjust: make logo and bearings slightly bigger. Change button shapes and other oblong shapes to match the new buttons."): the row boxes get the new buttons' shape, fully round ends (radius half the row's 28 height)
+            frame->setStyleSheet(QStringLiteral("QFrame#krimbleQuickRow { background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #202141, stop:1 #13142b); border: 1px solid #6058aa; border-radius: 14px; }"));
             QGridLayout *row = new QGridLayout(frame);
             row->setContentsMargins(4, 2, 6, 2);
             row->setHorizontalSpacing(6);
@@ -492,8 +494,11 @@ public:
             m_sliders[i]->setMinimumWidth(1);
             m_sliders[i]->setMinimumHeight(18);
             m_sliders[i]->setObjectName(QStringLiteral("krimbleQuickAdjustSlider"));
+            // const QString thinHandle = QStringLiteral(
+            //     "QSlider::handle:horizontal { width: 12px; height: 12px; margin: -5px 0; border: none; background: transparent; border-image: url(:/krimble-ball-bearing-small.png) 0 0 0 0 stretch stretch; }");
+            // 2026-12-05 12:40 AM MST (George, 1.0.88 list: "QuickAdjust: make logo and bearings slightly bigger. Change button shapes and other oblong shapes to match the new buttons."): the ball bearings 14 (was 12), still centered on the 3 high line
             const QString thinHandle = QStringLiteral(
-                "QSlider::handle:horizontal { width: 12px; height: 12px; margin: -5px 0; border: none; background: transparent; border-image: url(:/krimble-ball-bearing-small.png) 0 0 0 0 stretch stretch; }");
+                "QSlider::handle:horizontal { width: 14px; height: 14px; margin: -6px 0; border: none; background: transparent; border-image: url(:/krimble-ball-bearing-small.png) 0 0 0 0 stretch stretch; }");
             if (i != Hue) {
                 // m_sliders[i]->setStyleSheet(QStringLiteral(
                 //     "QSlider::groove:horizontal { height: 4px; border: 1px solid #535c80; border-radius: 3px; background: #20263f; }"
@@ -722,11 +727,20 @@ static void krimbleShowQuickAdjustDialog(KisMainWindow *win)
         QFont smaller = dialog->font();
         dialog->setFont(smaller);
     }
+    // dialog->setStyleSheet(QStringLiteral(
+    //     "QLabel, QCheckBox { color: #ffffff; }"
+    //     "QDialog { background-color: #0e0e21; }"
+    //     "QSpinBox { background-color: #0c0c1e; border: 1px solid #51577b; border-radius: 6px; }"
+    //     "QPushButton { color: #f1f4fc; font-weight: bold; border: 1px solid #635ab0; border-radius: 10px; padding: 4px 10px;"
+    //     " background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #3c3971, stop:1 #323062); }"));
+    // 2026-12-05 12:40 AM MST (George, 1.0.88 list: "QuickAdjust: make logo and bearings slightly bigger. Change button shapes and other oblong shapes to match the new buttons."): the buttons and number boxes get the new
+    // buttons' shape, fully round ends: buttons at least 32 high (22 inside, 4 padding and 1 border each side) with radius 16; the
+    // number boxes are 20 high (setFixedSize), radius 10. Colors as before.
     dialog->setStyleSheet(QStringLiteral(
         "QLabel, QCheckBox { color: #ffffff; }"
         "QDialog { background-color: #0e0e21; }"
-        "QSpinBox { background-color: #0c0c1e; border: 1px solid #51577b; border-radius: 6px; }"
-        "QPushButton { color: #f1f4fc; font-weight: bold; border: 1px solid #635ab0; border-radius: 10px; padding: 4px 10px;"
+        "QSpinBox { background-color: #0c0c1e; border: 1px solid #51577b; border-radius: 10px; }"
+        "QPushButton { color: #f1f4fc; font-weight: bold; border: 1px solid #635ab0; border-radius: 16px; padding: 4px 10px; min-height: 22px;"
         " background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #3c3971, stop:1 #323062); }"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setWindowTitle(i18n("Quick Adjust"));
@@ -744,7 +758,9 @@ static void krimbleShowQuickAdjustDialog(KisMainWindow *win)
             // 2026-11-29 (build 83 list 15, George: "We have the whole Krimble QuickAdjust logo back for no reason."): his large
             // QuickAdjust logo at 360 real px, as in build 80 (805th and 849th: "use my larger logo instead of the tiny Krimble one",
             // "60% of current size.")
-            logoRow->addWidget(new KrimbleLogoLabel(QStringLiteral(":/dark_krimble-quickadjust-logo.png"), QStringLiteral("QuickAdjust"), dialog, qRound(360 / bannerDpr)), 1);
+            // logoRow->addWidget(new KrimbleLogoLabel(QStringLiteral(":/dark_krimble-quickadjust-logo.png"), QStringLiteral("QuickAdjust"), dialog, qRound(360 / bannerDpr)), 1);
+            // 2026-12-05 12:40 AM MST (George, 1.0.88 list: "QuickAdjust: make logo and bearings slightly bigger. Change button shapes and other oblong shapes to match the new buttons."): the logo 410 real px (was 360)
+            logoRow->addWidget(new KrimbleLogoLabel(QStringLiteral(":/dark_krimble-quickadjust-logo.png"), QStringLiteral("QuickAdjust"), dialog, qRound(410 / bannerDpr)), 1);
             logoRow->addStretch(0);
         }
         layout->addLayout(logoRow);
@@ -783,7 +799,9 @@ static void krimbleShowQuickAdjustDialog(KisMainWindow *win)
         bottom->addWidget(cancelRow);
         QPushButton *okRow = new QPushButton(i18n("OK"), dialog);
         okRow->setDefault(true);
-        okRow->setStyleSheet(QStringLiteral("QPushButton { color: #ffffff; font-weight: bold; padding: 4px 10px; border: 1px solid #29c4ff; border-radius: 10px;"
+        // okRow->setStyleSheet(QStringLiteral("QPushButton { color: #ffffff; font-weight: bold; padding: 4px 10px; border: 1px solid #29c4ff; border-radius: 10px;"
+        // 2026-12-05 12:40 AM MST (George, 1.0.88 list: "QuickAdjust: make logo and bearings slightly bigger. Change button shapes and other oblong shapes to match the new buttons."): OK gets the same round ends as the other buttons
+        okRow->setStyleSheet(QStringLiteral("QPushButton { color: #ffffff; font-weight: bold; padding: 4px 10px; border: 1px solid #29c4ff; border-radius: 16px; min-height: 22px;"
                                             " background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #006bfd, stop:1 #0033c5); }"));
         QObject::connect(okRow, &QPushButton::clicked, buttons, &QDialogButtonBox::accepted);
         bottom->addWidget(okRow);

@@ -60,11 +60,18 @@ protected:
             const int W = qRound(width() * dpr), H = qRound(height() * dpr);
             ps.setRenderHint(QPainter::Antialiasing, false);
             ps.scale(1.0 / dpr, 1.0 / dpr);
-            const QColor outline(0x51, 0x4f, 0x50);
+            // const QColor outline(0x51, 0x4f, 0x50);
+            // 2026-12-05 1:40 AM MST (George: "Cat grey has no defining lines or bevels around anything." "Fix it." "Light modern needs edges."): the line color comes from the theme
+            const QColor outline = qApp->property("krimblePsEdgeColor").isValid() ? qApp->property("krimblePsEdgeColor").value<QColor>() : QColor(0x51, 0x4f, 0x50);
             ps.fillRect(QRect(0, 0, W, t), outline);
             ps.fillRect(QRect(0, H - t, W, t), outline);
             ps.fillRect(QRect(0, 0, t, H), outline);
             ps.fillRect(QRect(W - t, 0, t, H), outline);
+            if (qApp->property("krimblePsEdgeBevel").toBool() && qobject_cast<QDockWidget*>(m_target.data())) {
+                const QColor krimbleLift = m_target->palette().color(QPalette::Window).lighter(118);
+                ps.fillRect(QRect(t, t, W - 2 * t, t), krimbleLift);
+                ps.fillRect(QRect(t, t, t, H - 2 * t), krimbleLift);
+            }
             return;
         }
         if (qApp->property("krimbleFlatTheme").toBool()) return;
