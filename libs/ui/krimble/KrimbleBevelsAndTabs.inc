@@ -155,7 +155,11 @@ protected:
         const qreal tt = (krimbleToolBoxTarget && !recessed) ? qMin(t, 3.0 / qMax<qreal>(1.0, qApp->devicePixelRatio())) : t;
         const qreal ts = (krimbleToolBoxTarget && !recessed) ? qMin(one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t;
         QDockWidget *dock = qobject_cast<QDockWidget*>(m_target.data());
-        const bool allEdges = !dock || dock->isFloating() || krimbleToolBoxTarget;
+        // const bool allEdges = !dock || dock->isFloating() || krimbleToolBoxTarget;
+        // 2026-12-05 12:36 AM MST (George, on the rule that a docked panel draws only its top, bottom and left: "What if your panels are
+        // docked on the left edge? That's a bad rule." Mockup of all four edges: "Yes"): every panel draws all four bevel edges, docked or not
+        Q_UNUSED(dock);
+        const bool allEdges = true;
         p.setPen(Qt::NoPen);
         if (!allEdges) {
             p.fillRect(QRectF(0, 0, w, t), topTone);

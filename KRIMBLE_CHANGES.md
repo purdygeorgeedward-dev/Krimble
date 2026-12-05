@@ -8449,3 +8449,6 @@ George, testing 1.0.87 (Dec 4 9:02 PM MST): "2. Good fix." "3. It looks insane. 
 - Selected image tab: no right edge line (thememanager.cpp).
 - Theme names: Blue-Gray shows as "Mauve", Painted as "True Blue". Names only; the theme ids and saved choices stay the same (thememanager.cpp).
 - Handoff section 10: a fix goes on a fork only if the bug is on it (Dec 4 9:02 PM); a docked panel's edges are not chosen by the side it is docked on.
+
+## 2026-12-05 12:35 AM MST — Commit: all four bevel edges on every panel (.87)
+George, on the rule that a docked panel draws only its top, bottom and left: "What if your panels are docked on the left edge? That's a bad rule." Mockup of all four edges: "Yes". "Commit." Every panel, docked or floating, draws all four bevel edges, so the docked toolbox gets its right edge back (KrimbleBevelsAndTabs.inc). Committed only; not pushed, no build.
