@@ -8683,3 +8683,9 @@ George, testing 1.0.88 (Dec 5 12:23 AM MST), and "Commit." (12:31 AM). Committed
 - "Brimstone needs larger text.": Brimstone's text a size larger (thememanager.cpp).
 - Theme names: Blue-Gray shows as "Mauve", Painted as "True Blue". Names only; ids and saved choices unchanged (thememanager.cpp).
 - Handoff section 10: a fix goes on a fork only if the bug is on it; a docked panel's edges are not chosen by the side it is docked on.
+
+## 2026-12-05 12:57 AM MST — Commit, push and build 1.0.89-beta (.88)
+George: "Ok. Please push all the fixes to .88 and just build that branch." .87 is not pushed or built.
+- All four bevel edges on every panel, docked or not (KrimbleBevelsAndTabs.inc), the .87 fix (6a4f435b) brought over; George on the old rule: "What if your panels are docked on the left edge? That's a bad rule." Mockup: "Yes".
+- Build number 89 (build.gradle): 1.0.87 and 1.0.88 built, so the next in the shared count is 89.
+- Pushed with this commit: af5b5ed7 (1.0.88 test fixes and the Mauve / True Blue names, see the 12:31 AM entry).
