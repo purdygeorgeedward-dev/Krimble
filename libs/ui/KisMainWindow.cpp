@@ -1274,6 +1274,11 @@ void KisMainWindow::showView(KisView *imageView, QMdiSubWindow *subwin)
         if (QTabBar *krimbleTabs = d->findTabBarHACK()) {
             if (!krimbleTabs->property("krimbleTabK").toBool()) {
                 krimbleTabs->setProperty("krimbleTabK", true);
+                // 2026-12-04 9:05 PM MST (George, 1.0.87 list: "4. K icon on image window title too small and too close to edge." "Fix it."):
+                // the K is drawn at the tab bar's icon size (KrimbleTabKFilter), which was the small default. The icon size is now the
+                // height of the tab text, so the K is larger and the title moves over to make room for it
+                const int krimbleTabKSize = QFontMetrics(krimbleTabs->font()).height();
+                krimbleTabs->setIconSize(QSize(krimbleTabKSize, krimbleTabKSize));
                 new KrimbleTabKFilter(krimbleTabs);
             }
         }

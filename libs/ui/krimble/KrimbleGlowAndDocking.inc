@@ -617,7 +617,11 @@ public:
         painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
         for (int i = 0; i < bar->count(); ++i) {
             const QRect tab = bar->tabRect(i);
-            const qreal kLeft = tab.left() + 17.0 / dpr - kBlank / kPixDpr;
+            // const qreal kLeft = tab.left() + 17.0 / dpr - kBlank / kPixDpr;
+            // 2026-12-04 9:05 PM MST (George, 1.0.87 list: "4. K icon on image window title too small and too close to edge." "Fix it."):
+            // the K sat 17 real pixels from the tab's left edge. It now starts where the tab's own left padding ends (13, the
+            // QTabBar::tab padding in KrimbleVisualStyle.h), where the tab's icon belongs
+            const qreal kLeft = tab.left() + 13.0 - kBlank / kPixDpr;
             painter.drawPixmap(QRectF(kLeft, tab.top() + (tab.height() - kSize) / 2.0, kSize, kSize), kPix, QRectF(QPointF(0, 0), QSizeF(kPix.size())));
         }
         return true;

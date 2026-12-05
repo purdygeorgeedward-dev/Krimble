@@ -8440,3 +8440,12 @@ George, 6:39 AM MST: "Go. Do it." to: .85 becomes 1.0.87 and .86 becomes 1.0.88;
 - George: "You were supposed to replace the old icon with the new one. It obviously needs to have the same filenames and be in the same location as the old file." sc-apps-krita.svgz is back, now holding the new K (copy of sc-apps-krimble-kpaw.svgz); branding.qrc and the icon install list point at it. Every .qrc entry in the fork checked: none missing.
 - Build number stays 87: the build failed, so the number is used again (George: "You don't create a new build number after a failed build. You only create a new build number after a successful build." "Do it all.").
 - Handoff file section 10: today's rules (fork names, build numbers only after a successful build, release after every build, report each build the moment it ends, icon replacement, no commented-out .qrc entries).
+
+## 2026-12-05 12:31 AM MST — Commit: 1.0.87 fixes and theme names (.87)
+George, testing 1.0.87 (Dec 4 9:02 PM MST): "2. Good fix." "3. It looks insane. Fix it." "4. Fix it." "5. Fix it." Dec 5 12:27 AM: "Mauve and True Blue." Dec 5 12:31 AM: "Commit." Committed only; not pushed, no build.
+- Menu bar: room on the left for the orange K, sized from the menu font (thememanager.cpp).
+- Image tab K: the tab bar's icon size follows its font, so the K matches the words (KisMainWindow.cpp); K moved in to match (KrimbleGlowAndDocking.inc).
+- Color swap arrow: drawn as a shape at its own size instead of a 3x picture that was clipped (KoDualColorButton.cpp).
+- Selected image tab: no right edge line (thememanager.cpp).
+- Theme names: Blue-Gray shows as "Mauve", Painted as "True Blue". Names only; the theme ids and saved choices stay the same (thememanager.cpp).
+- Handoff section 10: a fix goes on a fork only if the bug is on it (Dec 4 9:02 PM); a docked panel's edges are not chosen by the side it is docked on.

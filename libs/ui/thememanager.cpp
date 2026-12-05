@@ -60,6 +60,7 @@
 #include <QFontDatabase>
 #include <QMdiArea>
 #include <QFontInfo>
+#include <QFontMetrics>
 
 #ifdef __APPLE__
 #include <QStyle>
@@ -98,6 +99,22 @@ ThemeManager::~ThemeManager()
     delete d;
 }
 
+// 2026-12-05 1:10 AM MST (George: "I think mauve is okay, but the pained one is true blue." "They just need name changes." "Mauve and True Blue."): the
+// themes Blue-Gray and Painted are shown as "Mauve" and "True Blue". Only the shown name changes: inside the app, in saved settings and
+// in the theme files they keep their old names, so every theme check and every saved choice keeps working.
+static QString krimbleThemeLabel(const QString &id)
+{
+    if (id == QStringLiteral("Blue-Gray")) return QStringLiteral("Mauve");
+    if (id == QStringLiteral("Painted")) return QStringLiteral("True Blue");
+    return id;
+}
+static QString krimbleThemeId(const QString &label)
+{
+    if (label == QStringLiteral("Mauve")) return QStringLiteral("Blue-Gray");
+    if (label == QStringLiteral("True Blue")) return QStringLiteral("Painted");
+    return label;
+}
+
 QString ThemeManager::currentThemeName() const
 {
     QString themeName;
@@ -105,7 +122,8 @@ QString ThemeManager::currentThemeName() const
 
         QAction* action = d->themeMenuActionGroup->checkedAction();
         if (action) {
-            themeName = action->text().remove('&');
+            // themeName = action->text().remove('&');
+            themeName = krimbleThemeId(action->text().remove('&'));   // 2026-12-05 1:10 AM MST (George: "Mauve and True Blue."): the shown name back to the theme's own name
         }
 
     }
@@ -237,7 +255,8 @@ void ThemeManager::setCurrentTheme(const QString& name)
     // Krimble 2026-11-29 10:54 MST (George: "Kill it. Novelty crap."): Cyber is gone; anyone who had it saved gets Blue-Gray
     // d->currentThemeName = (name == QStringLiteral("Krimble dark") || name == QStringLiteral("Krimble Blue") || name == QStringLiteral("Krimble Cyber") || name.contains(QStringLiteral("Krita"), Qt::CaseInsensitive)) ? QStringLiteral("Krimble Blue-Gray") : name;
     // Krimble 2026-11-29 11:05 MST (George: "no theme should have the word Krimble in the title."): theme names without "Krimble", as on fork-1.0.71
-    QString krimbleName = name;
+    // QString krimbleName = name;
+    QString krimbleName = krimbleThemeId(name);   // 2026-12-05 1:10 AM MST (George: "Mauve and True Blue."): a shown name (Mauve, True Blue) is taken as its theme
     if (krimbleName.startsWith(QStringLiteral("Krimble ")) && krimbleName != QStringLiteral("Krimble dark")) krimbleName = krimbleName.mid(8);
     d->currentThemeName = (krimbleName == QStringLiteral("Krimble dark") || krimbleName == QStringLiteral("Blue") || krimbleName == QStringLiteral("Cyber") || krimbleName.contains(QStringLiteral("Krita"), Qt::CaseInsensitive)) ? QStringLiteral("Blue-Gray") : krimbleName;
     // 2026-11-30 12:40 MST (.86, George: "charcoal is not a perfect fit as a name. It's not that dark. How about Cat Grey?"):
@@ -247,7 +266,8 @@ void ThemeManager::setCurrentTheme(const QString& name)
     if (d->themeMenuAction  && d->themeMenuActionGroup) {
         QList<QAction*> list = d->themeMenuActionGroup->actions();
         Q_FOREACH (QAction* action, list) {
-            if (action->text().remove('&') == d->currentThemeName) {
+            // if (action->text().remove('&') == d->currentThemeName) {
+            if (krimbleThemeId(action->text().remove('&')) == d->currentThemeName) {   // 2026-12-05 1:10 AM MST (George: "Mauve and True Blue."): compared by the theme's own name
                 action->setChecked(true);
             }
         }
@@ -447,6 +467,10 @@ void ThemeManager::slotChangePalette()
         // row's bottom unit, cutting the light line under the next tab. The selected panel tab now has no right edge; the
         // dark gap beside it marks its side, and the light line runs unbroken up to the tab
         krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:selected { border-right: none; }\n");
+        // 2026-12-04 9:05 PM MST (George, 1.0.87 list: "5. Selected image tab title looks weird. Very thick black shadow on right." "Fix it."):
+        // the image tabs (the tab bar inside the image area) still had the selected tab's black right edge, which with the dark gap
+        // beside it read as a thick black shadow. The selected image tab has no right edge either, like the panel tabs above
+        krimbleSheet += QStringLiteral("\nQMdiArea > QTabBar::tab:selected { border-right: none; }\n");
         // 2026-11-30 10:15 MST (.86, George: "marked the top of the panel area for one long hilight if possible"):
         // dialog tabs (QTabWidget) get the same light line as the panel tabs (design rule 5): the top edge of the
         // panel area, one unbroken line under the whole tab row. The pane is pulled up 1 unit under the tabs, and the
@@ -564,6 +588,16 @@ void ThemeManager::slotChangePalette()
         }
     }
     krimbleSheet += QStringLiteral("\nQMdi--ControlLabel { max-width: 0px; min-width: 0px; }\n");
+    // 2026-12-04 9:05 PM MST (George, 1.0.87 list: "2. Orange K icon on top of File menu title." "Good fix."): the K is painted at the
+    // menu bar's far left (KrimbleBevelsAndTabs.inc). The menu bar watcher that pushed "File" past it was removed in build 84, so "File"
+    // sat under the K. Now a fixed left padding in the sheet, no watcher: the K's size (as painted, the font's height, at least 14)
+    // plus 2 before it and the same 70 real pixel gap the watcher used, less the 9 of the item's own left padding (KrimbleCommonStyle.h).
+    // Only where the K is painted: not Cyber (its own menu bar), Black and White, or the flat themes.
+    if (!krimbleCyber && !krimbleBW && !qApp->property("krimbleFlatTheme").toBool()) {
+        const int krimbleKSize = qMax(14, QFontMetrics(qApp->font("QMenuBar")).height());
+        const int krimbleKPad = qMax(0, 2 + krimbleKSize + qRound(70.0 / qMax<qreal>(1.0, qApp->devicePixelRatio())) - 9);
+        krimbleSheet += QStringLiteral("\nQMenuBar { padding-left: %1px; }\n").arg(krimbleKPad);
+    }
     qApp->setStyleSheet(krimbleSheet);
 #endif
     KisConfigNotifier::instance()->notifyColorThemeChanged(filename);
@@ -606,10 +640,12 @@ void ThemeManager::populateThemeMenu()
         QIcon icon = createSchemePreviewIcon(config);
         KConfigGroup group(config, "General");
         const QString name = group.readEntry("Name", info.completeBaseName());
-        action = new QAction(name, d->themeMenuActionGroup);
+        // action = new QAction(name, d->themeMenuActionGroup);
+        action = new QAction(krimbleThemeLabel(name), d->themeMenuActionGroup);   // 2026-12-05 1:10 AM MST (George: "Mauve and True Blue."): the shown name
         action->setIcon(icon);
         action->setCheckable(true);
-        actionMap.insert(name, action);
+        // actionMap.insert(name, action);
+        actionMap.insert(krimbleThemeLabel(name), action);   // 2026-12-05 1:10 AM MST (George: "Mauve and True Blue."): listed in order of the shown names
     }
 
 #ifdef Q_OS_MAC
@@ -625,7 +661,8 @@ void ThemeManager::populateThemeMenu()
     const QString requestedThemeName = d->currentThemeName.isEmpty() ? QStringLiteral("Blue-Gray")
                                                                      : d->currentThemeName;
     Q_FOREACH (const QString& name, actionMapKeys) {
-        if (name == requestedThemeName) {
+        // if (name == requestedThemeName) {
+        if (krimbleThemeId(name) == requestedThemeName) {   // 2026-12-05 1:10 AM MST (George: "Mauve and True Blue."): compared by the theme's own name
             actionMap.value(name)->setChecked(true);
         }
         d->themeMenuAction->addAction(actionMap.value(name));

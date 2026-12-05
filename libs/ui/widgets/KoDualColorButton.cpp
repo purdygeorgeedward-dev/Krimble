@@ -25,6 +25,7 @@
 #include <QDrag>
 #include <QDragEnterEvent>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPointer>
 #include <qdrawutil.h>
 #include <QApplication>
@@ -266,15 +267,34 @@ void KoDualColorButton::paintEvent(QPaintEvent *)
         // the swap arrow, in the text color, drawn at its own size for a sharp line
         const QColor ink = palette().windowText().color();
         const qreal dpr = devicePixelRatioF();
-        QPixmap arrow = KisIconUtils::loadIcon("swap_arrow").pixmap((l.swap.size() * dpr).toSize());
-        if (!arrow.isNull()) {
-            QPainter tint(&arrow);
-            tint.setCompositionMode(QPainter::CompositionMode_SourceIn);
-            tint.fillRect(arrow.rect(), ink);
-            tint.end();
-            arrow.setDevicePixelRatio(dpr);
-            painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
-            painter.drawPixmap(l.swap.topLeft(), arrow);
+        // 2026-12-04 9:05 PM MST (George, 1.0.87 list: "3. Triangle on toolbox." "It looks insane. Fix it."): the arrow picture came
+        // out about three times its corner's size, so only its left arrowhead showed, as a big gray triangle cut off at the toolbox
+        // edge. The arrow is now drawn straight into its corner (the two arrows of swap_arrow.svg, 12 units square), no picture.
+        // QPixmap arrow = KisIconUtils::loadIcon("swap_arrow").pixmap((l.swap.size() * dpr).toSize());
+        // if (!arrow.isNull()) {
+        //     QPainter tint(&arrow);
+        //     tint.setCompositionMode(QPainter::CompositionMode_SourceIn);
+        //     tint.fillRect(arrow.rect(), ink);
+        //     tint.end();
+        //     arrow.setDevicePixelRatio(dpr);
+        //     painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+        //     painter.drawPixmap(l.swap.topLeft(), arrow);
+        // }
+        {
+            QPainterPath swapPath;
+            swapPath.moveTo(4, 0); swapPath.lineTo(0, 3.5); swapPath.lineTo(4, 7); swapPath.lineTo(4, 4);
+            swapPath.lineTo(8, 4); swapPath.lineTo(8, 3); swapPath.lineTo(4, 3); swapPath.closeSubpath();
+            swapPath.moveTo(5, 8); swapPath.lineTo(8.5, 12); swapPath.lineTo(12, 8); swapPath.lineTo(9, 8);
+            swapPath.lineTo(9, 4); swapPath.lineTo(8, 4); swapPath.lineTo(8, 8); swapPath.closeSubpath();
+            const qreal scale = qMin(l.swap.width(), l.swap.height()) / 12.0;
+            painter.save();
+            painter.setRenderHint(QPainter::Antialiasing, true);
+            painter.translate(l.swap.topLeft());
+            painter.scale(scale, scale);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(ink);
+            painter.drawPath(swapPath);
+            painter.restore();
         }
         // the default colors mark: a small black well over a small white one, as in the reference
         const qreal small = 9 * l.unit;
