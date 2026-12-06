@@ -54,6 +54,54 @@
 #include <KisSqueezedComboBox.h>
 #include "kis_signals_blocker.h"
 
+#ifdef Q_OS_ANDROID
+#include <QPainter>
+#include <QVBoxLayout>
+#include <QMouseEvent>
+#include <functional>
+// Krimble 2026-12-06 4:39 AM MST (.90; on the New dialog: "What if we made collapsible sections?" then "Let's do the collapsing
+// sections. It makes sense."): a section title with a triangle; a tap folds or opens the part under it.
+class KrimbleSectionHeader : public QWidget
+{
+public:
+    KrimbleSectionHeader(const QString &title, bool open, QWidget *parent) : QWidget(parent), m_title(title), m_open(open)
+    {
+        QFont f = font(); f.setBold(true); setFont(f);
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        setCursor(Qt::PointingHandCursor);
+    }
+    std::function<void(bool)> onToggle;
+    QSize sizeHint() const override { return QSize(fontMetrics().horizontalAdvance(m_title) + fontMetrics().height() + 16, fontMetrics().height() + 14); }
+    QSize minimumSizeHint() const override { return sizeHint(); }
+protected:
+    void mouseReleaseEvent(QMouseEvent *e) override
+    {
+        if (!rect().contains(e->pos())) return;
+        m_open = !m_open;
+        update();
+        if (onToggle) onToggle(m_open);
+    }
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        const qreal h = fontMetrics().height() * 0.45;
+        const QPointF c(4 + h * 0.6, height() / 2.0);
+        QPolygonF tri;
+        if (m_open) tri << QPointF(c.x() - h * 0.6, c.y() - h * 0.35) << QPointF(c.x() + h * 0.6, c.y() - h * 0.35) << QPointF(c.x(), c.y() + h * 0.45);
+        else tri << QPointF(c.x() - h * 0.35, c.y() - h * 0.6) << QPointF(c.x() - h * 0.35, c.y() + h * 0.6) << QPointF(c.x() + h * 0.45, c.y());
+        p.setPen(Qt::NoPen);
+        p.setBrush(palette().color(QPalette::WindowText));
+        p.drawPolygon(tri);
+        p.setPen(palette().color(QPalette::WindowText));
+        p.drawText(QRect(int(c.x() + h + 6), 0, width(), height()), Qt::AlignVCenter | Qt::AlignLeft, m_title);
+    }
+private:
+    QString m_title;
+    bool m_open;
+};
+#endif
+
 static QString pixelsInchStr()
 {
     static QString str = i18n("Pixels/Inch");
@@ -93,6 +141,32 @@ KisCustomImageWidget::KisCustomImageWidget(QWidget* parent, qint32 defWidth, qin
     newDialogConfirmationButtonBox->setProperty("krimbleKeepRows", true);
     if (QFormLayout *imageForm = qobject_cast<QFormLayout*>(grpImage->layout())) imageForm->setRowWrapPolicy(QFormLayout::DontWrapRows);
     if (QFormLayout *colorForm = qobject_cast<QFormLayout*>(colorSpaceSelector->layout())) colorForm->setRowWrapPolicy(QFormLayout::DontWrapRows);
+    // Krimble 2026-12-06 4:39 AM MST (.90; "Let's do the collapsing sections. It makes sense."): the two tabs (Dimensions: Image Size
+    // and Color; Content) become one column of sections that fold: Image Size open, Color and Content folded. The tabs are hidden.
+    {
+        QWidget *krimbleSections = new QWidget(this);
+        krimbleSections->setObjectName(QStringLiteral("krimbleNewSections"));
+        QVBoxLayout *krimbleColumn = new QVBoxLayout(krimbleSections);
+        krimbleColumn->setContentsMargins(0, 0, 0, 0);
+        krimbleColumn->setSpacing(2);
+        tabWidget->removeTab(tabWidget->indexOf(tab_2));
+        auto krimbleAddSection = [krimbleSections, krimbleColumn](const QString &title, QWidget *body, bool open) {
+            KrimbleSectionHeader *head = new KrimbleSectionHeader(title, open, krimbleSections);
+            body->setParent(krimbleSections);
+            body->setVisible(open);
+            head->onToggle = [body](bool on) { body->setVisible(on); };
+            krimbleColumn->addWidget(head);
+            krimbleColumn->addWidget(body);
+        };
+        grpImage->setTitle(QString());
+        grpMode->setTitle(QString());
+        krimbleAddSection(i18n("Image Size"), grpImage, true);
+        krimbleAddSection(i18nc("Label of Color as color space in Create New Image dialogue", "Color"), grpMode, false);
+        krimbleAddSection(i18n("Content"), tab_2, false);
+        krimbleColumn->addStretch(1);
+        if (QLayoutItem *krimbleOld = layout()->replaceWidget(tabWidget, krimbleSections)) delete krimbleOld;
+        tabWidget->hide();
+    }
 #endif
 
     txtName->setText(imageName);
@@ -161,6 +235,9 @@ KisCustomImageWidget::KisCustomImageWidget(QWidget* parent, qint32 defWidth, qin
     for (QToolButton *bn : {bnSavePreset, bnOrientation}) {
         bn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
         bn->setAutoRaise(false);
+        // 2026-12-05 4:25 PM MST (George: "If a button is very small, keep them small square beveled buttons. Don't convert to big
+        // buttons."): Save and Orientation keep their names but go back to the old small square beveled button, not the big pill
+        bn->setProperty("krimbleSmallButton", true);
     }
     bnSavePreset->setText(QStringLiteral("   ") + i18n("Save"));
     bnOrientation->setText(QStringLiteral("   ") + i18n("Orientation"));

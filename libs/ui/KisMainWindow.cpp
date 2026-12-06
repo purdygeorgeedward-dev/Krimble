@@ -1518,13 +1518,15 @@ void KisMainWindow::customizeTabBar()
     if (closeButtonImageUrl == QStringLiteral(":/dark_close-tab.svg")) closeButtonImageUrl = QStringLiteral(":/krimble_close-tab-x-dark.svg");
     else if (closeButtonImageUrl == QStringLiteral(":/light_close-tab.svg")) closeButtonImageUrl = QStringLiteral(":/krimble_close-tab-x-light.svg");
     else if (closeButtonImageUrl == QStringLiteral(":/krimble_close-tab-catgrey.svg")) closeButtonImageUrl = QStringLiteral(":/krimble_close-tab-x-catgrey.svg");
+    // Krimble 2026-12-05 11:28 PM MST (George: "And the title tab areas of the image tabs is a bit tall."): the 3 of padding over
+    // the tab's X is gone; the 26-unit X plus that padding set the tab's height. Old sheet line: "padding-top: 3px;" under
+    // QTabBar::close-button.
     QString tabStyleSheet = QStringLiteral(R"(
             QTabBar::tab {
                 padding-left: 7px;
             }
             QTabBar::close-button {
                 image: url(%1);
-                padding-top: 3px;
             }
             QTabBar::close-button:hover {
                 background-color: %2;
@@ -3239,7 +3241,11 @@ QDockWidget* KisMainWindow::createDockWidget(KoDockFactoryBase* factory)
             const int gripStrip = 20;
             const bool stripped = dockWidget->property("krimbleGripStrip").toBool();
             const bool isToolBox = dockWidget->objectName() == QLatin1String("ToolBox");
-            if (floating && !stripped && !isToolBox) {
+            // Krimble 2026-12-06 3:42 AM MST (George, floating Layers panel: "Gaps"): Layers gets no strip; its resize corner sits
+            // beside its bottom buttons, which keep room for it (LayerBox.cpp).
+            // if (floating && !stripped && !isToolBox) {
+            const bool krimbleNoStrip = dockWidget->objectName() == QLatin1String("KisLayerBox");
+            if (floating && !stripped && !isToolBox && !krimbleNoStrip) {
                 QMargins m = dockWidget->contentsMargins();
                 m.setBottom(m.bottom() + gripStrip);
                 dockWidget->setContentsMargins(m);

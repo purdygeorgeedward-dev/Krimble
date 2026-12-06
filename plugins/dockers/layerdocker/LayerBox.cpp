@@ -500,10 +500,15 @@ LayerBox::LayerBox()
         underHeader->setFrameShape(QFrame::HLine);
         underHeader->setStyleSheet(QStringLiteral("color: #3a4468;"));
         panel->insertWidget(1, underHeader);
-        QFrame *aboveButtons = new QFrame(mainWidget);
-        aboveButtons->setFrameShape(QFrame::HLine);
-        aboveButtons->setStyleSheet(QStringLiteral("color: #3a4468;"));
-        panel->insertWidget(panel->indexOf(m_wdgLayerBox->hbox1), aboveButtons);
+        // Krimble 2026-12-06 3:42 AM MST (George, screenshot of the floating Layers panel with the gaps marked: "Gaps"): the line
+        // over the bottom buttons and the space around it are gone; the buttons sit one spacing under the layer list.
+        // QFrame *aboveButtons = new QFrame(mainWidget);
+        // aboveButtons->setFrameShape(QFrame::HLine);
+        // aboveButtons->setStyleSheet(QStringLiteral("color: #3a4468;"));
+        // panel->insertWidget(panel->indexOf(m_wdgLayerBox->hbox1), aboveButtons);
+        // Same message: the resize corner of a floating Layers panel sits beside the bottom buttons instead of in a strip of its
+        // own under them (KisMainWindow.cpp), so the button row keeps 20 free on its right for it.
+        m_wdgLayerBox->hbox1->setContentsMargins(0, 0, 20, 0);
         panel->setContentsMargins(6, 6, 6, 6);
         panel->setSpacing(6);
         m_wdgLayerBox->hbox1->setSpacing(6);

@@ -8689,3 +8689,64 @@ George: "Ok. Please push all the fixes to .88 and just build that branch." .87 i
 - All four bevel edges on every panel, docked or not (KrimbleBevelsAndTabs.inc), the .87 fix (6a4f435b) brought over; George on the old rule: "What if your panels are docked on the left edge? That's a bad rule." Mockup: "Yes".
 - Build number 89 (build.gradle): 1.0.87 and 1.0.88 built, so the next in the shared count is 89.
 - Pushed with this commit: af5b5ed7 (1.0.88 test fixes and the Mauve / True Blue names, see the 12:31 AM entry).
+
+## 2026-12-05 5:25 PM MST — Small buttons, Brimstone toolbox and menus, menu lines (.89, not committed)
+Working copy only: not committed, not pushed, no build.
+- Small buttons: "anything that small should not be this new type of button for one thing. Leave it the old square button." "If a button is very small, keep them small square beveled buttons. Don't convert to big buttons.": a button on a tab bar or menu bar, an arrow-only tool button, an icon-only button, or one marked krimbleSmallButton skips the pill and draws in the old square beveled look (KrimbleButtonStyle.h krimbleSmall). The New dialog's Save and Orientation keep their names and are marked small (kis_custom_image_widget.cc). Demos approved: "Yes, that's better."
+- Brimstone toolbox, from George's v4 and v6 toolbox references: "Do the white parts in the icons and the other changes." "Try to match as much as you can, please." Navy #000080 bar on top with a gray margin (no grip lines, no divider); the tools in one block with no gaps and one-unit black grid lines; a black frame round the toolbox, two units on the right and bottom; a stronger bevel (white top and left, #808080 right and bottom, #c0c0c0 face); the selected tool sunk in on a #808080 face; Undo a raised cell in the grid (its symbol unchanged); black long-press triangles; the color squares and the mode buttons in sunken boxes; the Quick Mask and Screen Mode buttons raised gray boxes with black-on-white symbols; the closed spaces inside each tool symbol filled white (KoToolBoxButton.cpp, KoToolBoxButton_p.h, KoToolBoxDocker.cpp, KoToolBoxLayout_p.h, KrimbleBrimstoneStyle.h).
+- Brimstone menu bar and menus: "Brimstone has a flat white menu bar. It looks odd." "Gray with bevels would be better for the Brimstone menu bar." "And gray menus I think.": the menu bar #c0c0c0 with a white line above and #808080 below; menus #c0c0c0 with a raised bevel (white top and left, black bottom and right), gray and white groove dividers; highlights stay navy (KrimbleBrimstoneStyle.h, KrimbleButtonStyle.h).
+- Menu lines, every theme: "our menus and sub menus have no lines so when laid over each other they smush together." "That was in a gray one" "Yeah. Fix.": the app style drew menus with no frame. Now a one-unit line round every menu and submenu in the theme's own menu border color; Cat Grey uses its dark edge #282828 (its #c8c8c8 could not be seen); themes with no menu border get black, the color of their dividers (thememanager.cpp krimbleMenuEdge, KrimbleButtonStyle.h).
+
+## 2026-12-05 5:21 PM MST — New dialog template list (.89, not committed)
+- George: "Maybe they need a slightly slimmer scrollbar and a little more width." "The solution is NOT SMALLER ICONS."
+- KisOpenPane.cpp: on phones the template list is 30% of the screen width (was 26%), its scrollbar 16 units (was 24). Icons stay 53.
+
+## 2026-12-05 5:50 PM MST — Brimstone toolbox fixes, wells overlap, scrollbar ends, New dialog gap (.89, not committed)
+- "Why are the hilights on the left cut off?": the left column's left line and the top row's top line were drawn over the white bevel. KoToolBoxButton.cpp: the Brimstone raised box is drawn in screen pixels inside the cell's own lines (krimbleCellOpenSides). The Quick Mask and Screen Mode buttons use the same cell lines (KoToolBoxDocker.cpp).
+- "Why does the plus shaped arrow have white inside?": the white fill closed the slanted gaps between the move arrows' heads. Round grow instead of square, bridge 3.5% (was 5%), parts counted on open pixels only, the wide bridge kept only for insides of 10% or more (was 4%), narrow insides under 1.5% dropped.
+- "Our foreground color well does not intrude as much into the background color well.": KoDualColorButton.cpp wells 41 of 61 units, background 18 right and 19 down (was 36, 23 and 23), measured on the v4 and v6 toolboxes. Brimstone's wells are 10 smaller, like Black and White's, to fit their bevelled box.
+- "The little triangles in this image are too small.": KrimbleButtonStyle.h draws the scrollbar end buttons itself: button face, track-colored line, darker while pressed, solid triangle half the button's width. All themes except Black and White.
+- "there is a gap next to the scrollbar in the middle.": KisOpenPane.cpp no space between the template list and the pages.
+
+## 2026-12-05 5:45 PM MST — Status bar off, panels dock onto panels again (.89, not committed)
+- "It's still defaulting to showing the status bar.": kis_config.cc showStatusBar defaults to off. This was on .87 only (Nov 29); now on .89 too. A phone that already saved the setting keeps its own choice.
+- "The side panels don't drag into order together anymore or show the light up box": picklist 40 (Nov 27, "docking only near the screen edge") took out docking onto another docked panel, which is how panels were put in order and what showed Qt's drop box. KrimbleGlowAndDocking.inc: back, once the finger has moved 120 units.
+
+## 2026-12-05 11:30 PM MST — Layers top space, columns menu, panel long press, image tab height (.89, not committed)
+- "Layers has two full rows of dead space. One on top and one at the bottom.": the top was 20 extra units that KrimbleMenus.inc added above the Layers top rows on Android; commented out. The bottom is the 20-unit strip KisMainWindow.cpp keeps under every floating panel for its resize corner; not changed yet, waiting on George.
+- "Bugfix: changing the number of columns from the popup menu does not properly resize the toolbox or the color wells.": KoToolBoxDocker.cpp applyColumns, floating: the frame is measured without the scroll bar that shows while the height is still the old one, the wells get the size for the new width first, and width and height are set together, fitted to the tools. Old lines commented out.
+- "Feature add: give panels long press popup menus for docking options.": KoDockWidgetTitleBar.cpp: a finger held still 500 ms on a panel's title opens the docking menu (Dock Left/Right/Top/Bottom, Undock, Stack Below, Stack Under), the same menu as a right click. The press still reaches the panel, so dragging is unchanged. The app's general long press is turned off on the title so the menu does not open twice.
+- "And the title tab areas of the image tabs is a bit tall.": KisMainWindow.cpp customizeTabBar: the 3 of padding over the tab's X is gone.
+
+## 2026-12-06 3:42 AM MST — Layers gaps (.89, not committed)
+- George, screenshot of the floating Layers panel with three gaps marked: "Gaps". Top: the extra 20 units removed Dec 5 11:30 PM. Middle: LayerBox.cpp, the line over the bottom buttons and the spacing around it are gone. Bottom: KisMainWindow.cpp gives a floating Layers panel no 20-unit grip strip; the resize corner sits beside the bottom buttons, which keep 20 free on their right for it. Old lines commented out.
+
+## 2026-12-06 3:49 AM MST — Three screen modes (.90, not committed)
+- George: "I think our target generally is [Ps] 27 for parity. It doesn't have to use the same exact UI." On the three Ps 27 screen modes: "If it's easy, do it." KoToolBoxDocker.cpp: the Screen Mode button under the wells opens a list on a long press: Standard Screen Mode, Full Screen Mode With Menu Bar, Full Screen Mode (the current one is ticked). A tap does what it did: the picture only, or back to Standard. Both full screen modes are the picture-only mode; With Menu Bar keeps the menu (the "hide menu in canvas-only" setting is set by the chosen mode and kept until the mode is left). Old lines commented out.
+
+## 2026-12-06 4:27 AM MST — Menus touch their title; the K out of the File title (.90, not committed)
+- Dec 5 2:09 PM: "You don't have to start at the titles left edge, but there does need to be 100% edge contact between the title area and the menu. No gaps." Dec 6 4:23 AM: "3. Fix."
+- KrimbleMenus.inc: a menu from the menu bar starts at its title's left edge (was where the word starts, Dec 1), so its top runs under the whole title; its top sits on the title's bottom edge (the 6-pixel overlap up into the title is gone).
+- KrimbleMenuBarAndQuickAdjust.inc: the K is drawn 2 + its size wide, but the room kept for it was 8 less (Nov 28), so File's title area ran under the K. The room is the K's full width again (three places).
+- KrimbleCommonStyle.h: menu titles 12 on each side (was 13), 24 apart instead of 26, so the 8 extra for the K does not push Select off the bar (Select was tested to fit at 410 wide on Nov 28; the six titles up to Select give back 12).
+- Old lines commented out. Syntax check clean. Not built.
+
+## 2026-12-06 4:39 AM MST — Far-right menus, raised face, transform, New dialog sections, menu columns (.90, not committed)
+- Menus: "When a menu title is at the far right side of the screen you can't fit the menu if it starts from the left edge." A menu that doesn't fit from its title's left edge now ends at the title's right edge (KrimbleMenus.inc).
+- Raised boxes: "Why the hell would a button be darker than the theme IN THE DARK THEME????" Face is the window color lighter(150) in dark themes, darker(108) in light (KoToolBoxButton.cpp). Old palette Button line commented.
+- Transform: "This stops working when the selection has been scaled so small that there isn't enough area to select with a finger." Inside a small selection the handle grab radius is capped at a quarter of the short side, so the middle still moves (kis_free_transform_strategy.cpp).
+- New dialog: "Let's do the collapsing sections. It makes sense." Android: tabs replaced by Image Size (open), Color and Content (folded) sections with a triangle header (kis_custom_image_widget.cc).
+- Menus in landscape: "do the splits on the separators wherever possible so the horizontal separator becomes the vertical one." When a menu runs to columns, a filler pushes each column break onto the nearest separator, and that separator is hidden; the column divider line takes its place (KrimbleMenus.inc).
+<!-- 2026-12-06 5:39 AM MST: "You made a special demo tool and you're not using it." Old line, made without the Preview Tool:
+- Pictures: renders of the New dialog layout file at phone width, with stand-ins for the color space selector and template icons (krimble-preview/new-dialog-sections-*.png).
+-->
+- Pictures (Preview Tool, new h_dialogs target in /home/claude/harness/dlg: the real .ui forms, the real Android code blocks, the real ThemeManager and KrimbleButtonStyle; Dark Modern at phone size 411x891): krimble-preview/pt-new-dialog-folded.png, pt-new-dialog-open.png, pt-start-screen.png, pt-filter-gaussian-blur.png. Start screen thumbnails are gray stand-ins.
+
+## 2026-12-06 6:05 AM MST — Hidden scroll bars on finger-slide lists (.90, not committed)
+- "Isn't it possible to just slide the icons up and down with a finger like the pan tool instead of using a scrollbar?" / "Yeah. Scrollbars aren't always necessary with a touchscreen."
+- Lists set up for finger sliding (New dialog sections and templates, Recent Images, news, categorized lists, etc.) already slid; on Android the existing "hide scroll bars" setting now defaults to on (KisKineticScroller.cpp, kis_config.cc). Desktop default unchanged. A saved Preferences value still wins. Old lines commented out.
+- 6:06 AM: "We should make the toolbox do that when it's partially hidden too." KoToolBoxScrollArea_p.h: the toolbox gets finger sliding back (KisKineticScroller, as the lists use), still no scroll bars or arrows. It slides only where the toolbox itself cuts tools off (docked); a floating toolbox is still as tall as all its tools and runs off the screen edge.
+- 6:08 AM: "Should a floating toolbox stop at the screen edge so the rest slides?" / "I think so. That's especially useful in single column mode." A floating toolbox now ends at the screen's bottom edge (KoToolBoxDocker.cpp fitHeightToContents, KoToolBoxScrollArea_p.h minimumSizeHint); the tools below slide up with a finger. Refit once the box is let go after a move. Never shorter than 160 (the bottom-edge drag minimum). Old lines commented out.
+
+## 2026-12-06 12:11 PM MST — Commit and push (.90)
+- "Commit and push all changes. Report status." All .90 work from Dec 5 5:15 PM on is committed to fork-1.0.71 and pushed. No build started. The .87 line (fix-1.0.80) gets its two local commits pushed too (c20fed3c, 6a4f435b).

@@ -13,6 +13,8 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QScroller>
+#include <QScreen>
+#include <QGuiApplication>
 #include <QStyleOption>
 #include <QToolButton>
 #include <QResizeEvent>
@@ -50,6 +52,12 @@ public:
 
         m_scrollPrev->hide();
         m_scrollNext->hide();
+
+        // Krimble 2026-12-06 6:06 AM MST (.90; "Isn't it possible to just slide the icons up and down with a finger like the pan
+        // tool instead of using a scrollbar?" / "We should make the toolbox do that when it's partially hidden too."): when part
+        // of the toolbox is hidden, the tools slide with a finger (the same finger sliding the lists use). Still no scroll bars
+        // and no scroll arrows. The Nov 28 removal (e8b0041c, "Make interface components simply do what they do") took this out.
+        KisKineticScroller::createPreconfiguredScroller(this);
     }
 
     void setOrientation(Qt::Orientation orientation)
@@ -79,7 +87,17 @@ public:
         QSize s = m_toolBox->minimumSizeHint();
         if (m_orientation == Qt::Vertical && m_toolBox->isFloating()) {
             const int frame = height() - viewport()->height();
-            s.setHeight(qMax(s.height(), m_toolBox->toolBoxLayout()->heightForWidth(viewport()->width()) + frame));
+            // s.setHeight(qMax(s.height(), m_toolBox->toolBoxLayout()->heightForWidth(viewport()->width()) + frame));
+            // Krimble 2026-12-06 6:08 AM MST (.90; "Should a floating toolbox stop at the screen edge so the rest slides?" / "I think so. That's especially useful in single column mode."): the smallest height is every tool, but never past the screen's
+            // bottom edge; the tools below slide up with a finger.
+            int full = m_toolBox->toolBoxLayout()->heightForWidth(viewport()->width()) + frame;
+            if (isVisible()) {
+                if (QScreen *screenPtr = screen() ? screen() : QGuiApplication::primaryScreen()) {
+                    const int room = screenPtr->availableGeometry().bottom() + 1 - mapToGlobal(QPoint(0, 0)).y();
+                    if (room > 0) full = qMin(full, room);
+                }
+            }
+            s.setHeight(qMax(s.height(), full));
         }
         return s;
     }

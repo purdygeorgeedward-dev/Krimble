@@ -32,6 +32,9 @@
 #include <QPainterPath>
 #include <QApplication>
 
+#include <QTimer>
+#include <QPointer>
+#include <QCursor>
 #include <KSqueezedTextLabel>
 #include "KrimbleBWLook.h"
 
@@ -74,6 +77,11 @@ KoDockWidgetTitleBar::KoDockWidgetTitleBar(QDockWidget* dockWidget)
 
     d->titleLabel = new KSqueezedTextLabel(this);
     d->titleLabel->setTextElideMode(Qt::ElideRight);
+    // Krimble 2026-12-05 11:30 PM MST (George: "Feature add: give panels long press popup menus for docking options."): the title
+    // opens its docking menu by its own long press (mousePressEvent), so the app's general long press leaves it alone and the
+    // menu does not open twice
+    setProperty("KRITA_LONG_PRESS", false);
+    d->titleLabel->setProperty("KRITA_LONG_PRESS", false);
     d->titleLabel->setText(dockWidget->windowTitle());
 
     QHBoxLayout *layout = new QHBoxLayout(this);
@@ -353,6 +361,15 @@ void KoDockWidgetTitleBar::contextMenuEvent(QContextMenuEvent *event)
         QWidget::contextMenuEvent(event);
         return;
     }
+    ++d->krimbleHoldToken;   // a long press that is still waiting does not open a second menu
+    krimbleShowDockMenu(event->globalPos());
+}
+
+void KoDockWidgetTitleBar::krimbleShowDockMenu(const QPoint &globalPos)
+{
+    QDockWidget *dock = qobject_cast<QDockWidget*>(parentWidget());
+    QMainWindow *mainWindow = dock ? qobject_cast<QMainWindow*>(dock->parentWidget()) : nullptr;
+    if (!dock || !mainWindow || d->lockButton->isChecked()) return;
     const Qt::DockWidgetArea current = dock->isFloating() ? Qt::NoDockWidgetArea : mainWindow->dockWidgetArea(dock);
     QMenu menu(this);
     const struct { QString text; Qt::DockWidgetArea area; } entries[] = {
@@ -407,11 +424,26 @@ void KoDockWidgetTitleBar::contextMenuEvent(QContextMenuEvent *event)
         });
     }
     stackUnder->setEnabled(anyOther);
-    menu.exec(event->globalPos());
+    // menu.exec(event->globalPos());
+    menu.exec(globalPos);
 }
 
 void KoDockWidgetTitleBar::mousePressEvent(QMouseEvent *event)
 {
+    // Krimble 2026-12-05 11:30 PM MST (George: "Feature add: give panels long press popup menus for docking options."): a finger
+    // held still on the title for 500 ms opens the docking menu. The press still goes on to the panel, so dragging works as
+    // before; a finger that has moved away or lifted by then opens nothing.
+    if (event->button() == Qt::LeftButton) {
+        const int token = ++d->krimbleHoldToken;
+        d->krimbleHoldGlobal = event->globalPos();
+        QPointer<KoDockWidgetTitleBar> self(this);
+        QTimer::singleShot(500, this, [self, token]() {
+            if (!self || token != self->d->krimbleHoldToken) return;
+            if (!(QApplication::mouseButtons() & Qt::LeftButton)) return;
+            if ((QCursor::pos() - self->d->krimbleHoldGlobal).manhattanLength() > QApplication::startDragDistance()) return;
+            self->krimbleShowDockMenu(self->d->krimbleHoldGlobal);
+        });
+    }
     event->ignore();
     return;
     QDockWidget *q = qobject_cast<QDockWidget*>(parentWidget());

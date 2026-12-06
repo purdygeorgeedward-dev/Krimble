@@ -35,6 +35,9 @@ protected:
     void mouseReleaseEvent(QMouseEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
 private:
+    // Krimble 2026-12-05 11:30 PM MST (George: "Feature add: give panels long press popup menus for docking options."): the
+    // docking menu, shown by a right click or by holding a finger still on the title
+    void krimbleShowDockMenu(const QPoint &globalPos);
     Q_PRIVATE_SLOT(d, void toggleFloating())
     Q_PRIVATE_SLOT(d, void topLevelChanged(bool topLevel))
     Q_PRIVATE_SLOT(d, void featuresChanged(QDockWidget::DockWidgetFeatures))

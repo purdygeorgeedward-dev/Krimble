@@ -29,7 +29,12 @@ public:
     void krimbleSetIconOverride(const QString &iconName) { if (m_krimbleIconOverride == iconName) return; m_krimbleIconOverride = iconName; krimbleRefreshIcon(); }
     static void krimblePaintRaisedBox(QWidget *widget, bool down);
     // 2026-12-01 (George, old Mac ref: "Black and white theme still has unfinished toolbar. It should look like this."): one closed grid cell in Black and White (tool buttons and the Undo button)
-    static void krimblePaintBWCell(QToolButton *button);
+    // static void krimblePaintBWCell(QToolButton *button);
+    // 2026-12-05 5:15 PM MST (George, Brimstone vs the old v4 and v6 toolboxes: "Do the white parts in the icons and the other changes."
+    // "Try to match as much as you can, please."): the same closed grid in Brimstone, one unit thick (lineScale 1); Black and White keeps 2
+    static void krimblePaintBWCell(QToolButton *button, int lineScale = 2);
+    // 2026-12-05 5:15 PM MST (George: "Do the white parts in the icons"): Brimstone fills the closed parts inside a tool symbol with white
+    static QIcon krimbleWhiteFill(const QIcon &icon, const QSize &size, qreal dpr);
 
 Q_SIGNALS:
     void krimbleLongPressed();

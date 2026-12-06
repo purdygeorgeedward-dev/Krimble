@@ -237,6 +237,17 @@ void KisFreeTransformStrategy::setTransformFunction(const QPointF &mousePos, boo
         }
     }
 
+    // Krimble 2026-12-06 4:39 AM MST (.90; "When scaling a selection the middle area is used to move the object. This stops working
+    // when the selection has been scaled so small that there isn't enough area to select with a finger."): each handle grabs within
+    // a fixed screen distance, so on a small box the eight handles covered all of its middle and a touch inside scaled instead of
+    // moving. Inside the box a handle now grabs at most a quarter of the box's shorter side from its point, so the middle always
+    // moves; outside the box the handles keep their full reach, so a small box can still be scaled from just outside its corners.
+    if (transformedPolygon.size() >= 4 && transformedPolygon.containsPoint(mousePos, Qt::OddEvenFill)) {
+        const qreal krimbleShortSide = qMin(QLineF(transformedPolygon[0], transformedPolygon[1]).length(),
+                                            QLineF(transformedPolygon[0], transformedPolygon[3]).length());
+        handleRadius = qMin(handleRadius, 0.25 * krimbleShortSide);
+    }
+
     KisTransformUtils::HandleChooser<StrokeFunction>
         handleChooser(mousePos, defaultFunction);
 

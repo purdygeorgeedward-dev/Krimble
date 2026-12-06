@@ -575,6 +575,20 @@ void ThemeManager::slotChangePalette()
         qApp->setProperty("krimbleMenuBack", menuBack.isValid() ? menuBack : QColor());
         qApp->setProperty("krimbleMenuText", menuText.isValid() ? menuText : QColor());
         qApp->setProperty("krimbleMenuSelected", menuSelected.isValid() ? menuSelected : QColor(0x0b, 0x87, 0xdd));
+        // 2026-12-05 5:20 PM MST (George: "our menus and sub menus have no lines so when laid over each other they smush together."
+        // "That was in a gray one" "Yeah. Fix."): the menu blocks are taken out of the sheet above and the app style drew menus with
+        // no frame at all, so no theme had a line round its menus. The line color is the theme's own menu border where it gives one
+        // (Black and White black, Dark Modern #3f3f3f, Light Modern #5c5c5c); Cat Grey's #c8c8c8 on its #f0f0f0 menus could not be
+        // seen, so Cat Grey uses its own dark edge color #282828 (krimblePsEdgeColor); the themes that gave none (Blue, Mauve, Warm Gray,
+        // True Blue) get black, the color of their menu dividers. Brimstone draws a bevel instead (KrimbleButtonStyle.h).
+        QColor menuEdge;
+        {
+            const QString clean = QString(menuBlock).remove(QRegularExpression(QStringLiteral("/\\*.*?\\*/")));
+            QRegularExpressionMatchIterator it = QRegularExpression(QStringLiteral("border(?:-color)?\\s*:[^;}]*?(#[0-9a-fA-F]{6})")).globalMatch(clean);
+            while (it.hasNext()) menuEdge = QColor(it.next().captured(1));
+        }
+        if (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) menuEdge = QColor(0x28, 0x28, 0x28);
+        qApp->setProperty("krimbleMenuEdge", menuEdge.isValid() ? menuEdge : QColor(0, 0, 0));
     }
     // 2026-12-05 12:30 AM MST (George, 1.0.88 list: "Same visual issues as the other build."; 1.0.87 list: "2. Orange K icon on top of
     // File menu title." "Good fix."): the K is painted at the menu bar's far left (KrimbleBevelsAndTabs.inc), but the menu bar's own

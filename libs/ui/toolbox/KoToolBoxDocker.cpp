@@ -24,12 +24,14 @@
 #include <QAction>
 #include <QMenu>
 #include <QActionGroup>
+#include <kis_config.h>
 #include <QVBoxLayout>
 #include <QMainWindow>
 #include <QMenuBar>
 #include <QDebug>
 #include <KisUsageLogger.h>
 #include <QTimer>
+#include <QScrollBar>
 #include <QApplication>
 #include <QMoveEvent>
 #include <QGuiApplication>
@@ -75,7 +77,11 @@ protected:
     {
         // if (KrimbleToolboxIcons::buttonStyle() == 1 && !qApp->property("krimbleNoRaisedButtons").toBool()) {
         // 2026-12-04 (George, Dec 1: "Offer a raised button option that is agnostic and works with any theme, not just one.")
-        if (KrimbleToolboxIcons::buttonStyle() == 1) {
+        // if (KrimbleToolboxIcons::buttonStyle() == 1) {
+        // 2026-12-05 5:15 PM MST (George, Brimstone vs the old v4 and v6 toolboxes he sent: "Do the white parts in the icons and the other changes." "Try to match as much as you can, please."): in Brimstone Undo is a raised
+        // box in the tool grid like every tool (its symbol is not changed)
+        const bool krimbleBrim = qApp->property("krimbleBrimstoneTheme").toBool();
+        if (KrimbleToolboxIcons::buttonStyle() == 1 || krimbleBrim) {
             KoToolBoxButton::krimblePaintRaisedBox(this, isDown());
         }
         QStylePainter stylePainter(this);
@@ -88,6 +94,10 @@ protected:
         if (KrimbleBW::on()) {
             stylePainter.end();
             KoToolBoxButton::krimblePaintBWCell(this);
+        }
+        if (krimbleBrim) {   // 2026-12-05 5:15 PM MST: Undo's cell lines in Brimstone, one unit
+            stylePainter.end();
+            KoToolBoxButton::krimblePaintBWCell(this, 1);
         }
     }
 };
@@ -102,6 +112,13 @@ protected:
         QPainter p(this);
         // Krimble 2026-11-29 (ref 1000445726.jpg): in Black and White the grip is the classic striped title bar
         if (KrimbleBW::on()) { KrimbleBW::paintTitleStripes(p, QRectF(rect())); return; }
+        // 2026-12-05 5:15 PM MST (George, Brimstone vs the old v4 and v6 toolboxes he sent: "Do the white parts in the icons and the other changes." "Try to match as much as you can, please."): in
+        // Brimstone the top of the toolbox is a navy bar (Brimstone's own navy #000080) with a thin gray margin, as on the old toolboxes
+        if (qApp->property("krimbleBrimstoneTheme").toBool()) {
+            p.fillRect(rect(), QColor(192, 192, 192));
+            p.fillRect(rect().adjusted(3, 3, -3, -2), QColor(0, 0, 128));
+            return;
+        }
         // Krimble 2026-11-29 (George, 1000445670.jpg: "We are again having the problem with the grip pixels. Use real pixels. Don't let it do the weird thing."): drawn on whole screen pixels, so every line is the same thickness
         {
             const qreal dpr = qMax<qreal>(1.0, devicePixelRatioF());
@@ -224,6 +241,81 @@ private:
     QSize m_start;
 };
 
+// 2026-12-05 5:15 PM MST (George, Brimstone vs the old v4 and v6 toolboxes he sent: "Do the white parts in the icons and the other changes." "Try to match as much as you can, please."): the Quick Mask and Screen
+// Mode buttons. In Brimstone each is a raised gray box with a black line, pressed in when on, with the old-style symbol; in other
+// themes they look as before.
+static QIcon krimbleGadgetIcon(bool quickMask, bool brim = false);   // 2026-12-05 5:15 PM MST: below
+
+class KrimbleGadgetButton : public QToolButton
+{
+public:
+    KrimbleGadgetButton(bool quickMask, QWidget *parent) : QToolButton(parent), m_quickMask(quickMask) {}
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        const bool brim = qApp->property("krimbleBrimstoneTheme").toBool();
+        if (brim != m_brimIcon) {   // the theme was changed: the matching symbol
+            m_brimIcon = brim;
+            setIcon(krimbleGadgetIcon(m_quickMask, brim));
+        }
+        if (brim) KoToolBoxButton::krimblePaintRaisedBox(this, isDown() || isChecked());
+        QStylePainter stylePainter(this);
+        QStyleOptionToolButton opt;
+        initStyleOption(&opt);
+        if (brim) opt.state &= ~(QStyle::State_On | QStyle::State_Sunken | QStyle::State_Raised | QStyle::State_MouseOver);
+        stylePainter.drawComplexControl(QStyle::CC_ToolButton, opt);
+        // if (brim) {
+        //     stylePainter.setPen(QPen(Qt::black, 0));
+        //     stylePainter.setBrush(Qt::NoBrush);
+        //     stylePainter.drawRect(rect().adjusted(0, 0, -1, -1));
+        // }
+        // 2026-12-05 5:25 PM MST (George: "Why are the hilights on the left cut off?"): the black line in the same thickness as the tool
+        // cells, closed on all four sides, with the raised box's bevel inside it
+        if (brim) {
+            stylePainter.end();
+            KoToolBoxButton::krimblePaintBWCell(this, 1);
+        }
+    }
+private:
+    bool m_quickMask;
+    bool m_brimIcon {false};
+};
+
+// 2026-12-05 5:15 PM MST (George, Brimstone vs the old v4 and v6 toolboxes he sent: "Do the white parts in the icons and the other changes." "Try to match as much as you can, please."): in Brimstone the
+// whole toolbox gets a black frame, heavier on the right and bottom like the shadow edge of the old toolboxes, and a black line under
+// the navy bar. Drawn over everything, clear to touches; it draws nothing in other themes.
+class KrimbleBrimFrame : public QWidget
+{
+public:
+    explicit KrimbleBrimFrame(QDockWidget *dock) : QWidget(dock), m_dock(dock)
+    {
+        setAttribute(Qt::WA_TransparentForMouseEvents, true);
+        setAttribute(Qt::WA_NoSystemBackground, true);
+    }
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        if (!qApp->property("krimbleBrimstoneTheme").toBool()) return;
+        QPainter p(this);
+        const qreal dpr = qMax<qreal>(1.0, devicePixelRatioF());
+        p.setRenderHint(QPainter::Antialiasing, false);
+        p.scale(1.0 / dpr, 1.0 / dpr);
+        const int W = qRound(width() * dpr), H = qRound(height() * dpr);
+        const int one = qMax(1, qRound(dpr));
+        p.fillRect(QRect(0, 0, W, one), Qt::black);                    // top
+        p.fillRect(QRect(0, 0, one, H), Qt::black);                    // left
+        p.fillRect(QRect(W - 2 * one, 0, 2 * one, H), Qt::black);      // right, two units: the shadow edge
+        p.fillRect(QRect(0, H - 2 * one, W, 2 * one), Qt::black);      // bottom, two units
+        QWidget *grip = m_dock ? m_dock->titleBarWidget() : nullptr;
+        if (grip && grip->isVisible()) {
+            const int under = qRound((grip->geometry().y() + grip->height()) * dpr);
+            p.fillRect(QRect(0, under - one, W, one), Qt::black);
+        }
+    }
+private:
+    QDockWidget *m_dock;
+};
+
 KoToolBoxDocker::KoToolBoxDocker(KoToolBox *toolBox)
     : QDockWidget(i18n("Toolbox"))
     , m_toolBox(toolBox)
@@ -270,6 +362,13 @@ KoToolBoxDocker::KoToolBoxDocker(KoToolBox *toolBox)
     m_edgeBottom = new KrimbleToolBoxEdge(this, false);
     m_edgeRight->hide();
     m_edgeBottom->hide();
+    {
+        // 2026-12-05 5:15 PM MST (George, Brimstone: "Try to match as much as you can, please."): the Brimstone frame over the toolbox
+        QWidget *krimbleFrame = new KrimbleBrimFrame(this);
+        krimbleFrame->setObjectName(QStringLiteral("krimbleBrimFrame"));
+        krimbleFrame->setGeometry(rect());
+        krimbleFrame->raise();
+    }
     connect(this, &QDockWidget::topLevelChanged, this, &KoToolBoxDocker::setFloatingEdges);
     auto applyContainerStretch = [this](bool floating) {
         Q_UNUSED(floating);
@@ -350,7 +449,10 @@ void KoToolBoxDocker::unsetCanvas()
 
 // Krimble: the two simple gadget icons, drawn in code in the toolbox icon color.
 // Quick Mask: a rectangle with a circle in it. Screen Mode: a screen with a second, smaller screen behind it.
-static QIcon krimbleGadgetIcon(bool quickMask)
+// static QIcon krimbleGadgetIcon(bool quickMask)
+// 2026-12-05 5:15 PM MST (George, Brimstone vs the old v4 and v6 toolboxes he sent: "Do the white parts in the icons and the other changes." "Try to match as much as you can, please."): in Brimstone the two
+// symbols are drawn as on the old toolboxes, black lines on white and gray (Brimstone's own black, white and #808080), not light on navy
+static QIcon krimbleGadgetIcon(bool quickMask, bool brim)
 {
     QIcon icon;
     for (int size : {28, 56, 84}) {
@@ -359,23 +461,30 @@ static QIcon krimbleGadgetIcon(bool quickMask)
         QPainter p(&pm);
         p.setRenderHint(QPainter::Antialiasing, true);
         const qreal u = size / 28.0;
-        const QColor c(225, 228, 240);
+        // const QColor c(225, 228, 240);
+        const QColor c = brim ? QColor(0, 0, 0) : QColor(225, 228, 240);
+        const QColor fill = brim ? QColor(255, 255, 255) : QColor(c.red(), c.green(), c.blue(), 60);
+        const QColor inner = brim ? QColor(128, 128, 128) : QColor(56, 62, 96);
         if (quickMask) {
             p.setPen(QPen(c, 1.6 * u));
-            p.setBrush(QColor(c.red(), c.green(), c.blue(), 60));
+            // p.setBrush(QColor(c.red(), c.green(), c.blue(), 60));
+            p.setBrush(fill);
             p.drawRect(QRectF(3 * u, 6 * u, 22 * u, 16 * u));
             QPen dots(c, 1.4 * u);
             dots.setDashPattern({0.9, 0.9});
             dots.setCapStyle(Qt::FlatCap);
             p.setPen(dots);
-            p.setBrush(QColor(56, 62, 96));
+            // p.setBrush(QColor(56, 62, 96));
+            p.setBrush(inner);
             p.drawEllipse(QPointF(14 * u, 14 * u), 5.2 * u, 5.2 * u);
         } else {
             p.setPen(QPen(c, 1.6 * u));
-            p.setBrush(Qt::NoBrush);
+            // p.setBrush(Qt::NoBrush);
+            p.setBrush(brim ? QBrush(fill) : QBrush(Qt::NoBrush));
             p.drawRect(QRectF(10 * u, 4 * u, 15 * u, 11 * u));
             p.fillRect(QRectF(10 * u, 4 * u, 15 * u, 2.6 * u), c);
-            p.setBrush(QColor(56, 62, 96));
+            // p.setBrush(QColor(56, 62, 96));
+            p.setBrush(brim ? fill : inner);
             p.drawRect(QRectF(3 * u, 10 * u, 15 * u, 11 * u));
             p.fillRect(QRectF(3 * u, 10 * u, 15 * u, 2.6 * u), c);
         }
@@ -453,14 +562,16 @@ void KoToolBoxDocker::setViewManager(KisViewManager *viewManager)
             m_krimbleGadgets = gadgets;
             gadgets->setContentsMargins(0, 4, 0, 0);
             gadgets->setSpacing(4);
-            QToolButton *quickMask = new QToolButton(trailingBox);
+            // QToolButton *quickMask = new QToolButton(trailingBox);
+            QToolButton *quickMask = new KrimbleGadgetButton(true, trailingBox);   // 2026-12-05 5:15 PM MST: Brimstone look
             quickMask->setObjectName(QStringLiteral("krimbleQuickMaskButton"));
             quickMask->setAutoRaise(true);
             quickMask->setCheckable(true);
             quickMask->setIcon(krimbleGadgetIcon(true));
             quickMask->setIconSize(QSize(22, 22));
             quickMask->setToolTip(i18n("Quick Mask: paint the selection"));
-            QToolButton *screenMode = new QToolButton(trailingBox);
+            // QToolButton *screenMode = new QToolButton(trailingBox);
+            QToolButton *screenMode = new KrimbleGadgetButton(false, trailingBox);   // 2026-12-05 5:15 PM MST: Brimstone look
             screenMode->setObjectName(QStringLiteral("krimbleScreenModeButton"));
             screenMode->setAutoRaise(true);
             screenMode->setIcon(krimbleGadgetIcon(false));
@@ -503,10 +614,63 @@ void KoToolBoxDocker::setViewManager(KisViewManager *viewManager)
                     quickMask->setChecked(on);   // stays in step when the mask is shown or hidden from a menu
                 });
             }
-            connect(screenMode, &QToolButton::clicked, this, [vm]() {
-                if (!vm) return;
-                if (QAction *canvasOnly = vm->actionCollection()->action(QStringLiteral("view_show_canvas_only"))) canvasOnly->trigger();
-            });
+            // connect(screenMode, &QToolButton::clicked, this, [vm]() {
+            //     if (!vm) return;
+            //     if (QAction *canvasOnly = vm->actionCollection()->action(QStringLiteral("view_show_canvas_only"))) canvasOnly->trigger();
+            // });
+            // Krimble 2026-12-06 3:49 AM MST (George: "I think our target generally is [Ps] 27 for parity." On the three screen modes:
+            // "If it's easy, do it."): the three screen modes of Ps 27. A long press opens the list: Standard Screen Mode, Full Screen
+            // Mode With Menu Bar, Full Screen Mode. A tap does what it did: the picture only, or back to Standard. Both full screen modes
+            // are the picture-only mode; the one with the menu bar keeps the menu. The menu setting stays as it was when the mode was
+            // entered until the mode is left, so the menu comes back right however the mode is left (button or the X).
+            {
+                auto setScreenMode = [vm](int mode) {   // 0 Standard, 1 Full Screen With Menu Bar, 2 Full Screen
+                    if (!vm) return;
+                    QAction *canvasOnly = vm->actionCollection()->action(QStringLiteral("view_show_canvas_only"));
+                    if (!canvasOnly) return;
+                    KisConfig cfg(false);
+                    if (mode == 0) {
+                        if (canvasOnly->isChecked()) canvasOnly->trigger();
+                        return;
+                    }
+                    const bool hideMenu = (mode == 2);
+                    if (canvasOnly->isChecked()) {
+                        if (cfg.hideMenuFullscreen() == hideMenu) return;   // already in that mode
+                        canvasOnly->trigger();                               // leave with the setting it was entered with
+                    }
+                    cfg.setHideMenuFullscreen(hideMenu);
+                    if (!canvasOnly->isChecked()) canvasOnly->trigger();
+                };
+                QMenu *screenModeMenu = new QMenu(screenMode);
+                QActionGroup *screenModeGroup = new QActionGroup(screenModeMenu);
+                const QString screenModeNames[] = {
+                    i18n("Standard Screen Mode"), i18n("Full Screen Mode With Menu Bar"), i18n("Full Screen Mode")
+                };
+                QAction *screenModeActions[3];
+                for (int mode = 0; mode < 3; ++mode) {
+                    QAction *a = screenModeMenu->addAction(screenModeNames[mode]);
+                    a->setCheckable(true);
+                    a->setActionGroup(screenModeGroup);
+                    screenModeActions[mode] = a;
+                    connect(a, &QAction::triggered, this, [setScreenMode, mode]() { setScreenMode(mode); });
+                }
+                connect(screenModeMenu, &QMenu::aboutToShow, this, [vm, a0 = screenModeActions[0], a1 = screenModeActions[1], a2 = screenModeActions[2]]() {
+                    QAction *canvasOnly = vm ? vm->actionCollection()->action(QStringLiteral("view_show_canvas_only")) : nullptr;
+                    const bool on = canvasOnly && canvasOnly->isChecked();
+                    const bool hideMenu = KisConfig(true).hideMenuFullscreen();
+                    a0->setChecked(!on);
+                    a1->setChecked(on && !hideMenu);
+                    a2->setChecked(on && hideMenu);
+                });
+                screenMode->setMenu(screenModeMenu);
+                screenMode->setPopupMode(QToolButton::DelayedPopup);
+                screenMode->setToolTip(i18n("Screen Mode: tap for the picture only, hold for Standard, Full Screen With Menu Bar or Full Screen"));
+                connect(screenMode, &QToolButton::clicked, this, [vm, setScreenMode]() {
+                    QAction *canvasOnly = vm ? vm->actionCollection()->action(QStringLiteral("view_show_canvas_only")) : nullptr;
+                    if (!canvasOnly) return;
+                    setScreenMode(canvasOnly->isChecked() ? 0 : 2);
+                });
+            }
         }
         m_toolBox->toolBoxLayout()->setTrailingWidget(trailingBox);
 
@@ -565,6 +729,7 @@ void KoToolBoxDocker::paintEvent(QPaintEvent *event)
     QWidget *grip = titleBarWidget();
     if (!grip || !grip->isVisible()) return;
     if (KrimbleBW::on()) return;   // Black and White keeps its striped title bar
+    if (qApp->property("krimbleBrimstoneTheme").toBool()) return;   // 2026-12-05 5:15 PM MST: Brimstone's navy bar needs no divider (its frame is KrimbleBrimFrame)
     QPainter p(this);
     const qreal dpr = qMax<qreal>(1.0, devicePixelRatioF());
     p.setRenderHint(QPainter::Antialiasing, false);
@@ -578,6 +743,10 @@ void KoToolBoxDocker::paintEvent(QPaintEvent *event)
 void KoToolBoxDocker::resizeEvent(QResizeEvent *event)
 {
     QDockWidget::resizeEvent(event);
+    if (QWidget *krimbleFrame = findChild<QWidget *>(QStringLiteral("krimbleBrimFrame"), Qt::FindDirectChildrenOnly)) {
+        krimbleFrame->setGeometry(rect());   // 2026-12-05 5:15 PM MST: the Brimstone frame covers the whole toolbox, on top
+        krimbleFrame->raise();
+    }
     if (m_orientation == Auto && !isFloating()) {
         if (m_dockArea == Qt::TopDockWidgetArea || m_dockArea == Qt::BottomDockWidgetArea) {
             setToolBoxOrientation(Qt::Horizontal);
@@ -591,7 +760,11 @@ void KoToolBoxDocker::resizeEvent(QResizeEvent *event)
         // const int wellSize = qBound(28, m_scrollArea->viewport()->width() - 8, 72);
         // 2026-12-01 (George, old Mac ref): in Black and White the wells sit inside a box with a 1 line border and 4 of padding
         // on each side (KrimbleBlackWhiteStyle.h), so they are 10 smaller there, to keep the box's right edge in view
-        const int wellSize = qBound(28, m_scrollArea->viewport()->width() - (KrimbleBW::on() ? 18 : 8), 72);
+        // const int wellSize = qBound(28, m_scrollArea->viewport()->width() - (KrimbleBW::on() ? 18 : 8), 72);
+        // 2026-12-05 5:50 PM MST: Brimstone's wells box has a 2 line bevel and 3 of padding on each side (KrimbleBrimstoneStyle.h), so
+        // its wells are 10 smaller too, to keep the box's right edge in view
+        const bool krimbleBoxedWells = KrimbleBW::on() || qApp->property("krimbleBrimstoneTheme").toBool();
+        const int wellSize = qBound(28, m_scrollArea->viewport()->width() - (krimbleBoxedWells ? 18 : 8), 72);
         if (m_dualColorButton->width() != wellSize) {
             m_dualColorButton->setFixedSize(wellSize, wellSize);
             if (m_toolBox && m_toolBox->layout()) m_toolBox->layout()->invalidate();
@@ -821,6 +994,9 @@ void KoToolBoxDocker::moveEvent(QMoveEvent *event)
                 m_screenTimer->start();
                 return;
             }
+            // Krimble 2026-12-06 6:08 AM MST (.90; "Should a floating toolbox stop at the screen edge so the rest slides?" / "I think so. That's especially useful in single column mode."): once the box is let go, its height is fitted again, so it ends at the
+            // screen's bottom edge wherever it was put (runs after the placement below).
+            QTimer::singleShot(0, this, [this]() { fitHeightToContents(); });
             QScreen *screenPtr = screen() ? screen() : QGuiApplication::primaryScreen();
             if (!screenPtr) return;
             QRect avail = screenPtr->availableGeometry();
@@ -945,6 +1121,12 @@ void KoToolBoxDocker::fitHeightToContents(bool setWidthToo)
     //     target = qMin(target, int(screenPtr->availableGeometry().height() * 0.95));
     // }
     // 2026-11-30 (.86, George: "All tools should be visible at all times unless it goes off screen, which is fine. No cutoffs."): no cap at the screen height
+    // Krimble 2026-12-06 6:08 AM MST (.90; "Should a floating toolbox stop at the screen edge so the rest slides?" / "I think so. That's especially useful in single column mode."): the box ends at the screen's bottom edge, and the tools below slide up with a
+    // finger (KoToolBoxScrollArea_p.h). Never shorter than the smallest height a bottom-edge drag allows.
+    if (QScreen *screenPtr = screen() ? screen() : QGuiApplication::primaryScreen()) {
+        const int room = screenPtr->availableGeometry().bottom() + 1 - geometry().top();
+        if (room > 0 && target > room) target = qMax(160, room);
+    }
     if (target > 0) {
         setMaximumHeight(target);
     }
@@ -987,14 +1169,54 @@ void KoToolBoxDocker::applyColumns()
     const bool columns = m_toolBox->layout()->hasHeightForWidth();   // true: vertical layout (columns); false: rows
 
     if (columns) {
-        const int target = m_columns * iconWidth() + chromeWidth();
-        if (qAbs(width() - target) < 2) return;
+        // Krimble 2026-12-05 11:30 PM MST (George: "Bugfix: changing the number of columns from the popup menu does not properly
+        // resize the toolbox or the color wells."): the old floating path measured the frame with the scroll bar that shows while
+        // the height is still the old column count's, so the width came out a scroll bar too wide or too narrow, and the wells
+        // were sized from that passing width. Now, floating: the frame is measured without a scroll bar, the wells get the size
+        // for the new width first, and the width and height are set together, fitted to the tools at the new column count.
+        // const int target = m_columns * iconWidth() + chromeWidth();
+        // if (qAbs(width() - target) < 2) return;
+        // if (isFloating()) {
+        //     m_applying = true;
+        //     resize(target, height());
+        //     QTimer::singleShot(400, this, [this]() { m_applying = false; });
+        //     QTimer::singleShot(450, this, [this]() { fitHeightToContents(); });
+        // } else {
+        int chrome = chromeWidth();
+        if (QScrollBar *bar = m_scrollArea->verticalScrollBar()) {
+            if (bar->isVisible()) chrome = qMax(0, chrome - bar->width());
+        }
+        const int columnsWidth = m_columns * iconWidth();
+        const int target = isFloating() ? columnsWidth + chrome : m_columns * iconWidth() + chromeWidth();
         if (isFloating()) {
+            if (m_dualColorButton) {
+                const bool krimbleBoxedWells = KrimbleBW::on() || qApp->property("krimbleBrimstoneTheme").toBool();
+                const int wellSize = qBound(28, columnsWidth - (krimbleBoxedWells ? 18 : 8), 72);
+                if (m_dualColorButton->width() != wellSize) m_dualColorButton->setFixedSize(wellSize, wellSize);
+                // the boxes around the wells take their new size at once, so the height below counts it
+                for (QWidget *box = m_dualColorButton->parentWidget(); box && box != m_toolBox; box = box->parentWidget()) {
+                    if (box->layout()) box->layout()->invalidate();
+                    box->updateGeometry();
+                }
+            }
+            m_toolBox->layout()->invalidate();
+            int targetHeight = height();
+            if (!m_locked && widget() && widget()->layout()) {
+                const int toolsHeight = m_toolBox->layout()->heightForWidth(columnsWidth);
+                if (toolsHeight > 0) {
+                    const QMargins margins = widget()->layout()->contentsMargins();
+                    const int scrollFrame = m_scrollArea->height() - m_scrollArea->viewport()->height();
+                    targetHeight = (height() - widget()->height()) + margins.top() + margins.bottom() + scrollFrame + toolsHeight;
+                    setMaximumHeight(targetHeight);
+                }
+            }
+            if (qAbs(width() - target) < 2 && qAbs(height() - targetHeight) < 2) return;
             m_applying = true;
-            resize(target, height());
+            resize(target, targetHeight);
             QTimer::singleShot(400, this, [this]() { m_applying = false; });
             QTimer::singleShot(450, this, [this]() { fitHeightToContents(); });
         } else {
+            if (qAbs(width() - target) < 2) return;
             const Qt::DockWidgetArea area = mainWindow->dockWidgetArea(this);
             if (area != Qt::LeftDockWidgetArea && area != Qt::RightDockWidgetArea) return;
             m_applying = true;

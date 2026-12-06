@@ -47,6 +47,10 @@ public:
     bool dragging {false};
     QPoint pressGlobal;
     QPoint grabOffset;
+    // Krimble 2026-12-05 11:30 PM MST (George: "Feature add: give panels long press popup menus for docking options."): the
+    // press that may become a long press
+    int krimbleHoldToken {0};
+    QPoint krimbleHoldGlobal;
     QDockWidget::DockWidgetFeatures features;
 
     void toggleFloating();

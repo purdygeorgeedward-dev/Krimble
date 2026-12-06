@@ -1881,7 +1881,11 @@ void KisConfig::setShowDockers(const bool value) const
 
 bool KisConfig::showStatusBar(bool defaultValue) const
 {
-    return (defaultValue ? true : m_cfg.readEntry("showStatusBar", true));
+    // return (defaultValue ? true : m_cfg.readEntry("showStatusBar", true));
+    // Krimble 2026-11-29 (George: "I want the status bar turned off by default. Small screens are cluttered enough
+    // already." "Go"): off unless the user turns it on (View menu, Show Status Bar). Read once; no watcher.
+    // 2026-12-05 5:35 PM MST (George, 1.0.89: "It's still defaulting to showing the status bar."): this was on .87 only; now on .89 too
+    return (defaultValue ? false : m_cfg.readEntry("showStatusBar", false));
 }
 
 void KisConfig::setShowStatusBar(const bool value) const
@@ -2512,7 +2516,13 @@ void KisConfig::setKineticScrollingSensitivity(int sensitivity)
 
 bool KisConfig::kineticScrollingHiddenScrollbars(bool defaultValue) const
 {
+    // Krimble 2026-12-06 6:05 AM MST (.90; "Isn't it possible to just slide the icons up and down with a finger like the pan tool instead of using a scrollbar?" / "Yeah. Scrollbars aren't always necessary with a touchscreen."): on Android, lists that slide with a finger hide their scroll bars by default.
+    // return (defaultValue ? false : m_cfg.readEntry("KineticScrollingHideScrollbar", false));
+#ifdef Q_OS_ANDROID
+    return (defaultValue ? true : m_cfg.readEntry("KineticScrollingHideScrollbar", true));
+#else
     return (defaultValue ? false : m_cfg.readEntry("KineticScrollingHideScrollbar", false));
+#endif
 }
 
 void KisConfig::setKineticScrollingHideScrollbars(bool scrollbar)

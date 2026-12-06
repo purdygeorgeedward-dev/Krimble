@@ -415,7 +415,10 @@ private:
         // 2026-12-01 (George, old Mac ref: "Black and white theme still has unfinished toolbar. It should look like this."): in
         // Black and White the groups flow into one unbroken grid, as on the old Mac: no gap, no separator line and no empty half row
         // between groups (the compact layout). The saved Compact setting is not changed.
-        const bool compact = m_compact || qApp->property("krimbleBWTheme").toBool();
+        // const bool compact = m_compact || qApp->property("krimbleBWTheme").toBool();
+        // 2026-12-05 5:15 PM MST (George, Brimstone vs the old v4 toolbox: "Do the white parts in the icons and the other changes."):
+        // Brimstone's tools flow into one block too, as on the old toolboxes
+        const bool compact = m_compact || qApp->property("krimbleBWTheme").toBool() || qApp->property("krimbleBrimstoneTheme").toBool();
         // const Section::Separators separator = m_compact ?
         const Section::Separators separator = compact ?
             Section::SeparatorNone

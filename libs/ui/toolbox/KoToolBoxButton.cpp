@@ -173,17 +173,72 @@ void KoToolBoxButton::slotUpdateActionData()
     }
 }
 
+// 2026-12-05 5:25 PM MST (George, Brimstone demo: "Why are the hilights on the left cut off?"): which sides of a tool cell carry a
+// cell line drawn inside the cell itself (krimblePaintBWCell): the right and bottom always, the left when no tool sits to its left,
+// the top when no tool sits above it. The raised box keeps its bevel inside those lines, so no line covers a highlight.
+static void krimbleCellOpenSides(QWidget *button, bool *left, bool *top)
+{
+    *left = true; *top = true;
+    QWidget *section = button->parentWidget();
+    QWidget *box = section ? section->parentWidget() : nullptr;
+    if (!box) return;
+    const QRect me(button->mapTo(box, QPoint(0, 0)), button->size());
+    Q_FOREACH (QToolButton *other, box->findChildren<QToolButton*>()) {
+        if (other == button || !other->isVisible()) continue;
+        if (!qobject_cast<KoToolBoxButton*>(other) && other->objectName() != QLatin1String("krimbleUndoButton")) continue;
+        const QRect o(other->mapTo(box, QPoint(0, 0)), other->size());
+        if (qAbs(o.top() - me.top()) <= 1 && qAbs(o.right() + 1 - me.left()) <= 1) *left = false;
+        if (qAbs(o.left() - me.left()) <= 1 && qAbs(o.bottom() + 1 - me.top()) <= 1) *top = false;
+    }
+}
+
 void KoToolBoxButton::krimblePaintRaisedBox(QWidget *widget, bool down)
 {
     QPainter box(widget);
     box.setRenderHint(QPainter::Antialiasing, false);
+    // 2026-12-05 5:15 PM MST (George, Brimstone vs the old v4 and v6 toolboxes he sent: "Do the white parts in the icons and the other
+    // changes." "Try to match as much as you can, please."): in Brimstone the box fills the whole cell (no gap to the next tool; the grid
+    // lines are drawn over it, krimblePaintBWCell), with a strong bevel in Brimstone's own colors: white top and left, #808080 right and
+    // bottom on a #c0c0c0 face. The selected tool sinks in dark: a #808080 face, black top and left, white right and bottom.
+    if (qApp->property("krimbleBrimstoneTheme").toBool()) {
+        // const QRect c = widget->rect();
+        // const int bt = qMax(2, qRound(qMin(c.width(), c.height()) * 0.075));
+        // box.fillRect(c, down ? QColor(128, 128, 128) : QColor(192, 192, 192));
+        // 2026-12-05 5:25 PM MST (George: "Why are the hilights on the left cut off?"): the left column's left line and the top row's
+        // top line were drawn over the white bevel. Now drawn in screen pixels, with the bevel inside the cell's own lines.
+        const qreal dpr = KrimbleBW::dprOf(box);
+        const QRect whole = KrimbleBW::toPx(QRectF(widget->rect()), dpr);
+        const int lt = KrimbleBW::linePx(dpr);
+        bool openLeft = true, openTop = true;
+        krimbleCellOpenSides(widget, &openLeft, &openTop);
+        const QRect c = whole.adjusted(openLeft ? lt : 0, openTop ? lt : 0, -lt, -lt);
+        const int bt = qMax(qRound(2 * dpr), qRound(qMin(c.width(), c.height()) * 0.075));
+        box.scale(1.0 / dpr, 1.0 / dpr);
+        box.fillRect(whole, down ? QColor(128, 128, 128) : QColor(192, 192, 192));
+        const QColor tl = down ? QColor(0, 0, 0) : QColor(255, 255, 255);
+        const QColor br = down ? QColor(255, 255, 255) : QColor(128, 128, 128);
+        box.setPen(Qt::NoPen);
+        QPolygon bp;
+        bp << c.topLeft() << c.topRight() << QPoint(c.right() - bt, c.top() + bt) << QPoint(c.left() + bt, c.top() + bt)
+           << QPoint(c.left() + bt, c.bottom() - bt) << c.bottomLeft();
+        box.setBrush(tl); box.drawPolygon(bp);
+        bp.clear();
+        bp << c.bottomRight() << c.bottomLeft() << QPoint(c.left() + bt, c.bottom() - bt) << QPoint(c.right() - bt, c.bottom() - bt)
+           << QPoint(c.right() - bt, c.top() + bt) << c.topRight();
+        box.setBrush(br); box.drawPolygon(bp);
+        return;
+    }
     const QRect r = widget->rect().adjusted(1, 1, -1, -1);
     const QColor krimbleWindow = qApp->palette().color(QPalette::Window);
     const bool krimbleLight = krimbleWindow.lightness() > 150;
     // const QColor face = krimbleLight ? krimbleWindow.darker(108) : krimbleWindow.lighter(150);
     // 2026-12-04 (George, Dec 1: "Offer a raised button option that is agnostic and works with any theme, not just one."): the raised box is
     // drawn from the theme's own palette in every theme: face = Button, raised edges = Light (top, left) and Dark (right, bottom), swapped when pressed
-    const QColor face = qApp->palette().color(QPalette::Button);
+    // const QColor face = qApp->palette().color(QPalette::Button);
+    // 2026-12-06 4:39 AM MST (.90; "Raised buttons now look darker than default color instead of lighter? Why?" Dec 6: "Why the hell would a
+    // button be darker than the theme IN THE DARK THEME????"): the theme's Button color is darker than its Window color in the dark themes,
+    // so the raised face came out darker. Back to the face from before Dec 4: lighter than the window in dark themes, a touch darker in light ones.
+    const QColor face = krimbleLight ? krimbleWindow.darker(108) : krimbleWindow.lighter(150);
     const int t = qMax(2, qRound(qMin(r.width(), r.height()) * 0.075));
     box.fillRect(r, face);
     const int hiTop = krimbleLight ? 255 : 85;
@@ -216,7 +271,8 @@ void KoToolBoxButton::krimblePaintRaisedBox(QWidget *widget, bool down)
 // a closed grid cell: every cell draws its right and bottom line, and also its left line when no tool sits to its left and
 // its top line when no tool sits above it, so the lines meet into one grid, one line thick, closed on every side.
 // Neighbours are looked for across all the toolbox's groups (the groups flow into one grid in Black and White, KoToolBoxLayout_p.h).
-void KoToolBoxButton::krimblePaintBWCell(QToolButton *button)
+// void KoToolBoxButton::krimblePaintBWCell(QToolButton *button)
+void KoToolBoxButton::krimblePaintBWCell(QToolButton *button, int lineScale)   // 2026-12-05 5:15 PM MST: lineScale (Brimstone 1)
 {
     QWidget *section = button->parentWidget();
     QWidget *box = section ? section->parentWidget() : nullptr;
@@ -235,7 +291,8 @@ void KoToolBoxButton::krimblePaintBWCell(QToolButton *button)
     const qreal dpr = KrimbleBW::dprOf(p);
     // const int t = KrimbleBW::linePx(dpr);
     // 2026-12-05 1:55 AM MST (George, 1.0.88: "In black and white theme the black lines in the toolbox should be thicker." "I think the lines of the scrollbar could be thicker."): the grid lines are two screen units
-    const int t = 2 * KrimbleBW::linePx(dpr);
+    // const int t = 2 * KrimbleBW::linePx(dpr);
+    const int t = qMax(1, lineScale) * KrimbleBW::linePx(dpr);   // 2026-12-05 5:15 PM MST: Black and White 2, Brimstone 1
     const QRect c = KrimbleBW::toPx(QRectF(button->rect()), dpr);
     p.setRenderHint(QPainter::Antialiasing, false);
     p.scale(1.0 / dpr, 1.0 / dpr);
@@ -243,6 +300,169 @@ void KoToolBoxButton::krimblePaintBWCell(QToolButton *button)
     p.fillRect(QRect(c.left(), c.top() + c.height() - t, c.width(), t), Qt::black);
     if (left) p.fillRect(QRect(c.left(), c.top(), t, c.height()), Qt::black);
     if (top) p.fillRect(QRect(c.left(), c.top(), c.width(), t), Qt::black);
+}
+
+// 2026-12-05 5:15 PM MST (George, Brimstone vs the old v4 and v6 toolboxes: "Do the white parts in the icons"): on the old toolboxes the
+// inside of each symbol is white (the marquee, the eraser, the lens of the magnifier, the bucket). Every closed space inside the symbol,
+// a space that the outside cannot reach, is filled white under the symbol. Small gaps in a dashed line (the marquee, the lasso) are bridged
+// first, so a dashed shape counts as closed; a notch open to the outside stays clear. Solid symbols have no inside and stay as they are.
+// The result is kept, so this runs once per symbol and size.
+QIcon KoToolBoxButton::krimbleWhiteFill(const QIcon &icon, const QSize &size, qreal dpr)
+{
+    if (icon.isNull() || size.isEmpty()) return icon;
+    const QPixmap source = icon.pixmap(size * dpr);
+    if (source.isNull()) return icon;
+    static QHash<QString, QPixmap> krimbleCache;
+    const QString key = QStringLiteral("%1/%2x%3").arg(source.cacheKey()).arg(source.width()).arg(source.height());
+    if (!krimbleCache.contains(key)) {
+        if (krimbleCache.size() > 300) krimbleCache.clear();
+        const QImage img = source.toImage().convertToFormat(QImage::Format_ARGB32);
+        const int W = img.width(), H = img.height();
+        // const int r = qMax(1, qRound(qMin(W, H) * 0.05));   // the widest gap in a dashed line that still counts as closed: 2r
+        const int r = qMax(1, qRound(qMin(W, H) * 0.035));   // 2026-12-05 5:45 PM MST: 3.5% (the move arrows' gaps stay open)
+        // the symbol's own pixels (more than half covered)
+        QVector<uchar> ink(W * H, 0);
+        for (int y = 0; y < H; ++y) {
+            const QRgb *line = reinterpret_cast<const QRgb *>(img.constScanLine(y));
+            for (int x = 0; x < W; ++x) ink[y * W + x] = qAlpha(line[x]) >= 128 ? 1 : 0;
+        }
+        // // a square grow by r (rows, then columns)
+        // auto grow = [W, H](const QVector<uchar> &in, int g) {
+        //     QVector<uchar> rows(W * H, 0), out(W * H, 0);
+        //     for (int y = 0; y < H; ++y)
+        //         for (int x = 0; x < W; ++x) {
+        //             if (!in[y * W + x]) continue;
+        //             for (int dx = qMax(0, x - g); dx <= qMin(W - 1, x + g); ++dx) rows[y * W + dx] = 1;
+        //         }
+        //     for (int x = 0; x < W; ++x)
+        //         for (int y = 0; y < H; ++y) {
+        //             if (!rows[y * W + x]) continue;
+        //             for (int dy = qMax(0, y - g); dy <= qMin(H - 1, y + g); ++dy) out[dy * W + x] = 1;
+        //         }
+        //     return out;
+        // };
+        // 2026-12-05 5:45 PM MST (George: "Why does the plus shaped arrow have white inside?"): a round grow by g, so a slanted gap
+        // counts as wide as it really is (a square grow closed the slanted gaps between the move arrows' heads)
+        auto grow = [W, H](const QVector<uchar> &in, int g) {
+            QVector<uchar> out(W * H, 0);
+            QVector<QPoint> disc;
+            for (int dy = -g; dy <= g; ++dy)
+                for (int dx = -g; dx <= g; ++dx)
+                    if (dx * dx + dy * dy <= g * g) disc.append(QPoint(dx, dy));
+            for (int y = 0; y < H; ++y)
+                for (int x = 0; x < W; ++x) {
+                    if (!in[y * W + x]) continue;
+                    for (const QPoint &d : disc) {
+                        const int nx = x + d.x(), ny = y + d.y();
+                        if (nx >= 0 && nx < W && ny >= 0 && ny < H) out[ny * W + nx] = 1;
+                    }
+                }
+            return out;
+        };
+        // const QVector<uchar> wall = grow(ink, r);
+        // the inside for a bridging width g: every pixel the edge cannot reach without crossing the (bridged) symbol, less a rim of g
+        // round the outside so the bridging leaves no white edge round the symbol
+        auto insideFor = [&](int g) {
+            const QVector<uchar> wall = grow(ink, g);
+            QVector<uchar> outside(W * H, 0);
+            QVector<int> todo;
+            todo.reserve(W * H);
+            auto seed = [&](int x, int y) { const int i = y * W + x; if (!wall[i] && !outside[i]) { outside[i] = 1; todo.append(i); } };
+            for (int x = 0; x < W; ++x) { seed(x, 0); seed(x, H - 1); }
+            for (int y = 0; y < H; ++y) { seed(0, y); seed(W - 1, y); }
+            while (!todo.isEmpty()) {
+                const int i = todo.takeLast();
+                const int x = i % W, y = i / W;
+                if (x > 0) seed(x - 1, y);
+                if (x < W - 1) seed(x + 1, y);
+                if (y > 0) seed(x, y - 1);
+                if (y < H - 1) seed(x, y + 1);
+            }
+            QVector<uchar> far = grow(outside, g);
+            for (int i = 0; i < W * H; ++i) far[i] = far[i] ? 0 : 1;   // now: inside
+            return far;
+        };
+        // a narrow bridge (5%) for closed outlines; a wider one (8%) for dashed outlines (the marquee), kept only where it makes a
+        // large inside (4% of the symbol or more), so the wider bridge does not whiten the small notches of a brush or a dropper
+        QVector<uchar> inside = insideFor(r);
+        // 2026-12-05 5:25 PM MST (George: "Why does the plus shaped arrow have white inside?"): the narrow bridge also closed the small
+        // pockets between the move arrows' heads and their bar. An inside smaller than 1.5% of the symbol is a pocket, not an inside:
+        // it stays clear.
+        {
+            QVector<uchar> seen(W * H, 0);
+            QVector<int> part, todo;
+            for (int start = 0; start < W * H; ++start) {
+                // if (!inside[start] || seen[start]) continue;
+                // 2026-12-05 5:40 PM MST: the parts are counted on the open pixels only (the symbol's own pixels joined every part into one)
+                if (!inside[start] || ink[start] || seen[start]) continue;
+                part.clear();
+                todo.clear();
+                todo.append(start);
+                seen[start] = 1;
+                while (!todo.isEmpty()) {
+                    const int i = todo.takeLast();
+                    part.append(i);
+                    const int x = i % W, y = i / W;
+                    const int next[4] = { x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1 };
+                    // for (int n : next) if (n >= 0 && inside[n] && !seen[n]) { seen[n] = 1; todo.append(n); }
+                    for (int n : next) if (n >= 0 && inside[n] && !ink[n] && !seen[n]) { seen[n] = 1; todo.append(n); }
+                }
+                if (part.size() < W * H * 0.015) for (int i : part) inside[i] = 0;
+            }
+        }
+        {
+            const QVector<uchar> wide = insideFor(qMax(r + 1, qRound(qMin(W, H) * 0.08)));
+            QVector<uchar> seen(W * H, 0);
+            QVector<int> part, todo;
+            for (int start = 0; start < W * H; ++start) {
+                // if (!wide[start] || seen[start]) continue;
+                // 2026-12-05 5:40 PM MST (George: "Why does the plus shaped arrow have white inside?"): counted on the open pixels only;
+                // with the symbol's own pixels the move arrows' four corners counted as one large inside
+                if (!wide[start] || ink[start] || seen[start]) continue;
+                part.clear();
+                todo.clear();
+                todo.append(start);
+                seen[start] = 1;
+                while (!todo.isEmpty()) {
+                    const int i = todo.takeLast();
+                    part.append(i);
+                    const int x = i % W, y = i / W;
+                    const int next[4] = { x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1 };
+                    // for (int n : next) if (n >= 0 && wide[n] && !seen[n]) { seen[n] = 1; todo.append(n); }
+                    for (int n : next) if (n >= 0 && wide[n] && !ink[n] && !seen[n]) { seen[n] = 1; todo.append(n); }
+                }
+                // if (part.size() >= W * H * 0.04) for (int i : part) inside[i] = 1;
+                // 2026-12-05 5:40 PM MST: 10% (a dashed outline's inside is a quarter of the symbol or more; each corner of the move
+                // arrows is about 5%)
+                if (part.size() >= W * H * 0.10) for (int i : part) inside[i] = 1;
+            }
+        }
+        QImage white(W, H, QImage::Format_ARGB32_Premultiplied);
+        white.fill(Qt::transparent);
+        bool any = false;
+        for (int y = 0; y < H; ++y) {
+            QRgb *line = reinterpret_cast<QRgb *>(white.scanLine(y));
+            for (int x = 0; x < W; ++x) {
+                const int i = y * W + x;
+                // if (!far[i]) { line[x] = qRgba(255, 255, 255, 255); any = true; }
+                if (inside[i]) { line[x] = qRgba(255, 255, 255, 255); any = true; }
+            }
+        }
+        QPixmap result(W, H);
+        result.fill(Qt::transparent);
+        if (any) {
+            QPainter q(&result);
+            q.drawImage(0, 0, white);
+            q.drawPixmap(0, 0, source);   // the symbol over its white inside (the white runs under the symbol's soft edge)
+            q.end();
+        } else {
+            result = source;
+        }
+        krimbleCache.insert(key, result);
+    }
+    QPixmap out = krimbleCache.value(key);
+    out.setDevicePixelRatio(dpr);
+    return QIcon(out);
 }
 
 void KoToolBoxButton::paintEvent(QPaintEvent *event)
@@ -344,8 +564,14 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         // Krimble 2026-11-29 (ref 1000445791.png: "that version of the tool icons has a tiny black shadow edge above and light
         // shading"): in Charcoal every tool symbol is light gray, shaded top to bottom, with a black edge above
         if (KrimbleCharcoal::on() && !opt.icon.isNull()) opt.icon = KrimbleCharcoal::chiselIcon(opt.icon, opt.iconSize, devicePixelRatioF());
+        // 2026-12-05 5:15 PM MST (George: "Do the white parts in the icons"): in Brimstone the inside of each symbol is white, as on the
+        // old toolboxes (Silhouette symbols; Color symbols keep their own colors)
+        if (krimbleBrim && !KrimbleToolboxIcons::colorMode() && !opt.icon.isNull()) opt.icon = krimbleWhiteFill(opt.icon, opt.iconSize, devicePixelRatioF());
         stylePainter.drawComplexControl(QStyle::CC_ToolButton, opt);
     }
+    // 2026-12-05 5:15 PM MST (George, Brimstone vs the old v4 and v6 toolboxes: "Do the white parts in the icons and the other changes."):
+    // in Brimstone the tools sit in one block with thin black grid lines between them, as on the old toolboxes
+    if (krimbleBrim) krimblePaintBWCell(this, 1);
     // Krimble 2026-11-29 (George, ref 1000445726.jpg: "Toolbox in black and white theme needs to look exactly like this."):
     // in Black and White every tool sits in a cell of a black grid
     if (krimbleBW) {
@@ -377,6 +603,7 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         mark.setPen(Qt::NoPen);
         mark.setBrush(QColor(215, 228, 255, 210));
         if (krimbleBW) mark.setBrush(isChecked() ? Qt::white : Qt::black);   // Krimble 2026-11-29: one-bit in Black and White
+        if (krimbleBrim) mark.setBrush(Qt::black);   // 2026-12-05 5:15 PM MST (George: "Yes. Try to match as much as you can, please."): small and black, as on the old toolboxes
         mark.drawPolygon(tri);
     }
 }

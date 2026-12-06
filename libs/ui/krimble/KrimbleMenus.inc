@@ -30,11 +30,25 @@ public:
             // word starts. Same on .85 and .86.
             const QString krimbleTitle = m_action ? QString(m_action->text()).remove(QLatin1Char('&')) : QString();
             const int krimbleWordInset = qMax(0, (nameRect.width() - QFontMetrics(m_bar->font()).horizontalAdvance(krimbleTitle)) / 2);
-            QPoint wanted = m_bar->mapToGlobal(QPoint(nameRect.left() + krimbleWordInset, qMin(m_bar->height(), nameRect.bottom() + 1) - qRound(6.0 / dpr)));
+            // QPoint wanted = m_bar->mapToGlobal(QPoint(nameRect.left() + krimbleWordInset, qMin(m_bar->height(), nameRect.bottom() + 1) - qRound(6.0 / dpr)));
+            // Krimble 2026-12-06 4:27 AM MST (.90; Dec 5 2:09 PM: "You don't have to start at the titles left edge, but there does need
+            // to be 100% edge contact between the title area and the menu. No gaps." Dec 6 4:23 AM: "3. Fix."): the menu starts at the
+            // title's left edge, so its top runs under the whole title, and its top sits on the title's bottom edge (the 6-pixel
+            // overlap up into the title is gone). The K now has its own full room (KrimbleMenuBarAndQuickAdjust.inc), so File's
+            // left edge is clear of it.
+            Q_UNUSED(krimbleWordInset);
+            Q_UNUSED(dpr);
+            QPoint wanted = m_bar->mapToGlobal(QPoint(nameRect.left(), qMin(m_bar->height(), nameRect.bottom() + 1)));
             QScreen *screen = QGuiApplication::screenAt(wanted);
             if (!screen) screen = QGuiApplication::primaryScreen();
             const QRect avail = screen->availableGeometry();
             wanted.setY(qMax(wanted.y(), avail.top()));
+            // wanted.setX(qMin(wanted.x(), avail.right() + 1 - m_menu->width()));
+            // Krimble 2026-12-06 4:39 AM MST (.90; "When a menu title is at the far right side of the screen you can't fit the menu if
+            // it starts from the left edge."): a menu that does not fit from its title's left edge ends at its title's right edge
+            // instead, so it still runs under the whole title.
+            if (wanted.x() + m_menu->width() > avail.right() + 1)
+                wanted.setX(m_bar->mapToGlobal(QPoint(nameRect.right() + 1, 0)).x() - m_menu->width());
             wanted.setX(qMin(wanted.x(), avail.right() + 1 - m_menu->width()));
             wanted.setX(qMax(wanted.x(), avail.left()));
             if (m_menu->pos() != wanted) m_menu->move(wanted);
@@ -75,6 +89,74 @@ static void krimbleMatchSubmenu(QMenu *parent, QMenu *sub)
     if (sub->styleSheet() != sheet) sub->setStyleSheet(sheet);
 }
 
+// Krimble 2026-12-06 4:39 AM MST (.90; landscape menus split into columns: "If splitting the menu makes sense, do the splits on
+// the separators wherever possible so the horizontal separator becomes the vertical one."): when a menu is too tall for the screen
+// and Qt splits it into columns, each break is moved up to the last separator in the column. The separator is hidden and an empty,
+// untappable spacer fills the rest of the column, so the group after it starts the next column; the line between the columns is
+// drawn by the style (KrimbleButtonStyle.h krimblePaintMenuDividers). A separator that already falls at a break is just hidden.
+// Undone and worked out again each time the menu opens, so turning the phone is followed.
+static void krimbleBreakColumnsAtSeparators(QMenu *menu)
+{
+    if (!menu) return;
+    Q_FOREACH (QAction *a, menu->actions()) {
+        if (a->objectName() == QLatin1String("krimbleColumnFiller")) {
+            menu->removeAction(a);
+            a->deleteLater();
+        } else if (a->property("krimbleHiddenSeparator").toBool()) {
+            a->setProperty("krimbleHiddenSeparator", false);
+            a->setVisible(true);
+        }
+    }
+    for (int pass = 0; pass < 8; ++pass) {
+        QList<QAction *> shown;
+        Q_FOREACH (QAction *a, menu->actions()) {
+            if (a->isVisible() && !menu->actionGeometry(a).isEmpty()) shown << a;
+        }
+        if (shown.size() < 2) return;
+        QList<int> lefts;
+        Q_FOREACH (QAction *a, shown) {
+            const int left = menu->actionGeometry(a).left();
+            if (!lefts.contains(left)) lefts << left;
+        }
+        if (lefts.size() <= pass + 1) return;
+        int first = -1, last = -1;
+        for (int i = 0; i < shown.size(); ++i) {
+            if (menu->actionGeometry(shown[i]).left() != lefts[pass]) continue;
+            if (first < 0) first = i;
+            last = i;
+        }
+        if (first < 0 || last + 1 >= shown.size()) return;
+        QAction *next = shown[last + 1];
+        if (next->isSeparator()) {
+            next->setProperty("krimbleHiddenSeparator", true);
+            next->setVisible(false);
+            continue;
+        }
+        if (shown[last]->isSeparator()) {
+            shown[last]->setProperty("krimbleHiddenSeparator", true);
+            shown[last]->setVisible(false);
+            continue;
+        }
+        int sep = -1;
+        for (int i = last - 1; i > first; --i) {
+            if (shown[i]->isSeparator()) { sep = i; break; }
+        }
+        if (sep < 0) continue;   // no separator in this column: Qt's own break stays
+        const int fill = menu->actionGeometry(shown[last]).bottom() - menu->actionGeometry(shown[sep]).top() + 1;
+        QWidget *spacer = new QWidget(menu);
+        spacer->setFixedSize(1, qMax(1, fill));
+        spacer->setAttribute(Qt::WA_TransparentForMouseEvents, true);
+        spacer->setEnabled(false);
+        QWidgetAction *filler = new QWidgetAction(menu);
+        filler->setObjectName(QStringLiteral("krimbleColumnFiller"));
+        filler->setDefaultWidget(spacer);
+        filler->setEnabled(false);
+        menu->insertAction(shown[sep], filler);
+        shown[sep]->setProperty("krimbleHiddenSeparator", true);
+        shown[sep]->setVisible(false);
+    }
+}
+
 static void krimbleInstallMenuShortcutStripping(QMainWindow *win)
 {
     Q_FOREACH (QAction *top, win->menuBar()->actions()) {
@@ -96,6 +178,7 @@ static void krimbleInstallMenuShortcutStripping(QMainWindow *win)
         QObject::connect(menu, &QMenu::aboutToShow, menu, [menu, saved]() {
             krimbleStripShortcuts(menu, saved.data(), 0);
         });
+        QObject::connect(menu, &QMenu::aboutToShow, menu, [menu]() { krimbleBreakColumnsAtSeparators(menu); });   // 2026-12-06 4:39 AM
         QObject::connect(menu, &QMenu::aboutToHide, menu, [saved]() {
             for (int i = 0; i < saved->size(); ++i) {
                 if (saved->at(i).first) saved->at(i).first->setShortcuts(saved->at(i).second);
@@ -179,9 +262,11 @@ static void krimbleRemoveMinimumWidths(QMainWindow *win)
             if (rowLayout && (rowLayout->direction() == QBoxLayout::LeftToRight)) {
                 rowLayout->insertSpacing(0, 24);
             }
-            QMargins topMargins = content->contentsMargins();
-            topMargins.setTop(topMargins.top() + 20);
-            content->setContentsMargins(topMargins);
+            // Krimble 2026-12-05 11:21 PM MST (George: "Layers has two full rows of dead space. One on top and one at the bottom."):
+            // the extra 20 units above the Layers top rows are gone; the panel keeps its own 6-unit top margin.
+            // QMargins topMargins = content->contentsMargins();
+            // topMargins.setTop(topMargins.top() + 20);
+            // content->setContentsMargins(topMargins);
         }
     }
 }

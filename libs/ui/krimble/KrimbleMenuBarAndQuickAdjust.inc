@@ -285,7 +285,11 @@ public:
             // const int holderWidth = 2 + qMin(bar->height() - 4, qMax(14, holderMetrics.height())) + 8;
             // Krimble 2026-11-28 (George: "13 then. Move it as far right as 13 can go without losing select."): menu titles 13 apart,
             // the row 16 units further left so Select still fits
-            const int holderWidth = 2 + qMin(bar->height() - 4, qMax(14, holderMetrics.height())) - 8;
+            // const int holderWidth = 2 + qMin(bar->height() - 4, qMax(14, holderMetrics.height())) - 8;
+            // Krimble 2026-12-06 4:27 AM MST (.90; Dec 6 4:23 AM: "3. Fix." for "the K must stay out of the File title"): the K is drawn
+            // 2 + its size wide, but the room kept for it was 8 less, so the File title area ran under the K. The room is the K's full width
+            // again; the menu titles are 1 closer on each side (KrimbleCommonStyle.h) so Select still fits.
+            const int holderWidth = 2 + qMin(bar->height() - 4, qMax(14, holderMetrics.height()));
             QWidget *corner = bar->cornerWidget(Qt::TopLeftCorner);
             if (!corner) {
                 corner = new KrimbleKHolder(bar);
@@ -300,7 +304,8 @@ public:
         {
             const QFontMetrics krimbleKMetrics(bar->font());
             // const int krimbleKRoom = 2 + qMin(bar->height() - 4, qMax(14, krimbleKMetrics.height())) + 8;
-            const int krimbleKRoom = 2 + qMin(bar->height() - 4, qMax(14, krimbleKMetrics.height())) - 8;   // 2026-11-28
+            // const int krimbleKRoom = 2 + qMin(bar->height() - 4, qMax(14, krimbleKMetrics.height())) - 8;   // 2026-11-28
+            const int krimbleKRoom = 2 + qMin(bar->height() - 4, qMax(14, krimbleKMetrics.height()));   // 2026-12-06 4:27 AM: the K's full width
             QAction *krimbleFirst = nullptr;
             Q_FOREACH (QAction *a, bar->actions()) {
                 if (a->isVisible() && a->objectName() != QLatin1String("krimbleKSpacer") && !qobject_cast<QWidgetAction*>(a)) { krimbleFirst = a; break; }
@@ -335,7 +340,8 @@ public:
         if (!first) return;
         const int krimbleKSize = qMin(bar->height() - 4, qMax(14, QFontMetrics(bar->font()).height()));
         // const int deficit = (2 + krimbleKSize + 8) - bar->actionGeometry(first).x();
-        const int deficit = (2 + krimbleKSize - 8) - bar->actionGeometry(first).x();   // 2026-11-28
+        // const int deficit = (2 + krimbleKSize - 8) - bar->actionGeometry(first).x();   // 2026-11-28
+        const int deficit = (2 + krimbleKSize) - bar->actionGeometry(first).x();   // 2026-12-06 4:27 AM: the K's full width
         if (deficit <= 0) return;
         if (!spacer) {
             ensureSpacer(bar);

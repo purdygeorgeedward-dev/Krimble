@@ -64,7 +64,13 @@ QScroller* KisKineticScroller::createPreconfiguredScroller(QAbstractScrollArea *
     KConfigGroup config = KSharedConfig::openConfig()->group("");
     int sensitivity = config.readEntry("KineticScrollingSensitivity", 75);
     bool enabled = config.readEntry("KineticScrollingEnabled", true);
+    // Krimble 2026-12-06 6:05 AM MST (.90; "Isn't it possible to just slide the icons up and down with a finger like the pan tool instead of using a scrollbar?" / "Yeah. Scrollbars aren't always necessary with a touchscreen."): Android default is hidden.
+    // bool hideScrollBars = config.readEntry("KineticScrollingHideScrollbar", false);
+#ifdef Q_OS_ANDROID
+    bool hideScrollBars = config.readEntry("KineticScrollingHideScrollbar", true);
+#else
     bool hideScrollBars = config.readEntry("KineticScrollingHideScrollbar", false);
+#endif
     float resistanceCoefficient = config.readEntry("KineticScrollingResistanceCoefficient", 10.0f);
     float dragVelocitySmoothFactor = config.readEntry("KineticScrollingDragVelocitySmoothingFactor", 1.0f);
     float minimumVelocity = config.readEntry("KineticScrollingMinimumVelocity", 0.0f);

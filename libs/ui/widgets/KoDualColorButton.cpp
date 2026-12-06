@@ -233,8 +233,13 @@ static KrimbleWellLayout krimbleWellLayout(const QWidget *w)
     l.unit = d / 61.0;
     const qreal u = l.unit;
     const QPointF o = l.block.topLeft();
-    l.fg = QRectF(o.x() + 1 * u, o.y(), 36 * u, 36 * u);
-    l.bg = QRectF(o.x() + 24 * u, o.y() + 23 * u, 36 * u, 36 * u);
+    // l.fg = QRectF(o.x() + 1 * u, o.y(), 36 * u, 36 * u);
+    // l.bg = QRectF(o.x() + 24 * u, o.y() + 23 * u, 36 * u, 36 * u);
+    // 2026-12-05 5:30 PM MST (George, old v4 and v6 toolboxes: "Our foreground color well does not intrude as much into the background
+    // color well."): measured on his v4 and v6 toolboxes the background well sits about 45% of a well's width right and down from the
+    // foreground (ours was 64%). Wells 41 units, the background 18 units right and 19 down; the corner marks keep their places.
+    l.fg = QRectF(o.x() + 1 * u, o.y(), 41 * u, 41 * u);
+    l.bg = QRectF(o.x() + 19 * u, o.y() + 19 * u, 41 * u, 41 * u);
     l.swap = QRectF(o.x() + 47 * u, o.y(), 14 * u, 14 * u);
     l.reset = QRectF(o.x(), o.y() + 47 * u, 14 * u, 14 * u);
     return l;

@@ -44,9 +44,35 @@ public:
         return QProxyStyle::generatedIconPixmap(mode, pixmap, opt);
     }
 
+    // 2026-12-05 4:22 PM MST (George, JPG export tab row: "anything that small should not be this new type of button for one thing.
+    // Leave it the old square button."): small buttons keep the old square look, no pill. Small = a button on a tab bar or menu bar
+    // (the tab row's scroll arrows), or a tool button that shows only an arrow, no words and no icon.
+    static bool krimbleSmall(const QWidget *w)
+    {
+        if (!w) return false;
+        for (const QWidget *p = w->parentWidget(); p; p = p->parentWidget()) {
+            if (p->inherits("QTabBar") || p->inherits("QMenuBar")) return true;
+        }
+        if (const QToolButton *t = qobject_cast<const QToolButton *>(w)) {
+            if (t->arrowType() != Qt::NoArrow && t->text().isEmpty() && t->icon().isNull()) return true;
+        }
+        // 2026-12-05 4:25 PM MST (George: "If a button is very small, keep them small square beveled buttons. Don't convert to big
+        // buttons."): a button that shows only an icon (no words) is very small too, and a button marked krimbleSmallButton (New
+        // dialog's Save and Orientation, icon and name) keeps the old small square button as well. These skip the pill, its forced
+        // 36 minimum height and extra width, and draw in the old square beveled look.
+        if (w->property("krimbleSmallButton").toBool()) return true;
+        if (const QAbstractButton *b = qobject_cast<const QAbstractButton *>(w)) {
+            const QToolButton *t = qobject_cast<const QToolButton *>(w);
+            const bool iconOnly = !b->icon().isNull() && (b->text().isEmpty() || (t && t->toolButtonStyle() == Qt::ToolButtonIconOnly));
+            if (iconOnly) return true;
+        }
+        return false;
+    }
+
     static bool krimbleHandles(const QWidget *w)
     {
         if (!w) return false;
+        if (krimbleSmall(w)) return false;   // 2026-12-05 4:22 PM MST (George: "Leave it the old square button.")
         if (!qobject_cast<const QPushButton *>(w)) {
             if (!qobject_cast<const QToolButton *>(w)) return false;
             bool inDialog = false;
@@ -69,6 +95,7 @@ public:
     static bool krimbleHandlesPanelTool(const QWidget *w)
     {
         if (!w || !qobject_cast<const QToolButton *>(w)) return false;
+        if (krimbleSmall(w)) return false;   // 2026-12-05 4:22 PM MST (George: "Leave it the old square button.")
         if (krimbleHandles(w)) return false;
         if (w->inherits("KoToolBoxButton") || w->inherits("KisColorButton") || w->inherits("KoColorPopupButton") || w->inherits("KoDualColorButton")) return false;
         for (const QWidget *p = w->parentWidget(); p; p = p->parentWidget()) {
@@ -290,6 +317,27 @@ public:
     {
         if (krimbleOwnsMenu(widget) && (element == PE_PanelMenu || element == PE_FrameMenu)) {
             if (element == PE_PanelMenu) painter->fillRect(option->rect, qApp->property("krimbleMenuBack").value<QColor>());
+            // 2026-12-05 5:20 PM MST (George: "our menus and sub menus have no lines so when laid over each other they smush together."
+            // "Yeah. Fix."): a line round every menu and submenu in the theme's menu edge color (thememanager.cpp krimbleMenuEdge).
+            // Brimstone (George: "Gray with bevels would be better for the Brimstone menu bar." "And gray menus I think."): a raised
+            // bevel two units wide, white top and left, black bottom and right.
+            if (element == PE_FrameMenu) {
+                const QRect r = option->rect;
+                painter->save();
+                painter->setRenderHint(QPainter::Antialiasing, false);
+                if (krimbleBrim()) {
+                    painter->fillRect(QRect(r.left(), r.top(), r.width(), 2), Qt::white);
+                    painter->fillRect(QRect(r.left(), r.top(), 2, r.height()), Qt::white);
+                    painter->fillRect(QRect(r.left(), r.bottom() - 1, r.width(), 2), Qt::black);
+                    painter->fillRect(QRect(r.right() - 1, r.top(), 2, r.height()), Qt::black);
+                } else {
+                    const QColor edge = qApp->property("krimbleMenuEdge").value<QColor>().isValid() ? qApp->property("krimbleMenuEdge").value<QColor>() : QColor(0, 0, 0);
+                    painter->setPen(QPen(edge, 0));
+                    painter->setBrush(Qt::NoBrush);
+                    painter->drawRect(r.adjusted(0, 0, -1, -1));
+                }
+                painter->restore();
+            }
             return;
         }
         // 2026-11-30 10:55 MST (.86, George: "No oval. Just the icon."): an icon-only button draws no outline until it is pressed or on
@@ -369,7 +417,9 @@ public:
         // Krimble 2026-11-29 (poo1: "X in image tab is too small, hard to hit with fingertip."): tab close button 26 units
         // (Qt's default is 16)
         if (metric == PM_TabCloseIndicatorWidth || metric == PM_TabCloseIndicatorHeight) return 26;
-        if (metric == PM_MenuPanelWidth && krimbleOwnsMenu(widget)) return 0;
+        // if (metric == PM_MenuPanelWidth && krimbleOwnsMenu(widget)) return 0;
+        // 2026-12-05 5:20 PM MST (George: "our menus and sub menus have no lines" "Yeah. Fix."): room for the menu line (Brimstone's bevel 2)
+        if (metric == PM_MenuPanelWidth && krimbleOwnsMenu(widget)) return krimbleBrim() ? 2 : 1;
         return QProxyStyle::pixelMetric(metric, option, widget);
     }
 
@@ -448,11 +498,40 @@ public:
                 const QColor dark = handleColor.darker(230);
                 painter->save();
                 painter->fillRect(s->rect, trackColor);
-                {
-                    // the end buttons, drawn by the base style as before
-                    QStyleOptionSlider ends(*s);
-                    ends.subControls = s->subControls & (SC_ScrollBarAddLine | SC_ScrollBarSubLine);
-                    if (ends.subControls) QProxyStyle::drawComplexControl(CC_ScrollBar, &ends, painter, widget);
+                // {
+                //     // the end buttons, drawn by the base style as before
+                //     QStyleOptionSlider ends(*s);
+                //     ends.subControls = s->subControls & (SC_ScrollBarAddLine | SC_ScrollBarSubLine);
+                //     if (ends.subControls) QProxyStyle::drawComplexControl(CC_ScrollBar, &ends, painter, widget);
+                // }
+                // 2026-12-05 5:35 PM MST (George, New dialog screenshot: "The little triangles in this image are too small."): the base
+                // style drew its own small arrow picture in the end buttons. The end buttons are drawn here: the button face with a line
+                // in the track color, darker while pressed, and a solid triangle half the button's width in the button text color.
+                for (const SubControl end : { SC_ScrollBarSubLine, SC_ScrollBarAddLine }) {
+                    if (!(s->subControls & end)) continue;
+                    const QRectF r = QRectF(subControlRect(CC_ScrollBar, s, end, widget));
+                    if (r.isEmpty()) continue;
+                    const bool pressed = (s->activeSubControls & end) && (s->state & State_Sunken);
+                    const QColor face = s->palette.color(QPalette::Button);
+                    painter->fillRect(r, trackColor);
+                    painter->fillRect(r.adjusted(1, 1, -1, -1), pressed ? face.darker(130) : face);
+                    const bool vertical = s->orientation == Qt::Vertical;
+                    const bool back = end == SC_ScrollBarSubLine;
+                    const qreal t = qMin(r.width(), r.height()) * 0.5;
+                    const QPointF c = r.center();
+                    QPolygonF tri;
+                    if (vertical && back) tri << QPointF(c.x(), c.y() - t * 0.45) << QPointF(c.x() - t / 2, c.y() + t * 0.45) << QPointF(c.x() + t / 2, c.y() + t * 0.45);
+                    else if (vertical) tri << QPointF(c.x(), c.y() + t * 0.45) << QPointF(c.x() - t / 2, c.y() - t * 0.45) << QPointF(c.x() + t / 2, c.y() - t * 0.45);
+                    else if (back) tri << QPointF(c.x() - t * 0.45, c.y()) << QPointF(c.x() + t * 0.45, c.y() - t / 2) << QPointF(c.x() + t * 0.45, c.y() + t / 2);
+                    else tri << QPointF(c.x() + t * 0.45, c.y()) << QPointF(c.x() - t * 0.45, c.y() - t / 2) << QPointF(c.x() - t * 0.45, c.y() + t / 2);
+                    QColor arrow = s->palette.color(QPalette::ButtonText);
+                    if (!(s->state & State_Enabled)) arrow.setAlpha(90);
+                    painter->save();
+                    painter->setRenderHint(QPainter::Antialiasing, true);
+                    painter->setPen(Qt::NoPen);
+                    painter->setBrush(arrow);
+                    painter->drawPolygon(tri);
+                    painter->restore();
                 }
                 if (s->maximum > s->minimum) {
                     // const QRectF h = QRectF(subControlRect(CC_ScrollBar, s, SC_ScrollBarSlider, widget)).adjusted(1, 1, -1, -1);
@@ -646,8 +725,11 @@ public:
                 if (const QStyleOptionMenuItem *mi = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
                     if (mi->menuItemType == QStyleOptionMenuItem::Separator) {
                         const int y = mi->rect.center().y();
-                        painter->fillRect(QRect(mi->rect.left() + 6, y, mi->rect.width() - 12, 1), QColor(0, 0, 0));
-                        painter->fillRect(QRect(mi->rect.left() + 6, y + 1, mi->rect.width() - 12, 1), QColor(255, 255, 255, 110));
+                        // painter->fillRect(QRect(mi->rect.left() + 6, y, mi->rect.width() - 12, 1), QColor(0, 0, 0));
+                        // painter->fillRect(QRect(mi->rect.left() + 6, y + 1, mi->rect.width() - 12, 1), QColor(255, 255, 255, 110));
+                        // 2026-12-05 5:20 PM MST (George: "And gray menus I think."): Brimstone's divider is the gray and white groove
+                        painter->fillRect(QRect(mi->rect.left() + 6, y, mi->rect.width() - 12, 1), krimbleBrim() ? QColor(128, 128, 128) : QColor(0, 0, 0));
+                        painter->fillRect(QRect(mi->rect.left() + 6, y + 1, mi->rect.width() - 12, 1), krimbleBrim() ? QColor(255, 255, 255) : QColor(255, 255, 255, 110));
                     } else {
                         QStyleOptionMenuItem item(*mi);
                         const QColor back = qApp->property("krimbleMenuBack").value<QColor>();

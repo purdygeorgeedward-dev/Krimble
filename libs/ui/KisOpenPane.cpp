@@ -6,6 +6,8 @@
 
 #include <QApplication>
 #include "KisOpenPane.h"
+#include <QScrollBar>
+#include <QGridLayout>
 
 #include <QLayout>
 #include <QImage>
@@ -176,7 +178,11 @@ KisOpenPane::KisOpenPane(QWidget *parent, const QStringList& mimeFilter, const Q
         const int screenWidth = scr->availableGeometry().width();
         if (screenWidth < 450) {
             d->m_sectionList->setMinimumWidth(0);
-            d->m_sectionList->setFixedWidth(int(screenWidth * 0.26));
+            // d->m_sectionList->setFixedWidth(int(screenWidth * 0.26));
+            // 2026-12-05 5:20 PM MST (George: "Maybe they need a slightly slimmer scrollbar and a little more width."
+            // "The solution is NOT SMALLER ICONS."): icons stay 53, list 30% wide, its scrollbar 16 instead of 24
+            d->m_sectionList->setFixedWidth(int(screenWidth * 0.30));
+            if (d->m_sectionList->verticalScrollBar()) d->m_sectionList->verticalScrollBar()->setFixedWidth(16);
         } else {
             d->m_sectionList->setMaximumWidth(int(screenWidth * 0.18));
             d->m_sectionList->setMinimumWidth(int(screenWidth * 0.14));
@@ -185,6 +191,9 @@ KisOpenPane::KisOpenPane(QWidget *parent, const QStringList& mimeFilter, const Q
     if (layout()) {
         layout()->setContentsMargins(4, 4, 4, 0);
         layout()->setSpacing(4);
+        // 2026-12-05 5:35 PM MST (George, New dialog screenshot: "there is a gap next to the scrollbar in the middle."): no space between
+        // the template list and the pages beside it
+        if (QGridLayout *krimbleGrid = qobject_cast<QGridLayout *>(layout())) krimbleGrid->setHorizontalSpacing(0);
     }
 #endif
     setProperty("krimbleGripStrip", true);
