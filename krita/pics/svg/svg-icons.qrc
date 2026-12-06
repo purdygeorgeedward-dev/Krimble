@@ -31,6 +31,8 @@
         <file>dark_krimble-quickadjust-arrow-up.png</file>
         <file>krimble-ball-bearing.png</file>
         <file>krimble-ball-bearing-small.png</file>
+        <!-- 2026-12-06 1:53 PM MST: QuickAdjust slider knob, steel without the glowing ring (from docs/krimble-refs/2026-12-06-control-knob.png, 116 px) -->
+        <file>krimble-control-knob-small.png</file>
         <file>dark_krimble-quickadjust-arrow-down.png</file>
         <file>krimble-checkmark.svg</file>   <!-- Krimble 2026-11-07: the check mark in a checked check box (KrimbleVisualStyle.h) -->
         <file>dark_krimble-quickadjust-sliders.png</file>

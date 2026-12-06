@@ -8750,3 +8750,6 @@ Working copy only: not committed, not pushed, no build.
 
 ## 2026-12-06 12:11 PM MST — Commit and push (.90)
 - "Commit and push all changes. Report status." All .90 work from Dec 5 5:15 PM on is committed to fork-1.0.71 and pushed. No build started. The .87 line (fix-1.0.80) gets its two local commits pushed too (c20fed3c, 6a4f435b).
+
+## 2026-12-06 1:53 PM MST — QuickAdjust slider knob
+- "Also I have another graphic for control knobs. It may need to be hue matched and scaled down." / "What would it look like without the glow?" / "Even better. Push it." KrimbleMenuBarAndQuickAdjust.inc: the QuickAdjust sliders' knob is now krimble-control-knob-small.png (krita/pics/svg, in svg-icons.qrc): his steel knob with the glowing ring turned to plain steel, 116 px, shown 14 as before. The ball bearing stays on every other slider. His graphic and the script that made the knob are in docs/krimble-refs. Preview Tool pictures: pt-quickadjust-knob-before.png, pt-quickadjust-knob-noglow.png.

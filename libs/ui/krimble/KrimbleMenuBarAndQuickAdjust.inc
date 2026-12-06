@@ -503,8 +503,13 @@ public:
             // const QString thinHandle = QStringLiteral(
             //     "QSlider::handle:horizontal { width: 12px; height: 12px; margin: -5px 0; border: none; background: transparent; border-image: url(:/krimble-ball-bearing-small.png) 0 0 0 0 stretch stretch; }");
             // 2026-12-05 12:40 AM MST (George, 1.0.88 list: "QuickAdjust: make logo and bearings slightly bigger. Change button shapes and other oblong shapes to match the new buttons."): the ball bearings 14 (was 12), still centered on the 3 high line
+            // const QString thinHandle = QStringLiteral(
+            //     "QSlider::handle:horizontal { width: 14px; height: 14px; margin: -6px 0; border: none; background: transparent; border-image: url(:/krimble-ball-bearing-small.png) 0 0 0 0 stretch stretch; }");
+            // 2026-12-06 1:53 PM MST ("Also I have another graphic for control knobs. It may need to be hue matched and scaled down." / "What would it look like without the glow?" / "Even better. Push it."): the knob is the new steel
+            // control knob without its glowing ring (krimble-control-knob-small.png, made from docs/krimble-refs/2026-12-06-control-knob.png
+            // by docs/krimble-refs/2026-12-06-control-knob-make.py); same 14 size. The ball bearing stays on every other slider.
             const QString thinHandle = QStringLiteral(
-                "QSlider::handle:horizontal { width: 14px; height: 14px; margin: -6px 0; border: none; background: transparent; border-image: url(:/krimble-ball-bearing-small.png) 0 0 0 0 stretch stretch; }");
+                "QSlider::handle:horizontal { width: 14px; height: 14px; margin: -6px 0; border: none; background: transparent; border-image: url(:/krimble-control-knob-small.png) 0 0 0 0 stretch stretch; }");
             if (i != Hue) {
                 // m_sliders[i]->setStyleSheet(QStringLiteral(
                 //     "QSlider::groove:horizontal { height: 4px; border: 1px solid #535c80; border-radius: 3px; background: #20263f; }"
