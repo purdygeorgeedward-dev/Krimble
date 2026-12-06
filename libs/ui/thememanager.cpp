@@ -109,12 +109,20 @@ static QString krimbleThemeLabel(const QString &id)
 {
     if (id == QStringLiteral("Blue-Gray")) return QStringLiteral("Mauve");
     if (id == QStringLiteral("Painted")) return QStringLiteral("True Blue");
+    // 2026-12-06 1:08 PM MST ("Venus in Furs is a cool name, and we already have a cat." / "Should I rename Brimstone to Venus in Furs?" "Yes"): Brimstone is shown as "Venus in Furs" (name only).
+    if (id == QStringLiteral("Brimstone")) return QStringLiteral("Venus in Furs");
+    // 2026-12-06 2:25 PM MST ("Should I change the name of the black and white theme to Nostalgia? Or leave it?" / "I could call it Chicago." / "Chicago. People know."): Black and White is shown as "Chicago" (name only).
+    if (id == QStringLiteral("Black and White")) return QStringLiteral("Chicago");
     return id;
 }
 static QString krimbleThemeId(const QString &label)
 {
     if (label == QStringLiteral("Mauve")) return QStringLiteral("Blue-Gray");
     if (label == QStringLiteral("True Blue")) return QStringLiteral("Painted");
+    // 2026-12-06 1:08 PM MST ("Venus in Furs is a cool name, and we already have a cat." / "Should I rename Brimstone to Venus in Furs?" "Yes"): Brimstone is shown as "Venus in Furs" (name only).
+    if (label == QStringLiteral("Venus in Furs")) return QStringLiteral("Brimstone");
+    // 2026-12-06 2:25 PM MST ("Should I change the name of the black and white theme to Nostalgia? Or leave it?" / "I could call it Chicago." / "Chicago. People know."): Black and White is shown as "Chicago" (name only).
+    if (label == QStringLiteral("Chicago")) return QStringLiteral("Black and White");
     return label;
 }
 
