@@ -8818,3 +8818,6 @@ Working copy only: not committed, not pushed, no build.
 
 ## 2026-12-06 7:21 PM MST: commit and push
 - His words: "I am so sick of this. When I want something done, that means commit and push. What did you leave undone???" All uncommitted .90 work (scroll bar bevel, Brightness/Contrast Reset row and empty band, slider step, dialog color undo, tabs, toolbox shadow icons, notes) committed and pushed. No build.
+
+## 2026-12-06 7:23 PM MST: build 1.0.90-beta
+- His words: "Just build it." krimbleBuildNumber 89 -> 90; workflow started on .90 (fork-1.0.71) with beta=1.0.90-beta.
