@@ -8856,3 +8856,10 @@ Working copy only: not committed, not pushed, no build.
 - His words: "Toolbox needs a darker shadow line. Match the divider." (Screenshot_20261206_203423: arrows at the toolbox's right edge against the image)
 - Cause: since Dec 1 ("No giant hilight or shadow. Normalize the graphics!!!!") the toolbox edge is the ordinary panel bevel, whose right side is the panel color at 90%, close to the panel itself.
 - Fix: KrimbleBevelsAndTabs.inc draws the toolbox's right edge as the divider's dark line: black, two screen pixels (KoToolBoxDocker::paintEvent). Other panels unchanged. Preview Tool: pt-toolbox-right-edge-mauve.png (h_bw in Mauve; its grip is the harness stand-in, so the picture starts under it).
+
+## 2026-12-06 9:36 PM MST: .90 list 3, New dialog buttons and tab area
+- His words: "Square buttons look awful. Go back to rounded. Also make the window area match the selected tab. Put hilight along top edge of area to match top of tab. Don't put it under the selected tab. Only the unselected tabs." (Stupid1.jpg)
+- Buttons. Cause: the Dec 5 4:25 PM rule marked Save and Orientation krimbleSmallButton, which kept them square. Fix: KrimbleButtonStyle.h krimbleSmall no longer counts krimbleSmallButton (line commented out), so they are pills like Cancel and Create. Other small buttons (icon only, tab bar arrows) unchanged.
+- Area. Cause: the page area under the New dialog's tabs had no color of its own (the dialog's), and the grid left a gap between the tab row and it. Fix: KrimbleCommonStyle.h gives QStackedWidget#m_widgetStack the selected tab's color (#374165, as QTabWidget::pane); KisOpenPane.cpp sets the grid's vertical spacing to 0 so the selected tab runs into it.
+- Highlight. Fix: thememanager.cpp puts the selected tab's light line (tabLine) under each unselected New dialog tab, none under the selected one.
+- Preview Tool: pt-new-dialog-rounded-tabs-mauve.png. Harness h_dialogs now sets Save and Orientation up as kis_custom_image_widget.cc does (names, own row).

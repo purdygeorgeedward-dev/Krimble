@@ -534,6 +534,11 @@ void ThemeManager::slotChangePalette()
             krimbleSheet += QStringLiteral("\nQTabWidget > QTabBar::tab:!selected, QTabBar#krimbleNewDialogTabs::tab:!selected { border-top: %2px solid %1; }\n")
                                 .arg(dim).arg(tabLineWidth);
         }
+        // 2026-12-06 9:31 PM MST (.90 list 3: "Put hilight along top edge of area to match top of tab. Don't put it under the selected tab.
+        // Only the unselected tabs."): the New dialog's tabs (a plain tab bar over a page area, not a QTabWidget) get the selected tab's light
+        // line under each unselected tab, which is the top edge of the page area there; none under the selected tab
+        krimbleSheet += QStringLiteral("\nQTabBar#krimbleNewDialogTabs::tab:!selected { border-bottom: %2px solid %1; }\nQTabBar#krimbleNewDialogTabs::tab:selected { border-bottom: none; }\n")
+                            .arg(tabLine).arg(tabLineWidth);
     }
     // Krimble 2026-11-28 (George: "the scrollbar on the layers is too small and has no grips. Check all scroll bars in
     // the app for size and grips." "Big enough for a finger" "Middle"): every scroll bar, every theme, 40 units thick

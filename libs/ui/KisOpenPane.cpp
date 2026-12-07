@@ -244,6 +244,9 @@ KisOpenPane::KisOpenPane(QWidget *parent, const QStringList& mimeFilter, const Q
         krimbleGrid->removeWidget(d->m_widgetStack);
         krimbleGrid->addWidget(d->m_krimbleTabs, 0, 0, 1, 2);
         krimbleGrid->addWidget(d->m_widgetStack, 1, 0, 1, 2);
+        // 2026-12-06 9:35 PM MST (.90 list 3: "make the window area match the selected tab"): no gap between the tab row and the page
+        // area, so the selected tab runs straight into the area of its own color
+        krimbleGrid->setVerticalSpacing(0);
     }
     connect(d->m_krimbleTabs, &QTabBar::currentChanged, this, [this](int index) {
         if (index < 0 || index >= d->m_krimbleTabItems.size()) return;

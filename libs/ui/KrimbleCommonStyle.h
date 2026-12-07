@@ -11,6 +11,9 @@ inline QString krimbleCommonStyleSheet()
     return QStringLiteral(R"KRIMBLE(
 QTabWidget::pane { background: #374165; border: none; }
 QTabBar::tab:selected { background: #374165; border-bottom: 1px solid #374165; }
+/* 2026-12-06 9:31 PM MST (.90 list 3: "Also make the window area match the selected tab."): the New dialog's page area under its tabs
+   has the selected tab's color, as a QTabWidget's pane does above */
+QStackedWidget#m_widgetStack { background: #374165; }   /* the New dialog's page stack (KisOpenPaneBase.ui) */
 /* QMenuBar::item { padding: 1px 13px 4px 13px; } */
 /* 2026-12-06 4:27 AM MST (.90; Dec 6 4:23 AM: "3. Fix." for the K in the File title): the K gets its full room back, 8 more,
    so the titles are 1 closer on each side (24 apart, was 26) and Select still fits. */

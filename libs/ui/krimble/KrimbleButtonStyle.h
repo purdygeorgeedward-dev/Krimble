@@ -60,7 +60,9 @@ public:
         // buttons."): a button that shows only an icon (no words) is very small too, and a button marked krimbleSmallButton (New
         // dialog's Save and Orientation, icon and name) keeps the old small square button as well. These skip the pill, its forced
         // 36 minimum height and extra width, and draw in the old square beveled look.
-        if (w->property("krimbleSmallButton").toBool()) return true;
+        // if (w->property("krimbleSmallButton").toBool()) return true;
+        // 2026-12-06 9:30 PM MST (.90 list 3: "Square buttons look awful. Go back to rounded."): New dialog's Save and Orientation
+        // (krimbleSmallButton) are rounded again, like Cancel and Create
         if (const QAbstractButton *b = qobject_cast<const QAbstractButton *>(w)) {
             const QToolButton *t = qobject_cast<const QToolButton *>(w);
             const bool iconOnly = !b->icon().isNull() && (b->text().isEmpty() || (t && t->toolButtonStyle() == Qt::ToolButtonIconOnly));
