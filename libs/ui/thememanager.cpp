@@ -524,6 +524,16 @@ void ThemeManager::slotChangePalette()
         // The unselected dialog tabs stop 1 unit short (margin), so the line shows under them instead of being covered.
         krimbleSheet += QStringLiteral("\nQTabWidget::pane { border-top: %2px solid %1; top: -%2px; }\nQTabWidget > QTabBar::tab:!selected { margin-bottom: %2px; }\n")
                             .arg(tabLine).arg(tabLineWidth);
+        // 2026-12-06 9:22 PM MST (.90 list 1: "The unselected tab needs a hilights line, but nowhere near as bright as the selected tab."):
+        // the unselected dialog tabs (Preferences, Document Information, New) get a highlight along their top edge, the selected tab's
+        // light line at 40% strength over the tab's own color, so it follows every theme. Still nothing under them (RULE, Nov 29).
+        {
+            QColor krimbleDimLine(tabLine);
+            krimbleDimLine.setAlphaF(0.4);
+            const QString dim = QStringLiteral("rgba(%1, %2, %3, 40%)").arg(krimbleDimLine.red()).arg(krimbleDimLine.green()).arg(krimbleDimLine.blue());
+            krimbleSheet += QStringLiteral("\nQTabWidget > QTabBar::tab:!selected, QTabBar#krimbleNewDialogTabs::tab:!selected { border-top: %2px solid %1; }\n")
+                                .arg(dim).arg(tabLineWidth);
+        }
     }
     // Krimble 2026-11-28 (George: "the scrollbar on the layers is too small and has no grips. Check all scroll bars in
     // the app for size and grips." "Big enough for a finger" "Middle"): every scroll bar, every theme, 40 units thick

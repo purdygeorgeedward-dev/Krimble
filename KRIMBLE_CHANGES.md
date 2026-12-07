@@ -8844,3 +8844,10 @@ Working copy only: not committed, not pushed, no build.
 - His words: "Directional buttons need bevels and should match handle." (Tool Options picture, Screenshot_20261206_181734, arrows at the flat ◀ ▶ buttons)
 - Cause: the end buttons were filled with the theme's Button color, darker than the handle; their bevel was made from that color. (.89 had no bevel at all; the 6:25 PM bevel is in .90.)
 - Fix: the end buttons are filled with the handle's color and use the handle's light and dark bevel lines; pressed stays darker with the bevel swapped. Preview Tool: pt-scroll-buttons-match-handle-mauve.png.
+
+## 2026-12-06 9:25 PM MST: .90 list 1, tab highlight and scroll bar track band
+- His words: "The unselected tab needs a hilights line, but nowhere near as bright as the selected tab. The triangle button should match the scrollbar controls. The track area above and below horizontal scrollbar are too thick." (Preferences, Keyboard Shortcuts picture, Screenshot_20261206_203714)
+- Unselected tabs. Cause: the unselected dialog tabs have had no edges since Nov 29 ("Remove bevels from unselected tabs."). Fix: thememanager.cpp adds a top line on unselected dialog tabs (QTabWidget tabs and the New dialog's tabs), the selected tab's light line at 40% strength, so it follows every theme. Nothing under them (Nov 29 rule).
+- Triangle button: the scroll bar's end button, done under list 5 (handle color and bevel).
+- Track band. Cause: since Dec 5 ("Make the scrollbars a couple of pixels thinner so more track is visible on the sides.") the handle stood 3 in from the track's edges. Fix: on horizontal bars 2 now; vertical bars keep 3.
+- Preview Tool: pt-tabs-highlight-track-mauve.png. (The harness needs "cmake ." in build-after to pick up thememanager.cpp changes.)

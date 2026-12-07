@@ -594,8 +594,12 @@ public:
                     // the sides."): the handle stands 3 in from the track's sides (was 1), so 2 more of the track shows on each side of it;
                     // along the track it keeps 1
                     const bool krimbleVerticalBar = s->orientation == Qt::Vertical;
+                    // const QRectF h = QRectF(subControlRect(CC_ScrollBar, s, SC_ScrollBarSlider, widget))
+                    //                      .adjusted(krimbleVerticalBar ? 3 : 1, krimbleVerticalBar ? 1 : 3, krimbleVerticalBar ? -3 : -1, krimbleVerticalBar ? -1 : -3);
+                    // 2026-12-06 9:23 PM MST (.90 list 1: "The track area above and below horizontal scrollbar are too thick."): on a horizontal
+                    // bar the handle stands 2 in from the track's top and bottom (was 3); vertical bars keep 3
                     const QRectF h = QRectF(subControlRect(CC_ScrollBar, s, SC_ScrollBarSlider, widget))
-                                         .adjusted(krimbleVerticalBar ? 3 : 1, krimbleVerticalBar ? 1 : 3, krimbleVerticalBar ? -3 : -1, krimbleVerticalBar ? -1 : -3);
+                                         .adjusted(krimbleVerticalBar ? 3 : 1, krimbleVerticalBar ? 1 : 2, krimbleVerticalBar ? -3 : -1, krimbleVerticalBar ? -1 : -2);
                     painter->fillRect(h, handleColor);
                     const QRectF b = h.adjusted(0.5, 0.5, -0.5, -0.5);
                     painter->setPen(QPen(light, 1));
