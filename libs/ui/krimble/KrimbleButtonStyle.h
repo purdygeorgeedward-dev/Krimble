@@ -325,8 +325,13 @@ public:
                 const QRect r = option->rect;
                 painter->save();
                 painter->setRenderHint(QPainter::Antialiasing, false);
+                // 2026-12-06 9:10 PM MST (.90 list 4: "Remove the line separating the menu title area from the menu." / "The line separating
+                // the title area from the menu area."): a menu opened from the menu bar (krimbleBarMenu, KrimbleMenus.inc) has no top
+                // edge, so the menu runs straight on from its title. Submenus and other menus keep all four edges.
+                const bool krimbleNoTop = widget && widget->property("krimbleBarMenu").toBool();
                 if (krimbleBrim()) {
-                    painter->fillRect(QRect(r.left(), r.top(), r.width(), 2), Qt::white);
+                    // painter->fillRect(QRect(r.left(), r.top(), r.width(), 2), Qt::white);
+                    if (!krimbleNoTop) painter->fillRect(QRect(r.left(), r.top(), r.width(), 2), Qt::white);
                     painter->fillRect(QRect(r.left(), r.top(), 2, r.height()), Qt::white);
                     painter->fillRect(QRect(r.left(), r.bottom() - 1, r.width(), 2), Qt::black);
                     painter->fillRect(QRect(r.right() - 1, r.top(), 2, r.height()), Qt::black);
@@ -334,7 +339,15 @@ public:
                     const QColor edge = qApp->property("krimbleMenuEdge").value<QColor>().isValid() ? qApp->property("krimbleMenuEdge").value<QColor>() : QColor(0, 0, 0);
                     painter->setPen(QPen(edge, 0));
                     painter->setBrush(Qt::NoBrush);
-                    painter->drawRect(r.adjusted(0, 0, -1, -1));
+                    // painter->drawRect(r.adjusted(0, 0, -1, -1));
+                    if (krimbleNoTop) {
+                        const QRect e = r.adjusted(0, 0, -1, -1);
+                        painter->drawLine(e.topLeft(), e.bottomLeft());
+                        painter->drawLine(e.bottomLeft(), e.bottomRight());
+                        painter->drawLine(e.bottomRight(), e.topRight());
+                    } else {
+                        painter->drawRect(r.adjusted(0, 0, -1, -1));
+                    }
                 }
                 painter->restore();
             }

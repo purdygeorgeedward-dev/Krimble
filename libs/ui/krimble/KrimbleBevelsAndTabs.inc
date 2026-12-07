@@ -63,7 +63,9 @@ protected:
             // const QColor outline(0x51, 0x4f, 0x50);
             // 2026-12-05 1:40 AM MST (George: "Cat grey has no defining lines or bevels around anything." "Fix it." "Light modern needs edges."): the line color comes from the theme
             const QColor outline = qApp->property("krimblePsEdgeColor").isValid() ? qApp->property("krimblePsEdgeColor").value<QColor>() : QColor(0x51, 0x4f, 0x50);
-            ps.fillRect(QRect(0, 0, W, t), outline);
+            // ps.fillRect(QRect(0, 0, W, t), outline);
+            // 2026-12-06 9:11 PM MST (.90 list 4; "There should never be any separation between menu title area and menu area. I made that rule before."): no top edge on a menu opened from the menu bar
+            if (!m_target->property("krimbleBarMenu").toBool()) ps.fillRect(QRect(0, 0, W, t), outline);
             ps.fillRect(QRect(0, H - t, W, t), outline);
             ps.fillRect(QRect(0, 0, t, H), outline);
             ps.fillRect(QRect(W - t, 0, t, H), outline);

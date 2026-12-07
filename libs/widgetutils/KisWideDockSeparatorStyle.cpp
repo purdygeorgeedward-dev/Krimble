@@ -72,7 +72,9 @@ void KisWideDockSeparatorStyle::drawPrimitive(PrimitiveElement element, const QS
         const QRectF r = option->rect;
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, false);
-        painter->fillRect(QRectF(r.left(), r.top(), r.width(), one), QColor(110, 114, 156));
+        // painter->fillRect(QRectF(r.left(), r.top(), r.width(), one), QColor(110, 114, 156));
+        // 2026-12-06 9:11 PM MST (.90 list 4; "There should never be any separation between menu title area and menu area. I made that rule before."): no top edge on a menu opened from the menu bar
+        if (!(widget && widget->property("krimbleBarMenu").toBool())) painter->fillRect(QRectF(r.left(), r.top(), r.width(), one), QColor(110, 114, 156));
         painter->fillRect(QRectF(r.left(), r.top(), one, r.height()), QColor(110, 114, 156));
         painter->fillRect(QRectF(r.left(), r.bottom() + 1.0 - one, r.width(), one), QColor(18, 19, 34));
         painter->fillRect(QRectF(r.right() + 1.0 - one, r.top(), one, r.height()), QColor(18, 19, 34));
