@@ -8863,3 +8863,9 @@ Working copy only: not committed, not pushed, no build.
 - Area. Cause: the page area under the New dialog's tabs had no color of its own (the dialog's), and the grid left a gap between the tab row and it. Fix: KrimbleCommonStyle.h gives QStackedWidget#m_widgetStack the selected tab's color (#374165, as QTabWidget::pane); KisOpenPane.cpp sets the grid's vertical spacing to 0 so the selected tab runs into it.
 - Highlight. Fix: thememanager.cpp puts the selected tab's light line (tabLine) under each unselected New dialog tab, none under the selected one.
 - Preview Tool: pt-new-dialog-rounded-tabs-mauve.png. Harness h_dialogs now sets Save and Orientation up as kis_custom_image_widget.cc does (names, own row).
+
+## 2026-12-06 ~9:45 PM MST — the .90 list 1-6 fixes made theme-wide ("Can you fix the other issues you cited?")
+- Toolbox right edge (list 2): the black divider line, two screen pixels, now also in the Ps-edge themes (Warm Gray, Cat Grey, Dark Modern, Light Modern) — KrimbleBevelsAndTabs.inc PsEdges path. Chicago and Venus in Furs already have a black frame.
+- Tab lines (list 1/3): line color per theme in thememanager.cpp — black for Chicago and Venus in Furs (no 40% dim line there), panel.lighter(150) for Cat Grey and the Modern themes.
+- New dialog page area (list 3): each theme sheet sets QStackedWidget#m_widgetStack to its own selected-tab color (Charcoal #535353, Modern #323232, Modern Light #4c4c4c, Brimstone and Chicago #ffffff, Painted #3d4a7a), so it is no longer Mauve blue in other themes.
+- Pictures: krimble-preview/pt-toolbox-right-edge-gray-themes.png, pt-new-dialog-tabs-all-themes.png. Not built.

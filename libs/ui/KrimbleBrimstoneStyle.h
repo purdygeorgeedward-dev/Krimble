@@ -33,6 +33,8 @@ QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QAbstractItemView, QTextEdit, QP
 QAbstractItemView::item:selected { background: #000080; color: #ffffff; }
 QTabBar::tab { background: #c0c0c0; color: #000000; border: 1px solid #000000; }
 QTabBar::tab:selected { background: #ffffff; }
+/* 2026-12-06 9:26 PM MST (.90 list 3 in every theme): the New dialog's page area has this theme's selected tab color */
+QStackedWidget#m_widgetStack { background: #ffffff; }
 QToolTip { background: #ffffe1; color: #000000; border: 1px solid #000000; }
 QCheckBox::indicator, QRadioButton::indicator { background: #ffffff; border: 1px solid #000000; }
 QCheckBox::indicator:checked, QRadioButton::indicator:checked { background: #000000; }

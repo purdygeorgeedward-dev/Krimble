@@ -504,6 +504,11 @@ void ThemeManager::slotChangePalette()
         if (theme == QStringLiteral("Blue-Gray")) tabLine = krimbleRecolorSheet(tabLine, 236, 33);
         else if (theme == QStringLiteral("Warm Gray")) tabLine = krimbleGraySheet(tabLine);
         else if (theme == QStringLiteral("Painted")) tabLine = QStringLiteral("#8a9acd");
+        // 2026-12-06 9:26 PM MST ("Can you fix the other issues you cited?": the other themes got Mauve's blue line): the gray and
+        // Modern themes take their tab line from their own panel color, the panel bevel's highlight (Window lighter 150,
+        // KrimbleBevelsAndTabs.inc); Chicago and Venus in Furs take black, the color of their own tab edges
+        else if (krimbleBW || krimbleBrim) tabLine = QStringLiteral("#000000");
+        else if (krimbleModern || krimbleCharcoal) tabLine = panel.lighter(150).name();
         krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:!selected { border-bottom: %2px solid %1; }\nQMainWindow > QTabBar { border-bottom: %2px solid %1; }\n")
                             .arg(tabLine).arg(tabLineWidth);
         // 2026-12-01 (George: "There's a pixel out of place. The dark shadow pixel intrudes into the hilight below. It must die."):
@@ -527,7 +532,7 @@ void ThemeManager::slotChangePalette()
         // 2026-12-06 9:22 PM MST (.90 list 1: "The unselected tab needs a hilights line, but nowhere near as bright as the selected tab."):
         // the unselected dialog tabs (Preferences, Document Information, New) get a highlight along their top edge, the selected tab's
         // light line at 40% strength over the tab's own color, so it follows every theme. Still nothing under them (RULE, Nov 29).
-        {
+        if (!krimbleBW && !krimbleBrim) {   // 9:26 PM: Chicago and Venus in Furs keep their own black tab edges
             QColor krimbleDimLine(tabLine);
             krimbleDimLine.setAlphaF(0.4);
             const QString dim = QStringLiteral("rgba(%1, %2, %3, 40%)").arg(krimbleDimLine.red()).arg(krimbleDimLine.green()).arg(krimbleDimLine.blue());

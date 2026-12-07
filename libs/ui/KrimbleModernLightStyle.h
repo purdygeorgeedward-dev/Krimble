@@ -31,6 +31,8 @@ QTabBar::tab { padding: 4px 12px; }
 /* QTabBar::tab:selected { background: #4c4c4c; color: #ffffff; font-weight: bold; } */
 /* Krimble 2026-11-29 (George: "Make sure the text doesn't exceed the area if the places it appears."): no bold on the selected tab; Qt sizes tabs for normal text, so bold words ran past the tab into the next one */
 QTabBar::tab:selected { background: #4c4c4c; color: #ffffff; }
+/* 2026-12-06 9:26 PM MST (.90 list 3 in every theme): the New dialog's page area has this theme's selected tab color */
+QStackedWidget#m_widgetStack { background: #4c4c4c; }
 QToolTip { background: #444444; color: #d6d6d6; border: 1px solid #666666; border-radius: 4px; }
 QCheckBox::indicator { border: 1px solid #a0a0a0; border-radius: 3px; background: transparent; }
 QCheckBox::indicator:checked { background: #1473e6; border-color: #1473e6; }

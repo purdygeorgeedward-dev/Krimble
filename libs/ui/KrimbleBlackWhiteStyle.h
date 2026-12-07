@@ -36,6 +36,8 @@ QAbstractItemView::item:selected { background: #000000; color: #ffffff; }
 QComboBox QAbstractItemView { border: 1px solid #000000; }
 QTabBar::tab { background: #ffffff; color: #000000; border: 1px solid #000000; }
 QTabBar::tab:selected { background: #000000; color: #ffffff; }
+/* 2026-12-06 9:26 PM MST (.90 list 3 in every theme): the New dialog's page area stays white, as Chicago's QTabWidget pane (its selected tab is the inverted black one) */
+QStackedWidget#m_widgetStack { background: #ffffff; }
 QToolTip { background: #ffffff; color: #000000; border: 1px solid #000000; }
 QCheckBox::indicator, QRadioButton::indicator { background: #ffffff; border: 1px solid #000000; }
 QCheckBox::indicator:checked, QRadioButton::indicator:checked { background: #000000; }

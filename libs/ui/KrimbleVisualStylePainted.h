@@ -71,6 +71,8 @@ QTabBar::tab:selected {
     border-top-right-radius: 6px;
     background: #3d4a7a;
 }
+/* 2026-12-06 9:26 PM MST (.90 list 3 in every theme): the New dialog's page area has the selected tab color */
+QStackedWidget#m_widgetStack { background: #3d4a7a; }
 QLineEdit, QSpinBox, QDoubleSpinBox {
     color: #f0f3ff;
     selection-background-color: #016cac;

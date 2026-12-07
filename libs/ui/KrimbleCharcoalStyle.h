@@ -45,6 +45,8 @@ QTabBar::tab { padding: 4px 12px; }
 /* QTabBar::tab:selected { background: #535353; color: #ffffff; } */
 /* QTabBar::tab:selected { background: #535353; color: #e7e7e7; } */   /* 2026-11-30 12:40 MST: George's tab text #E7E7E7 */
 QTabBar::tab:selected { background: #535353; color: #efefed; }   /* 12:45 MST: George's newer value, "#EFEFED Document title text" */
+/* 2026-12-06 9:26 PM MST (.90 list 3 in every theme): the New dialog's page area has this theme's selected tab color */
+QStackedWidget#m_widgetStack { background: #535353; }
 QToolTip { background: #f0f0f0; color: #1a1a1a; border: 1px solid #c8c8c8; }
 QCheckBox::indicator { border: 1px solid #a0a0a0; border-radius: 2px; background: #454545; }
 QCheckBox::indicator:checked { background: #1471af; border-color: #1471af; }

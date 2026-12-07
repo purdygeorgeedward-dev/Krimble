@@ -69,6 +69,9 @@ protected:
             ps.fillRect(QRect(0, H - t, W, t), outline);
             ps.fillRect(QRect(0, 0, t, H), outline);
             ps.fillRect(QRect(W - t, 0, t, H), outline);
+            // 2026-12-06 9:26 PM MST (.90 list 2 in every theme; "Can you fix the other issues you cited?"): the toolbox's right edge
+            // gets the divider's dark line here too: black, two screen pixels
+            if (m_target->objectName() == QLatin1String("ToolBox")) ps.fillRect(QRect(W - 2, 0, 2, H), Qt::black);   // two screen pixels, as in Mauve
             if (qApp->property("krimblePsEdgeBevel").toBool() && qobject_cast<QDockWidget*>(m_target.data())) {
                 const QColor krimbleLift = m_target->palette().color(QPalette::Window).lighter(118);
                 ps.fillRect(QRect(t, t, W - 2 * t, t), krimbleLift);
