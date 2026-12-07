@@ -33,6 +33,33 @@
 #include <QLabel>
 #include <QBoxLayout>
 #include <QFont>
+#include <QPushButton>
+#include <QTimer>
+
+// KRIMBLE-RESETFN-BEGIN
+// 2026-12-06 6:26 PM MST ("Wasted space in brightness/contrast." / "Correct. Wasted space."): a filter's own Reset button (Brightness/Contrast has one)
+// sat alone on its own row. It is hidden there, and the dialog shows its own Reset at the end of
+// the Preview row, which presses the hidden one. Hiding it empties that row, so the row takes no space.
+static void krimbleSyncFilterReset(QWidget *dialog, QWidget *filterSelection)
+{
+    QPushButton *proxy = dialog->findChild<QPushButton *>(QStringLiteral("krimbleFilterResetButton"));
+    if (!proxy) return;
+    QPushButton *reset = filterSelection->findChild<QPushButton *>(QStringLiteral("pushResetButton"));
+    // if (reset) reset->hide();
+    // proxy->setVisible(reset != nullptr);
+    // 2026-12-06 6:27 PM MST: the filter area had already taken its height with Reset showing, so the empty
+    // row stayed. Its update() slot (protected) measures again, and the dialog resizes the same way
+    // slotFilterWidgetSizeChanged() does. Other filters (no Reset) are left as they were.
+    proxy->setVisible(reset != nullptr);
+    if (reset && !reset->isHidden()) {
+        reset->hide();
+        QMetaObject::invokeMethod(filterSelection, "update");
+        // QMetaObject::invokeMethod(dialog, "adjustSize", Qt::QueuedConnection);
+        // (the Preview Tool showed "No such method QDialog::adjustSize()": adjustSize is not a slot, so it is called directly, a moment later)
+        QTimer::singleShot(0, dialog, [dialog]() { dialog->adjustSize(); });
+    }
+}
+// KRIMBLE-RESETFN-END
 
 struct KisDlgFilter::Private {
     Private(KisFilterManager *_filterManager, KisViewManager *_view)
@@ -99,6 +126,21 @@ KisDlgFilter::KisDlgFilter(KisViewManager *view, KisNodeSP node, KisFilterManage
     connect(d->uiFilterDialog.filterGalleryToggle, SIGNAL(toggled(bool)), d->uiFilterDialog.filterSelection, SLOT(showFilterGallery(bool)));
     connect(d->uiFilterDialog.filterSelection, SIGNAL(sigSizeChanged()), this, SLOT(slotFilterWidgetSizeChanged()));
 
+    // KRIMBLE-RESET-BEGIN
+    // 2026-12-06 6:26 PM MST ("Wasted space in brightness/contrast." / "Correct. Wasted space."): the dialog's own Reset, at the end of the Preview row
+    {
+        QPushButton *krimbleReset = new QPushButton(i18n("Reset"), this);
+        krimbleReset->setObjectName(QStringLiteral("krimbleFilterResetButton"));
+        krimbleReset->hide();
+        d->uiFilterDialog.horizontalLayout_3->addWidget(krimbleReset);
+        connect(krimbleReset, &QPushButton::clicked, this, [this]() {
+            if (QPushButton *reset = d->uiFilterDialog.filterSelection->findChild<QPushButton *>(QStringLiteral("pushResetButton"))) {
+                reset->click();
+            }
+        });
+    }
+    // KRIMBLE-RESET-END
+
     if (node->inherits("KisMask")) {
         d->uiFilterDialog.pushButtonCreateMaskEffect->setVisible(false);
     }
@@ -154,6 +196,8 @@ void KisDlgFilter::setFilter(KisFilterSP f, KisFilterConfigurationSP overrideDef
     Q_ASSERT(f);
     setDialogTitle(f);
     d->uiFilterDialog.filterSelection->setFilter(f, overrideDefaultConfig);
+    // 2026-12-06 6:26 PM MST ("Wasted space in brightness/contrast." / "Correct. Wasted space.")
+    krimbleSyncFilterReset(this, d->uiFilterDialog.filterSelection);
     const bool multiframeEnabled = d->uiFilterDialog.chkFilterSelectedFrames->isChecked();
     d->uiFilterDialog.pushButtonCreateMaskEffect->setEnabled(f->supportsAdjustmentLayers() && !multiframeEnabled);
     d->currentFilter = f;
@@ -276,6 +320,8 @@ void KisDlgFilter::filterSelectionChanged()
 {
     KisFilterSP filter = d->uiFilterDialog.filterSelection->currentFilter();
     setDialogTitle(filter);
+    // 2026-12-06 6:26 PM MST ("Wasted space in brightness/contrast." / "Correct. Wasted space."): a filter picked from the gallery
+    krimbleSyncFilterReset(this, d->uiFilterDialog.filterSelection);
     d->currentFilter = filter;
     const bool multiframeEnabled = d->uiFilterDialog.chkFilterSelectedFrames->isChecked();
     d->uiFilterDialog.pushButtonCreateMaskEffect->setEnabled(filter.isNull() ? false : (filter->supportsAdjustmentLayers() && !multiframeEnabled));

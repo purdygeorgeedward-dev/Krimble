@@ -1,5 +1,17 @@
 # Krimble Status Index
 
+## OPEN ITEMS (current list; every session reads this first and updates it)
+Started 2026-12-06 2:45 PM MST ("You are losing track of information... you aren't writing good handoff files or documentation.").
+Rules: only .90 (fork-1.0.71). Never touch .87. Never drop an item yourself: ask him and show it with the Preview Tool
+(the real-code harness, /mnt/project-files/krimble-preview/harness-src). Pictures: cropped tight, enlarged, light theme unless the
+picture is about a dark theme. Keep his numbers. Pictures are in /mnt/project-files/krimble-preview/.
+
+Wiped 2026-12-06 7:19 PM MST ("Fuck this. Wipe this list. Wipe all of it. This is all nonsense!!!!!!"). Empty. Add only items from his own words.
+
+| Date (MST) | His words | State | Preview Tool picture |
+|---|---|---|---|
+
+
 Read this first. One line per item — only open KRIMBLE_CHANGES.md if you
 need the full explanation, reasoning, or diff for a specific fix. Update
 this file whenever a bug's status changes; regenerate from

@@ -648,20 +648,41 @@ void KoToolBox::setupIconStyleMenu(QMenu *menu)
     // QAction *clearAction = menu->addAction(i18n("Silhouette"));
     QAction *colorAction = menu->addAction(i18n("Color icons"));
     QAction *clearAction = menu->addAction(i18n("Silhouette icons"));
-    for (QAction *action : {colorAction, clearAction}) {
+    // for (QAction *action : {colorAction, clearAction}) {
+    //     action->setActionGroup(styleGroup);
+    //     action->setCheckable(true);
+    // }
+    // colorAction->setChecked(color);
+    // clearAction->setChecked(!color);
+    // auto apply = [this](bool useColor) {
+    //     KrimbleToolboxIcons::setColorMode(useColor);
+    //     Q_FOREACH (KoToolBoxButton *button, d->buttonsByToolId) {
+    //         button->krimbleRefreshIcon();
+    //     }
+    // };
+    // connect(colorAction, &QAction::triggered, this, [apply]() { apply(true); });
+    // connect(clearAction, &QAction::triggered, this, [apply]() { apply(false); });
+    // 2026-12-06 2:40 PM MST ("We had color icons and silhouette icons, add shadow icons." / "Build the shadow icons."): a third choice
+    QAction *shadowAction = menu->addAction(i18n("Shadow icons"));
+    const bool shadow = KrimbleToolboxIcons::shadowMode();
+    for (QAction *action : {colorAction, clearAction, shadowAction}) {
         action->setActionGroup(styleGroup);
         action->setCheckable(true);
     }
     colorAction->setChecked(color);
-    clearAction->setChecked(!color);
-    auto apply = [this](bool useColor) {
+    clearAction->setChecked(!color && !shadow);
+    shadowAction->setChecked(shadow);
+    auto apply = [this](bool useColor, bool useShadow) {
         KrimbleToolboxIcons::setColorMode(useColor);
+        KrimbleToolboxIcons::setShadowMode(useShadow);
         Q_FOREACH (KoToolBoxButton *button, d->buttonsByToolId) {
             button->krimbleRefreshIcon();
+            button->update();
         }
     };
-    connect(colorAction, &QAction::triggered, this, [apply]() { apply(true); });
-    connect(clearAction, &QAction::triggered, this, [apply]() { apply(false); });
+    connect(colorAction, &QAction::triggered, this, [apply]() { apply(true, false); });
+    connect(clearAction, &QAction::triggered, this, [apply]() { apply(false, false); });
+    connect(shadowAction, &QAction::triggered, this, [apply]() { apply(false, true); });
 }
 
 KoToolBoxLayout *KoToolBox::toolBoxLayout() const

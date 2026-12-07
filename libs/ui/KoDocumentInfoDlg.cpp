@@ -52,7 +52,7 @@ public:
         , m_item(item)
     {
         setHeader(item->name());
-        setIcon(KisIconUtils::loadIcon(item->iconName()));
+        // setIcon(KisIconUtils::loadIcon(item->iconName()));  // 2026-12-06 6:07 PM MST ("Can we convert them to tabs?" / "Yes."): tabs, no icons
     }
     ~KoPageWidgetItemAdapter() override { delete m_item; }
 
@@ -87,7 +87,9 @@ KoDocumentInfoDlg::KoDocumentInfoDlg(QWidget* parent, KoDocumentInfo* docInfo)
 
     setWindowTitle(i18n("Document Information"));
     //    setInitialSize(QSize(500, 500));
-    setFaceType(KPageDialog::List);
+    // setFaceType(KPageDialog::List);
+    // 2026-12-06 6:07 PM MST ("Can we convert them to tabs?" / "Yes."): General and Author are tabs across the top, with no icons, like Preferences
+    setFaceType(KPageDialog::Tabbed);
     setStandardButtons(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
     button(QDialogButtonBox::Ok)->setDefault(true);
     KGuiItem::assign(button(QDialogButtonBox::Ok), KStandardGuiItem::ok());
@@ -114,7 +116,7 @@ KoDocumentInfoDlg::KoDocumentInfoDlg(QWidget* parent, KoDocumentInfo* docInfo)
     // Ugly hack, the mimetype should be a parameter, instead
     KisDocument* doc = dynamic_cast< KisDocument* >(d->info->parent());
     if (doc) {
-        page->setIcon(koIcon("krimble-file-info-general"));
+        // page->setIcon(koIcon("krimble-file-info-general"));  // 2026-12-06 6:07 PM MST ("Can we convert them to tabs?" / "Yes."): tabs, no icons
     } else {
         // hide all entries not used in pages for KoDocumentInfoPropsPage
         d->aboutUi->filePathInfoLabel->setVisible(false);
@@ -137,7 +139,7 @@ KoDocumentInfoDlg::KoDocumentInfoDlg(QWidget* parent, KoDocumentInfo* docInfo)
     page = new KPageWidgetItem(authordlg, i18n("Author"));
 #endif
     page->setHeader(i18n("Last saved by"));
-    page->setIcon(koIcon("krimble-file-info-author"));
+    // page->setIcon(koIcon("krimble-file-info-author"));  // 2026-12-06 6:07 PM MST ("Can we convert them to tabs?" / "Yes."): tabs, no icons
     addPage(page);
     d->pages.append(page);
 
@@ -147,7 +149,10 @@ KoDocumentInfoDlg::KoDocumentInfoDlg(QWidget* parent, KoDocumentInfo* docInfo)
     if (QScreen *scr = QGuiApplication::primaryScreen()) {
         const QRect avail = scr->availableGeometry();
         adjustSize();
-        resize(sizeHint().boundedTo(QSize(avail.width() * 9 / 10, avail.height() * 8 / 10)));
+        // resize(sizeHint().boundedTo(QSize(avail.width() * 9 / 10, avail.height() * 8 / 10)));
+        // 2026-12-06 6:10 PM MST ("Can we convert them to tabs?" / "Yes."): with tabs the size hint no longer includes the side list,
+        // so the dialog came out about 290 x 270 units with both scroll bars showing; it now takes 90% x 80% of the screen
+        resize(avail.width() * 9 / 10, avail.height() * 8 / 10);
     }
 #endif
 }

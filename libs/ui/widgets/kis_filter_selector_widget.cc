@@ -98,6 +98,15 @@ KisFilterSelectorWidget::KisFilterSelectorWidget(QWidget* parent)
             grid->setColumnStretch(0, 1);
             column->insertLayout(rowIndex, grid);
         }
+        // 2026-12-06 6:29 PM MST ("Wasted space in brightness/contrast." / "Correct. Wasted space."): the settings area asked
+        // for the height of its own two scroll bars (about 99 units) even when the settings need less, which left an
+        // empty band under them. With the height policy Ignored it asks only for the minimum height that update()
+        // gives it (the settings' own height, at most 400), and still grows when the dialog is taller.
+        {
+            QSizePolicy policy = d->uiFilterSelector.scrollArea->sizePolicy();
+            policy.setVerticalPolicy(QSizePolicy::Ignored);
+            d->uiFilterSelector.scrollArea->setSizePolicy(policy);
+        }
     }
 #endif
 

@@ -2786,14 +2786,16 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     setWindowTitle(i18n("Preferences"));
     setStandardButtons(QDialogButtonBox::Ok | QDialogButtonBox::Cancel | QDialogButtonBox::RestoreDefaults);
 
-    setFaceType(KPageDialog::List);
+    // setFaceType(KPageDialog::List);
+    // 2026-12-06 6:04 PM MST ("Just convert it into a tabbed design. Lose the icons and use tabs."): the pages are tabs across the top, with no icons
+    setFaceType(KPageDialog::Tabbed);
 
     // General
     KoVBox *vbox = new KoVBox();
     KPageWidgetItem *page = new KPageWidgetItem(krimblePrefsPage(vbox), i18n("General"));
     page->setObjectName("general");
     page->setHeader(i18n("General"));
-    page->setIcon(KisIconUtils::loadIcon("config-general"));
+    // page->setIcon(KisIconUtils::loadIcon("config-general"));  // 2026-12-06 6:04 PM MST ("Lose the icons and use tabs.")
     m_pages << page;
     addPage(page);
     m_general = new GeneralTab(vbox);
@@ -2806,7 +2808,7 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     page = new KPageWidgetItem(krimblePrefsPage(vbox), i18n("Keyboard Shortcuts"));
     page->setObjectName("shortcuts");
     page->setHeader(i18n("Shortcuts"));
-    page->setIcon(KisIconUtils::loadIcon("config-keyboard"));
+    // page->setIcon(KisIconUtils::loadIcon("config-keyboard"));  // 2026-12-06 6:04 PM MST ("Lose the icons and use tabs.")
     m_pages << page;
     addPage(page);
     m_shortcutSettings = new ShortcutSettingsTab(vbox);
@@ -2818,7 +2820,7 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     page = addPage(krimblePrefsPage(m_inputConfiguration), i18n("Canvas Input Settings"));
     page->setHeader(i18n("Canvas Input"));
     page->setObjectName("canvasinput");
-    page->setIcon(KisIconUtils::loadIcon("config-canvas-input"));
+    // page->setIcon(KisIconUtils::loadIcon("config-canvas-input"));  // 2026-12-06 6:04 PM MST ("Lose the icons and use tabs.")
     m_pages << page;
 
     // Display
@@ -2826,7 +2828,7 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     page = new KPageWidgetItem(krimblePrefsPage(vbox), i18n("Display"));
     page->setObjectName("display");
     page->setHeader(i18n("Display"));
-    page->setIcon(KisIconUtils::loadIcon("config-display"));
+    // page->setIcon(KisIconUtils::loadIcon("config-display"));  // 2026-12-06 6:04 PM MST ("Lose the icons and use tabs.")
     m_pages << page;
     addPage(page);
     m_displaySettings = new DisplaySettingsTab(vbox);
@@ -2836,7 +2838,7 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     page = new KPageWidgetItem(krimblePrefsPage(vbox), i18n("Color Management"));
     page->setObjectName("colormanagement");
     page->setHeader(i18nc("Label of color as in Color Management", "Color"));
-    page->setIcon(KisIconUtils::loadIcon("config-color-manage"));
+    // page->setIcon(KisIconUtils::loadIcon("config-color-manage"));  // 2026-12-06 6:04 PM MST ("Lose the icons and use tabs.")
     m_pages << page;
     addPage(page);
     m_colorSettings = new ColorSettingsTab(vbox);
@@ -2846,7 +2848,7 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     page = new KPageWidgetItem(krimblePrefsPage(vbox), i18n("Performance"));
     page->setObjectName("performance");
     page->setHeader(i18n("Performance"));
-    page->setIcon(KisIconUtils::loadIcon("config-performance"));
+    // page->setIcon(KisIconUtils::loadIcon("config-performance"));  // 2026-12-06 6:04 PM MST ("Lose the icons and use tabs.")
     m_pages << page;
     addPage(page);
     m_performanceSettings = new PerformanceTab(vbox);
@@ -2856,7 +2858,7 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     page = new KPageWidgetItem(krimblePrefsPage(vbox), i18n("Tablet settings"));
     page->setObjectName("tablet");
     page->setHeader(i18n("Tablet"));
-    page->setIcon(KisIconUtils::loadIcon("config-tablet"));
+    // page->setIcon(KisIconUtils::loadIcon("config-tablet"));  // 2026-12-06 6:04 PM MST ("Lose the icons and use tabs.")
     m_pages << page;
     addPage(page);
     m_tabletSettings = new TabletSettingsTab(vbox);
@@ -2866,7 +2868,7 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     page = new KPageWidgetItem(krimblePrefsPage(vbox), i18n("Canvas-only settings"));
     page->setObjectName("canvasonly");
     page->setHeader(i18n("Canvas-only"));
-    page->setIcon(KisIconUtils::loadIcon("config-canvas-only"));
+    // page->setIcon(KisIconUtils::loadIcon("config-canvas-only"));  // 2026-12-06 6:04 PM MST ("Lose the icons and use tabs.")
     m_pages << page;
     addPage(page);
     m_fullscreenSettings = new FullscreenSettingsTab(vbox);
@@ -2876,7 +2878,7 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     page = new KPageWidgetItem(krimblePrefsPage(vbox), i18n("Pop-up Palette"));
     page->setObjectName("popuppalette");
     page->setHeader(i18n("Pop-up Palette"));
-    page->setIcon(KisIconUtils::loadIcon("config-popup-palette"));
+    // page->setIcon(KisIconUtils::loadIcon("config-popup-palette"));  // 2026-12-06 6:04 PM MST ("Lose the icons and use tabs.")
     m_pages << page;
     addPage(page);
     m_popupPaletteSettings = new PopupPaletteTab(vbox);
@@ -2886,7 +2888,7 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     page = addPage(krimblePrefsPage(m_authorPage), i18nc("@title:tab Author page", "Author" ));
     page->setObjectName("author");
     page->setHeader(i18n("Author"));
-    page->setIcon(KisIconUtils::loadIcon("user-identity"));
+    // page->setIcon(KisIconUtils::loadIcon("user-identity"));  // 2026-12-06 6:04 PM MST ("Lose the icons and use tabs.")
     m_pages << page;
 
     KGuiItem::assign(button(QDialogButtonBox::Ok), KStandardGuiItem::ok());
@@ -2906,7 +2908,7 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
         vbox = new KoVBox();
         page = new KPageWidgetItem(krimblePrefsPage(vbox), preferenceSet->name());
         page->setHeader(preferenceSet->header());
-        page->setIcon(preferenceSet->icon());
+        // page->setIcon(preferenceSet->icon());  // 2026-12-06 6:04 PM MST ("Lose the icons and use tabs.")
         addPage(page);
         preferenceSet->setParent(vbox);
         preferenceSet->loadPreferences();
@@ -2945,15 +2947,20 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     if (QScreen *scr = QGuiApplication::primaryScreen()) {
         const QSize screenSize = scr->availableGeometry().size();
         const QSize hint = sizeHint();
+        // resize(qMin(hint.width(), int(screenSize.width() * 0.95)),
+        //        qMin(hint.height(), int(screenSize.height() * 0.90)));
+        // 2026-12-06 6:05 PM MST ("Just convert it into a tabbed design. Lose the icons and use tabs."): with tabs the size hint no longer
+        // includes the page list's height, so the dialog came out about 270 units tall; it now takes 90% of the screen's height
         resize(qMin(hint.width(), int(screenSize.width() * 0.95)),
-               qMin(hint.height(), int(screenSize.height() * 0.90)));
-        if (QListView *navList = findChild<QListView*>()) {
-            if (navList->model() && navList->model()->rowCount() == m_pages.size()) {
-                const int shortSide = qMin(screenSize.width(), screenSize.height());
-                navList->setItemDelegate(new KrimblePrefsListDelegate(int(shortSide * 0.24), navList));
-                navList->setUniformItemSizes(false);
-            }
-        }
+               int(screenSize.height() * 0.90));
+        // 2026-12-06 6:04 PM MST ("Just convert it into a tabbed design. Lose the icons and use tabs."): no page list any more, so its delegate is off
+        // if (QListView *navList = findChild<QListView*>()) {
+        //     if (navList->model() && navList->model()->rowCount() == m_pages.size()) {
+        //         const int shortSide = qMin(screenSize.width(), screenSize.height());
+        //         navList->setItemDelegate(new KrimblePrefsListDelegate(int(shortSide * 0.24), navList));
+        //         navList->setUniformItemSizes(false);
+        //     }
+        // }
     }
 #endif
 }

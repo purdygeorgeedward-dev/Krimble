@@ -8769,3 +8769,52 @@ Working copy only: not committed, not pushed, no build.
 ## 2026-12-06 2:35 PM MST — Push (.90)
 - "Chicago." ... "Push it." Committed and pushed on .90: Black and White shown as Chicago, Brimstone shown as Venus in Furs, the .87-abandoned rule in HANDOFF-2026-11-29.md. No build started.
 - "Don't waste time doing ANYTHING with a dead branch. Don't add or remove or anything. Don't ever touch it again." .87 is never touched again.
+
+## 2026-12-06 2:45 PM MST — Shadow icons (.90, uncommitted)
+- "We had color icons and silhouette icons, add shadow icons." / "Build the shadow icons. I thought we already had them." The toolbox icon menu now has a third choice, **Shadow icons**: the Silhouette symbols drawn light gray with the thin black edge above them. This is the look the Cat Grey theme always had (KrimbleCharcoal::chiselIcon), which is likely why it seemed to exist already; it was never a menu choice. Key Krimble/ToolboxShadowIcons. Outside Cat Grey the selected tool keeps the theme's own symbol, since its tile can be light. Files: KrimbleToolboxIcons.h, KoToolBox.cpp (old two-choice code commented out), KoToolBoxButton.cpp.
+- KRIMBLE_STATUS.md now starts with the current open items list ("You are losing track of information").
+
+## 2026-12-06 5:25 PM MST — Shadow icons redone (.90, uncommitted)
+- "They actually have a reverse shadow, a dark version above and behind the white instead of below." / "don't put shadows on the ✨ sparkles." / "why are those so low res???"
+- Shadow icons now have their own drawing (krimbleShadowIcon in KoToolBoxButton.cpp): #DCDCDC symbol, black copy one screen unit above and behind it, both drawn at the screen's real pixel count. The magic wand's shadow comes from a copy of its icon without the sparkles (dark_/light_tool_contiguous_selection_nosparkle.svg, added to tools-svg-16-icons.qrc), so the sparkles have no shadow. Cat Grey keeps KrimbleCharcoal::chiselIcon unchanged.
+- Low resolution: the Preview Tool never turned on high-density pictures as the app does (krita/main.cc, AA_UseHighDpiPixmaps), so its icons were drawn at 1x and blown up, and I then enlarged the picture by scaling it. Fixed in the Preview Tool; pictures are now rendered large instead of scaled up. The app itself was not affected.
+
+## 2026-12-06 6:04-6:05 PM MST: Preferences as tabs (.90, uncommitted)
+- His words: "Just convert it into a tabbed design. Lose the icons and use tabs."
+- libs/ui/dialogs/kis_dlg_preferences.cc: setFaceType(List) commented out, now setFaceType(Tabbed). All 11 page->setIcon lines in the constructor commented out. The Android page-list delegate block commented out (there is no page list now).
+- Android size: with tabs the size hint lost the list's height and the dialog came out about 270 units tall, so the height is now 90% of the screen (width unchanged: hint, at most 95%).
+- Each page keeps its own tabs (General: File Handling, Pasting...), so there are two rows of tabs.
+- Preview Tool: h_prefs follows the app by default (tabs, no icons); HARNESS_PREFS_LIST=1 shows the old column. Pictures: krimble-preview/pt-prefs-tabs-top-chicago.png, pt-prefs-tabs-full-chicago.png.
+
+## 2026-12-06 6:07-6:10 PM MST: Document Information and New as tabs (.90, uncommitted)
+- His words: "Can we convert them to tabs?" / "Yes." / "Then we don't need those icons at all." / "If we had tiny ones next to the names it would be more like the old icons. It seems unnecessary."
+- libs/ui/KoDocumentInfoDlg.cpp: setFaceType(List) commented out, now Tabbed; the 3 setIcon lines commented out. Android size: was the size hint (about 290 x 270 with tabs, both scroll bars showing), now 90% x 80% of the screen.
+- libs/ui/KisOpenPane.cpp (File > New): the section list is hidden and a QTabBar (no icons, scroll buttons, no eliding) sits across the top, with the pages under it at full width. The list stays because the rest of the dialog works through it: tabs are rebuilt from it after each addPane (skipping the empty separator) and follow its selection; a tab tap selects its list item. Icon code in both addPane versions commented out (#if 0 for the template-picture one).
+- Preview Tool: h_dialogs (mode new) now runs the real tab code (gen.py pulls KoSectionListItem, the private struct's tab part and the constructor's tab block). New h_docinfo for Document Information. Pictures: krimble-preview/pt-new-tabs-chicago.png, pt-docinfo-tabs-chicago.png.
+- Seen, not changed: the Document Information General page is wider than a phone, so it scrolls sideways (the Reset button is cut off).
+
+## 2026-12-06 6:25-6:31 PM MST: Scroll bar end buttons, Brightness/Contrast space (.90, uncommitted)
+- His words: "Scroll buttons need bevel, bigger triangles. Wasted space in brightness/contrast." / "1. Yes 2. Correct. Wasted space."
+- libs/ui/krimble/KrimbleButtonStyle.h (scroll bars, every theme but Chicago): each end button now has a bevel like the handle's (light top and left, dark bottom and right, swapped while pressed, same factors as the handle: lighter(150), darker(230) of the button face). Triangle 70% of the button's width (was 50%; old line commented out). Chicago keeps its classic outlined arrows (own branch, not changed).
+- libs/ui/dialogs/kis_dlg_filter.cpp: a filter's own Reset button (Brightness/Contrast) sat alone on its own row. It is now hidden there and the dialog shows its own Reset at the end of the Preview row, which presses the hidden one (krimbleSyncFilterReset, run after setFilter and after a gallery pick). The filter area then measures again (its update() slot) and the dialog resizes.
+- libs/ui/widgets/kis_filter_selector_widget.cc (Android block): the settings scroll area asked for the height of its own two scroll bars (about 99 units) even when the settings needed 66, leaving an empty band. Its height policy is now Ignored, so it asks only for the minimum update() gives it (settings' height, at most 400) and still grows. Every filter window gets this.
+- Seen, not changed: slotFilterWidgetSizeChanged() calls invokeMethod(this, "adjustSize"), which Qt refuses ("No such method QDialog::adjustSize()"), so the dialog never resizes when the gallery is toggled. My new code uses a timer instead.
+- Preview Tool: h_dialogs has new modes bc (Brightness/Contrast, real wdg_brightness_contrast.ui) and scroll. plugins/filters/colorsfilters added to the sparse checkout. Pictures: krimble-preview/pt-scrollbar-before-after.png (Light Modern), pt-brightness-contrast-before-chicago.png, pt-brightness-contrast-after-chicago.png.
+
+## 2026-12-06 6:57 PM MST: Brightness/Contrast slider step (.90, uncommitted)
+- His words: "Also the sliders jump too far at one go in brightness contrast."
+- plugins/filters/colorsfilters/kis_brightness_contrast_filter.cpp: a tap on the slider track moved it by Qt's default page step of 10; both sliders now step by 1 (setPageStep(1)). Cause inferred from the code (no page step was set); not tested on a phone.
+- Not changed: "It might be nice to be able to make it [QuickAdjust] smaller and scroll up and down through the sliders. Then you can see the image you adjust." Asked him first.
+- 6:57 PM MST: "The top triangles look best." (the top half of pt-scrollbar-before-after.png is the old drawing). Scroll bar triangles back to 50% of the button's width (70% line commented out); the new bevel stays.
+
+## 2026-12-06 7:14 PM MST: Darker dialog window undone (.90, uncommitted)
+- His words: "Brightness/contrast looks darker than any of the rest of the UI." Asked whether Mauve dialogs should use the main window's color: "No. That's crap. Undo that."
+- libs/ui/KrimbleVisualStyle.h: the Nov 29 00:17 line QDialog { background: #242536; } is commented out. Dialogs use the sheet's own QDialog background again (#2c3554, recolored for Mauve: 56,58,84, the same as the toolbox). Not changed: unselected tabs stay #373852, which is now about the same as the dialog behind them.
+- Picture: krimble-preview/pt-brightness-contrast-mauve.png.
+
+## 2026-12-06 7:19 PM MST: Open items list wiped
+- His words: "Fuck this. Wipe this list. Wipe all of it. This is all nonsense!!!!!!" The OPEN ITEMS table in KRIMBLE_STATUS.md is empty now. The code changes already made on .90 (uncommitted) stay as they are.
+- "You already know we have no control over those white frames!!!" The white frame around dialogs is drawn by the prebuilt Qt for Android, not by the app (1.0.6x notes); never raise it again.
+
+## 2026-12-06 7:21 PM MST: commit and push
+- His words: "I am so sick of this. When I want something done, that means commit and push. What did you leave undone???" All uncommitted .90 work (scroll bar bevel, Brightness/Contrast Reset row and empty band, slider step, dialog color undo, tabs, toolbox shadow icons, notes) committed and pushed. No build.

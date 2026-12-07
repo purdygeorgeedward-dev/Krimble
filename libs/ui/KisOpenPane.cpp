@@ -31,6 +31,7 @@
 #include <QDialogButtonBox>
 #include <QVBoxLayout>
 #include <QMimeData>
+#include <QTabBar>
 
 #include <klocalizedstring.h>
 #include <ksharedconfig.h>
@@ -116,6 +117,35 @@ public:
 
     //Stores pointers to items in the pane, accessible by their untranslated name
     QMap<QString, QTreeWidgetItem *> *m_itemMap;
+
+    // 2026-12-06 6:10 PM MST ("Can we convert them to tabs?" / "Yes." / "Then we don't need those icons at all."): the sections are tabs across the top;
+    // the old list stays (hidden) because the rest of the dialog works through it, and the tabs follow it
+    QTabBar *m_krimbleTabs {nullptr};
+    QList<QTreeWidgetItem *> m_krimbleTabItems;
+
+    void krimbleRebuildTabs()
+    {
+        if (!m_krimbleTabs) return;
+        const QSignalBlocker blocker(m_krimbleTabs);
+        while (m_krimbleTabs->count() > 0) m_krimbleTabs->removeTab(0);
+        m_krimbleTabItems.clear();
+        for (int i = 0; i < m_sectionList->topLevelItemCount(); ++i) {
+            KoSectionListItem *item = dynamic_cast<KoSectionListItem *>(m_sectionList->topLevelItem(i));
+            if (!item || item->widgetIndex() < 0) continue;   // the empty separator above the template groups
+            m_krimbleTabs->addTab(item->text(0));
+            m_krimbleTabItems << item;
+        }
+        krimbleSyncCurrentTab();
+    }
+
+    void krimbleSyncCurrentTab()
+    {
+        if (!m_krimbleTabs || m_sectionList->selectedItems().isEmpty()) return;
+        const int index = m_krimbleTabItems.indexOf(m_sectionList->selectedItems().first());
+        if (index < 0) return;
+        const QSignalBlocker blocker(m_krimbleTabs);
+        m_krimbleTabs->setCurrentIndex(index);
+    }
 };
 
 class KrimbleIconAboveTextDelegate : public QStyledItemDelegate
@@ -199,6 +229,28 @@ KisOpenPane::KisOpenPane(QWidget *parent, const QStringList& mimeFilter, const Q
     setProperty("krimbleGripStrip", true);
 
     m_mimeFilter = mimeFilter;
+
+    // 2026-12-06 6:10 PM MST ("Can we convert them to tabs?" / "Yes." / "Then we don't need those icons at all."): the section list is hidden and a row of tabs (no icons) goes across the top,
+    // with the pages under it at full width
+    d->m_sectionList->hide();
+    d->m_krimbleTabs = new QTabBar(this);
+    d->m_krimbleTabs->setObjectName(QStringLiteral("krimbleNewDialogTabs"));
+    d->m_krimbleTabs->setExpanding(false);
+    d->m_krimbleTabs->setUsesScrollButtons(true);
+    d->m_krimbleTabs->setElideMode(Qt::ElideNone);
+    d->m_krimbleTabs->setDocumentMode(true);
+    if (QGridLayout *krimbleGrid = qobject_cast<QGridLayout *>(layout())) {
+        krimbleGrid->removeItem(d->verticalLayout);
+        krimbleGrid->removeWidget(d->m_widgetStack);
+        krimbleGrid->addWidget(d->m_krimbleTabs, 0, 0, 1, 2);
+        krimbleGrid->addWidget(d->m_widgetStack, 1, 0, 1, 2);
+    }
+    connect(d->m_krimbleTabs, &QTabBar::currentChanged, this, [this](int index) {
+        if (index < 0 || index >= d->m_krimbleTabItems.size()) return;
+        d->m_sectionList->setCurrentItem(d->m_krimbleTabItems.at(index), 0, QItemSelectionModel::ClearAndSelect);
+        itemClicked(d->m_krimbleTabItems.at(index));
+    });
+    connect(d->m_sectionList, &QTreeWidget::itemSelectionChanged, this, [this]() { d->krimbleSyncCurrentTab(); });
 
     QStyledItemDelegate* delegate = new KrimbleIconAboveTextDelegate(d->m_sectionList);
     d->m_sectionList->setItemDelegate(delegate);
@@ -440,15 +492,18 @@ QTreeWidgetItem* KisOpenPane::addPane(const QString &title, const QString &untra
 
     d->m_itemMap->insert(untranslatedName,  (QTreeWidgetItem*)listItem);
 
-    // resizes icons so they are a bit smaller
-    QIcon icon = KisIconUtils::loadIcon(iconName);
-    const qreal dpr = qMax<qreal>(1.0, qApp->devicePixelRatio());
-    const int topIconSize = untranslatedName.contains(QLatin1String("clipboard"), Qt::CaseInsensitive) ? 53 : 64;
-    QPixmap iconPixmap = icon.pixmap(QSize(qRound(topIconSize * dpr), qRound(topIconSize * dpr)));
-    iconPixmap.setDevicePixelRatio(dpr);
-
-    QIcon finalIcon(iconPixmap);
-    listItem->setIcon(0, finalIcon);
+    // 2026-12-06 6:10 PM MST ("Can we convert them to tabs?" / "Yes." / "Then we don't need those icons at all."): tabs, no icons
+    // // resizes icons so they are a bit smaller
+    // QIcon icon = KisIconUtils::loadIcon(iconName);
+    // const qreal dpr = qMax<qreal>(1.0, qApp->devicePixelRatio());
+    // const int topIconSize = untranslatedName.contains(QLatin1String("clipboard"), Qt::CaseInsensitive) ? 53 : 64;
+    // QPixmap iconPixmap = icon.pixmap(QSize(qRound(topIconSize * dpr), qRound(topIconSize * dpr)));
+    // iconPixmap.setDevicePixelRatio(dpr);
+    //
+    // QIcon finalIcon(iconPixmap);
+    // listItem->setIcon(0, finalIcon);
+    Q_UNUSED(iconName);
+    d->krimbleRebuildTabs();
 
     return listItem;
 }
@@ -461,6 +516,14 @@ QTreeWidgetItem* KisOpenPane::addPane(const QString &title, const QString &untra
 
     int id = d->m_widgetStack->addWidget(widget);
 
+    // 2026-12-06 6:10 PM MST ("Can we convert them to tabs?" / "Yes." / "Then we don't need those icons at all."): tabs, no icons; the template picture is no longer put on the section
+    // (the old body is kept under #if 0 below)
+    KoSectionListItem* listItem = new KoSectionListItem(d->m_sectionList, title, untranslatedName, sortWeight, id);
+    d->m_itemMap->insert(untranslatedName,  listItem);
+    Q_UNUSED(icon);
+    d->krimbleRebuildTabs();
+    return listItem;
+#if 0
     const qreal dpr = qMax<qreal>(1.0, qApp->devicePixelRatio());
     const bool isCamera = title.contains(QLatin1String("DSLR"), Qt::CaseInsensitive) || untranslatedName.contains(QLatin1String("DSLR"), Qt::CaseInsensitive);
     const int iconSize = qRound((isCamera ? 96 : 80) * dpr);
@@ -485,6 +548,7 @@ QTreeWidgetItem* KisOpenPane::addPane(const QString &title, const QString &untra
     }
 
     return listItem;
+#endif
 }
 
 void KisOpenPane::updateSelectedWidget()

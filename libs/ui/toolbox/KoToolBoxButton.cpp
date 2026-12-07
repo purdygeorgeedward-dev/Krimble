@@ -14,6 +14,7 @@
 #include <QAction>
 #include <QPalette>
 #include <QPainter>
+#include <QHash>
 #include <QRegularExpression>
 #include <QtMath>
 #include <functional>
@@ -29,6 +30,7 @@
 #include <klocalizedstring.h>
 #include <QKeySequence>
 #include <KoIcon.h>
+#include <kis_icon_utils.h>
 #include "KrimbleToolboxIcons.h"
 
 KoToolBoxButton::KoToolBoxButton(KoToolAction *toolAction, QWidget *parent)
@@ -307,6 +309,52 @@ void KoToolBoxButton::krimblePaintBWCell(QToolButton *button, int lineScale)   /
 // a space that the outside cannot reach, is filled white under the symbol. Small gaps in a dashed line (the marquee, the lasso) are bridged
 // first, so a dashed shape counts as closed; a notch open to the outside stays clear. Solid symbols have no inside and stay as they are.
 // The result is kept, so this runs once per symbol and size.
+// 2026-12-06 5:25 PM MST (Shadow icons: "They actually have a reverse shadow, a dark version above and behind the white instead of below."
+// / "don't put shadows on the sparkles" / "why are those so low res???"): the symbol in #DCDCDC with a black copy one screen unit above and
+// behind it. Unlike KrimbleCharcoal::chiselIcon (Cat Grey, unchanged), both layers are drawn at the screen's real pixel count, so the edge is a
+// full unit on a dense phone screen and the symbol stays sharp. The black copy comes from `shadowSource`: the same symbol, except where a
+// symbol has sparkles (the magic wand), whose sparkles get no shadow.
+static QIcon krimbleShadowIcon(const QIcon &icon, const QIcon &shadowSource, const QSize &size, qreal dpr)
+{
+    if (icon.isNull() || size.isEmpty()) return icon;
+    const QSize px(qRound(size.width() * dpr), qRound(size.height() * dpr));
+    auto at = [&px](const QIcon &i) {
+        QPixmap p = i.pixmap(px);
+        if (!p.isNull() && p.size() != px) p = p.scaled(px, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        p.setDevicePixelRatio(1.0);
+        return p;
+    };
+    const QPixmap src = at(icon);
+    const QPixmap shadowSrc = at(shadowSource.isNull() ? icon : shadowSource);
+    if (src.isNull()) return icon;
+    static QHash<QString, QPixmap> cache;
+    const QString key = QStringLiteral("%1/%2/%3x%4").arg(src.cacheKey()).arg(shadowSrc.cacheKey()).arg(px.width()).arg(px.height());
+    if (!cache.contains(key)) {
+        if (cache.size() > 300) cache.clear();
+        const int t = qMax(1, qRound(dpr));
+        auto tinted = [](const QPixmap &from, const QColor &c) {
+            QPixmap out(from.size());
+            out.fill(Qt::transparent);
+            QPainter q(&out);
+            q.drawPixmap(0, 0, from);
+            q.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            q.fillRect(out.rect(), c);
+            return out;
+        };
+        QPixmap out(px);
+        out.fill(Qt::transparent);
+        {
+            QPainter o(&out);
+            o.drawPixmap(0, -t, tinted(shadowSrc.isNull() ? src : shadowSrc, Qt::black));   // the dark copy above and behind
+            o.drawPixmap(0, 0, tinted(src, QColor(0xdc, 0xdc, 0xdc)));
+        }
+        cache.insert(key, out);
+    }
+    QPixmap out = cache.value(key);
+    out.setDevicePixelRatio(dpr);
+    return QIcon(out);
+}
+
 QIcon KoToolBoxButton::krimbleWhiteFill(const QIcon &icon, const QSize &size, qreal dpr)
 {
     if (icon.isNull() || size.isEmpty()) return icon;
@@ -563,7 +611,19 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         }
         // Krimble 2026-11-29 (ref 1000445791.png: "that version of the tool icons has a tiny black shadow edge above and light
         // shading"): in Charcoal every tool symbol is light gray, shaded top to bottom, with a black edge above
-        if (KrimbleCharcoal::on() && !opt.icon.isNull()) opt.icon = KrimbleCharcoal::chiselIcon(opt.icon, opt.iconSize, devicePixelRatioF());
+        // if (KrimbleCharcoal::on() && !opt.icon.isNull()) opt.icon = KrimbleCharcoal::chiselIcon(opt.icon, opt.iconSize, devicePixelRatioF());
+        // 2026-12-06 2:40 PM MST ("Build the shadow icons."): Shadow icons give every theme the same look; outside Cat Grey the selected
+        // tool keeps the theme's own symbol, since its tile can be light
+        // if ((KrimbleCharcoal::on() || (KrimbleToolboxIcons::shadowMode() && !isChecked())) && !opt.icon.isNull()) opt.icon = KrimbleCharcoal::chiselIcon(opt.icon, opt.iconSize, devicePixelRatioF());
+        // 2026-12-06 5:25 PM MST ("don't put shadows on the sparkles" / "why are those so low res???"): Shadow icons have their own drawing
+        // (krimbleShadowIcon above); Cat Grey keeps chiselIcon as it was
+        if (KrimbleCharcoal::on() && !opt.icon.isNull()) {
+            opt.icon = KrimbleCharcoal::chiselIcon(opt.icon, opt.iconSize, devicePixelRatioF());
+        } else if (KrimbleToolboxIcons::shadowMode() && !isChecked() && !opt.icon.isNull() && m_toolAction) {
+            const QString name = m_krimbleIconOverride.isEmpty() ? m_toolAction->iconName() : m_krimbleIconOverride;
+            const QIcon shadowSource = name == QStringLiteral("tool_contiguous_selection") ? KisIconUtils::loadIcon(QStringLiteral("tool_contiguous_selection_nosparkle")) : QIcon();
+            opt.icon = krimbleShadowIcon(opt.icon, shadowSource, opt.iconSize, devicePixelRatioF());
+        }
         // 2026-12-05 5:15 PM MST (George: "Do the white parts in the icons"): in Brimstone the inside of each symbol is white, as on the
         // old toolboxes (Silhouette symbols; Color symbols keep their own colors)
         if (krimbleBrim && !KrimbleToolboxIcons::colorMode() && !opt.icon.isNull()) opt.icon = krimbleWhiteFill(opt.icon, opt.iconSize, devicePixelRatioF());

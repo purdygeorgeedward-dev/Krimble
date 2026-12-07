@@ -515,8 +515,29 @@ public:
                     const QColor face = s->palette.color(QPalette::Button);
                     painter->fillRect(r, trackColor);
                     painter->fillRect(r.adjusted(1, 1, -1, -1), pressed ? face.darker(130) : face);
+                    // 2026-12-06 6:25 PM MST ("Scroll buttons need bevel, bigger triangles." / "1. Yes"): a bevel on each end button, like the handle's
+                    // (light top and left, dark bottom and right; swapped while pressed)
+                    {
+                        const QColor faceNow = pressed ? face.darker(130) : face;
+                        const QColor bevelLight = faceNow.lighter(150);
+                        const QColor bevelDark = faceNow.darker(230);
+                        const QRectF bevel = r.adjusted(1.5, 1.5, -1.5, -1.5);
+                        painter->save();
+                        painter->setRenderHint(QPainter::Antialiasing, false);
+                        painter->setPen(QPen(pressed ? bevelDark : bevelLight, 1));
+                        painter->drawLine(bevel.topLeft(), bevel.topRight());
+                        painter->drawLine(bevel.topLeft(), bevel.bottomLeft());
+                        painter->setPen(QPen(pressed ? bevelLight : bevelDark, 1));
+                        painter->drawLine(bevel.bottomLeft(), bevel.bottomRight());
+                        painter->drawLine(bevel.topRight(), bevel.bottomRight());
+                        painter->restore();
+                    }
                     const bool vertical = s->orientation == Qt::Vertical;
                     const bool back = end == SC_ScrollBarSubLine;
+                    // const qreal t = qMin(r.width(), r.height()) * 0.5;
+                    // 2026-12-06 6:25 PM MST ("Scroll buttons need bevel, bigger triangles." / "1. Yes"): the triangle is 70% of the button's width (was 50%)
+                    // const qreal t = qMin(r.width(), r.height()) * 0.7;
+                    // 2026-12-06 6:57 PM MST ("The top triangles look best.", the before picture): back to 50%; the bevel stays
                     const qreal t = qMin(r.width(), r.height()) * 0.5;
                     const QPointF c = r.center();
                     QPolygonF tri;

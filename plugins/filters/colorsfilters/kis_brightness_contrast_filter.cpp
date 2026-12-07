@@ -97,6 +97,11 @@ KisBrightnessContrastConfigWidget::KisBrightnessContrastConfigWidget(QWidget* pa
     m_page->contrastSpinbox->setMinimum(-100);
     m_page->contrastSpinbox->setMaximum(100);
 
+    // 2026-12-06 6:57 PM MST ("the sliders jump too far at one go in brightness contrast"): a tap on a slider's
+    // track moved it by Qt's default page step of 10. It now moves by 1, like the arrow keys.
+    m_page->brightnessSlider->setPageStep(1);
+    m_page->contrastSlider->setPageStep(1);
+
     connect(m_page->brightnessSlider, SIGNAL(valueChanged(int)), m_page->brightnessSpinbox, SLOT(setValue(int)));
     connect(m_page->brightnessSpinbox, SIGNAL(valueChanged(int)), m_page->brightnessSlider, SLOT(setValue(int)));
     connect(m_page->contrastSlider, SIGNAL(valueChanged(int)), m_page->contrastSpinbox, SLOT(setValue(int)));

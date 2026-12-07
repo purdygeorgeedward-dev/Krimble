@@ -69,6 +69,21 @@ inline void setColorMode(bool on)
     group.config()->sync();
 }
 
+// 2026-12-06 2:40 PM MST ("We had color icons and silhouette icons, add shadow icons." / "Build the shadow icons. I thought we already had them."):
+// a third icon style, Shadow icons: the Silhouette symbols drawn light gray with the thin black edge above them, the look the Cat Grey theme
+// has always had (KrimbleCharcoal::chiselIcon), now a choice in every theme. Key Krimble/ToolboxShadowIcons; it is only read when Color icons is off.
+inline bool shadowMode()
+{
+    return !colorMode() && KSharedConfig::openConfig()->group("Krimble").readEntry("ToolboxShadowIcons", false);
+}
+
+inline void setShadowMode(bool on)
+{
+    KConfigGroup group = KSharedConfig::openConfig()->group("Krimble");
+    group.writeEntry("ToolboxShadowIcons", on);
+    group.config()->sync();
+}
+
 inline int &buttonStyleCache()
 {
     static int style = KSharedConfig::openConfig()->group("Krimble").readEntry("ToolboxButtonStyle", 0);

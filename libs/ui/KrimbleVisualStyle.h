@@ -66,7 +66,8 @@ QTabBar::tab {
     /* margin-right: 6px; */   /* 2026-11-29 00:18 (George: "More space between tabs.") */
     margin-right: 2px;   /* 2026-12-01 (George: "Shorten the space between tabs so we can see the tabs better" and "The tabs above have too much space between them.") */
 }
-QDialog { background: #242536; }   /* 2026-11-29 00:17: the window behind the tabs, darker than the unselected tabs */
+/* QDialog { background: #242536; } */   /* 2026-11-29 00:17: the window behind the tabs, darker than the unselected tabs */
+/* 2026-12-06 7:14 PM MST ("Brightness/contrast looks darker than any of the rest of the UI." / "No. That's crap. Undo that."): the darker dialog window is undone; dialogs use the QDialog background above again */
 QTabBar::tab:selected {
     color: white;
     border: 1px solid #000000;
