@@ -189,6 +189,12 @@ protected:
             p.setBrush(rightTone);
         }
         { QPolygonF poly; poly << QPointF(w, 0) << QPointF(w, h) << QPointF(w - ts, h - ts) << QPointF(w - ts, t); p.drawPolygon(poly); }
+        // 2026-12-06 9:27 PM MST (.90 list 2: "Toolbox needs a darker shadow line. Match the divider."): the toolbox's right edge, where it
+        // meets the image, gets the divider's dark line: black, two screen pixels wide (as KoToolBoxDocker::paintEvent's divider)
+        if (m_target && m_target->objectName() == QLatin1String("ToolBox")) {
+            const qreal krimbleDividerDark = 2.0 / qMax<qreal>(1.0, devicePixelRatioF());
+            p.fillRect(QRectF(w - krimbleDividerDark, 0, krimbleDividerDark, h), Qt::black);
+        }
         if (QMenuBar *kBar = qobject_cast<QMenuBar*>(m_target.data())) {
             const QFontMetrics kMetrics(kBar->font());
             const int kSize = qMin(kBar->height() - 4, qMax(14, kMetrics.height()));

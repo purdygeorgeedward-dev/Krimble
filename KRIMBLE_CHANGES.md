@@ -8851,3 +8851,8 @@ Working copy only: not committed, not pushed, no build.
 - Triangle button: the scroll bar's end button, done under list 5 (handle color and bevel).
 - Track band. Cause: since Dec 5 ("Make the scrollbars a couple of pixels thinner so more track is visible on the sides.") the handle stood 3 in from the track's edges. Fix: on horizontal bars 2 now; vertical bars keep 3.
 - Preview Tool: pt-tabs-highlight-track-mauve.png. (The harness needs "cmake ." in build-after to pick up thememanager.cpp changes.)
+
+## 2026-12-06 9:28 PM MST: .90 list 2, toolbox shadow line matches the divider
+- His words: "Toolbox needs a darker shadow line. Match the divider." (Screenshot_20261206_203423: arrows at the toolbox's right edge against the image)
+- Cause: since Dec 1 ("No giant hilight or shadow. Normalize the graphics!!!!") the toolbox edge is the ordinary panel bevel, whose right side is the panel color at 90%, close to the panel itself.
+- Fix: KrimbleBevelsAndTabs.inc draws the toolbox's right edge as the divider's dark line: black, two screen pixels (KoToolBoxDocker::paintEvent). Other panels unchanged. Preview Tool: pt-toolbox-right-edge-mauve.png (h_bw in Mauve; its grip is the harness stand-in, so the picture starts under it).
