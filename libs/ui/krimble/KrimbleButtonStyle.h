@@ -452,7 +452,22 @@ public:
                 // const int len = range > 0 ? track / 2 : track;
                 // Krimble 2026-11-29 (George, ref 1000445749.jpg, "All"): in Black and White the scroll box is a small square,
                 // as on the old Mac; other themes keep the handle at half the track
-                const int len = range > 0 ? (krimbleBW() ? qMin(track, vertical ? whole.width() : whole.height()) : track / 2) : track;
+                // const int len = range > 0 ? (krimbleBW() ? qMin(track, vertical ? whole.width() : whole.height()) : track / 2) : track;
+                // 2026-12-06 9:15 PM MST (.90 list 6: "The scrollbars sometimes have too much space on the track to move a very small distance.
+                // I think that happened because I changed the rule for their length. Restore previous way."): the handle's length follows how
+                // much of the content shows again (Qt's own rule: page / (range + page) of the track), never shorter than the bar is thick.
+                // Black and White keeps its small square box.
+                const int thick = vertical ? whole.width() : whole.height();
+                int len = track;
+                if (range > 0) {
+                    if (krimbleBW()) {
+                        len = qMin(track, thick);
+                    } else {
+                        const qint64 page = qMax(1, s->pageStep);
+                        len = int(qint64(track) * page / (qint64(range) + page));
+                        len = qBound(qMin(track, thick), len, track);
+                    }
+                }
                 const int start = range > 0 ? sliderPositionFromValue(s->minimum, s->maximum, s->sliderPosition, track - len, s->upsideDown) : 0;
                 const QRect slider = vertical ? QRect(r.left(), r.top() + start, r.width(), len) : QRect(r.left() + start, r.top(), len, r.height());
                 switch (sc) {

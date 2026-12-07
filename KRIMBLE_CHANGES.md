@@ -8834,3 +8834,8 @@ Working copy only: not committed, not pushed, no build.
 - His words: "Remove the line separating the menu title area from the menu." / "The line separating the title area from the menu area." / "There should never be any separation between menu title area and menu area. I made that rule before."
 - Cause: the Dec 5 5:20 PM menu edge (KrimbleButtonStyle.h PE_FrameMenu) drew a rectangle round every menu, so a menu opened from the menu bar got a black top edge right under its title. Two older paths drew a top edge too: the Ps-edge outline (KrimbleBevelsAndTabs.inc, Cat Grey and Light Modern) and KisWideDockSeparatorStyle's menu frame.
 - Fix: a menu with krimbleBarMenu (set by KrimbleMenus.inc) gets no top edge in all three; Brimstone's white top bevel is left off it too. Submenus keep all four edges. Preview Tool: pt-menu-no-top-line-mauve.png.
+
+## 2026-12-06 9:16 PM MST: .90 list 6, scroll bar handle length restored
+- His words: "The scrollbars sometimes have too much space on the track to move a very small distance. I think that happened because I changed the rule for their length. Restore previous way."
+- Cause: the Nov 29 "Handle LENGTH half the track" rule (KrimbleButtonStyle.h subControlRect) made every handle half the track, so a page only a little wider than the view still had half a track to travel.
+- Fix: the old rule is commented out; the handle's length is again page / (range + page) of the track, as Qt does it, never shorter than the bar is thick. Black and White keeps its small square box. Preview Tool: pt-scrollbar-proportional-mauve.png.
