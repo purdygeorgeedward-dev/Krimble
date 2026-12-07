@@ -25,6 +25,7 @@
 
 #include <KoCanvasController.h>
 #include <KoShapeStroke.h>
+#include <KoPathShape.h>   // 2026-12-06: the Tail option (Krimble)
 
 
 KisToolRectangle::KisToolRectangle(KoCanvasBase * canvas)
@@ -79,13 +80,27 @@ void KisToolRectangle::finishRect(const QRectF &rect, qreal roundCornersX, qreal
             path.addRect(rect);
         }
         getRotatedPath(path, rect.center(), getRotationAngle());
+        // 2026-12-06 10:17 PM MST (George: "Do shape extras"): with a tail, the box and the tail are one outline
+        if (!m_krimbleTailPath.isEmpty()) path = path.united(m_krimbleTailPath);
         helper.paintPainterPath(path);
     } else {
         const QRectF r = convertToPt(rect);
         const qreal docRoundCornersX = convertToPt(roundCornersX);
         const qreal docRoundCornersY = convertToPt(roundCornersY);
-        KoShape* shape = KisShapeToolHelper::createRectangleShape(r, docRoundCornersX, docRoundCornersY);
-        shape->rotate(qRadiansToDegrees(getRotationAngle()));
+        // KoShape* shape = KisShapeToolHelper::createRectangleShape(r, docRoundCornersX, docRoundCornersY);
+        // shape->rotate(qRadiansToDegrees(getRotationAngle()));
+        // 2026-12-06 (Tail): on a vector layer a box with a tail is one path shape (the box and tail joined)
+        KoShape* shape = nullptr;
+        if (!m_krimbleTailPath.isEmpty()) {
+            const QPainterPath krimbleOutline = krimbleShapePath(rect).united(m_krimbleTailPath);
+            const QTransform krimbleToPt = QTransform::fromScale(1.0 / image()->xRes(), 1.0 / image()->yRes());
+            KoPathShape *krimblePathShape = KoPathShape::createShapeFromPainterPath(krimbleToPt.map(krimbleOutline));
+            krimblePathShape->normalize();
+            shape = krimblePathShape;
+        } else {
+            shape = KisShapeToolHelper::createRectangleShape(r, docRoundCornersX, docRoundCornersY);
+            shape->rotate(qRadiansToDegrees(getRotationAngle()));
+        }
 
         KoShapeStrokeSP border;
         if (strokeStyle() != KisToolShapeUtils::StrokeStyleNone) {

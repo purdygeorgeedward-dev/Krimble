@@ -8872,3 +8872,11 @@ Working copy only: not committed, not pushed, no build.
 
 ## 2026-12-06 10:15 PM MST — themes off the back burner list
 George: "Remove the themes from the list. Waste of time." Cyber and the four Ps-style gray themes removed from the back burner list; decision added to KRIMBLE_DECISIONS.md. No code change.
+
+## 2026-12-06 10:40 PM MST — shape extras: Tail (Speech Balloon), Rounded Box (.90)
+George: "Do shape extras, then multi point gradient tool, then virtual screens (up to 4 depending on resources), then 3d color triangle." Shape extras were on hold since Oct 30 ("Rounded Box is not a tool. It is a setting in the Rectangle tool's options." Tail and Speech Balloon are features of a box or an oval, no new tool or toolbox icon).
+- **Rounded Box:** already in the Rectangle tool's options as Round X and Round Y (Krita's own fields); nothing to add.
+- **Tail** (Rectangle and Ellipse tools, Tool Options under the box options: a Tail check box and Width in px, both remembered): with Tail on, a drawn box or oval waits; a tap on its outline (within about a fingertip) sets where the tail starts and a drag sets the tip (or a second tap sets it); the shape and the tail are painted as one joined outline in one undo step. A tap away from the outline paints the shape with no tail; turning Tail off, Enter or a stroke end also paints it with no tail; cancel or switching tools drops it. On a vector layer the box or oval with a tail becomes one path shape. Rotated and rounded boxes work.
+- **Speech Balloon** = the Ellipse tool with Tail on.
+- Files: libs/ui/tool/kis_tool_rectangle_base.h/.cpp, plugins/tools/basictools/kis_tool_rectangle.cc, kis_tool_ellipse.cc. Old lines commented out with notes.
+- Checked: the three files compile cleanly (syntax check against the tree's headers, Qt 5 and KF5); the tail geometry tested on an oval, a box, a rounded box, an oval at its path seam and a rotated box: always one joined outline that reaches the tip. No picture: the Preview Tool has no canvas. Not built.

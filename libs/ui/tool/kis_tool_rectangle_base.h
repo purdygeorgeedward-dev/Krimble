@@ -9,6 +9,7 @@
 
 #include <kis_tool_shape.h>
 #include <kis_cursor.h>
+#include <QPainterPath>   // 2026-12-06: the Tail option (Krimble)
 
 class KRITAUI_EXPORT KisToolRectangleBase : public KisToolShape
 {
@@ -78,6 +79,30 @@ protected:
     virtual void paintRectangle(QPainter &gc, const QRectF &imageRect);
     virtual QRectF createRect(const QPointF &start, const QPointF &end);
     virtual bool showRoundCornersGUI() const;
+
+    // 2026-12-06 10:17 PM MST (George: "Do shape extras, then multi point gradient tool, then virtual screens..."; Oct 30:
+    // "Rounded Box is not a tool. It is a setting in the Rectangle tool's options. The Tail and the Speech Balloon are features
+    // to add to a box or an oval; no separate tool and no separate toolbox icon"): the Tail option of the Rectangle and Ellipse
+    // tools. With Tail on, a drawn box or oval waits; a tap on its outline sets where the tail starts and a drag (or a second tap)
+    // sets the tip; the shape and the tail are painted as one joined outline. A tap away from the outline paints it with no tail.
+    bool m_krimbleTail {false};
+    int m_krimbleTailWidth {40};
+    bool m_krimbleTailPending {false};
+    bool m_krimbleTailHasAttach {false};
+    bool m_krimbleTailDragging {false};
+    bool m_krimbleTailAttachPress {false};
+    QRectF m_krimbleTailRect;
+    QPointF m_krimbleTailAttach;
+    QPointF m_krimbleTailTip;
+    QPointF m_krimbleTailPressPos;
+    QPainterPath m_krimbleTailPath;   // the tail in image pixels while finishRect runs (empty: no tail)
+    bool krimbleTailAllowed() const;
+    QPainterPath krimbleShapePath(const QRectF &rect);
+    QPainterPath krimbleMakeTail(const QPainterPath &shape, const QPointF &attach, const QPointF &tip) const;
+    qreal krimbleViewToPixel(qreal viewLength) const;
+    void krimbleUpdateTailArea();
+    void krimbleFinishPending(bool withTail);
+    void krimbleDropPending();
 
     void endStroke();
     void cancelStroke();

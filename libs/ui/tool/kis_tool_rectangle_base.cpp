@@ -22,6 +22,15 @@
 #include <KisViewManager.h>
 
 #include "kis_rectangle_constraint_widget.h"
+// 2026-12-06: the Tail option (Krimble)
+#include <QCheckBox>
+#include <QHBoxLayout>
+#include <QSpinBox>
+#include <QLineF>
+#include <QtMath>
+#include <KConfigGroup>
+#include <KSharedConfig>
+#include <kis_coordinates_converter.h>
 
 KisToolRectangleBase::KisToolRectangleBase(KoCanvasBase * canvas, KisToolRectangleBase::ToolType type, const QCursor & cursor)
     : KisToolShape(canvas, cursor)
@@ -52,6 +61,40 @@ QList<QPointer<QWidget> > KisToolRectangleBase::createOptionWidgets()
     KisRectangleConstraintWidget *widget =
         new KisRectangleConstraintWidget(0, this, showRoundCornersGUI());
 
+    // 2026-12-06 10:17 PM MST (George: "Do shape extras"): the Tail check box and its width, under the box options
+    QWidget *krimbleTailRow = nullptr;
+    if (krimbleTailAllowed()) {
+        krimbleTailRow = new QWidget();
+        QHBoxLayout *krimbleTailLayout = new QHBoxLayout(krimbleTailRow);
+        krimbleTailLayout->setContentsMargins(0, 0, 0, 0);
+        QCheckBox *krimbleTailBox = new QCheckBox(i18n("Tail"), krimbleTailRow);
+        QSpinBox *krimbleTailWidthBox = new QSpinBox(krimbleTailRow);
+        krimbleTailWidthBox->setRange(2, 4000);
+        krimbleTailWidthBox->setPrefix(i18n("Width: "));
+        krimbleTailWidthBox->setSuffix(i18n(" px"));
+        KConfigGroup krimbleCfg = KSharedConfig::openConfig()->group(toolId());
+        m_krimbleTail = krimbleCfg.readEntry("krimbleTail", false);
+        m_krimbleTailWidth = qBound(2, krimbleCfg.readEntry("krimbleTailWidth", 40), 4000);
+        krimbleTailBox->setChecked(m_krimbleTail);
+        krimbleTailWidthBox->setValue(m_krimbleTailWidth);
+        krimbleTailWidthBox->setEnabled(m_krimbleTail);
+        connect(krimbleTailBox, &QCheckBox::toggled, this, [this, krimbleTailWidthBox](bool on) {
+            m_krimbleTail = on;
+            krimbleTailWidthBox->setEnabled(on);
+            KConfigGroup cfg = KSharedConfig::openConfig()->group(toolId());
+            cfg.writeEntry("krimbleTail", on);
+            if (!on && m_krimbleTailPending && !m_krimbleTailDragging) krimbleFinishPending(false);
+        });
+        connect(krimbleTailWidthBox, QOverload<int>::of(&QSpinBox::valueChanged), this, [this](int value) {
+            m_krimbleTailWidth = value;
+            KConfigGroup cfg = KSharedConfig::openConfig()->group(toolId());
+            cfg.writeEntry("krimbleTailWidth", value);
+            if (m_krimbleTailPending) krimbleUpdateTailArea();
+        });
+        krimbleTailLayout->addWidget(krimbleTailBox);
+        krimbleTailLayout->addWidget(krimbleTailWidthBox, 1);
+    }
+
     if (widgetsList.size() > 0
         && dynamic_cast<KisOptionCollectionWidget *>(
             widgetsList.first().data())) {
@@ -61,10 +104,15 @@ QList<QPointer<QWidget> > KisToolRectangleBase::createOptionWidgets()
         KisOptionCollectionWidgetWithHeader *sectionRectangle =
             new KisOptionCollectionWidgetWithHeader(widget->windowTitle());
         sectionRectangle->appendWidget("rectangleConstraintWidget", widget);
+        if (krimbleTailRow) sectionRectangle->appendWidget("krimbleTailRow", krimbleTailRow);   // 2026-12-06: Tail
         baseOptions->appendWidget("sectionRectangle", sectionRectangle);
     } else {
         widget->setContentsMargins(10, 10, 10, 10);
         widgetsList.append(widget);
+        if (krimbleTailRow) {   // 2026-12-06: Tail
+            krimbleTailRow->setContentsMargins(10, 0, 10, 10);
+            widgetsList.append(krimbleTailRow);
+        }
     }
 
     return widgetsList;
@@ -108,6 +156,16 @@ void KisToolRectangleBase::showSize()
 }
 void KisToolRectangleBase::paint(QPainter& gc, const KoViewConverter &converter)
 {
+    // 2026-12-06 (Tail): a box or oval waiting for its tail shows its outline, with the tail once one is started
+    if (m_krimbleTailPending) {
+        QPainterPath krimbleOutline = krimbleShapePath(m_krimbleTailRect);
+        if (m_krimbleTailHasAttach) {
+            krimbleOutline = krimbleOutline.united(krimbleMakeTail(krimbleOutline, m_krimbleTailAttach, m_krimbleTailTip));
+        }
+        paintToolOutline(&gc, pixelToView(krimbleOutline));
+        KisToolPaint::paint(gc, converter);
+        return;
+    }
     if(mode() == KisTool::PAINT_MODE) {
         paintRectangle(gc, createRect(m_dragStart, m_dragEnd));
     }
@@ -124,6 +182,7 @@ void KisToolRectangleBase::activate(const QSet<KoShape *> &shapes)
 
 void KisToolRectangleBase::deactivate()
 {
+    krimbleDropPending();   // 2026-12-06 (Tail): a shape still waiting for its tail is dropped, as a stroke in progress is
     cancelStroke();
     KisToolShape::deactivate();
 }
@@ -176,6 +235,39 @@ void KisToolRectangleBase::beginPrimaryAction(KoPointerEvent *event)
         event->ignore();
         return;
     }
+    // 2026-12-06 (Tail): while a box or oval waits for its tail, a press near its outline starts the tail there,
+    // a press after that sets the tip, and a press anywhere else paints the shape with no tail
+    if (m_krimbleTailPending) {
+        const QPointF krimblePos = convertToPixelCoord(event);
+        m_krimbleTailPressPos = krimblePos;
+        if (!m_krimbleTailHasAttach) {
+            const QPainterPath krimbleShape = krimbleShapePath(m_krimbleTailRect);
+            qreal krimbleBest = 1e30;
+            QPointF krimbleNearest;
+            for (int i = 0; i <= 720; ++i) {
+                const QPointF p = krimbleShape.pointAtPercent(i / 720.0);
+                const qreal d = QLineF(p, krimblePos).length();
+                if (d < krimbleBest) { krimbleBest = d; krimbleNearest = p; }
+            }
+            if (krimbleBest > krimbleViewToPixel(36.0)) {   // about a fingertip from the outline
+                krimbleFinishPending(false);
+                event->accept();
+                return;
+            }
+            m_krimbleTailHasAttach = true;
+            m_krimbleTailAttachPress = true;
+            m_krimbleTailAttach = krimbleNearest;
+        } else {
+            m_krimbleTailAttachPress = false;
+        }
+        m_krimbleTailTip = krimblePos;
+        m_krimbleTailDragging = true;
+        setMode(KisTool::PAINT_MODE);
+        krimbleUpdateTailArea();
+        event->accept();
+        return;
+    }
+
     setMode(KisTool::PAINT_MODE);
     beginShape();
 
@@ -230,6 +322,12 @@ void KisToolRectangleBase::applyConstraints(QSizeF &area, bool overrideRatio) {
 void KisToolRectangleBase::continuePrimaryAction(KoPointerEvent *event)
 {
     CHECK_MODE_SANITY_OR_RETURN(KisTool::PAINT_MODE);
+
+    if (m_krimbleTailDragging) {   // 2026-12-06 (Tail): the tip follows the finger
+        m_krimbleTailTip = convertToPixelCoord(event);
+        krimbleUpdateTailArea();
+        return;
+    }
 
     bool constraintToggle = m_currentModifiers & Qt::ShiftModifier;
     bool translateMode = m_currentModifiers & Qt::AltModifier;
@@ -314,6 +412,28 @@ void KisToolRectangleBase::continuePrimaryAction(KoPointerEvent *event)
 void KisToolRectangleBase::endPrimaryAction(KoPointerEvent *event)
 {
     CHECK_MODE_SANITY_OR_RETURN(KisTool::PAINT_MODE);
+
+    // 2026-12-06 (Tail): letting go after a drag sets the tip and paints the shape with its tail; a tap on the outline
+    // (no drag) only marks where the tail starts and waits for a second tap at the tip
+    if (m_krimbleTailDragging) {
+        m_krimbleTailDragging = false;
+        setMode(KisTool::HOVER_MODE);
+        if (!event->spontaneous()) {
+            m_krimbleTailHasAttach = false;
+            krimbleUpdateTailArea();
+            event->accept();
+            return;
+        }
+        m_krimbleTailTip = convertToPixelCoord(event);
+        const bool krimbleWasTap = QLineF(m_krimbleTailPressPos, m_krimbleTailTip).length() < krimbleViewToPixel(12.0);
+        if (m_krimbleTailAttachPress && krimbleWasTap) {
+            krimbleUpdateTailArea();
+        } else {
+            krimbleFinishPending(true);
+        }
+        event->accept();
+        return;
+    }
     // If the event was not originated by the user releasing the button
     // (for example due to the canvas loosing focus), then we just cancel the
     // operation. This prevents some issues with shapes being added after
@@ -328,6 +448,10 @@ void KisToolRectangleBase::endPrimaryAction(KoPointerEvent *event)
 
 void KisToolRectangleBase::requestStrokeEnd()
 {
+    if (m_krimbleTailPending && !m_krimbleTailDragging) {   // 2026-12-06 (Tail): finish the waiting shape with no tail
+        krimbleFinishPending(false);
+        return;
+    }
     if (mode() != KisTool::PAINT_MODE) {
         return;
     }
@@ -336,6 +460,10 @@ void KisToolRectangleBase::requestStrokeEnd()
 
 void KisToolRectangleBase::requestStrokeCancellation()
 {
+    if (m_krimbleTailPending) {   // 2026-12-06 (Tail): cancel drops the waiting shape
+        krimbleDropPending();
+        return;
+    }
     if (mode() != KisTool::PAINT_MODE) {
         return;
     }
@@ -346,7 +474,122 @@ void KisToolRectangleBase::endStroke()
 {
     setMode(KisTool::HOVER_MODE);
     updateArea();
-    finishRect(createRect(m_dragStart, m_dragEnd), m_roundCornersX, m_roundCornersY);
+    // 2026-12-06 (Tail): with Tail on, the box or oval waits for its tail before it is painted
+    const QRectF krimbleRect = createRect(m_dragStart, m_dragEnd);
+    if (m_krimbleTail && krimbleTailAllowed() && krimbleRect.width() >= 1.0 && krimbleRect.height() >= 1.0) {
+        m_krimbleTailPending = true;
+        m_krimbleTailHasAttach = false;
+        m_krimbleTailDragging = false;
+        m_krimbleTailRect = krimbleRect;
+        krimbleUpdateTailArea();
+        KisCanvas2 *krimbleCanvas = dynamic_cast<KisCanvas2*>(canvas());
+        if (krimbleCanvas) {
+            krimbleCanvas->viewManager()->showFloatingMessage(
+                i18n("Tap the outline where the tail starts and drag to its tip. Tap elsewhere for no tail."),
+                QIcon(), 2500, KisFloatingMessage::High);
+        }
+        return;   // endShape() runs when the shape is finished
+    }
+    finishRect(krimbleRect, m_roundCornersX, m_roundCornersY);
+    endShape();
+}
+
+// 2026-12-06 10:17 PM MST (George: "Do shape extras"): the Tail option, for the Rectangle and Ellipse tools only
+bool KisToolRectangleBase::krimbleTailAllowed() const
+{
+    return m_type == PAINT && (objectName() == QLatin1String("tool_rectangle") || objectName() == QLatin1String("tool_ellipse"));
+}
+
+// the outline that finishRect paints (a rounded box when Round X or Y is set), rotated, in image pixels
+QPainterPath KisToolRectangleBase::krimbleShapePath(const QRectF &rect)
+{
+    QPainterPath path;
+    if (showRoundCornersGUI()) {
+        if (m_roundCornersX > 0 || m_roundCornersY > 0) {
+            path.addRoundedRect(rect, m_roundCornersX, m_roundCornersY);
+        } else {
+            path.addRect(rect);
+        }
+    } else {
+        path.addEllipse(rect);
+    }
+    getRotatedPath(path, rect.center(), getRotationAngle());
+    return path;
+}
+
+// a triangle from two points on the outline, Tail Width apart along it, to the tip; joined with the box or oval it
+// gives one outline
+QPainterPath KisToolRectangleBase::krimbleMakeTail(const QPainterPath &shape, const QPointF &attach, const QPointF &tip) const
+{
+    const qreal length = shape.length();
+    if (length <= 1.0 || QLineF(attach, tip).length() < 1.0) return QPainterPath();
+    qreal bestPercent = 0.0;
+    qreal best = 1e30;
+    for (int i = 0; i <= 720; ++i) {
+        const qreal t = i / 720.0;
+        const qreal d = QLineF(shape.pointAtPercent(t), attach).length();
+        if (d < best) { best = d; bestPercent = t; }
+    }
+    const qreal half = qMin<qreal>(0.5 * m_krimbleTailWidth, 0.25 * length) / length;
+    auto wrap = [](qreal t) { t = std::fmod(t, 1.0); if (t < 0.0) t += 1.0; return t; };
+    // the two base points are moved a little inside, so the tail overlaps the shape (a box's straight edge only
+    // touched it, and the join came out as two outlines)
+    const QPointF centre = shape.boundingRect().center();
+    auto inside = [&](const QPointF &b) {
+        const QLineF toCentre(b, centre);
+        if (toCentre.length() <= 0.0) return b;
+        const qreal k = qMin<qreal>(0.25 * m_krimbleTailWidth, 0.5 * toCentre.length());
+        return b + (centre - b) * (k / toCentre.length());
+    };
+    QPolygonF triangle;
+    triangle << inside(shape.pointAtPercent(wrap(bestPercent - half))) << tip << inside(shape.pointAtPercent(wrap(bestPercent + half)));
+    QPainterPath tail;
+    tail.addPolygon(triangle);
+    tail.closeSubpath();
+    return tail;
+}
+
+qreal KisToolRectangleBase::krimbleViewToPixel(qreal viewLength) const
+{
+    KisCanvas2 *krimbleCanvas = dynamic_cast<KisCanvas2*>(canvas());
+    if (!krimbleCanvas) return viewLength;
+    const qreal zoom = krimbleCanvas->coordinatesConverter()->effectiveZoom();
+    return viewLength / qMax<qreal>(0.0001, zoom);
+}
+
+void KisToolRectangleBase::krimbleUpdateTailArea()
+{
+    QRectF area = m_krimbleTailRect;
+    if (m_krimbleTailHasAttach) area |= QRectF(m_krimbleTailTip, QSizeF(1, 1));
+    const qreal margin = m_krimbleTailWidth + krimbleViewToPixel(40.0) + qMax(m_krimbleTailRect.width(), m_krimbleTailRect.height());
+    canvas()->updateCanvas(convertToPt(area.adjusted(-margin, -margin, margin, margin)));
+}
+
+void KisToolRectangleBase::krimbleFinishPending(bool withTail)
+{
+    if (!m_krimbleTailPending) return;
+    m_krimbleTailPath = (withTail && m_krimbleTailHasAttach)
+        ? krimbleMakeTail(krimbleShapePath(m_krimbleTailRect), m_krimbleTailAttach, m_krimbleTailTip)
+        : QPainterPath();
+    krimbleUpdateTailArea();
+    m_krimbleTailPending = false;
+    m_krimbleTailHasAttach = false;
+    m_krimbleTailDragging = false;
+    setMode(KisTool::HOVER_MODE);
+    finishRect(m_krimbleTailRect, m_roundCornersX, m_roundCornersY);
+    m_krimbleTailPath = QPainterPath();
+    endShape();
+}
+
+void KisToolRectangleBase::krimbleDropPending()
+{
+    if (!m_krimbleTailPending) return;
+    krimbleUpdateTailArea();
+    m_krimbleTailPending = false;
+    m_krimbleTailHasAttach = false;
+    m_krimbleTailDragging = false;
+    m_krimbleTailPath = QPainterPath();
+    setMode(KisTool::HOVER_MODE);
     endShape();
 }
 

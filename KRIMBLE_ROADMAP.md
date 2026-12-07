@@ -351,7 +351,7 @@ Branch `feature/krimble-ui-refresh`. Entries 324 to 332 are done on the branch (
 3. **Mixing and brush test pad as its own panel** (George: "I specifically asked for a color mixing scratch pad ... It should be a panel."). It reads the foreground color; its raster is never part of the picture.
 4. The mockups ChatGPT drew (tabs, brush test settings, blend mode, pad backgrounds) were **too ambitious**; keep what the list above says.
 
-### Shape options (on hold)
+### Shape options (done on .90, 2026-12-06, not built: Tail check box and width on Rectangle and Ellipse; Rounded Box = Round X/Y; see KRIMBLE_CHANGES)
 - **Rounded Box**: the Rectangle tool already has rounded corners in code (`m_roundCornersX/Y`); a preset or a radius field in its options. Easy.
 - **Tail option** on Rectangle, Ellipse and Rounded Box: Tail checkbox and Tail Width in Tool Options; with Tail on, the shape stays unpainted until a tap near the outline sets the attach point and a drag or tap sets the tip; the shape and tail are painted as one joined outline; a tap far from the shape skips the tail. Raster first; vector mode later.
 - **Speech Balloon** is this tail option, not a tool. **Star** is the menu item (done on the branch, 331st entry).

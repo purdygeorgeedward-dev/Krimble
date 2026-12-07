@@ -14,6 +14,7 @@
 #include "kis_tool_ellipse.h"
 #include <KoCanvasBase.h>
 #include <KoShapeStroke.h>
+#include <KoPathShape.h>   // 2026-12-06: the Tail option (Krimble)
 
 #include <KisViewManager.h>
 #include <canvas/kis_canvas2.h>
@@ -71,14 +72,28 @@ void KisToolEllipse::finishRect(const QRectF& rect, qreal roundCornersX, qreal r
         QPainterPath path;
         path.addEllipse(rect);
         getRotatedPath(path, rect.center(), getRotationAngle());
+        // 2026-12-06 10:17 PM MST (George: "Do shape extras"; "Speech Balloon" = an oval with a tail): one joined outline
+        if (!m_krimbleTailPath.isEmpty()) path = path.united(m_krimbleTailPath);
         helper.paintPainterPath(path);
     } else {
         KisResourcesSnapshot resources(image(),
                                        currentNode(),
                                        canvas()->resourceManager());
         QRectF r = convertToPt(rect);
-        KoShape* shape = KisShapeToolHelper::createEllipseShape(r);
-        shape->rotate(qRadiansToDegrees(getRotationAngle()));
+        // KoShape* shape = KisShapeToolHelper::createEllipseShape(r);
+        // shape->rotate(qRadiansToDegrees(getRotationAngle()));
+        // 2026-12-06 (Tail): on a vector layer an oval with a tail is one path shape
+        KoShape* shape = nullptr;
+        if (!m_krimbleTailPath.isEmpty()) {
+            const QPainterPath krimbleOutline = krimbleShapePath(rect).united(m_krimbleTailPath);
+            const QTransform krimbleToPt = QTransform::fromScale(1.0 / image()->xRes(), 1.0 / image()->yRes());
+            KoPathShape *krimblePathShape = KoPathShape::createShapeFromPainterPath(krimbleToPt.map(krimbleOutline));
+            krimblePathShape->normalize();
+            shape = krimblePathShape;
+        } else {
+            shape = KisShapeToolHelper::createEllipseShape(r);
+            shape->rotate(qRadiansToDegrees(getRotationAngle()));
+        }
         KoShapeStrokeSP border(new KoShapeStroke(currentStrokeWidth(), resources.currentFgColor().toQColor()));
         shape->setStroke(border);
 
