@@ -846,7 +846,12 @@ public:
     QSize sizeFromContents(ContentsType type, const QStyleOption *option, const QSize &size, const QWidget *widget = nullptr) const override
     {
         QSize s = QProxyStyle::sizeFromContents(type, option, size, widget);
-        if (type == CT_Menu && krimbleOwnsMenu(widget)) return s + QSize(12, 16);   // was the sheet's QMenu padding-right 12, padding-bottom 16
+        // if (type == CT_Menu && krimbleOwnsMenu(widget)) return s + QSize(12, 16);   // was the sheet's QMenu padding-right 12, padding-bottom 16
+        // 2026-12-07 3:38 PM MST (1.0.91 list 6: "Menu selections don't reach right edge. Are menus padded? Bottoms too long. Bulk on right
+        // edge for no reason."): yes, they were padded, 12 at the right and 16 at the bottom, outside the rows. The 12 now goes into every
+        // row, so long names still fit and the highlight runs to the right edge; the bottom keeps 2, just clear of the edge line.
+        if (type == CT_Menu && krimbleOwnsMenu(widget)) return s + QSize(0, 2);
+        if (type == CT_MenuItem && krimbleOwnsMenu(widget)) return s + QSize(12, 0);
         if (type == CT_MdiControls && widget && qobject_cast<const QMdiArea *>(widget)) {
             if (QMenuBar *bar = widget->window()->findChild<QMenuBar *>()) {
                 const int h = bar->fontMetrics().height() + 8;

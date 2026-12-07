@@ -4,7 +4,11 @@
 // four corners hue, white, black and a chosen fourth color (mid-gray by default)."
 #pragma once
 
+#include <QConicalGradient>
+#include <QGestureEvent>
 #include <QImage>
+#include <QPinchGesture>
+#include <QWheelEvent>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QQuaternion>
@@ -25,13 +29,19 @@ public:
         m_corner = {QColor::fromHsvF(0.0, 1.0, 1.0), QColor(Qt::white), QColor(Qt::black), QColor(128, 128, 128)};
         // a first view that shows three faces, with the hue corner near the top
         m_rotation = QQuaternion::fromEulerAngles(-25.0f, 35.0f, 0.0f);
+        // 2026-12-07 3:38 PM MST (1.0.91 list 3: "put on a black background with a color wheel circle behind it. Add pinch zoom. Add clockwise and counter clockwise rotation when touching outside object. Remove lines. Put color points outside the triangle. Add effect like a glass triangle when rotating object."): two fingers zoom
+        grabGesture(Qt::PinchGesture);
+        setAttribute(Qt::WA_AcceptTouchEvents);
     }
+
+    std::function<void(qreal)> onHue;   // 2026-12-07 3:38 PM MST (1.0.91 list 3): a touch on the color wheel ring sets the hue
 
     std::function<void(const QColor &)> onPick;
 
     void setHue(qreal hue01)
     {
         m_corner[0] = QColor::fromHsvF(qBound<qreal>(0.0, hue01, 1.0), 1.0, 1.0);
+        m_hue = qBound<qreal>(0.0, hue01, 1.0);   // 2026-12-07 3:38 PM MST (1.0.91 list 3): the mark on the color wheel ring
         cornersChanged();
     }
     void setFourth(const QColor &c)
@@ -51,24 +61,71 @@ protected:
     {
         if (m_dirty) render();
         QPainter p(this);
-        p.drawImage(rect(), m_image);
+        // p.drawImage(rect(), m_image);
+        // p.setRenderHint(QPainter::Antialiasing);
+        // 2026-12-07 3:38 PM MST (1.0.91 list 3: "put on a black background with a color wheel circle behind it. Add pinch zoom. Add clockwise and counter clockwise rotation when touching outside object. Remove lines. Put color points outside the triangle. Add effect like a glass triangle when rotating object."): black background, a color wheel ring behind the solid
+        p.fillRect(rect(), Qt::black);
         p.setRenderHint(QPainter::Antialiasing);
+        {
+            const QPointF c = centre();
+            QConicalGradient wheel(c, 90.0);
+            for (int i = 0; i <= 12; ++i) wheel.setColorAt(i / 12.0, QColor::fromHsvF(qMin(1.0, i / 12.0) >= 1.0 ? 0.0 : i / 12.0, 1.0, 1.0));
+            QPainterPath ring;
+            ring.addEllipse(c, ringOuter(), ringOuter());
+            ring.addEllipse(c, ringInner(), ringInner());
+            p.fillPath(ring, wheel);
+            // the hue mark on the ring
+            const qreal a = qDegreesToRadians(90.0 + m_hue * 360.0);
+            const qreal mid = (ringInner() + ringOuter()) / 2.0;
+            const QPointF m(c.x() + mid * qCos(a), c.y() - mid * qSin(a));
+            p.setBrush(Qt::NoBrush);
+            p.setPen(QPen(Qt::white, 2.0));
+            p.drawEllipse(m, (ringOuter() - ringInner()) / 2.0 + 1.0, (ringOuter() - ringInner()) / 2.0 + 1.0);
+        }
+        if (m_turning && m_pressed) p.setOpacity(0.78);   // glass: the solid is see-through while it turns
+        p.drawImage(rect(), m_image);
+        p.setOpacity(1.0);
+        if (m_turning && m_pressed) {
+            // glass: a soft light across the faces that face you, brightest at the top left
+            QPainterPath solid;
+            for (const Face &f : faces()) {
+                if (!facesYou(f)) continue;
+                QPolygonF tri;
+                tri << toScreen(rotated(f.a)) << toScreen(rotated(f.b)) << toScreen(rotated(f.c));
+                solid.addPolygon(tri);
+                solid.closeSubpath();
+            }
+            solid.setFillRule(Qt::WindingFill);
+            const QRectF box = solid.boundingRect();
+            QLinearGradient sheen(box.topLeft(), box.bottomRight());
+            sheen.setColorAt(0.0, QColor(255, 255, 255, 150));
+            sheen.setColorAt(0.35, QColor(255, 255, 255, 40));
+            sheen.setColorAt(0.5, QColor(255, 255, 255, 0));
+            sheen.setColorAt(0.8, QColor(255, 255, 255, 30));
+            sheen.setColorAt(1.0, QColor(255, 255, 255, 0));
+            p.fillPath(solid, sheen);
+        }
 
         // edges of the faces that face you, and a small dot at each corner
         const QColor ink = palette().color(QPalette::WindowText);
         p.setPen(QPen(ink, 1.0));
         std::array<QPointF, 4> s;
         for (int i = 0; i < 4; ++i) s[i] = toScreen(rotated(i));
-        for (const Face &f : faces()) {
-            if (!facesYou(f)) continue;
-            p.drawLine(s[f.a], s[f.b]); p.drawLine(s[f.b], s[f.c]); p.drawLine(s[f.c], s[f.a]);
-        }
+        // for (const Face &f : faces()) {
+        //     if (!facesYou(f)) continue;
+        //     p.drawLine(s[f.a], s[f.b]); p.drawLine(s[f.b], s[f.c]); p.drawLine(s[f.c], s[f.a]);
+        // }
+        // 2026-12-07 3:38 PM MST (1.0.91 list 3: "put on a black background with a color wheel circle behind it. Add pinch zoom. Add clockwise and counter clockwise rotation when touching outside object. Remove lines. Put color points outside the triangle. Add effect like a glass triangle when rotating object."): no lines; each corner's color point sits outside the solid, out from its corner
+        Q_UNUSED(ink);
+        p.setPen(QPen(QColor(128, 128, 128), 1.0));
+        for (int i = 0; i < 4; ++i) s[i] = centre() + (s[i] - centre()) * 1.0 + unitFromCentre(s[i]) * 12.0;
         for (int i = 0; i < 4; ++i) {
             bool seen = false;   // a corner is seen when a face that faces you has it
             for (const Face &f : faces()) if (facesYou(f) && (f.a == i || f.b == i || f.c == i)) { seen = true; break; }
             if (!seen) continue;
             p.setBrush(m_corner[i]);
-            p.drawEllipse(s[i], 4.0, 4.0);
+            // p.drawEllipse(s[i], 4.0, 4.0);
+            p.drawEllipse(s[i], 5.0, 5.0);   // 2026-12-07 3:38 PM MST (1.0.91 list 3): a little larger, outside the solid
         }
 
         // the picked spot: a ring, when it is on a face that faces you
@@ -96,14 +153,45 @@ protected:
     {
         m_last = e->pos();
         m_pressed = true;
-        m_turning = m_rotateOnly || !pickAt(e->pos());
+        // m_turning = m_rotateOnly || !pickAt(e->pos());
+        // 2026-12-07 3:38 PM MST (1.0.91 list 3: "put on a black background with a color wheel circle behind it. Add pinch zoom. Add clockwise and counter clockwise rotation when touching outside object. Remove lines. Put color points outside the triangle. Add effect like a glass triangle when rotating object."): a touch on the ring sets the hue; a touch anywhere else outside the solid
+        // turns it clockwise or counterclockwise (round the centre, as the finger goes round); Rotate still turns it every way
+        m_onRing = false;
+        m_spinning = false;
+        if (m_rotateOnly) {
+            m_turning = true;
+        } else if (pickAt(e->pos())) {
+            m_turning = false;
+        } else if (hueAt(e->pos())) {
+            m_turning = false;
+            m_onRing = true;
+        } else {
+            m_turning = true;
+            m_spinning = true;
+        }
+        update();
         e->accept();
     }
 
     void mouseMoveEvent(QMouseEvent *e) override
     {
         if (!m_pressed) return;
-        if (m_turning) {
+        if (m_onRing) { hueAt(e->pos(), true); e->accept(); return; }
+        if (m_turning && m_spinning) {
+            // 2026-12-07 3:38 PM MST (1.0.91 list 3): round the centre, the way the finger goes
+            const QPointF c = centre();
+            const qreal a0 = qAtan2(m_last.y() - c.y(), m_last.x() - c.x());
+            const qreal a1 = qAtan2(e->pos().y() - c.y(), e->pos().x() - c.x());
+            qreal da = qRadiansToDegrees(a1 - a0);
+            while (da > 180.0) da -= 360.0;
+            while (da < -180.0) da += 360.0;
+            m_last = e->pos();
+            // screen y runs down, so a turn that looks clockwise is a negative turn round the axis toward you
+            m_rotation = QQuaternion::fromAxisAndAngle(QVector3D(0.0f, 0.0f, 1.0f), float(-da)) * m_rotation;
+            m_rotation.normalize();
+            m_dirty = true;
+            update();
+        } else if (m_turning) {
             const QPointF d = e->pos() - m_last;
             m_last = e->pos();
             const float angle = float(qSqrt(d.x() * d.x() + d.y() * d.y()) * 180.0 / qMax(60.0, radius() * M_PI));
@@ -123,11 +211,62 @@ protected:
     void mouseReleaseEvent(QMouseEvent *e) override
     {
         m_pressed = false;
+        m_onRing = false;
+        update();   // 2026-12-07 3:38 PM MST (1.0.91 list 3): the glass look ends when the finger lifts
+        e->accept();
+    }
+
+    // 2026-12-07 3:38 PM MST (1.0.91 list 3: "put on a black background with a color wheel circle behind it. Add pinch zoom. Add clockwise and counter clockwise rotation when touching outside object. Remove lines. Put color points outside the triangle. Add effect like a glass triangle when rotating object."): two fingers pinch to zoom (a mouse wheel too)
+    bool event(QEvent *e) override
+    {
+        if (e->type() == QEvent::Gesture) {
+            if (auto *pinch = static_cast<QPinchGesture *>(static_cast<QGestureEvent *>(e)->gesture(Qt::PinchGesture))) {
+                if (pinch->changeFlags() & QPinchGesture::ScaleFactorChanged) {
+                    m_zoom = qBound<qreal>(0.5, m_zoom * pinch->scaleFactor(), 3.0);
+                    m_pressed = false;   // a pinch is not a pick or a turn
+                    m_dirty = true;
+                    update();
+                }
+                e->accept();
+                return true;
+            }
+        }
+        return QWidget::event(e);
+    }
+
+    void wheelEvent(QWheelEvent *e) override
+    {
+        m_zoom = qBound<qreal>(0.5, m_zoom * (e->angleDelta().y() > 0 ? 1.1 : 1.0 / 1.1), 3.0);
+        m_dirty = true;
+        update();
         e->accept();
     }
 
 private:
     struct Face { int a, b, c; };
+
+    // 2026-12-07 3:38 PM MST (1.0.91 list 3): the ring and the centre
+    QPointF centre() const { return QPointF(width() / 2.0, height() / 2.0); }
+    qreal ringOuter() const { return 0.48 * qMin(width(), height()); }
+    qreal ringInner() const { return 0.41 * qMin(width(), height()); }
+    QPointF unitFromCentre(const QPointF &pt) const
+    {
+        const QPointF d = pt - centre();
+        const qreal len = qSqrt(d.x() * d.x() + d.y() * d.y());
+        return len > 1e-6 ? d / len : QPointF(0, -1);
+    }
+    bool hueAt(const QPointF &pt, bool anywhere = false)
+    {
+        const QPointF d = pt - centre();
+        const qreal len = qSqrt(d.x() * d.x() + d.y() * d.y());
+        if (!anywhere && (len < ringInner() - 4.0 || len > ringOuter() + 4.0)) return false;
+        qreal deg = qRadiansToDegrees(qAtan2(-d.y(), d.x())) - 90.0;
+        while (deg < 0.0) deg += 360.0;
+        while (deg >= 360.0) deg -= 360.0;
+        setHue(deg / 360.0);
+        if (onHue) onHue(deg / 360.0);
+        return true;
+    }
 
     static const std::array<Face, 4> &faces()
     {
@@ -147,11 +286,14 @@ private:
 
     QVector3D rotated(int i) const { return m_rotation.rotatedVector(corner3D(i)); }
 
-    qreal radius() const { return 0.46 * qMin(width(), height()); }
+    // qreal radius() const { return 0.46 * qMin(width(), height()); }
+    // 2026-12-07 3:38 PM MST (1.0.91 list 3): smaller, inside the color wheel ring, with room for the color points; two fingers zoom it
+    qreal radius() const { return 0.30 * qMin(width(), height()) * m_zoom; }
 
     QPointF toScreen(const QVector3D &v) const
     {
-        return QPointF(width() / 2.0 + radius() * v.x(), height() / 2.0 + radius() * 0.08 - radius() * v.y());
+        // return QPointF(width() / 2.0 + radius() * v.x(), height() / 2.0 + radius() * 0.08 - radius() * v.y());
+        return QPointF(width() / 2.0 + radius() * v.x(), height() / 2.0 - radius() * v.y());   // 2026-12-07 3:38 PM MST: centred in the ring
     }
 
     bool facesYou(const Face &f) const
@@ -269,5 +411,9 @@ private:
     bool m_turning {false};
     bool m_pressed {false};
     bool m_rotateOnly {false};
+    bool m_onRing {false};     // 2026-12-07 3:38 PM MST (1.0.91 list 3)
+    bool m_spinning {false};   // 2026-12-07 3:38 PM MST (1.0.91 list 3)
+    qreal m_zoom {1.0};        // 2026-12-07 3:38 PM MST (1.0.91 list 3)
+    qreal m_hue {0.0};         // 2026-12-07 3:38 PM MST (1.0.91 list 3)
     QPointF m_last;
 };

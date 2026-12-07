@@ -420,7 +420,9 @@ void ThemeManager::slotChangePalette()
                     krimbleMenuFont.setBold(true);
                 }
                 // 2026-12-05 1:45 AM MST (George: "In black and white theme ... Menu text should be a little larger."): Black and White menus a size larger
-                if (krimbleBW && krimbleMenuFont.pointSizeF() > 0) krimbleMenuFont.setPointSizeF(krimbleMenuFont.pointSizeF() * 1.15);
+                // if (krimbleBW && krimbleMenuFont.pointSizeF() > 0) krimbleMenuFont.setPointSizeF(krimbleMenuFont.pointSizeF() * 1.15);
+                // 2026-12-07 3:38 PM MST (1.0.91 list 21: "Chicago menu text should be bigger."): another step larger
+                if (krimbleBW && krimbleMenuFont.pointSizeF() > 0) krimbleMenuFont.setPointSizeF(krimbleMenuFont.pointSizeF() * 1.3);
                 QApplication::setFont(krimbleMenuFont, "QMenuBar");
                 QApplication::setFont(krimbleMenuFont, "QMenu");
             }
@@ -615,6 +617,10 @@ void ThemeManager::slotChangePalette()
             QRegularExpressionMatchIterator it = QRegularExpression(QStringLiteral("border(?:-color)?\\s*:[^;}]*?(#[0-9a-fA-F]{6})")).globalMatch(clean);
             while (it.hasNext()) menuEdge = QColor(it.next().captured(1));
         }
+        // 2026-12-07 3:38 PM MST (1.0.91 list 10: "Try light edge around menus instead of dark."): on the dark menus the edge is a light
+        // line, the menu's own color made lighter; Chicago keeps its black line on white, Cat Grey its dark line on its light menus
+        const bool krimbleDarkMenu = menuBack.isValid() && menuBack.lightness() < 128;
+        if (krimbleDarkMenu && !krimbleBW && !krimbleBrim) menuEdge = menuBack.lighter(300);
         if (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) menuEdge = QColor(0x28, 0x28, 0x28);
         qApp->setProperty("krimbleMenuEdge", menuEdge.isValid() ? menuEdge : QColor(0, 0, 0));
     }
@@ -626,7 +632,10 @@ void ThemeManager::slotChangePalette()
     // painted from the start: not Black and White or the flat themes.
     if (!krimbleBW && !qApp->property("krimbleFlatTheme").toBool()) {
         const int krimbleKSize = qMax(14, QFontMetrics(qApp->font("QMenuBar")).height());
-        krimbleSheet += QStringLiteral("\nQMenuBar { padding-left: %1px; }\n").arg(qMax(0, 2 + krimbleKSize - 8));
+        // krimbleSheet += QStringLiteral("\nQMenuBar { padding-left: %1px; }\n").arg(qMax(0, 2 + krimbleKSize - 8));
+        // 2026-12-07 3:38 PM MST (1.0.91 list 1: "Pre-load still maps orange K onto File menu title. Scoot."): the 8 taken back is
+        // given back, so File starts clear of the K before an image is open
+        krimbleSheet += QStringLiteral("\nQMenuBar { padding-left: %1px; }\n").arg(qMax(0, 2 + krimbleKSize));
     }
     qApp->setStyleSheet(krimbleSheet);   // 696th: the one and only call
 #endif

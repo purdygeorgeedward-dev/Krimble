@@ -18,6 +18,7 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QQuaternion>
+#include <QSignalBlocker>
 #include <QSlider>
 #include <QVBoxLayout>
 #include <QVector3D>
@@ -72,6 +73,8 @@ public:
         setWidget(panel);
 
         connect(hue, &QSlider::valueChanged, this, [this](int v) { m_tetra->setHue(v / 360.0); });
+        // 2026-12-07 3:38 PM MST (1.0.91 list 3: "put on a black background with a color wheel circle behind it."): a touch on the ring moves the Hue slider too
+        m_tetra->onHue = [hue](qreal h) { QSignalBlocker block(hue); hue->setValue(qBound(0, qRound(h * 360.0), 359)); };
         connect(rotate, &QPushButton::toggled, this, [this](bool on) { m_tetra->setRotateOnly(on); });
         connect(fourth, &QPushButton::clicked, this, [this]() {
             if (!m_canvas || !m_canvas->resourceManager()) return;

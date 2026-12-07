@@ -8920,3 +8920,15 @@ His words (Dec 6): "then 3d color triangle." Back burner spec (Nov 21): "d4 (tet
 - Cause: GitHub's upload page puts files on master (the default branch), but builds came from fork-1.0.71 (.90). His Dec 6 9:01 PM holiday splash upload never reached 1.0.91.
 - Merged master into fork-1.0.71: new holiday splash (logo_splash_holidays.jpg/.png), release notes backup 1.0.29-1.0.80 (docs/releases), his Nov 23 README edits. README conflicts (3 lines) resolved with his master text. ChicagoFLF.ttf was already identical on both.
 - master moved up to the same commit as fork-1.0.71. **From now on builds run from master**, and work is pushed to master (fork-1.0.71 kept equal to it). .87 (fix-1.0.80) not touched. No build.
+
+## 2026-12-07 3:38 PM MST: 1.0.91 list, first fixes (master, not built)
+- 1 ("Pre-load still maps orange K onto File menu title. Scoot."): the menu bar's left room before an image is open is 8 more (thememanager.cpp).
+- 3 (3D Color Triangle): black background, color wheel ring behind it (a touch on the ring sets the hue and moves the Hue slider),
+  two-finger pinch zoom (mouse wheel too), a touch outside the solid turns it clockwise or counterclockwise, no lines, the corner color
+  points sit outside the solid, and a glass look (see-through with a soft sheen) while it turns. Rotate still turns it every way.
+- 6 ("Menu selections don't reach right edge. Are menus padded? Bottoms too long."): yes, 12 at the right and 16 at the bottom outside the
+  rows (KrimbleButtonStyle.h CT_Menu). The 12 now goes into each row, so the highlight reaches the edge; the bottom keeps 2.
+- 10 ("Try light edge around menus instead of dark."): dark menus get a light edge, the menu's own color made lighter; Chicago, Venus in
+  Furs and Cat Grey keep theirs.
+- 21 ("Chicago menu text should be bigger."): Chicago menu text 1.3 times the normal size (was 1.15).
+- Preview Tool pictures: krimble-preview/pt-3d-color-triangle-v2.png, pt-menu-light-edge.png (Mauve).
