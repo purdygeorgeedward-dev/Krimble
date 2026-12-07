@@ -8914,3 +8914,9 @@ His words (Dec 6): "then 3d color triangle." Back burner spec (Nov 21): "d4 (tet
 
 ## 2026-12-07 6:58 AM MST: 1.0.91-beta built
 - Run 47833609415 succeeded from 64ba0d8f on .90 (finished 6:58 AM MST; reported 10:30 AM). Branch release-1.0.91 pushed at 64ba0d8f. GitHub refused the release create from this session, so tag v1.0.91-beta, target release-1.0.91, title and notes were given to him. Next build number is 92.
+
+## 2026-12-07 2:50 PM MST: branches consolidated (master = .90)
+- His words: "So if I make changes to Master they don't touch the builds now?" / "Ugh. Can't we consolidate now?" / "Slap it all together so we're on the same page."
+- Cause: GitHub's upload page puts files on master (the default branch), but builds came from fork-1.0.71 (.90). His Dec 6 9:01 PM holiday splash upload never reached 1.0.91.
+- Merged master into fork-1.0.71: new holiday splash (logo_splash_holidays.jpg/.png), release notes backup 1.0.29-1.0.80 (docs/releases), his Nov 23 README edits. README conflicts (3 lines) resolved with his master text. ChicagoFLF.ttf was already identical on both.
+- master moved up to the same commit as fork-1.0.71. **From now on builds run from master**, and work is pushed to master (fork-1.0.71 kept equal to it). .87 (fix-1.0.80) not touched. No build.
