@@ -44,7 +44,7 @@ Requested 2026-11-22, 09:55–10:05 (MST): develop all of these, with custom sha
   (each stays an object with movable handles, like the planned multi-point gradient).
 
 ## Back burner (George, 2026-11-21 17:36: "Let's put these complicated things on the back burner.")
-- d4 (tetrahedron) color picker with 3D rotation: four corners hue, white, black and a chosen fourth color (mid-gray by default). About 4 days.
+- d4 (tetrahedron) color picker with 3D rotation: four corners hue, white, black and a chosen fourth color (mid-gray by default). About 4 days. **Done on .90 2026-12-07 (not built): the "3D Color Triangle" panel; see KRIMBLE_CHANGES.**
   (George's earlier 3D color picker was "a complex polyhedron of colors", made in another app.) A color sphere was also considered ("a NURBS sphere ... that's a hassle").
 - Gradients: multi-color gradients with a large vertical preview in the editor (small: the editor exists); a gradient along a curve with the color
   points on the curve (new tool, weeks); a freeform mesh gradient with nodes anywhere (builds on Krita's SVG mesh gradients, 1–3 weeks).

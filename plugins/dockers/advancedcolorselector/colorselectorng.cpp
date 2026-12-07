@@ -15,6 +15,7 @@
 #include "kis_color_selector_ng_dock.h"
 #include "krimble_mixer_dock.h"
 #include "krimble_dpaint_dock.h"
+#include "krimble_color_tetra_dock.h"   // KRIMBLE 2026-12-07: the 3D color triangle panel
 #include "kis_color_selector_settings.h"
 #include "kis_preference_set_registry.h"
 
@@ -84,12 +85,26 @@ public:
     DockPosition defaultDockPosition() const override { return DockMinimized; }   // opened from the Window menu
 };
 
+// KRIMBLE 2026-12-07 ("then 3d color triangle"): the d4 (tetrahedron) color picker, a panel opened from the Window menu
+class KrimbleColorTetraDockFactory : public KoDockFactoryBase
+{
+public:
+    QString id() const override { return QString("KrimbleColorTetra"); }
+    QDockWidget* createDockWidget() override {
+        KrimbleColorTetraDock *dockWidget = new KrimbleColorTetraDock();
+        dockWidget->setObjectName(id());
+        return dockWidget;
+    }
+    DockPosition defaultDockPosition() const override { return DockMinimized; }   // opened from the Window menu
+};
+
 ColorSelectorNgPlugin::ColorSelectorNgPlugin(QObject *parent, const QVariantList &)
         : QObject(parent)
 {
     KoDockRegistry::instance()->add(new ColorSelectorNgDockFactory());
     KoDockRegistry::instance()->add(new KrimbleRingDockFactory());
     KoDockRegistry::instance()->add(new KrimbleMixerDockFactory());
+    KoDockRegistry::instance()->add(new KrimbleColorTetraDockFactory());   // KRIMBLE 2026-12-07
 
     KisPreferenceSetRegistry *preferenceSetRegistry = KisPreferenceSetRegistry::instance();
 

@@ -8897,3 +8897,13 @@ His words (Dec 6): "Do shape extras, then multi point gradient tool, then virtua
 - No watcher, no event filter: the main window's central stack is now KrimbleScreenStack (a QStackedWidget that places the dots from its own resizeEvent). Old line commented out in KisMainWindow.cpp.
 - Files: libs/ui/krimble/KrimbleVirtualScreens.inc (new), libs/ui/KisMainWindow.cpp (include and the stack).
 - Checked: the new file compiles cleanly on its own against Qt. No picture: the Preview Tool has no canvas. Not built.
+
+## 3D color triangle (2026-12-07, .90, not built)
+His words (Dec 6): "then 3d color triangle." Back burner spec (Nov 21): "d4 (tetrahedron) color picker with 3D rotation: four corners hue, white, black and a chosen fourth color (mid-gray by default)."
+- A new panel, **3D Color Triangle**, opened from the Window menu (panel id KrimbleColorTetra, in the same plugin as the Mixer).
+- A four-cornered solid whose corners are the hue, white, black and the fourth color (mid-gray, 128,128,128, at first). Each face is painted as the blend of its three corners; edges and a dot in each corner's color mark the shape.
+- Tap or drag on a face: that spot's color becomes the foreground color, marked with a ring. Drag outside the shape, or with **Rotate** on, to turn the shape in 3D.
+- The picked spot is kept as a blend of the four corners, so it stays put when the shape turns, and moving the **Hue** slider or changing the fourth corner changes the foreground color with it.
+- **4th Corner** makes the foreground color the fourth corner (the foreground stays as it is). **Gray** puts the fourth corner back to mid-gray.
+- Files: plugins/dockers/advancedcolorselector/krimble_color_tetra.h (the picker), krimble_color_tetra_dock.h (the panel), colorselectorng.cpp (registered).
+- Checked: compiles cleanly; pictured with the Preview Tool (h_tetra, the real picker code): pt-3d-color-triangle.png in krimble-preview. Not built.
