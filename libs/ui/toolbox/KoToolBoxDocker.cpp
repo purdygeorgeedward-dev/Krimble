@@ -730,6 +730,10 @@ void KoToolBoxDocker::paintEvent(QPaintEvent *event)
     if (!grip || !grip->isVisible()) return;
     if (KrimbleBW::on()) return;   // Black and White keeps its striped title bar
     if (qApp->property("krimbleBrimstoneTheme").toBool()) return;   // 2026-12-05 5:15 PM MST: Brimstone's navy bar needs no divider (its frame is KrimbleBrimFrame)
+    // 2026-12-06 8:40 PM MST (.89 bug A: "Docking at top creates weird anomalous horizontal line." / "There is a thin horizontal line cutting
+    // right through the icons."): docked at the top or bottom, the grip stands on the left side (vertical title bar), so "the bottom of the
+    // grip" fell in the middle of the tool rows and the divider was drawn across the icons. The divider is drawn only when the grip is across the top.
+    if (features() & QDockWidget::DockWidgetVerticalTitleBar) return;
     QPainter p(this);
     const qreal dpr = qMax<qreal>(1.0, devicePixelRatioF());
     p.setRenderHint(QPainter::Antialiasing, false);
@@ -1002,6 +1006,14 @@ void KoToolBoxDocker::moveEvent(QMoveEvent *event)
             QRect avail = screenPtr->availableGeometry();
             avail.setTop(avail.top() + 48);        // keep a strip free at the top, as the dialogs do
             QRect g = geometry();
+            // 2026-12-06 8:40 PM MST (.89 bug B: "Docking left forced the toolbox below the image window title instead of the menu bar."):
+            // the top limit was a fixed 48-unit strip under the screen's top, not the menu bar. It is now the menu bar's bottom edge, as in
+            // krimbleSnapToLeftEdge, and a floating toolbox pushed to the top stops there too (bug A: no docking at the top).
+            int krimbleMenuBottom = avail.top();
+            if (QMainWindow *krimbleWin = qobject_cast<QMainWindow*>(parentWidget())) {
+                krimbleMenuBottom = krimbleWin->mapToGlobal(QPoint(0, 0)).y();
+                if (krimbleWin->menuBar() && krimbleWin->menuBar()->isVisible()) krimbleMenuBottom += krimbleWin->menuBar()->height();
+            }
             // Krimble (George, Nov 28 2026, docs/krimble-refs/1000445536.jpg): near the left edge the toolbox
             // is not docked as a full-height column. It sticks to the left edge, only as tall as its tools,
             // and slides up and down that edge. Pulled further than 48 px away, it comes off.
@@ -1009,7 +1021,8 @@ void KoToolBoxDocker::moveEvent(QMoveEvent *event)
                 ++m_edgeDockToken;                 // no full-height left dock
                 g.moveLeft(avail.left());
                 if (g.bottom() > avail.bottom()) g.moveBottom(avail.bottom());
-                if (g.top() < avail.top()) g.moveTop(avail.top());
+                // if (g.top() < avail.top()) g.moveTop(avail.top());
+                if (g.top() < krimbleMenuBottom) g.moveTop(krimbleMenuBottom);   // 2026-12-06 8:40 PM MST (bug B): under the menu bar
                 if (g != geometry()) setGeometry(g);
                 return;
             }
@@ -1018,6 +1031,7 @@ void KoToolBoxDocker::moveEvent(QMoveEvent *event)
             g = geometry();
             g.setWidth(qMin(g.width(), avail.width()));
             if (g.top() > avail.bottom() - 36) g.moveTop(avail.bottom() - 36);
+            if (g.top() < krimbleMenuBottom) g.moveTop(krimbleMenuBottom);   // 2026-12-06 8:40 PM MST (bug A): pushed to the top, it stops under the menu bar
             if (g != geometry()) setGeometry(g);
         });
     }
@@ -1060,7 +1074,9 @@ Qt::DockWidgetArea KoToolBoxDocker::krimbleEdgeArea() const
     const QRect g = geometry();
     if (g.left() <= avail.left() + 4) return Qt::LeftDockWidgetArea;
     if (g.right() >= avail.right() - 4) return Qt::RightDockWidgetArea;
-    if (g.top() <= avail.top() - 48 + 4) return Qt::TopDockWidgetArea;
+    // if (g.top() <= avail.top() - 48 + 4) return Qt::TopDockWidgetArea;
+    // 2026-12-06 8:40 PM MST (.89 bug A: "Also, I didn't want to dock at the top in the first place."): the toolbox no longer docks at the
+    // top edge; pushed up there it stays floating, just under the menu bar (the screen timer keeps it there)
     return Qt::NoDockWidgetArea;
 }
 

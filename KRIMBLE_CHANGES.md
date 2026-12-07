@@ -8824,3 +8824,8 @@ Working copy only: not committed, not pushed, no build.
 
 ## 2026-12-06 7:35 PM MST: 1.0.90-beta built
 - Run 47735287857 succeeded from a20041ee on .90. Branch release-1.0.90 pushed at a20041ee. GitHub refused the release edit from this session, so tag v1.0.90-beta, target release-1.0.90 and notes were given to him to fill the existing v1.0.90-beta draft. Next build number is 91.
+
+## 2026-12-06 8:40 PM MST: .89 toolbox docking bugs A and B
+- A: "Docking at top creates weird anomalous horizontal line." / "There is a thin horizontal line cutting right through the icons." Cause: KoToolBoxDocker::paintEvent draws the divider (2 black rows, 2 light rows) at the bottom of the grip. Docked at the top, the grip is a vertical title bar on the left, so its bottom fell inside the second tool row. Fix: no divider when the title bar is vertical.
+- A: "Also, I didn't want to dock at the top in the first place." Cause: krimbleEdgeArea docked the toolbox at the top when it came within 4 units of the screen top. Fix: that line is commented out; pushed to the top, the toolbox stays floating and the screen timer stops it under the menu bar.
+- B: "Docking left forced the toolbox below the image window title instead of the menu bar." Cause: at the left edge the screen timer kept the box below avail.top() + 48 (a fixed strip), not below the menu bar. Fix: the top limit is the menu bar's bottom edge, as krimbleSnapToLeftEdge already used.

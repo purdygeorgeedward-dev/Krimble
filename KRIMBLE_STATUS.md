@@ -10,8 +10,8 @@ Wiped 2026-12-06 7:19 PM MST ("Fuck this. Wipe this list. Wipe all of it. This i
 
 | Date (MST) | His words | State | Preview Tool picture |
 |---|---|---|---|
-| 2026-12-06 8:07 PM | A. "Docking at top creates weird anomalous horizontal line. Also, I didn't want to dock at the top in the first place." (.89, screenshot Screenshot_20261206_195632) | Asked him to confirm which line | - |
-| 2026-12-06 8:07 PM | B. "Docking left forced the toolbox below the image window title instead of the menu bar." (.89) | Open | - |
+| 2026-12-06 8:07 PM | A. "Docking at top creates weird anomalous horizontal line. Also, I didn't want to dock at the top in the first place." (.89, screenshot Screenshot_20261206_195632) | Fixed on .90 (KoToolBoxDocker.cpp): the grip divider was drawn at "the bottom of the grip", which is mid-height when the grip stands on the left (docked top); no divider then. No docking at the top any more; pushed up, it stops under the menu bar. Not built yet | - |
+| 2026-12-06 8:07 PM | B. "Docking left forced the toolbox below the image window title instead of the menu bar." (.89) | Fixed on .90 (KoToolBoxDocker.cpp): the left-edge top limit was a fixed 48-unit strip, now the menu bar's bottom. Not built yet | - |
 
 
 Read this first. One line per item — only open KRIMBLE_CHANGES.md if you
