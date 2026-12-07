@@ -8907,3 +8907,6 @@ His words (Dec 6): "then 3d color triangle." Back burner spec (Nov 21): "d4 (tet
 - **4th Corner** makes the foreground color the fourth corner (the foreground stays as it is). **Gray** puts the fourth corner back to mid-gray.
 - Files: plugins/dockers/advancedcolorselector/krimble_color_tetra.h (the picker), krimble_color_tetra_dock.h (the panel), colorselectorng.cpp (registered).
 - Checked: compiles cleanly; pictured with the Preview Tool (h_tetra, the real picker code): pt-3d-color-triangle.png in krimble-preview. Not built.
+
+## 2026-12-07 6:34 AM MST: build 1.0.91-beta
+- His words: "Great. Build it." krimbleBuildNumber 90 -> 91; workflow started on .90 (fork-1.0.71) with beta=1.0.91-beta. Contains everything since 1.0.90: toolbox docking fixes, the 6-item list, theme-wide fixes, shape extras (Tail), multi-point gradient, virtual screens, 3D Color Triangle panel.
