@@ -8821,3 +8821,6 @@ Working copy only: not committed, not pushed, no build.
 
 ## 2026-12-06 7:23 PM MST: build 1.0.90-beta
 - His words: "Just build it." krimbleBuildNumber 89 -> 90; workflow started on .90 (fork-1.0.71) with beta=1.0.90-beta.
+
+## 2026-12-06 7:35 PM MST: 1.0.90-beta built
+- Run 47735287857 succeeded from a20041ee on .90. Branch release-1.0.90 pushed at a20041ee. GitHub refused the release edit from this session, so tag v1.0.90-beta, target release-1.0.90 and notes were given to him to fill the existing v1.0.90-beta draft. Next build number is 91.
