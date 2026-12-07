@@ -540,15 +540,21 @@ public:
                     const QRectF r = QRectF(subControlRect(CC_ScrollBar, s, end, widget));
                     if (r.isEmpty()) continue;
                     const bool pressed = (s->activeSubControls & end) && (s->state & State_Sunken);
-                    const QColor face = s->palette.color(QPalette::Button);
+                    // const QColor face = s->palette.color(QPalette::Button);
+                    // 2026-12-06 9:20 PM MST (.90 list 5: "Directional buttons need bevels and should match handle."): the end buttons take the
+                    // handle's color, and their bevel is drawn with the handle's light and dark (below)
+                    const QColor face = handleColor;
                     painter->fillRect(r, trackColor);
                     painter->fillRect(r.adjusted(1, 1, -1, -1), pressed ? face.darker(130) : face);
                     // 2026-12-06 6:25 PM MST ("Scroll buttons need bevel, bigger triangles." / "1. Yes"): a bevel on each end button, like the handle's
                     // (light top and left, dark bottom and right; swapped while pressed)
                     {
                         const QColor faceNow = pressed ? face.darker(130) : face;
-                        const QColor bevelLight = faceNow.lighter(150);
-                        const QColor bevelDark = faceNow.darker(230);
+                        // const QColor bevelLight = faceNow.lighter(150);
+                        // const QColor bevelDark = faceNow.darker(230);
+                        // 2026-12-06 9:20 PM MST (.90 list 5, "should match handle"): the handle's own bevel colors
+                        const QColor bevelLight = pressed ? faceNow.lighter(150) : light;
+                        const QColor bevelDark = pressed ? faceNow.darker(230) : dark;
                         const QRectF bevel = r.adjusted(1.5, 1.5, -1.5, -1.5);
                         painter->save();
                         painter->setRenderHint(QPainter::Antialiasing, false);

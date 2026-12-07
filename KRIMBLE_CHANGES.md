@@ -8839,3 +8839,8 @@ Working copy only: not committed, not pushed, no build.
 - His words: "The scrollbars sometimes have too much space on the track to move a very small distance. I think that happened because I changed the rule for their length. Restore previous way."
 - Cause: the Nov 29 "Handle LENGTH half the track" rule (KrimbleButtonStyle.h subControlRect) made every handle half the track, so a page only a little wider than the view still had half a track to travel.
 - Fix: the old rule is commented out; the handle's length is again page / (range + page) of the track, as Qt does it, never shorter than the bar is thick. Black and White keeps its small square box. Preview Tool: pt-scrollbar-proportional-mauve.png.
+
+## 2026-12-06 9:21 PM MST: .90 list 5, scroll bar end buttons match the handle
+- His words: "Directional buttons need bevels and should match handle." (Tool Options picture, Screenshot_20261206_181734, arrows at the flat ◀ ▶ buttons)
+- Cause: the end buttons were filled with the theme's Button color, darker than the handle; their bevel was made from that color. (.89 had no bevel at all; the 6:25 PM bevel is in .90.)
+- Fix: the end buttons are filled with the handle's color and use the handle's light and dark bevel lines; pressed stays darker with the bevel swapped. Preview Tool: pt-scroll-buttons-match-handle-mauve.png.
