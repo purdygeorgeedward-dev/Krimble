@@ -8869,3 +8869,6 @@ Working copy only: not committed, not pushed, no build.
 - Tab lines (list 1/3): line color per theme in thememanager.cpp — black for Chicago and Venus in Furs (no 40% dim line there), panel.lighter(150) for Cat Grey and the Modern themes.
 - New dialog page area (list 3): each theme sheet sets QStackedWidget#m_widgetStack to its own selected-tab color (Charcoal #535353, Modern #323232, Modern Light #4c4c4c, Brimstone and Chicago #ffffff, Painted #3d4a7a), so it is no longer Mauve blue in other themes.
 - Pictures: krimble-preview/pt-toolbox-right-edge-gray-themes.png, pt-new-dialog-tabs-all-themes.png. Not built.
+
+## 2026-12-06 10:15 PM MST — themes off the back burner list
+George: "Remove the themes from the list. Waste of time." Cyber and the four Ps-style gray themes removed from the back burner list; decision added to KRIMBLE_DECISIONS.md. No code change.

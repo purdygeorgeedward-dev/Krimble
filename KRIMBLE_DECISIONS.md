@@ -62,3 +62,4 @@ Krimble 2026-11-13. George: "I'm concerned about his decisions get made and then
 - **No menu shadow (2026-11-26 6:31 PM MT):** George: "Shadow experiment failed. Cancel shadow effect."
 - **Subscription model (2026-11-26 6:48 PM MT):** George: "Plan to use a subscription based model. All the competition does." Krimble stays GPL v3 with public source; bundled fonts must allow it (OFL fonts do, Purdy Design fonts need their own license for commercial use).
 
+- **No more new themes on the list (2026-12-06 10:15 PM MT):** George, on the back burner list: "Remove the themes from the list. Waste of time." The Cyber theme and the four Ps-style gray themes are off the back burner list. Don't bring them back unless he asks.
