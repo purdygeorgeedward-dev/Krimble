@@ -25,6 +25,9 @@
 #include <kis_icon.h>
 #include <kconfig.h>
 #include <kconfiggroup.h>
+#include <QColor>    // 2026-12-06: multi-point gradient (Krimble)
+#include <QVector>
+#include <QImage>
 
 
 class QLabel;
@@ -33,6 +36,7 @@ class QWidget;
 class QCheckBox;
 class KComboBox;
 class KisDoubleSliderSpinBox;
+class QPushButton;
 
 class KisToolGradient : public KisToolPaint
 {
@@ -50,6 +54,18 @@ public:
     void paint(QPainter &painter, const KoViewConverter &converter) override;
 
     QWidget* createOptionWidget() override;
+
+    // 2026-12-06 10:45 PM MST (George: "Do shape extras, then multi point gradient tool, ..."; Nov 21: "tap to place control
+    // points; the tool fills between them with a gradient from chosen colors, linear or in many directions; each is a vector
+    // object whose points can be moved"): Enter applies the points, Escape clears them
+    void requestStrokeEnd() override;
+    void requestStrokeCancellation() override;
+
+    // one control point: where it is (image pixels) and its color
+    struct KrimbleGradientPoint {
+        QPointF pos;
+        QColor color;
+    };
 
 public Q_SLOTS:
     void activate(const QSet<KoShape*> &shapes) override;
@@ -75,6 +91,26 @@ private:
     void updateGuideline();
 
     QPointF straightLine(QPointF point);
+
+    // 2026-12-06: the multi-point gradient. Two new Shape entries: "Multi-point Path" (the colors run from point to point
+    // in the order they were placed, along the line through them) and "Multi-point Spread" (every point's color spreads
+    // out in all directions and blends with the others). Each tap adds a point in the foreground color; a point can be
+    // dragged; picking a color while a point is selected recolors it. Nothing is painted until Apply (or Enter).
+    int krimbleMultiMode() const;   // 0: off, 1: path, 2: spread
+    int krimblePointAt(const QPointF &imagePos) const;
+    void krimbleUpdatePoints();
+    void krimbleApply();
+    void krimbleClear();
+    void krimbleRemoveSelected();
+    void krimbleUpdateButtons();
+    QVector<KrimbleGradientPoint> m_krimblePoints;
+    int m_krimbleSelected {-1};
+    bool m_krimbleDragging {false};
+    int m_krimbleShapeIndex {0};
+    QRectF m_krimbleLastArea;
+    QPushButton *m_krimbleApplyButton {nullptr};
+    QPushButton *m_krimbleRemoveButton {nullptr};
+    QPushButton *m_krimbleClearButton {nullptr};
 
     QPointF m_startPos;
     QPointF m_endPos;

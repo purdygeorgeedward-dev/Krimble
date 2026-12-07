@@ -49,6 +49,73 @@
 #include "kis_command_utils.h"
 #include "kis_processing_applicator.h"
 #include "kis_processing_visitor.h"
+// 2026-12-06: multi-point gradient (Krimble)
+#include <QPushButton>
+#include <QHBoxLayout>
+#include <QLineF>
+#include <QtMath>
+#include <KoColor.h>
+#include <KoColorSpace.h>
+#include <KoColorSpaceRegistry.h>
+#include <kis_sequential_iterator.h>
+#include <kis_paint_device.h>
+#include <kis_default_bounds.h>
+#include <kis_coordinates_converter.h>
+#include <kis_image.h>
+
+namespace {
+// 2026-12-06 10:45 PM MST (George: "multi point gradient tool"): the color of the multi-point gradient at one spot.
+// mode 1 (Path): the colors run along the line through the points in the order they were placed; each spot takes the
+// color of the nearest place on that line. mode 2 (Spread): each point's color spreads out in every direction and
+// blends with the others by distance (inverse distance squared).
+struct KrimbleFieldPoint { qreal x, y; float r, g, b, a; };
+
+inline void krimbleFieldColor(const QVector<KrimbleFieldPoint> &pts, const QVector<qreal> &cumulative, int mode,
+                              qreal px, qreal py, float &r, float &g, float &b, float &a)
+{
+    const int n = pts.size();
+    if (n == 1) { r = pts[0].r; g = pts[0].g; b = pts[0].b; a = pts[0].a; return; }
+    if (mode == 1) {
+        qreal bestD = 1e300; int bestSeg = 0; qreal bestT = 0.0;
+        for (int i = 0; i + 1 < n; ++i) {
+            const qreal ax = pts[i].x, ay = pts[i].y;
+            const qreal dx = pts[i + 1].x - ax, dy = pts[i + 1].y - ay;
+            const qreal len2 = dx * dx + dy * dy;
+            qreal t = len2 > 0.0 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0.0;
+            t = qBound<qreal>(0.0, t, 1.0);
+            const qreal qx = ax + t * dx - px, qy = ay + t * dy - py;
+            const qreal d = qx * qx + qy * qy;
+            if (d < bestD) { bestD = d; bestSeg = i; bestT = t; }
+        }
+        Q_UNUSED(cumulative);
+        const KrimbleFieldPoint &p0 = pts[bestSeg];
+        const KrimbleFieldPoint &p1 = pts[bestSeg + 1];
+        const float t = float(bestT);
+        r = p0.r + (p1.r - p0.r) * t; g = p0.g + (p1.g - p0.g) * t;
+        b = p0.b + (p1.b - p0.b) * t; a = p0.a + (p1.a - p0.a) * t;
+        return;
+    }
+    double sw = 0.0, sr = 0.0, sg = 0.0, sb = 0.0, sa = 0.0;
+    for (int i = 0; i < n; ++i) {
+        const qreal dx = pts[i].x - px, dy = pts[i].y - py;
+        const qreal d2 = dx * dx + dy * dy;
+        if (d2 < 0.25) { r = pts[i].r; g = pts[i].g; b = pts[i].b; a = pts[i].a; return; }
+        const double w = 1.0 / d2;
+        sw += w; sr += w * pts[i].r; sg += w * pts[i].g; sb += w * pts[i].b; sa += w * pts[i].a;
+    }
+    r = float(sr / sw); g = float(sg / sw); b = float(sb / sw); a = float(sa / sw);
+}
+
+QVector<KrimbleFieldPoint> krimbleFieldPoints(const QVector<KisToolGradient::KrimbleGradientPoint> &points)
+{
+    QVector<KrimbleFieldPoint> pts;
+    pts.reserve(points.size());
+    for (const auto &p : points) {
+        pts.append({p.pos.x(), p.pos.y(), float(p.color.redF()), float(p.color.greenF()), float(p.color.blueF()), float(p.color.alphaF())});
+    }
+    return pts;
+}
+}
 
 
 KisToolGradient::KisToolGradient(KoCanvasBase * canvas)
@@ -68,6 +135,15 @@ KisToolGradient::KisToolGradient(KoCanvasBase * canvas)
     KisCanvas2 *kritaCanvas = dynamic_cast<KisCanvas2*>(canvas);
 
     connect(kritaCanvas->viewManager()->canvasResourceProvider(), SIGNAL(sigEffectiveCompositeOpChanged()), SLOT(resetCursorStyle()));
+
+    // 2026-12-06 (multi-point gradient): picking a color while a point is selected gives that point the color
+    connect(kritaCanvas->viewManager()->canvasResourceProvider(), &KisCanvasResourceProvider::sigFGColorChanged, this,
+            [this](const KoColor &color) {
+                if (krimbleMultiMode() && m_krimbleSelected >= 0 && m_krimbleSelected < m_krimblePoints.size()) {
+                    m_krimblePoints[m_krimbleSelected].color = color.toQColor();
+                    krimbleUpdatePoints();
+                }
+            });
 }
 
 KisToolGradient::~KisToolGradient()
@@ -93,6 +169,53 @@ void KisToolGradient::activate(const QSet<KoShape*> &shapes)
 
 void KisToolGradient::paint(QPainter &painter, const KoViewConverter &converter)
 {
+    // 2026-12-06 (multi-point gradient): a live preview of the fill over the image, the line through the points
+    // (Path), and each point as a dot in its color; the selected point has a wider ring
+    if (krimbleMultiMode() && !m_krimblePoints.isEmpty() && image()) {
+        const QRect imageRect = image()->bounds();
+        const int longest = qMax(imageRect.width(), imageRect.height());
+        if (longest > 0) {
+            const qreal scale = qMin<qreal>(1.0, 160.0 / longest);
+            const int pw = qMax(1, qRound(imageRect.width() * scale)), ph = qMax(1, qRound(imageRect.height() * scale));
+            QImage preview(pw, ph, QImage::Format_ARGB32);
+            const QVector<KrimbleFieldPoint> pts = krimbleFieldPoints(m_krimblePoints);
+            const QVector<qreal> none;
+            for (int y = 0; y < ph; ++y) {
+                QRgb *line = reinterpret_cast<QRgb *>(preview.scanLine(y));
+                for (int x = 0; x < pw; ++x) {
+                    float r, g, b, a;
+                    krimbleFieldColor(pts, none, krimbleMultiMode(), imageRect.x() + (x + 0.5) / scale, imageRect.y() + (y + 0.5) / scale, r, g, b, a);
+                    line[x] = qRgba(qRound(r * 255), qRound(g * 255), qRound(b * 255), qRound(a * 255));
+                }
+            }
+            painter.save();
+            painter.setOpacity(0.7);
+            painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+            painter.drawImage(pixelToView(QRectF(imageRect)), preview);
+            painter.restore();
+        }
+        if (krimbleMultiMode() == 1 && m_krimblePoints.size() > 1) {
+            QPainterPath chain;
+            chain.moveTo(pixelToView(m_krimblePoints.first().pos));
+            for (int i = 1; i < m_krimblePoints.size(); ++i) chain.lineTo(pixelToView(m_krimblePoints[i].pos));
+            paintToolOutline(&painter, chain);
+        }
+        painter.save();
+        painter.setRenderHint(QPainter::Antialiasing, true);
+        for (int i = 0; i < m_krimblePoints.size(); ++i) {
+            const QPointF c = pixelToView(m_krimblePoints[i].pos);
+            const qreal radius = (i == m_krimbleSelected) ? 13.0 : 9.0;
+            painter.setPen(QPen(Qt::black, (i == m_krimbleSelected) ? 4.0 : 2.0));
+            painter.setBrush(m_krimblePoints[i].color);
+            painter.drawEllipse(c, radius, radius);
+            painter.setPen(QPen(Qt::white, 1.5));
+            painter.setBrush(Qt::NoBrush);
+            painter.drawEllipse(c, radius + 2.0, radius + 2.0);
+        }
+        painter.restore();
+        KisToolPaint::paint(painter, converter);
+        return;
+    }
     if (mode() == KisTool::PAINT_MODE && m_startPos != m_endPos) {
         paintLine(painter);
     }
@@ -103,6 +226,26 @@ void KisToolGradient::beginPrimaryAction(KoPointerEvent *event)
 {
     if (!nodeEditable()) {
         event->ignore();
+        return;
+    }
+
+    // 2026-12-06 (multi-point gradient): a tap on a point selects it (and a drag moves it); a tap anywhere else adds a
+    // point there in the foreground color
+    if (krimbleMultiMode()) {
+        const QPointF pos = convertToPixelCoord(event);
+        int hit = krimblePointAt(pos);
+        if (hit < 0) {
+            KrimbleGradientPoint point;
+            point.pos = pos;
+            point.color = canvas()->resourceManager()->foregroundColor().toQColor();
+            m_krimblePoints.append(point);
+            hit = m_krimblePoints.size() - 1;
+        }
+        m_krimbleSelected = hit;
+        m_krimbleDragging = true;
+        setMode(KisTool::PAINT_MODE);
+        krimbleUpdatePoints();
+        event->accept();
         return;
     }
 
@@ -121,6 +264,14 @@ void KisToolGradient::continuePrimaryAction(KoPointerEvent *event)
      *       when the tool is ported to strokes.
      */
     //CHECK_MODE_SANITY_OR_RETURN(KisTool::PAINT_MODE);
+
+    if (m_krimbleDragging) {   // 2026-12-06 (multi-point gradient): move the selected point
+        if (m_krimbleSelected >= 0 && m_krimbleSelected < m_krimblePoints.size()) {
+            m_krimblePoints[m_krimbleSelected].pos = convertToPixelCoord(event);
+            krimbleUpdatePoints();
+        }
+        return;
+    }
 
     // First ensure the old guideline is deleted
     updateGuideline();
@@ -141,6 +292,13 @@ void KisToolGradient::endPrimaryAction(KoPointerEvent *event)
     Q_UNUSED(event);
     CHECK_MODE_SANITY_OR_RETURN(KisTool::PAINT_MODE);
     setMode(KisTool::HOVER_MODE);
+
+    if (m_krimbleDragging) {   // 2026-12-06 (multi-point gradient): the point stays where it was let go; nothing is painted yet
+        m_krimbleDragging = false;
+        krimbleUpdatePoints();
+        return;
+    }
+    if (krimbleMultiMode()) return;
 
     if (!currentNode())
         return;
@@ -251,6 +409,9 @@ QWidget* KisToolGradient::createOptionWidget()
     m_cmbShape->addItem(i18nc("the gradient will be drawn as a spiral", "Spiral"));
     m_cmbShape->addItem(i18nc("the gradient will be drawn as a reverse spiral", "Reverse Spiral"));
     m_cmbShape->addItem(i18nc("the gradient will be drawn in a selection outline", "Shaped"));
+    // 2026-12-06 (George: "multi point gradient tool"): the two multi-point shapes
+    m_cmbShape->addItem(i18nc("the gradient runs through tapped points in order", "Multi-point Path"));
+    m_cmbShape->addItem(i18nc("each tapped point's color spreads in all directions", "Multi-point Spread"));
     addOptionWidgetOption(m_cmbShape, m_lbShape);
     connect(m_cmbShape, SIGNAL(currentIndexChanged(int)), this, SLOT(slotSetShape(int)));
 
@@ -295,6 +456,24 @@ QWidget* KisToolGradient::createOptionWidget()
         }
     }
 
+    // 2026-12-06 (multi-point gradient): Apply paints the points onto the layer (one undo step), Remove Point takes
+    // away the selected point, Clear takes away all of them. Enabled for the two multi-point shapes.
+    {
+        QWidget *krimbleButtons = new QWidget(widget);
+        QHBoxLayout *krimbleButtonsLayout = new QHBoxLayout(krimbleButtons);
+        krimbleButtonsLayout->setContentsMargins(0, 0, 0, 0);
+        m_krimbleApplyButton = new QPushButton(i18n("Apply"), krimbleButtons);
+        m_krimbleRemoveButton = new QPushButton(i18n("Remove Point"), krimbleButtons);
+        m_krimbleClearButton = new QPushButton(i18n("Clear"), krimbleButtons);
+        krimbleButtonsLayout->addWidget(m_krimbleApplyButton);
+        krimbleButtonsLayout->addWidget(m_krimbleRemoveButton);
+        krimbleButtonsLayout->addWidget(m_krimbleClearButton);
+        connect(m_krimbleApplyButton, &QPushButton::clicked, this, [this]() { krimbleApply(); });
+        connect(m_krimbleRemoveButton, &QPushButton::clicked, this, [this]() { krimbleRemoveSelected(); });
+        connect(m_krimbleClearButton, &QPushButton::clicked, this, [this]() { krimbleClear(); });
+        addOptionWidgetOption(krimbleButtons);
+    }
+
     widget->setFixedHeight(widget->sizeHint().height());
 
 
@@ -310,8 +489,143 @@ QWidget* KisToolGradient::createOptionWidget()
 
 void KisToolGradient::slotSetShape(int shape)
 {
-    m_shape = static_cast<KisGradientPainter::enumGradientShape>(shape);
+    // m_shape = static_cast<KisGradientPainter::enumGradientShape>(shape);
+    // 2026-12-06 (multi-point gradient): the two multi-point entries come after Shaped and are not painter shapes
+    m_krimbleShapeIndex = shape;
+    if (shape <= int(KisGradientPainter::GradientShapePolygonal)) {
+        m_shape = static_cast<KisGradientPainter::enumGradientShape>(shape);
+    }
     m_configGroup.writeEntry("shape", shape);
+    krimbleUpdateButtons();
+    krimbleUpdatePoints();
+}
+
+// 2026-12-06 10:45 PM MST (George: "Do shape extras, then multi point gradient tool, ..."): the multi-point gradient
+int KisToolGradient::krimbleMultiMode() const
+{
+    const int first = int(KisGradientPainter::GradientShapePolygonal) + 1;
+    if (m_krimbleShapeIndex == first) return 1;
+    if (m_krimbleShapeIndex == first + 1) return 2;
+    return 0;
+}
+
+int KisToolGradient::krimblePointAt(const QPointF &imagePos) const
+{
+    qreal reach = 36.0;   // about a fingertip, in screen pixels
+    KisCanvas2 *krimbleCanvas = dynamic_cast<KisCanvas2 *>(canvas());
+    if (krimbleCanvas) reach /= qMax<qreal>(0.0001, krimbleCanvas->coordinatesConverter()->effectiveZoom());
+    int best = -1;
+    qreal bestD = reach;
+    for (int i = 0; i < m_krimblePoints.size(); ++i) {
+        const qreal d = QLineF(m_krimblePoints[i].pos, imagePos).length();
+        if (d <= bestD) { bestD = d; best = i; }
+    }
+    return best;
+}
+
+void KisToolGradient::krimbleUpdatePoints()
+{
+    // the preview covers the whole image; the dots can sit past its edge, and a moved dot's old place is redrawn too
+    if (canvas() && image()) {
+        qreal margin = 40.0;
+        KisCanvas2 *krimbleCanvas = dynamic_cast<KisCanvas2 *>(canvas());
+        if (krimbleCanvas) margin /= qMax<qreal>(0.0001, krimbleCanvas->coordinatesConverter()->effectiveZoom());
+        QRectF area(image()->bounds());
+        for (const auto &p : m_krimblePoints) area |= QRectF(p.pos, QSizeF(1, 1));
+        area.adjust(-margin, -margin, margin, margin);
+        canvas()->updateCanvas(convertToPt(area | m_krimbleLastArea));
+        m_krimbleLastArea = area;
+    }
+    krimbleUpdateButtons();
+}
+
+void KisToolGradient::krimbleUpdateButtons()
+{
+    const bool on = krimbleMultiMode() != 0;
+    if (m_krimbleApplyButton) m_krimbleApplyButton->setEnabled(on && !m_krimblePoints.isEmpty());
+    if (m_krimbleRemoveButton) m_krimbleRemoveButton->setEnabled(on && m_krimbleSelected >= 0);
+    if (m_krimbleClearButton) m_krimbleClearButton->setEnabled(on && !m_krimblePoints.isEmpty());
+}
+
+void KisToolGradient::krimbleRemoveSelected()
+{
+    if (m_krimbleSelected < 0 || m_krimbleSelected >= m_krimblePoints.size()) return;
+    m_krimblePoints.remove(m_krimbleSelected);
+    m_krimbleSelected = m_krimblePoints.isEmpty() ? -1 : qMin(m_krimbleSelected, m_krimblePoints.size() - 1);
+    krimbleUpdatePoints();
+}
+
+void KisToolGradient::krimbleClear()
+{
+    m_krimblePoints.clear();
+    m_krimbleSelected = -1;
+    m_krimbleDragging = false;
+    krimbleUpdatePoints();
+}
+
+// paints the points onto the current layer: inside the selection if there is one, with the brush opacity and
+// blending mode, in one undo step
+void KisToolGradient::krimbleApply()
+{
+    if (!krimbleMultiMode() || m_krimblePoints.isEmpty() || !currentNode() || !nodeEditable()) return;
+    KisImageSP image = this->image();
+    if (!image) return;
+    KisResourcesSnapshotSP resources = new KisResourcesSnapshot(image, currentNode(), this->canvas()->resourceManager());
+    if (!resources->currentNode()->paintDevice()) return;
+
+    KisProcessingApplicator applicator(image, resources->currentNode(), KisProcessingApplicator::NONE,
+                                       KisImageSignalVector(), kundo2_i18n("Multi-point Gradient"));
+    applicator.applyCommand(
+        new KisCommandUtils::LambdaCommand(
+            [resources, pts = krimbleFieldPoints(m_krimblePoints), mode = krimbleMultiMode()] () mutable {
+                KisNodeSP node = resources->currentNode();
+                KisPaintDeviceSP device = node->paintDevice();
+                QRect area = device->defaultBounds()->bounds();
+                KisSelectionSP selection = resources->activeSelection();
+                if (selection) area &= selection->selectedExactRect();
+                if (area.isEmpty()) return static_cast<KUndo2Command *>(nullptr);
+
+                const KoColorSpace *rgb = KoColorSpaceRegistry::instance()->rgb8();
+                KisPaintDeviceSP fill = new KisPaintDevice(rgb);
+                const QVector<qreal> none;
+                KisSequentialIterator it(fill, area);
+                while (it.nextPixel()) {
+                    float r, g, b, a;
+                    krimbleFieldColor(pts, none, mode, it.x() + 0.5, it.y() + 0.5, r, g, b, a);
+                    quint8 *d = it.rawData();   // 8-bit RGBA is stored as B, G, R, A
+                    d[0] = quint8(qBound(0, qRound(b * 255.0f), 255));
+                    d[1] = quint8(qBound(0, qRound(g * 255.0f), 255));
+                    d[2] = quint8(qBound(0, qRound(r * 255.0f), 255));
+                    d[3] = quint8(qBound(0, qRound(a * 255.0f), 255));
+                }
+                if (*fill->colorSpace() != *device->colorSpace()) fill->convertTo(device->colorSpace());
+
+                KisPainter painter(device, selection);
+                resources->setupPainter(&painter);
+                painter.beginTransaction();
+                painter.bitBlt(area.topLeft(), fill, area);
+                return painter.endAndTakeTransaction();
+            }));
+    applicator.end();
+    krimbleClear();
+}
+
+void KisToolGradient::requestStrokeEnd()
+{
+    if (krimbleMultiMode() && !m_krimblePoints.isEmpty()) {
+        krimbleApply();
+        return;
+    }
+    KisToolPaint::requestStrokeEnd();
+}
+
+void KisToolGradient::requestStrokeCancellation()
+{
+    if (krimbleMultiMode() && !m_krimblePoints.isEmpty()) {
+        krimbleClear();
+        return;
+    }
+    KisToolPaint::requestStrokeCancellation();
 }
 
 void KisToolGradient::slotSetRepeat(int repeat)

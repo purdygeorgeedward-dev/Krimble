@@ -8880,3 +8880,11 @@ George: "Do shape extras, then multi point gradient tool, then virtual screens (
 - **Speech Balloon** = the Ellipse tool with Tail on.
 - Files: libs/ui/tool/kis_tool_rectangle_base.h/.cpp, plugins/tools/basictools/kis_tool_rectangle.cc, kis_tool_ellipse.cc. Old lines commented out with notes.
 - Checked: the three files compile cleanly (syntax check against the tree's headers, Qt 5 and KF5); the tail geometry tested on an oval, a box, a rounded box, an oval at its path seam and a rotated box: always one joined outline that reaches the tip. No picture: the Preview Tool has no canvas. Not built.
+
+## 2026-12-06 11:05 PM MST — multi-point gradient (.90)
+George: "Do shape extras, then multi point gradient tool, ..." The idea (Nov 21, 15:39-15:42): "tap to place control points; the tool fills between them with a gradient from chosen colors, linear or in many directions; each is a vector object whose points can be moved." No new toolbox icon (Oct 30: the toolbox is full): it is part of the Gradient tool.
+- Gradient tool, Shape list: two new entries after Shaped: **Multi-point Path** (the colors run from point to point in the order they were placed, along the line through them; each spot takes the color of the nearest place on that line) and **Multi-point Spread** (each point's color spreads out in every direction and blends with the others by distance).
+- A tap adds a point in the foreground color; a tap on a point selects it and a drag moves it; picking a color while a point is selected recolors it. A live preview of the fill shows over the image (70%), with the line through the points (Path) and each point as a dot in its color (the selected one with a wider ring).
+- Tool Options: **Apply** (paints onto the current layer, inside the selection if there is one, with the brush opacity and blending mode, one undo step "Multi-point Gradient"), **Remove Point**, **Clear**. Enter applies, Escape clears. The points stay movable until Apply, also after switching tools and back.
+- Files: plugins/tools/basictools/kis_tool_gradient.h/.cc (old slotSetShape line commented out with a note).
+- Checked: compiles cleanly (syntax check against the tree's headers). No picture: the Preview Tool has no canvas. Not built.

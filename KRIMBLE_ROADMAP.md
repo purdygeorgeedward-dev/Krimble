@@ -50,7 +50,7 @@ Requested 2026-11-22, 09:55–10:05 (MST): develop all of these, with custom sha
 - Bump map and normal map work: "I think editing/painting those maps requires a 3d interface." A 3D preview panel with live lighting (weeks); painting
   directly on a 3D model (months). Existing parts: Height to Normal Map and Phong Bumpmap filters, the Tangent Normal brush.
 - True dual-screen (image on a monitor, controls on the phone): Qt 5 draws into one Android window; needs a separate display window fed by Krimble. Weeks.
-- Multi-point gradient tool (15:39 / 15:42): tapped control points, linear chains or free island nodes, as a vector object with movable nodes.
+- Multi-point gradient tool (15:39 / 15:42): tapped control points, linear chains or free island nodes, as a vector object with movable nodes. **Done on .90 2026-12-06 (not built): Gradient tool shapes Multi-point Path and Multi-point Spread; see KRIMBLE_CHANGES.**
 
 ## George's priorities (2026-10-26, answering the "wish we could do it" list)
 
