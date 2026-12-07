@@ -10,6 +10,8 @@ Wiped 2026-12-06 7:19 PM MST ("Fuck this. Wipe this list. Wipe all of it. This i
 
 | Date (MST) | His words | State | Preview Tool picture |
 |---|---|---|---|
+| 2026-12-06 8:07 PM | A. "Docking at top creates weird anomalous horizontal line. Also, I didn't want to dock at the top in the first place." (.89, screenshot Screenshot_20261206_195632) | Asked him to confirm which line | - |
+| 2026-12-06 8:07 PM | B. "Docking left forced the toolbox below the image window title instead of the menu bar." (.89) | Open | - |
 
 
 Read this first. One line per item — only open KRIMBLE_CHANGES.md if you
