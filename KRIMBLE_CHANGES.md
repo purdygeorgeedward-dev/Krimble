@@ -8910,3 +8910,4 @@ His words (Dec 6): "then 3d color triangle." Back burner spec (Nov 21): "d4 (tet
 
 ## 2026-12-07 6:34 AM MST: build 1.0.91-beta
 - His words: "Great. Build it." krimbleBuildNumber 90 -> 91; workflow started on .90 (fork-1.0.71) with beta=1.0.91-beta. Contains everything since 1.0.90: toolbox docking fixes, the 6-item list, theme-wide fixes, shape extras (Tail), multi-point gradient, virtual screens, 3D Color Triangle panel.
+- 6:42 AM MST: run 47832030619 failed: KrimbleVirtualScreens.inc called KisMainWindow::activeKisView(), which is private. Now uses the public activeView() (old line commented out). Started again as 1.0.91-beta (a failed build keeps its number).

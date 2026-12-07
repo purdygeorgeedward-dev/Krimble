@@ -97,7 +97,8 @@ private:
         if (!mw) return;
 
         // Keep what this screen shows now: its image and its panel layout.
-        m_screens[m_current].view = mw->activeKisView();
+        // m_screens[m_current].view = mw->activeKisView();   // build 91 failed: activeKisView() is private
+        m_screens[m_current].view = mw->activeView();
         m_screens[m_current].state = mw->saveState();
 
         m_current = target;
