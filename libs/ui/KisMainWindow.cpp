@@ -273,6 +273,7 @@
 #include "krimble/KrimbleButtonStyle.h"   // 2026-12-01: the image window style is built on the app's own style (KrimbleMdiTitleStyle)
 #include "KisWideDockSeparatorStyle.h"
 #include "krimble/KrimbleGlowAndDocking.inc"
+#include "krimble/KrimbleVirtualScreens.inc"   // KRIMBLE 2026-12-07: virtual screens (dots at the bottom of the image area)
 static void krimbleLogView(const QString &where, QWidget *window, KisView *view);   // KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
 class ToolDockerFactory : public KoDockFactoryBase
 {
@@ -305,7 +306,8 @@ public:
         , documentMenu(new KActionMenu(i18nc("@action:inmenu", "New &View"), parent))
         , workspaceMenu(new KActionMenu(i18nc("@action:inmenu", "Wor&kspace"), parent))
         , welcomePage(new KisWelcomePageWidget(parent))
-        , widgetStack(new QStackedWidget(parent))
+        // , widgetStack(new QStackedWidget(parent))
+        , widgetStack(new KrimbleScreenStack(parent))   // KRIMBLE 2026-12-07 ("then virtual screens (up to 4 depending on resources)"): the same stack, with the screen dots
         , mdiArea(new QMdiArea(parent))
         , windowMapper(new KisSignalMapper(parent))
         , documentMapper(new KisSignalMapper(parent))

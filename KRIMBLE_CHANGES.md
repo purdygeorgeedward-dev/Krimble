@@ -8888,3 +8888,12 @@ George: "Do shape extras, then multi point gradient tool, ..." The idea (Nov 21,
 - Tool Options: **Apply** (paints onto the current layer, inside the selection if there is one, with the brush opacity and blending mode, one undo step "Multi-point Gradient"), **Remove Point**, **Clear**. Enter applies, Escape clears. The points stay movable until Apply, also after switching tools and back.
 - Files: plugins/tools/basictools/kis_tool_gradient.h/.cc (old slotSetShape line commented out with a note).
 - Checked: compiles cleanly (syntax check against the tree's headers). No picture: the Preview Tool has no canvas. Not built.
+
+## Virtual screens (2026-12-07, .90, not built)
+His words (Dec 6): "Do shape extras, then multi point gradient tool, then virtual screens (up to 4 depending on resources), then 3d color triangle." Nov 21 spec: "Dots make sense." No three-finger swipe.
+- Page dots sit at the bottom centre of the image area (on a small pill in the theme's window color, clear of the horizontal scroll bar). They show only over the image area, not over Recent Images. Filled dot = this screen; ringed dot = a screen in use; empty ring = a screen not used yet.
+- Number of screens by the device's memory: 4 at 7.5 GB or more, 3 at 5.5 GB or more, otherwise 2. (The Nov 21 note said "No more than 3"; his Dec 6 words say up to 4.)
+- Each screen remembers one image (the active image tab) and its panel layout. A tap on a dot keeps the current screen's image and layout, then brings back the other screen's layout and image. A screen used for the first time starts from the one it was opened from; what it holds when left is what it remembers. A closed image leaves its screen with only its layout.
+- No watcher, no event filter: the main window's central stack is now KrimbleScreenStack (a QStackedWidget that places the dots from its own resizeEvent). Old line commented out in KisMainWindow.cpp.
+- Files: libs/ui/krimble/KrimbleVirtualScreens.inc (new), libs/ui/KisMainWindow.cpp (include and the stack).
+- Checked: the new file compiles cleanly on its own against Qt. No picture: the Preview Tool has no canvas. Not built.

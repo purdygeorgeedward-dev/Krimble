@@ -7,6 +7,7 @@ Status: **planning only** — not started. Captured here so they don't stay stuc
 After the Play Store release. Not started.
 
 ### 1. Virtual screens
+- **Done on .90 2026-12-07 (not built):** up to 4 screens by memory (his words Dec 6: "virtual screens (up to 4 depending on resources)"), dots at the bottom centre of the image area; see KRIMBLE_CHANGES.
 - "Put different images and/or panels on different virtual screens and flip back and forth between them."
 - **No more than 3** screens ("No more than 3."). Each screen remembers one image and its own panel layout (which panels are open, where, and the zoom).
 - Switched with **dots** ("Dots make sense."), e.g. in the status bar. **No three-finger swipe** ("I don't think 3 finger swipes will catch on.").
