@@ -9086,3 +9086,11 @@ He said: "It's not that it looks awful. It just looks inconsistent." (his 1.0.91
 - Not changed: the pale yellow selected-layer row is his Nov 28 choice, and Layers panel menu > Colors can change it. The blue swatch is the current color.
 - Pictures: pt-13-toolbox-mauve-before-after.png, pt-13-prefs-mauve-before-after.png, pt-13-new-fields-mauve-before-after.png.
 - 2026-12-08 12:03 PM MST correction: "No. The near black parts were fine. I didn't ask to change those." Fields and lists are back to #141926 and #151a2b/#1a2033 (the palette(base) lines are commented out). Panels, toolbox and dialogs stay at the menu bar color.
+
+## 2026-12-08 12:07 PM MST: Krimble subscription
+He said: "Does it need to be more than just using the app?" and "$3.99 per month. No discounts." Then "Build".
+- One Play subscription, product ID `krimblemonthly` (DonationProduct.java). Krita's old products stay commented out. The price comes from Play Console; the app shows Play's own price.
+- New KrimblePaywall.java: once the app has loaded, if Play offers `krimblemonthly` and the user doesn't own it, a dialog that can't be dismissed says a subscription is needed to use Krimble, gives the price per month, says it renews automatically every month until cancelled, and says how to cancel (Play Store app > Payments & subscriptions). Buttons: Subscribe (starts Play's purchase), Close Krimble. It closes when the subscription is owned. Restore works through Play's purchase query at every start.
+- When Play billing can't answer (no Play services, no network, product not yet set up in Play Console), nothing is blocked.
+- Hooks: DonationHelper.sendDonationStateUpdate and MainActivity.setLoaded call MainActivity.updateKrimblePaywall. Texts in strings.xml.
+- Build number 92 (build.gradle).

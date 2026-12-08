@@ -574,6 +574,20 @@ public class MainActivity extends QtActivity {
         Log.d(TAG, "setLoaded " + loaded);
         applicationLoaded = loaded;
         updateDonationDialog();
+        updateKrimblePaywall();   // Krimble 2026-12-08: the subscription paywall shows once the app has loaded
+    }
+
+    // Krimble 2026-12-08 12:07 PM MST ("$3.99 per month. No discounts."): the subscription paywall (KrimblePaywall.java)
+    public static void updateKrimblePaywall() {
+        doWithMainActivity((MainActivity activity) -> {
+            activity.runOnUiThread(() -> {
+                try {
+                    KrimblePaywall.update(activity, applicationLoaded);
+                } catch (Exception e) {
+                    Log.e(TAG, "Exception updating the Krimble paywall", e);
+                }
+            });
+        });
     }
 
     @SuppressWarnings("unused")

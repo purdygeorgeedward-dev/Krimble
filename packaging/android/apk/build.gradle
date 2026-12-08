@@ -295,7 +295,8 @@ android {
     // def krimbleBuildNumber = 88   // 2026-12-04 (George, Dec 4 10:34 AM MST: "You don't create a new build number after a failed build. You only create a new build number after a successful build.")
     // def krimbleBuildNumber = 89   // 2026-12-05 12:57 AM MST (George: "Ok. Please push all the fixes to .88 and just build that branch."; 1.0.87 and 1.0.88 built, so the next number is 89)
     // def krimbleBuildNumber = 90   // 2026-12-06 7:23 PM MST (his words: "Just build it."; 1.0.89 built, so the next number is 90)
-    def krimbleBuildNumber = 91   // 2026-12-07 6:34 AM MST (his words: "Great. Build it."; 1.0.90 built, so the next number is 91)
+    // def krimbleBuildNumber = 91   // 2026-12-07 6:34 AM MST (his words: "Great. Build it."; 1.0.90 built, so the next number is 91)
+    def krimbleBuildNumber = 92   // 2026-12-08 12:07 PM MST (his words: "Build"; 1.0.91 built, so the next number is 92)
     // (counter-file reading, replaced by the hand-set number above)
     // def krimbleBuildNumber = 0
     // try {

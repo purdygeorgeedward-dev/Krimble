@@ -95,7 +95,19 @@ public final class DonationProduct {
 //                          null,
 //                          false,
 //                          false));
-            allProducts = List.of();
+//          allProducts = List.of();
+            // Krimble 2026-12-08 12:07 PM MST: he said "Does it need to be more than just using the app?" and "$3.99 per month. No discounts."
+            // One Krimble subscription; it unlocks the app (KrimblePaywall.java). The price is set in Play Console; the app shows Play's own price.
+            // The ID has no dashes or underscores: Play's queries reject or skip those (DonationQuery.java).
+            allProducts = List.of(
+                    new DonationProduct(
+                            1L << 3L,
+                            "krimblemonthly",
+                            activity.getString(R.string.krimble_subscription_title),
+                            activity.getString(R.string.krimble_subscription_description),
+                            activity.getDrawable(R.drawable.product_subscription),
+                            true,
+                            true));
         }
     }
 

@@ -50,6 +50,13 @@ public class DonationHelper implements PurchasesUpdatedListener, BillingClientSt
     private static final int STATE_UNAVAILABLE = 2;
     private static final int STATE_NOSUPPORT = 3;
     private static final int STATE_SUPPORTER = 4;
+    // Krimble 2026-12-08: the paywall reads these (KrimblePaywall.java)
+    static final int STATE_NOSUPPORT_PUBLIC = STATE_NOSUPPORT;
+    static final int STATE_SUPPORTER_PUBLIC = STATE_SUPPORTER;
+
+    synchronized int getStateForPaywall() {
+        return getState();
+    }
 
     private final BillingClient mBillingClient;
     private List<ProductDetails> mProductDetailsList;
@@ -366,6 +373,7 @@ public class DonationHelper implements PurchasesUpdatedListener, BillingClientSt
             Log.d(TAG, "Not synchronized, not sending donation state " + state);
         }
         MainActivity.updateDonationDialogProducts();
+        MainActivity.updateKrimblePaywall();   // Krimble 2026-12-08: the subscription paywall follows the billing state
     }
 
     private int getState() {

@@ -37,6 +37,14 @@
 	<string name="product_onetime_title">Krimble 1.0.0-alpha1 Supporter Pack</string>
 	<string name="product_onetime_description"><![CDATA[<p>In this pack you will receive %1$d resource bundles together containing over %2$d brushes, including the paid Digital Atelier bundle. This is a <strong>one-time purchase</strong>, you won\'t be entered into a subscription.</p>]]></string>
 	-->
+	<!-- Krimble 2026-12-08 12:07 PM MST: the Krimble subscription ("$3.99 per month. No discounts."). The paywall states that a subscription is needed, the price from Play, that it renews monthly, and how to cancel. -->
+	<string name="krimble_subscription_title">Krimble</string>
+	<string name="krimble_subscription_description"><![CDATA[<p>A subscription is needed to use Krimble.</p>]]></string>
+	<string name="krimble_paywall_title">Krimble subscription</string>
+	<string name="krimble_paywall_message">A subscription is needed to use Krimble.\n\nPrice: %s per month. It renews automatically every month until you cancel.\n\nYou can cancel any time in the Google Play Store app, under Payments &amp; subscriptions.</string>
+	<string name="krimble_paywall_message_no_price">A subscription is needed to use Krimble.\n\nIt is billed monthly and renews automatically every month until you cancel.\n\nYou can cancel any time in the Google Play Store app, under Payments &amp; subscriptions.</string>
+	<string name="krimble_paywall_subscribe">Subscribe</string>
+	<string name="krimble_paywall_close">Close Krimble</string>
 	<string name="show_this_dialog_when_krita_starts">Show this dialog when Krimble starts</string>
 	<string name="ok">OK</string>
 	<string name="interface_scale_default">Interface scale: %d%% (default)</string>
