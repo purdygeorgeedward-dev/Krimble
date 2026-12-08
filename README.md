@@ -282,7 +282,6 @@ Planned Targets:
 | Platform | Target |
 |---|---|
 | Android | arm64-v8a — Play Store |
-| Android | arm64-v8a — F-Droid |
 | Linux | x86-64 |
 | Windows | Desktop |
 | iOS | Planned |

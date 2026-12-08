@@ -499,6 +499,7 @@ protected:
                 // 2026-12-05 5:40 PM MST (George, 1.0.89: "The side panels don't drag into order together anymore or show the light up box thing to show where they should land when you move them."): picklist 40 (Nov 27) had taken out docking onto another panel, which is how panels were put in order; it is back, after the finger has moved 120 units
                 if (!m_dragging) {
                     m_startPos = p;
+                    m_startDockPos = m_dock->pos();   // KRIMBLE 2026-12-07 9:45 PM MST: where it goes back to if let go over a screen dot
                     m_others.clear();
                     if (m_dock->objectName() != QLatin1String("ToolBox")) {
                         Q_FOREACH (QDockWidget *other, m_win->findChildren<QDockWidget*>()) {
@@ -547,6 +548,26 @@ protected:
             const QPoint releasePos = static_cast<QMouseEvent*>(event)->globalPos();
             const bool dwelled = m_reachMask != Qt::NoDockWidgetArea && m_reachClock.isValid() && m_reachClock.elapsed() >= DwellMs;
             m_reachMask = Qt::NoDockWidgetArea;
+            // KRIMBLE 2026-12-07 9:45 PM MST ("like dragging ... the side panels or the toolbox ... to the second screen"): a panel
+            // let go over a screen dot goes to that screen, back at the place its drag started.
+            if (QWidget *dots = m_win->findChild<QWidget*>(QStringLiteral("krimbleScreenDots"))) {
+                const int count = dots->property("krimbleScreenCount").toInt();
+                const QPoint local = dots->mapFromGlobal(releasePos);
+                if (count > 1 && dots->isVisible() && dots->rect().contains(local)) {
+                    const int target = qBound(0, local.x() * count / qMax(1, dots->width()), count - 1);
+                    QPointer<QDockWidget> sent(m_dock);
+                    QPointer<QWidget> dotsGuard(dots);
+                    const QPoint back = m_startDockPos;
+                    QTimer::singleShot(0, m_dock, [sent, dotsGuard, back, target]() {
+                        if (!sent || !dotsGuard) return;
+                        sent->setAllowedAreas(Qt::AllDockWidgetAreas);
+                        if (sent->isFloating()) sent->move(back);
+                        dotsGuard->setProperty("krimbleSendItem", QVariant::fromValue<QObject*>(sent.data()));
+                        dotsGuard->setProperty("krimbleSendTo", target);
+                    });
+                    return false;
+                }
+            }
             QPointer<QDockWidget> dock(m_dock);
             QPointer<QMainWindow> window(m_win);
             QTimer::singleShot(0, m_dock, [dock, window, releasePos, dwelled]() {
@@ -597,6 +618,7 @@ private:
     QDockWidget *m_dock;
     bool m_dragging {false};
     QPoint m_startPos;                                       // 2026-12-05 5:40 PM MST: back from before picklist 40
+    QPoint m_startDockPos;                                   // 2026-12-07 9:45 PM MST: virtual screens
     QVector<QPointer<QDockWidget>> m_others;                 // the docked panels, found once when the drag starts
     Qt::DockWidgetAreas m_reachMask {Qt::NoDockWidgetArea};
     QElapsedTimer m_reachClock;                              // since when

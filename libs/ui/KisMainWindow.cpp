@@ -1269,7 +1269,14 @@ void KisMainWindow::showView(KisView *imageView, QMdiSubWindow *subwin)
         if (!subwin) {
             QMdiSubWindow *currentSubWin = d->mdiArea->currentSubWindow();
             bool shouldMaximize = currentSubWin ? currentSubWin->isMaximized() : true;
-            subwin = d->mdiArea->addSubWindow(imageView);
+            // subwin = d->mdiArea->addSubWindow(imageView);
+            // KRIMBLE 2026-12-07 9:45 PM MST ("like dragging or sending ... image windows to the second screen"): Krimble's own
+            // image window, which goes to a screen when it is let go over that screen's dot
+            {
+                KrimbleSubWindow *krimbleSub = new KrimbleSubWindow;
+                krimbleSub->setWidget(imageView);
+                subwin = d->mdiArea->addSubWindow(krimbleSub);
+            }
             if (shouldMaximize) {
                 subwin->setWindowState(Qt::WindowMaximized);
             }
@@ -2155,6 +2162,12 @@ void KisMainWindow::closeEvent(QCloseEvent *e)
     if (hackIsSaving()) {
         e->setAccepted(false);
         return;
+    }
+
+    // KRIMBLE 2026-12-07 9:45 PM MST (virtual screens start empty and hold what is sent to them): every screen's panels and
+    // images are put back on screen 1 before the layout is saved, so nothing is saved hidden
+    if (QWidget *krimbleDots = findChild<QWidget *>(QStringLiteral("krimbleScreenDots"))) {
+        krimbleDots->setProperty("krimbleGatherAll", true);
     }
 
     if (!KisPart::instance()->closingSession()) {
@@ -3551,6 +3564,31 @@ void KisMainWindow::updateWindowMenu()
     menu->addAction(d->newWindow);
 #endif
     menu->addAction(d->documentMenu);
+
+    // KRIMBLE 2026-12-07 9:45 PM MST ("or send something to one, like ... sending ... image windows to the second screen"):
+    // Window > Send Image to Screen sends the current image window to another screen; it is filled when it opens.
+    if (QWidget *krimbleDots = findChild<QWidget *>(QStringLiteral("krimbleScreenDots"))) {
+        QMenu *sendMenu = menu->findChild<QMenu *>(QStringLiteral("krimbleSendImageMenu"));
+        if (!sendMenu) {
+            sendMenu = new QMenu(i18n("Send Image to Screen"), menu);
+            sendMenu->setObjectName(QStringLiteral("krimbleSendImageMenu"));
+            connect(sendMenu, &QMenu::aboutToShow, this, [this, sendMenu, krimbleDots]() {
+                sendMenu->clear();
+                QMdiSubWindow *sub = d->mdiArea->activeSubWindow();
+                const int count = krimbleDots->property("krimbleScreenCount").toInt();
+                for (int i = 0; i < count; ++i) {
+                    QAction *action = sendMenu->addAction(i18n("Screen %1", i + 1));
+                    action->setEnabled(sub && !sub->isHidden());
+                    connect(action, &QAction::triggered, this, [krimbleDots, sub, i]() {
+                        if (!sub) return;
+                        krimbleDots->setProperty("krimbleSendItem", QVariant::fromValue<QObject *>(sub));
+                        krimbleDots->setProperty("krimbleSendTo", i);
+                    });
+                }
+            });
+        }
+        menu->addMenu(sendMenu);
+    }
 
     QMenu *docMenu = d->documentMenu->menu();
     docMenu->clear();

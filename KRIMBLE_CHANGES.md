@@ -8999,3 +8999,24 @@ shift the top bar up and down while everything else sits." "There should be hand
 - Buttons cause: Rotate, 4th Corner and Gray had a minimum width of 0, so a narrow panel squeezed them below their text. Fix
   (krimble_color_tetra_dock.h): fixed size policy, stretch on both sides. Old loop commented out.
 - Checked in the Preview Tool (h_menucols at 3.65 landscape, h_tetra at 230x120).
+
+## 2026-12-07 10:05 PM MST: virtual screens start empty; F-Droid off the targets list
+- His words: "The extra screens should have nothing on them until you drag something over to them or send something to one, like
+  dragging or sending the side panels or the toolbox or image windows to the second screen." / "They can't be copies of the main
+  screen. It defeats the whole purpose of virtual screens." / "Yes. Change the screens ... and remove F-Droid from the targets list."
+  / "F-Droid is great if you don't want to make any money."
+- Cause: KrimbleScreenDots saved and restored the whole window layout (saveState/restoreState), so a new screen was a copy of the
+  one it was opened from, and nothing could be moved to a screen.
+- Fix (KrimbleVirtualScreens.inc; first version kept under #if 0): each screen holds only what was moved to it. A screen opened for
+  the first time is empty: no panels, no toolbox, no image windows, no image tabs.
+  - Send: panel long-press menu > Send to Screen (KoDockWidgetTitleBar), and Window > Send Image to Screen (KisMainWindow).
+  - Drag: a floating panel or the toolbox let go over a screen dot (KrimbleDockTolerance, the panels' existing filter), or an image
+    window let go over a dot (new KrimbleSubWindow, its own mouse handlers), goes to that screen, back at the place its drag started.
+  - What shows when a screen is left belongs to that screen. Dots: filled = current, half-filled = holds something, ring = empty.
+  - On close everything is put back on screen 1 before the layout is saved. If Android kills the app instead, panels sent to
+    another screen can come back hidden; Settings > Dockers shows them again.
+  - In tabs, QMdiArea does not lay its tab strip out again after every tab was hidden; setting tabsMovable there and back does.
+- No new watcher or event filter: requests reach the dots as property changes, handled in their own event().
+- Checked in the Preview Tool (new h_vscreens, real KrimbleVirtualScreens.inc): 13 checks pass, including a touch drag of an image
+  window onto dot 2.
+- README.md: the "Android | arm64-v8a — F-Droid" row is off the BUILD TARGETS table. packaging/android/fdroid is not touched.

@@ -424,6 +424,25 @@ void KoDockWidgetTitleBar::krimbleShowDockMenu(const QPoint &globalPos)
         });
     }
     stackUnder->setEnabled(anyOther);
+    // KRIMBLE 2026-12-07 9:45 PM MST ("or send something to one, like dragging or sending the side panels or the toolbox ...
+    // to the second screen"): Send to Screen. The screen dots live in the main window as "krimbleScreenDots"; setting their
+    // "krimbleSendTo" property moves this panel to that screen.
+    if (QWidget *dots = mainWindow->findChild<QWidget*>(QStringLiteral("krimbleScreenDots"))) {
+        const int count = dots->property("krimbleScreenCount").toInt();
+        if (count > 1) {
+            menu.addSeparator();
+            QMenu *sendMenu = menu.addMenu(i18n("Send to Screen"));
+            for (int i = 0; i < count; ++i) {
+                QAction *send = sendMenu->addAction(i18n("Screen %1", i + 1));
+                QPointer<QWidget> dotsGuard(dots);
+                connect(send, &QAction::triggered, dock, [dock, dotsGuard, i]() {
+                    if (!dotsGuard) return;
+                    dotsGuard->setProperty("krimbleSendItem", QVariant::fromValue<QObject*>(dock));
+                    dotsGuard->setProperty("krimbleSendTo", i);
+                });
+            }
+        }
+    }
     // menu.exec(event->globalPos());
     menu.exec(globalPos);
 }
