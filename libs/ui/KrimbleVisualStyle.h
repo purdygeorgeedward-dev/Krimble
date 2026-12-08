@@ -20,7 +20,9 @@ inline QString krimbleVisualStyleSheet()
 
 
 QDialog, QMessageBox, QInputDialog, QColorDialog, QFileDialog {
-    background: #2c3554;
+    /* background: #2c3554; */
+    /* 2026-12-08, 1.0.91 list 13 ("Toolbox is super dark for no reason. All dialogs and panels are suddenly dark." / "It's not that it looks awful. It just looks inconsistent."): panels and dialogs take the sheet's own menu bar and status bar color */
+    background: #3e4b78;
     color: #ffffff;
     /* task 28: the window's own bevel (light #516094 top and left, black bottom and right) */
     border: 1px solid #000000;
@@ -86,7 +88,8 @@ QLineEdit, QSpinBox, QDoubleSpinBox {
     border-bottom: 1px solid #3b456b;
     border-right: 1px solid #3b456b;
     padding: 3px 5px;
-    background: #141926;
+    /* background: #141926; */
+    background: palette(base);   /* 2026-12-08, 1.0.91 list 13: fields were near black; the theme's own field color (View) */
 }
 QComboBox {
     color: #f0f3ff;
@@ -97,7 +100,8 @@ QComboBox {
     border-bottom: 1px solid #3b456b;
     border-right: 1px solid #3b456b;
     padding: 3px 5px;
-    background: #141926;
+    /* background: #141926; */
+    background: palette(base);   /* 2026-12-08, 1.0.91 list 13: fields were near black; the theme's own field color (View) */
 }
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {
     /* border: 1px solid #3bd5f7; (aqua, removed 2026-12-01 as on .85: "No Aqua!!!") */
@@ -184,11 +188,16 @@ QToolBar {
     background: #3e4b78;
 }
 QMainWindow, QDockWidget {
-    background: #2c3554;
+    /* background: #2c3554; */
+    /* 2026-12-08, 1.0.91 list 13 ("Toolbox is super dark for no reason. All dialogs and panels are suddenly dark." / "It's not that it looks awful. It just looks inconsistent."): panels and dialogs take the sheet's own menu bar and status bar color */
+    background: #3e4b78;
 }
 QAbstractItemView {
-    background: #151a2b;
-    alternate-background-color: #1a2033;
+    /* background: #151a2b; */
+    /* alternate-background-color: #1a2033; */
+    /* 2026-12-08, 1.0.91 list 13: lists were near black; they take the theme's own field colors (the .colors file's View colors) */
+    background: palette(base);
+    alternate-background-color: palette(alternate-base);
     color: #ffffff;
 }
 /* QDockWidget > QWidget, QScrollArea, QScrollArea > QWidget > QWidget { */
@@ -239,7 +248,8 @@ QToolTip {
 QWidget#krimbleStudioCard {
     border: 1px solid #000000;
     border-radius: 0px;
-    background: #2c3554;
+    /* background: #2c3554; */
+    background: #3e4b78;   /* 2026-12-08, 1.0.91 list 13 */
 }
 )KRIMBLE");
 }
