@@ -9094,3 +9094,9 @@ He said: "Does it need to be more than just using the app?" and "$3.99 per month
 - When Play billing can't answer (no Play services, no network, product not yet set up in Play Console), nothing is blocked.
 - Hooks: DonationHelper.sendDonationStateUpdate and MainActivity.setLoaded call MainActivity.updateKrimblePaywall. Texts in strings.xml.
 - Build number 92 (build.gradle).
+
+## Dec 8, 2026: 1.0.92-beta built
+- Build 1.0.92-beta succeeded from master at 7f50a4ee (run 48138595494, APK artifact 16207794410). Branch release-1.0.92 pushed at 7f50a4ee.
+- The GitHub release v1.0.92-beta could not be created from this session; tag, target, title and notes were given to him to create it.
+- Next build number: 93.
+- Dec 8 12:51 PM MST question "Why is the top of the toolbox white?": the Preview Tool's stand-in toolbox strip always paints the Black and White (Chicago) stripes. In the app, white stripes show only in Chicago; Mauve draws its lines on the panel color. No code change.
