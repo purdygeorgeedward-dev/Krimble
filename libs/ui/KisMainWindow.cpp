@@ -274,6 +274,21 @@
 #include "KisWideDockSeparatorStyle.h"
 #include "krimble/KrimbleGlowAndDocking.inc"
 #include "krimble/KrimbleVirtualScreens.inc"   // KRIMBLE 2026-12-07: virtual screens (dots at the bottom of the image area)
+
+// KRIMBLE 2026-12-08 5:02 AM MST (he asked "Can we have a panel that shows thumbnails of all virtual screens?" and said "Yes"):
+// the Virtual Screens panel, in the Panels menu like any other panel; hidden until opened.
+class KrimbleScreensDockFactory : public KoDockFactoryBase
+{
+public:
+    QString id() const override { return QStringLiteral("KrimbleScreensDocker"); }
+    DockPosition defaultDockPosition() const override { return DockMinimized; }
+    QDockWidget *createDockWidget() override
+    {
+        QDockWidget *dock = new QDockWidget(i18n("Virtual Screens"));
+        dock->setWidget(new KrimbleScreensView(dock));
+        return dock;
+    }
+};
 static void krimbleLogView(const QString &where, QWidget *window, KisView *view);   // KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
 class ToolDockerFactory : public KoDockFactoryBase
 {
@@ -561,6 +576,10 @@ KisMainWindow::KisMainWindow(QUuid uuid)
 
     if (toolbox) {
         dockwidgetActions[toolbox->toggleViewAction()->text()] = toolbox->toggleViewAction();
+    }
+    // KRIMBLE 2026-12-08 5:02 AM MST: the Virtual Screens panel joins the other panels (once, for all windows).
+    if (!KoDockRegistry::instance()->contains(QStringLiteral("KrimbleScreensDocker"))) {
+        KoDockRegistry::instance()->add(new KrimbleScreensDockFactory);
     }
     Q_FOREACH (const QString & docker, KoDockRegistry::instance()->keys()) {
         KoDockFactoryBase *factory = KoDockRegistry::instance()->value(docker);

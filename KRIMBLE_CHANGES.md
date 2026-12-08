@@ -9048,3 +9048,12 @@ shift the top bar up and down while everything else sits." "There should be hand
 ## 2026-12-08 5:00 AM MST: View > Virtual Screens (pushed, not built)
 - He said: "Instead of Show Virtual Screens, just Virtual Screens with a checkmark."
 - kritamenu.action and krita5.xmlgui: the item reads "Virtual Screens" (old text kept in XML comments). It was already checkable, so it shows a check mark when on.
+
+## 2026-12-08 5:02 AM MST: Virtual Screens panel (pushed, not built)
+- He asked: "Can we have a panel that shows thumbnails of all virtual screens?" and said "Yes".
+- KrimbleVirtualScreens.inc: new KrimbleScreensView. One thumbnail per screen with "Screen N" under it; the current one framed in the theme's highlight color. Tap a thumbnail to switch to that screen. Thumbnails are laid out in the number of columns that makes them largest (one column in a tall panel, side by side in a wide one).
+- Pictures: a screen's picture is taken when it is left; the current screen's when the panel opens, after a switch or send, and when its own thumbnail is tapped (once, 150 ms later). No repeating timer and no filter: the dots tell the panel by a property on it ("krimbleRefresh").
+- A screen that got something while not shown loses its old picture and reads "Tap to see"; an empty one reads "Empty". With virtual screens off the panel says to turn them on in the View menu.
+- The panel itself stays on every screen (left out of what a screen holds).
+- KisMainWindow.cpp: KrimbleScreensDockFactory registered with the other panels (id KrimbleScreensDocker, hidden until opened from the Panels menu).
+- Preview Tool harness h_vscreens: 6 new checks pass (25 total). Picture: krimble-preview/pt-virtual-screens-panel.png (Mauve).
