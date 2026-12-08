@@ -8932,3 +8932,26 @@ His words (Dec 6): "then 3d color triangle." Back burner spec (Nov 21): "d4 (tet
   Furs and Cat Grey keep theirs.
 - 21 ("Chicago menu text should be bigger."): Chicago menu text 1.3 times the normal size (was 1.15).
 - Preview Tool pictures: krimble-preview/pt-3d-color-triangle-v2.png, pt-menu-light-edge.png (Mauve).
+
+## 2026-12-07 5:20 PM MST: 1.0.91 screenshots, items 1 to 4 (master, not built)
+
+His answers to my reading of his 1.0.91 screenshots: "1. Percent slider does not move. 2. No more magenta ring for brush. 3. Right.
+4. Right. Also anti aliasing on the icon k looks weird."
+
+1. Rectangle (and the other shape tools) Tool Options, Pattern Transform: Rotate and Scale only act on a pattern fill, so with any
+   other fill the box was switched off, but it still looked live and the Scale slider would not move. The box is now shown only while
+   Fill is Pattern (libs/ui/tool/kis_tool_shape.cc).
+2. The brush outline ring (magenta by default in OpenGL, and left behind on the canvas after a touch) is off by default. The choice is
+   kept under Krimble's own key krimbleOutlineStyle so an older saved "full outline" does not bring it back; Preferences can still turn
+   an outline on (libs/ui/kis_config.cc newOutlineStyle / setNewOutlineStyle; old reading kept under #if 0).
+3. The menu's edge line now runs up into the open title: the open title gets the edge color down its left and right sides, every title
+   keeps a clear 1 unit line on each side so nothing moves, the menu's line fills its whole 1 unit frame (was one screen pixel), and the
+   menu's top gets the line wherever the menu is wider than its title, so title and menu make one outline (thememanager.cpp,
+   KrimbleButtonStyle.h PE_FrameMenu). Mauve and True Blue lose the 1 unit gap on each side of the title (it comes back as padding), so
+   the open title starts exactly where its menu starts. Not Brimstone.
+4. The K by File was painted with qApp->windowIcon().paint(), which stretched a small picture of the K up to the phone's pixels. It is
+   now made once at the screen's own pixel size from the full 512 picture with smooth scaling (krimblePaintK,
+   KrimbleMenuBarAndQuickAdjust.inc; both K painting places use it). The rest of item 4 (File against the K, the empty band under
+   the menu) was fixed in the 3:38 PM entry (1.0.91 list 1 and 6).
+
+Preview Tool pictures: krimble-preview/pt-menu-edge-into-title.png, pt-k-before-after.png (Mauve).

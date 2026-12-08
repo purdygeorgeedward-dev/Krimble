@@ -623,6 +623,25 @@ void ThemeManager::slotChangePalette()
         if (krimbleDarkMenu && !krimbleBW && !krimbleBrim) menuEdge = menuBack.lighter(300);
         if (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) menuEdge = QColor(0x28, 0x28, 0x28);
         qApp->setProperty("krimbleMenuEdge", menuEdge.isValid() ? menuEdge : QColor(0, 0, 0));
+        // 2026-12-07 5:12 PM MST (1.0.91 list 4, his arrows at the top left corner of the open Image menu; "3. Right."): the menu's
+        // edge line stopped where the menu starts, under the title. The open title now has the same line down its left and right
+        // sides, so the line runs up from the menu into the title as one shape. Every title keeps a clear 1 unit line on each side so
+        // nothing moves when one opens; where a theme had no line there, the room comes out of the title's padding (12 -> 11), and
+        // Mauve and True Blue, which had a line and a 1 unit gap on each side of the title, lose the gap and get it back as padding
+        // (12 -> 13), so the open title starts exactly where its menu starts. Not Brimstone (its menus have a bevel, no line).
+        if (!krimbleBrim && menuEdge.isValid()) {
+            QString barItems;
+            QRegularExpressionMatchIterator it = QRegularExpression(QStringLiteral("QMenuBar::item\\s*\\{[^}]*\\}")).globalMatch(krimbleSheet);
+            while (it.hasNext()) barItems += it.next().captured(0) + QLatin1Char('\n');
+            barItems.remove(QRegularExpression(QStringLiteral("/\\*.*?\\*/"), QRegularExpression::DotMatchesEverythingOption));
+            const bool krimbleItemHadLine = barItems.contains(QRegularExpression(QStringLiteral("border\\s*:\\s*1px")));
+            const bool krimbleItemHadGap = barItems.contains(QRegularExpression(QStringLiteral("margin\\s*:\\s*1px\\s+1px")));
+            const int krimbleSidePad = 12 - (krimbleItemHadLine ? 0 : 1) + (krimbleItemHadGap ? 1 : 0);
+            krimbleSheet += QStringLiteral("\nQMenuBar::item { border-left: 1px solid transparent; border-right: 1px solid transparent;"
+                                           " margin-left: 0px; margin-right: 0px; padding-left: %1px; padding-right: %1px; }\n"
+                                           "QMenuBar::item:pressed { border-left: 1px solid %2; border-right: 1px solid %2; }\n")
+                                .arg(krimbleSidePad).arg(menuEdge.name());
+        }
     }
     // 2026-12-05 12:30 AM MST (George, 1.0.88 list: "Same visual issues as the other build."; 1.0.87 list: "2. Orange K icon on top of
     // File menu title." "Good fix."): the K is painted at the menu bar's far left (KrimbleBevelsAndTabs.inc), but the menu bar's own

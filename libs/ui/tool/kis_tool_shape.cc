@@ -101,6 +101,10 @@ QWidget * KisToolShape::createOptionWidget()
 
     bool enablePatternTransform = (m_shapeOptionsWidget->cmbFill->currentIndex() == int(KisToolShapeUtils::FillStylePattern));
     m_shapeOptionsWidget->gbPatternTransform->setEnabled(enablePatternTransform);
+    // 2026-12-07 5:12 PM MST (1.0.91 screenshot, Rectangle Tool Options marked "DOES NADA"; "1. Percent slider does not move."):
+    // Rotate and Scale only act on a pattern fill, so with any other fill the box was switched off, but in the dark themes it still
+    // looked live and the slider just would not move. The box is now shown only while Fill is Pattern.
+    m_shapeOptionsWidget->gbPatternTransform->setVisible(enablePatternTransform);
 
     return m_shapeOptionsWidget;
 }
@@ -115,6 +119,7 @@ void KisToolShape::fillSettingChanged(int value)
     m_configGroup.writeEntry("fillType", value);
     bool enable = (value == int(KisToolShapeUtils::FillStylePattern));
     m_shapeOptionsWidget->gbPatternTransform->setEnabled(enable);
+    m_shapeOptionsWidget->gbPatternTransform->setVisible(enable);   // 2026-12-07 5:12 PM MST: shown only for a pattern fill (see createOptionWidget)
 }
 
 void KisToolShape::patternRotationSettingChanged(qreal value)

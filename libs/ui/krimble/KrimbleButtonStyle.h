@@ -339,16 +339,37 @@ public:
                     painter->fillRect(QRect(r.right() - 1, r.top(), 2, r.height()), Qt::black);
                 } else {
                     const QColor edge = qApp->property("krimbleMenuEdge").value<QColor>().isValid() ? qApp->property("krimbleMenuEdge").value<QColor>() : QColor(0, 0, 0);
-                    painter->setPen(QPen(edge, 0));
-                    painter->setBrush(Qt::NoBrush);
-                    // painter->drawRect(r.adjusted(0, 0, -1, -1));
+                    // painter->setPen(QPen(edge, 0));
+                    // painter->setBrush(Qt::NoBrush);
+                    // // painter->drawRect(r.adjusted(0, 0, -1, -1));
+                    // if (krimbleNoTop) {
+                    //     const QRect e = r.adjusted(0, 0, -1, -1);
+                    //     painter->drawLine(e.topLeft(), e.bottomLeft());
+                    //     painter->drawLine(e.bottomLeft(), e.bottomRight());
+                    //     painter->drawLine(e.bottomRight(), e.topRight());
+                    // } else {
+                    //     painter->drawRect(r.adjusted(0, 0, -1, -1));
+                    // }
+                    // 2026-12-07 5:12 PM MST (1.0.91 list 4, "3. Right."): the line was one screen pixel wide, a third of the open title's
+                    // new side lines on the phone (thememanager.cpp), so it all but vanished where it met them. The line now fills the
+                    // menu's whole 1 unit frame (PM_MenuPanelWidth), the same width as the title's lines, so the two run on as one.
+                    painter->fillRect(QRect(r.left(), r.top(), 1, r.height()), edge);
+                    painter->fillRect(QRect(r.right(), r.top(), 1, r.height()), edge);
+                    painter->fillRect(QRect(r.left(), r.bottom(), r.width(), 1), edge);
+                    if (!krimbleNoTop) painter->fillRect(QRect(r.left(), r.top(), r.width(), 1), edge);
+                    // the open title's own side lines carry the line up into the title; along the rest of the menu's top, wherever
+                    // the menu is wider than its title, the line runs across, so title and menu make one outline with no break
                     if (krimbleNoTop) {
-                        const QRect e = r.adjusted(0, 0, -1, -1);
-                        painter->drawLine(e.topLeft(), e.bottomLeft());
-                        painter->drawLine(e.bottomLeft(), e.bottomRight());
-                        painter->drawLine(e.bottomRight(), e.topRight());
-                    } else {
-                        painter->drawRect(r.adjusted(0, 0, -1, -1));
+                        const QMenu *menu = qobject_cast<const QMenu *>(widget);
+                        QMenuBar *bar = menu ? qobject_cast<QMenuBar *>(menu->parentWidget()) : nullptr;
+                        QAction *open = bar ? bar->activeAction() : nullptr;
+                        if (open && open->menu() == menu) {
+                            const QRect title = bar->actionGeometry(open);
+                            const int left = bar->mapToGlobal(title.topLeft()).x() - menu->mapToGlobal(QPoint(0, 0)).x();
+                            const int right = left + title.width() - 1;
+                            if (left > r.left()) painter->fillRect(QRect(r.left(), r.top(), left - r.left() + 1, 1), edge);
+                            if (right < r.right()) painter->fillRect(QRect(right, r.top(), r.right() - right + 1, 1), edge);
+                        }
                     }
                 }
                 painter->restore();

@@ -395,6 +395,15 @@ void KisConfig::setCursorMainColor(const QColor &v) const
 
 OutlineStyle KisConfig::newOutlineStyle(bool defaultValue) const
 {
+    // 2026-12-07 5:12 PM MST (1.0.91 screenshots, the magenta brush circle left on the canvas; "2. No more magenta ring for brush."):
+    // the brush no longer shows its outline ring by default. Krimble keeps the choice under its own key, so an older saved
+    // "full outline" (Preferences writes it on every OK) does not bring the ring back; picking an outline in Preferences still does.
+    if (defaultValue) {
+        return OUTLINE_NONE;
+    }
+    const int krimbleStyle = m_cfg.readEntry("krimbleOutlineStyle", int(OUTLINE_NONE));
+    return (krimbleStyle < 0 || krimbleStyle >= N_OUTLINE_STYLE_SIZE) ? OUTLINE_NONE : OutlineStyle(krimbleStyle);
+#if 0   // 2026-12-07 5:12 PM MST: the old reading, kept for reference
     if (defaultValue) {
         return OUTLINE_FULL;
     }
@@ -435,11 +444,13 @@ OutlineStyle KisConfig::newOutlineStyle(bool defaultValue) const
     }
 
     return (OutlineStyle) style;
+#endif
 }
 
 void KisConfig::setNewOutlineStyle(OutlineStyle style)
 {
-    m_cfg.writeEntry("newOutlineStyle", (int)style);
+    // m_cfg.writeEntry("newOutlineStyle", (int)style);
+    m_cfg.writeEntry("krimbleOutlineStyle", (int)style);   // 2026-12-07 5:12 PM MST: Krimble's own key (see newOutlineStyle)
 }
 
 OutlineStyle KisConfig::lastUsedOutlineStyle(bool defaultValue) const

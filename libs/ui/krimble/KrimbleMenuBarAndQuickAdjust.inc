@@ -1,3 +1,23 @@
+// 2026-12-07 5:12 PM MST (1.0.91 screenshots, "Also anti aliasing on the icon k looks weird."): the K by File was painted with
+// qApp->windowIcon().paint(), which on the phone made a small picture of the K and stretched it up to the screen's pixels, so its
+// edges came out blocky and smeared. The K is now made once at the screen's own pixel size from the full 512 picture, shrunk with
+// smooth scaling, and drawn as is. Used by every place that paints the K in the menu bar.
+static void krimblePaintK(QPainter *painter, const QRect &rect, qreal dpr)
+{
+    static QImage krimbleKBig;
+    static QPixmap krimbleKCache;
+    if (krimbleKBig.isNull()) krimbleKBig = qApp->windowIcon().pixmap(QSize(512, 512)).toImage().convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    const int px = qMax(1, qRound(rect.width() * qMax<qreal>(1.0, dpr)));
+    if (krimbleKCache.isNull() || krimbleKCache.width() != px) {
+        krimbleKCache = QPixmap::fromImage(krimbleKBig.scaled(px, px, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        krimbleKCache.setDevicePixelRatio(qMax<qreal>(1.0, dpr));
+    }
+    painter->save();
+    painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
+    painter->drawPixmap(rect.topLeft(), krimbleKCache);
+    painter->restore();
+}
+
 
 static QPixmap krimbleQuickAdjustIcon(int which, int px)
 {
@@ -397,7 +417,8 @@ protected:
                 const int kSize = qMin(kBar->height() - 4, qMax(14, kMetrics.height()));
                 QPainter kPainter(kBar);
                 kPainter.setRenderHint(QPainter::SmoothPixmapTransform, true);
-                qApp->windowIcon().paint(&kPainter, QRect(2, (kBar->height() - kBar->property("krimbleBarExtra").toInt() - kSize) / 2, kSize, kSize));
+                // qApp->windowIcon().paint(&kPainter, QRect(2, (kBar->height() - kBar->property("krimbleBarExtra").toInt() - kSize) / 2, kSize, kSize));
+                krimblePaintK(&kPainter, QRect(2, (kBar->height() - kBar->property("krimbleBarExtra").toInt() - kSize) / 2, kSize, kSize), kBar->devicePixelRatioF());   // 2026-12-07 5:12 PM MST: sharp K
             };
             if (!qApp->property("krimblePaintedTheme").toBool()) {
                 drawK();
