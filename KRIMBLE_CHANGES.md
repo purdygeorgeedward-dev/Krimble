@@ -9044,3 +9044,7 @@ shift the top bar up and down while everything else sits." "There should be hand
 - He said: "There appears to be a timeout on the pixel dimensions of the crop tool. Since it's on the status bar, just leave it on."
 - kis_tool_crop.cc: the crop size and position go to the status bar with no timeout (was 1 second; old line commented out). The message is cleared when another tool is picked (deactivate).
 - Cause of the missing size he saw first: since Nov 18 (746th) the size goes to the status bar, and since Nov 29 the status bar starts off.
+
+## 2026-12-08 5:00 AM MST: View > Virtual Screens (pushed, not built)
+- He said: "Instead of Show Virtual Screens, just Virtual Screens with a checkmark."
+- kritamenu.action and krita5.xmlgui: the item reads "Virtual Screens" (old text kept in XML comments). It was already checkable, so it shows a check mark when on.

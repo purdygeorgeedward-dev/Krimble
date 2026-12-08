@@ -978,10 +978,12 @@
     <!-- Krimble 2026-12-08 4:35 AM MST: "You should be able to disable that thing just like the status bar." -->
     <Action name="krimbleShowVirtualScreens">
       <icon></icon>
-      <text>Show &amp;Virtual Screens</text>
+      <!-- Krimble 2026-12-08 5:00 AM MST: "Instead of Show Virtual Screens, just Virtual Screens with a checkmark." Was: <text>Show &amp;Virtual Screens</text> -->
+      <text>&amp;Virtual Screens</text>
       <whatsThis></whatsThis>
       <toolTip>Show or hide the virtual screen dots</toolTip>
-      <iconText>Show Virtual Screens</iconText>
+      <!-- Krimble 2026-12-08 5:00 AM MST: "Instead of Show Virtual Screens, just Virtual Screens with a checkmark." Was: <iconText>Show Virtual Screens</iconText> -->
+      <iconText>Virtual Screens</iconText>
       <activationFlags>0</activationFlags>
       <activationConditions>0</activationConditions>
       <shortcut></shortcut>

@@ -1126,7 +1126,8 @@ xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0  http://www.kde.org
     </Action>
     <!-- Krimble 2026-12-08 4:35 AM MST: "You should be able to disable that thing just like the status bar." -->
     <Action name="krimbleShowVirtualScreens">
-        <text>Show Virtual Screens</text>
+        <!-- Krimble 2026-12-08 5:00 AM MST: "Instead of Show Virtual Screens, just Virtual Screens with a checkmark." Was: <text>Show Virtual Screens</text> -->
+        <text>Virtual Screens</text>
     </Action>
     
     <Action name="view_ruler">
