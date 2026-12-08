@@ -8955,3 +8955,24 @@ His answers to my reading of his 1.0.91 screenshots: "1. Percent slider does not
    the menu) was fixed in the 3:38 PM entry (1.0.91 list 1 and 6).
 
 Preview Tool pictures: krimble-preview/pt-menu-edge-into-title.png, pt-k-before-after.png (Mauve).
+
+## 2026-12-07 6:15 PM MST: Venus in Furs removed, Light Modern light, True Blue bevels, image window frame and buttons (master, not built)
+
+His message: "White blob icons in Venus in Furs? Show me new image window borders. Show me new corner gadgets. Show me bevel on true
+blue toolbox. Show me an actual light modern instead of a second dark modern." "Venus in Furs sucks. Remove it."
+
+- Venus in Furs (1.0.91 list 5, 22): removed from the theme list. KrimbleBrimstone.colors is no longer installed
+  (krita/data/themes/CMakeLists.txt) and krimbleBrim is always off (thememanager.cpp); a saved choice falls back to Mauve. Files and code stay.
+- Light Modern (list 20): light again, in its Nov 29 first pass's own grays (panels #f5f5f5, menu bar #e8e8e8, menus and fields white,
+  words #2c2c2c, image area #d4d4d4, panel line #c4c4c4). KrimbleModernLightStyle.h (medium-gray sheet commented out below it),
+  KrimbleModernLight.colors (old values commented at the end), thememanager.cpp (krimbleModernLightTheme on, image area, edge color).
+  Dark icons come by themselves on a light theme.
+- True Blue toolbox and panels (list 7): cause: True Blue's panels are a gradient, and a gradient brush reads as black, so every bevel
+  tone (black made lighter) was black. The bevel now takes the gradient's middle color (KrimbleBevelsAndTabs.inc). The toolbox keeps
+  its black divider line on the right (Dec 6, .90 list 2).
+- Image windows (list 12, 17, 18): the frame was the Android minimum of 16 units filled with the window color; it is now 3 screen
+  pixels drawn as a panel bevel. The title bar takes the theme's own panel color and words (was Mauve's in every theme). The buttons are
+  squares as tall as the title bar, side by side, the last one in the corner (they were 17 screen pixels in), drawn by Krimble:
+  minimize, maximize or restore, and an X to close (KrimbleGlowAndDocking.inc KrimbleMdiTitleStyle).
+- Preview Tool: new h_mdi (floating image window). Pictures: krimble-preview/pt-image-window-before-after.png (Mauve, Dark Modern;
+  before on the left), pt-true-blue-toolbox-bevel.png (before on the left), pt-light-modern.png.

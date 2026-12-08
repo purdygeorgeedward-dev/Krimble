@@ -217,9 +217,34 @@ public:
     // }
     // 2026-12-01 (George: "The title bar is too tall also."): the image window's title bar was made 1.25 times the normal height;
     // it is back to the normal height
+    // int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override
+    // {
+    //     return QProxyStyle::pixelMetric(metric, option, widget);
+    // }
+    // 2026-12-07 6:05 PM MST ("Show me new image window borders." "Show me new corner gadgets."; 1.0.91 list 12: "Floating windows in Mauve have GIANT BORDERS for no reason and they are SUPER DARK for no reason." 17: "Where is the X to close a floating window???" 18: "In Dark Modern theme the minimize, maximize, and close gadgets in the corner don't reach the corner."): the image window's frame was the
+    // Android minimum of 16 units (KisWideDockSeparatorStyle), filled with the window color. It is now as wide as a panel's bevel,
+    // 3 screen pixels, and drawn as one (drawPrimitive below).
     int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override
     {
+        if (metric == PM_MdiSubWindowFrameWidth) return qMax(1, qRound(3.0 / krimbleDpr(widget)));
         return QProxyStyle::pixelMetric(metric, option, widget);
+    }
+    // the frame: the panels' bevel (KrimbleBevelsAndTabs.inc), lit top and left, shaded right and bottom, from the theme's panel color
+    void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override
+    {
+        if (element != PE_FrameWindow) { QProxyStyle::drawPrimitive(element, option, painter, widget); return; }
+        const QColor base = qApp->palette().color(QPalette::Window);
+        const qreal dpr = krimbleDpr(widget);
+        const int t = qMax(1, qRound(3.0 / dpr));
+        const QRect r = option->rect;
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, false);
+        painter->fillRect(r, base);
+        painter->fillRect(QRect(r.left(), r.top(), r.width(), t), base.lighter(170));
+        painter->fillRect(QRect(r.left(), r.top(), t, r.height()), base.lighter(150));
+        painter->fillRect(QRect(r.left(), r.bottom() - t + 1, r.width(), t), base.lighter(60));
+        painter->fillRect(QRect(r.right() - t + 1, r.top(), t, r.height()), base.lighter(90));
+        painter->restore();
     }
 
     // 2026-12-01 (George: "The icon on the image title bar is too small because it does not scale to fit the title bar." and "The X on
@@ -252,15 +277,100 @@ public:
         const QStyleOptionTitleBar *tb = qstyleoption_cast<const QStyleOptionTitleBar*>(option);
         if (!tb) return r;
         if (sc == SC_TitleBarSysMenu && r.isValid()) return krimbleIconRect(tb, widget);
-        if (krimbleRightButton(sc) && r.isValid()) return r.translated(-krimbleRightShift(tb, widget), 0);
+        // if (krimbleRightButton(sc) && r.isValid()) return r.translated(-krimbleRightShift(tb, widget), 0);
+        // 2026-12-07 6:05 PM MST ("Show me new image window borders." "Show me new corner gadgets."; 1.0.91 list 12: "Floating windows in Mauve have GIANT BORDERS for no reason and they are SUPER DARK for no reason." 17: "Where is the X to close a floating window???" 18: "In Dark Modern theme the minimize, maximize, and close gadgets in the corner don't reach the corner."): the buttons were moved in 17 screen pixels
+        // from the right edge. They are now squares as tall as the title bar, side by side, the last one in the corner.
+        if (krimbleRightButton(sc) && r.isValid()) return krimbleButtonRect(tb, sc, widget);
         if (sc == SC_TitleBarLabel && r.isValid()) {
             int left = r.left(), right = r.right();
             if (tb->titleBarFlags & Qt::WindowSystemMenuHint) left = qMax(left, krimbleIconRect(tb, widget).right() + 1 + krimbleEdge(widget));
-            const QRect close = QProxyStyle::subControlRect(CC_TitleBar, tb, SC_TitleBarCloseButton, widget);
-            if (close.isValid()) right = qMin(right, r.right() - krimbleRightShift(tb, widget));
+            // const QRect close = QProxyStyle::subControlRect(CC_TitleBar, tb, SC_TitleBarCloseButton, widget);
+            // if (close.isValid()) right = qMin(right, r.right() - krimbleRightShift(tb, widget));
+            const int buttonsLeft = krimbleButtonsLeft(tb, widget);   // 2026-12-07 6:05 PM MST: the title stops at the buttons
+            if (buttonsLeft <= tb->rect.right()) right = qMin(right, buttonsLeft - 1 - krimbleEdge(widget));
             return QRect(QPoint(left, r.top()), QPoint(qMax(left, right), r.bottom()));
         }
         return r;
+    }
+    // 2026-12-07 6:05 PM MST: the buttons the base style shows, right to left in its own order, each a square as tall as the bar
+    QList<SubControl> krimbleButtons(const QStyleOptionTitleBar *tb, const QWidget *widget) const
+    {
+        QList<QPair<int, SubControl>> found;
+        for (SubControl sc : {SC_TitleBarCloseButton, SC_TitleBarMaxButton, SC_TitleBarNormalButton, SC_TitleBarMinButton,
+                              SC_TitleBarShadeButton, SC_TitleBarUnshadeButton, SC_TitleBarContextHelpButton}) {
+            // only the buttons the window has (Qt's own rule, QCommonStyle CC_TitleBar), not every place the base style keeps
+            const Qt::WindowFlags f = tb->titleBarFlags;
+            const bool minimized = tb->titleBarState & Qt::WindowMinimized, maximized = tb->titleBarState & Qt::WindowMaximized;
+            bool shown = false;
+            if (sc == SC_TitleBarCloseButton) shown = f & Qt::WindowSystemMenuHint;
+            else if (sc == SC_TitleBarMaxButton) shown = (f & Qt::WindowMaximizeButtonHint) && !maximized;
+            else if (sc == SC_TitleBarNormalButton) shown = (minimized && (f & Qt::WindowMinimizeButtonHint)) || (maximized && (f & Qt::WindowMaximizeButtonHint));
+            else if (sc == SC_TitleBarMinButton) shown = (f & Qt::WindowMinimizeButtonHint) && !minimized;
+            else if (sc == SC_TitleBarShadeButton) shown = (f & Qt::WindowShadeButtonHint) && !minimized;
+            else if (sc == SC_TitleBarUnshadeButton) shown = (f & Qt::WindowShadeButtonHint) && minimized;
+            else if (sc == SC_TitleBarContextHelpButton) shown = f & Qt::WindowContextHelpButtonHint;
+            if (!shown) continue;
+            const QRect b = QProxyStyle::subControlRect(CC_TitleBar, tb, sc, widget);
+            if (b.isValid() && !b.isEmpty()) found << qMakePair(-b.right(), sc);
+        }
+        std::stable_sort(found.begin(), found.end(), [](const QPair<int, SubControl> &a, const QPair<int, SubControl> &b) { return a.first < b.first; });
+        QList<SubControl> out;
+        for (const auto &f : found) out << f.second;
+        return out;
+    }
+    QRect krimbleButtonRect(const QStyleOptionTitleBar *tb, SubControl sc, const QWidget *widget) const
+    {
+        const QList<SubControl> order = krimbleButtons(tb, widget);
+        const int i = order.indexOf(sc);
+        if (i < 0) return QRect();
+        const int side = tb->rect.height();
+        return QRect(tb->rect.right() + 1 - (i + 1) * side, tb->rect.top(), side, side);
+    }
+    int krimbleButtonsLeft(const QStyleOptionTitleBar *tb, const QWidget *widget) const
+    {
+        return tb->rect.right() + 1 - krimbleButtons(tb, widget).size() * tb->rect.height();
+    }
+    // a button: raised like the panels (pressed: sunk), its sign drawn here in the title's color, so the close button is always an X
+    void krimblePaintButton(QPainter *painter, const QStyleOptionTitleBar *tb, SubControl sc, const QWidget *widget) const
+    {
+        const QRect b = krimbleButtonRect(tb, sc, widget);
+        if (!b.isValid()) return;
+        const qreal dpr = krimbleDpr(widget);
+        const int t = qMax(1, qRound(3.0 / dpr));
+        const QColor base = qApp->palette().color(QPalette::Window);
+        const bool down = (tb->activeSubControls & sc) && (tb->state & State_Sunken);
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, false);
+        painter->fillRect(b, down ? base.darker(130) : base);
+        const QColor lit = down ? base.lighter(60) : base.lighter(170), shade = down ? base.lighter(170) : base.lighter(60);
+        painter->fillRect(QRect(b.left(), b.top(), b.width(), t), lit);
+        painter->fillRect(QRect(b.left(), b.top(), t, b.height()), lit);
+        painter->fillRect(QRect(b.left(), b.bottom() - t + 1, b.width(), t), shade);
+        painter->fillRect(QRect(b.right() - t + 1, b.top(), t, b.height()), shade);
+        const QColor ink = qApp->palette().color(QPalette::WindowText);
+        const qreal stroke = qMax<qreal>(1.0, b.height() / 9.0);
+        const QRectF g = QRectF(b).adjusted(b.width() * 0.3, b.height() * 0.3, -b.width() * 0.3, -b.height() * 0.3);
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        QPen pen(ink, stroke, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin);
+        painter->setPen(pen);
+        painter->setBrush(Qt::NoBrush);
+        if (sc == SC_TitleBarCloseButton) {
+            painter->drawLine(g.topLeft(), g.bottomRight());
+            painter->drawLine(g.topRight(), g.bottomLeft());
+        } else if (sc == SC_TitleBarMinButton) {
+            painter->drawLine(QPointF(g.left(), g.bottom()), QPointF(g.right(), g.bottom()));
+        } else if (sc == SC_TitleBarMaxButton) {
+            painter->drawRect(g);
+            painter->fillRect(QRectF(g.left(), g.top(), g.width(), stroke * 1.5), ink);
+        } else if (sc == SC_TitleBarNormalButton) {
+            const qreal o = g.width() * 0.3;
+            painter->drawRect(QRectF(g.left() + o, g.top(), g.width() - o, g.height() - o));
+            painter->fillRect(QRectF(g.left(), g.top() + o, g.width() - o, g.height() - o), down ? base.darker(130) : base);
+            painter->drawRect(QRectF(g.left(), g.top() + o, g.width() - o, g.height() - o));
+        } else {
+            painter->drawLine(QPointF(g.left(), g.center().y()), QPointF(g.right(), g.center().y()));
+        }
+        painter->restore();
     }
 
     void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override
@@ -268,12 +378,20 @@ public:
         if (control == QStyle::CC_TitleBar) {
             if (const QStyleOptionTitleBar *titleBar = qstyleoption_cast<const QStyleOptionTitleBar*>(option)) {
                 QStyleOptionTitleBar copy(*titleBar);
-                copy.palette.setColor(QPalette::Highlight, QColor(55, 57, 82));
-                copy.palette.setColor(QPalette::HighlightedText, QColor(230, 230, 230));
+                // copy.palette.setColor(QPalette::Highlight, QColor(55, 57, 82));
+                // copy.palette.setColor(QPalette::HighlightedText, QColor(230, 230, 230));
+                // 2026-12-07 6:05 PM MST ("Show me new image window borders." "Show me new corner gadgets."; 1.0.91 list 12: "Floating windows in Mauve have GIANT BORDERS for no reason and they are SUPER DARK for no reason." 17: "Where is the X to close a floating window???" 18: "In Dark Modern theme the minimize, maximize, and close gadgets in the corner don't reach the corner."): the title bar took Mauve's color
+                // in every theme; it now takes the theme's own panel color and words (the same in Mauve)
+                copy.palette.setColor(QPalette::Highlight, qApp->palette().color(QPalette::Window));
+                copy.palette.setColor(QPalette::HighlightedText, qApp->palette().color(QPalette::WindowText));
                 const QString title = copy.text;
                 copy.text = QString();
                 copy.subControls &= ~QStyle::SC_TitleBarSysMenu;   // the icon is drawn below, scaled to the bar
+                // 2026-12-07 6:05 PM MST: the buttons are drawn below (krimblePaintButton), so the close button is always an X
+                const QList<SubControl> krimbleOwnButtons = krimbleButtons(titleBar, widget);
+                for (SubControl sc : krimbleOwnButtons) copy.subControls &= ~sc;
                 QProxyStyle::drawComplexControl(control, &copy, painter, widget);
+                for (SubControl sc : krimbleOwnButtons) if (titleBar->subControls & sc) krimblePaintButton(painter, titleBar, sc, widget);
                 const qreal dpr = krimbleDpr(widget);
                 painter->save();
                 painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
@@ -301,7 +419,8 @@ public:
                 QFont titleFont = painter->font();
                 titleFont.setBold(true);
                 painter->setFont(titleFont);
-                painter->setPen(QColor(230, 230, 230));
+                // painter->setPen(QColor(230, 230, 230));
+                painter->setPen(qApp->palette().color(QPalette::WindowText));   // 2026-12-07 6:05 PM MST: the theme's own words
                 const QString shown = QFontMetrics(titleFont).elidedText(title, Qt::ElideRight, textRect.width());
                 painter->drawText(textRect, Qt::AlignHCenter | Qt::AlignVCenter, shown);
 

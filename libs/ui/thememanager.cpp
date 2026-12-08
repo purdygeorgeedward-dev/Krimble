@@ -334,7 +334,9 @@ void ThemeManager::slotChangePalette()
     // #514F50 sits two shades from Cat Grey's #535353 panels and Light Modern's #4c4c4c, so the outline vanished there. Those two themes
     // outline in the dark line their own style sheets already give panels (Cat Grey #282828, Light Modern #333333), with a one-line highlight
     // inside on the top and left, drawn from the panel color (KrimbleBevelsAndTabs.inc)
-    qApp->setProperty("krimblePsEdgeColor", (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) ? QColor(0x28, 0x28, 0x28) : (theme == QStringLiteral("Light Modern") ? QColor(0x33, 0x33, 0x33) : QColor(0x51, 0x4f, 0x50)));
+    // qApp->setProperty("krimblePsEdgeColor", (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) ? QColor(0x28, 0x28, 0x28) : (theme == QStringLiteral("Light Modern") ? QColor(0x33, 0x33, 0x33) : QColor(0x51, 0x4f, 0x50)));
+    // 2026-12-07 5:45 PM MST ("an actual light modern"): Light Modern's outline is its light sheet's own panel border #c4c4c4
+    qApp->setProperty("krimblePsEdgeColor", (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) ? QColor(0x28, 0x28, 0x28) : (theme == QStringLiteral("Light Modern") ? QColor(0xc4, 0xc4, 0xc4) : QColor(0x51, 0x4f, 0x50)));
     qApp->setProperty("krimblePsEdgeBevel", theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal") || theme == QStringLiteral("Light Modern"));
     qApp->setProperty("krimbleNoRaisedButtons", theme == QStringLiteral("Warm Gray"));
     qApp->setProperty("krimbleSelectionGradient", krimbleOwn && theme != QStringLiteral("Warm Gray"));
@@ -367,7 +369,9 @@ void ThemeManager::slotChangePalette()
     qApp->setProperty("krimbleBWTheme", krimbleBW);
     // const bool krimbleBrim = theme == QStringLiteral("Brimstone");
     // const bool krimbleBrim = false;
-    const bool krimbleBrim = theme == QStringLiteral("Brimstone");   // 2026-12-04 (George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey shaded buttons in toolbox would be ideal for that." Dec 4: "Go. Do it all.")
+    // const bool krimbleBrim = theme == QStringLiteral("Brimstone");   // 2026-12-04 (George, Dec 1: "I'd also like to try the Brimstone theme concept again. The grey shaded buttons in toolbox would be ideal for that." Dec 4: "Go. Do it all.")
+    // 2026-12-07 5:40 PM MST ("Venus in Furs sucks. Remove it."): Venus in Furs (Brimstone) is removed from the theme list; its code is always off.
+    const bool krimbleBrim = false;
     qApp->setProperty("krimbleBrimstoneTheme", krimbleBrim);
     // const bool krimbleModern = theme == QStringLiteral("Modern");
     // const bool krimbleModern = false;
@@ -377,7 +381,10 @@ void ThemeManager::slotChangePalette()
     const bool krimbleModern = theme == QStringLiteral("Dark Modern") || theme == QStringLiteral("Modern") || krimbleModernLight;
     // qApp->setProperty("krimbleModernLightTheme", krimbleModernLight);
         // 2026-11-29 (ref 1000445754.jpg): Light Modern is medium gray, so buttons and the selected tool are drawn as in Dark Modern
-        qApp->setProperty("krimbleModernLightTheme", false);
+        // qApp->setProperty("krimbleModernLightTheme", false);
+        // 2026-12-07 5:45 PM MST ("Show me an actual light modern instead of a second dark modern."): Light Modern is light again, so its
+        // buttons and selected tool are drawn light (the Nov 29 light drawing in KrimbleButtonStyle.h and KoToolBoxButton.cpp)
+        qApp->setProperty("krimbleModernLightTheme", krimbleModernLight);
     // const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");
     // const bool krimbleCharcoal = false;
     // const bool krimbleCharcoal = theme == QStringLiteral("Charcoal");   // 2026-11-29: back
@@ -451,7 +458,8 @@ void ThemeManager::slotChangePalette()
             } else if (krimbleBrim) {
                 area->setBackground(QColor(0xff, 0xfb, 0xf0));
             } else if (krimbleModernLight) {
-                area->setBackground(QColor(0x24, 0x24, 0x24));   // 2026-11-29: Light Modern image area (ref 1000445754.jpg)
+                // area->setBackground(QColor(0x24, 0x24, 0x24));   // 2026-11-29: Light Modern image area (ref 1000445754.jpg)
+                area->setBackground(QColor(0xd4, 0xd4, 0xd4));   // 2026-12-07 5:45 PM MST ("an actual light modern"): the light sheet's own window gray
             } else if (krimbleModern) {
                 // area->setBackground(QColor(0x1e, 0x1e, 0x1e));
                 // 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct.") image area #222222 from his screenshot

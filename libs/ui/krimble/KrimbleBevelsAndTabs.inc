@@ -124,7 +124,21 @@ protected:
 #endif
         const bool krimbleMenuBar = qobject_cast<QMenuBar*>(m_target.data()) != nullptr;
         Q_UNUSED(krimbleMenuBar);
-        const QColor krimbleBase = m_target ? m_target->palette().color(QPalette::Window) : palette().color(QPalette::Window);
+        // const QColor krimbleBase = m_target ? m_target->palette().color(QPalette::Window) : palette().color(QPalette::Window);
+        // 2026-12-07 5:50 PM MST ("Show me bevel on true blue toolbox." 1.0.91 list 7: "True Blue has ugly black line on top and around
+        // toolbox instead of bevel edges. All panels have ugly black lines around them. Why???? Use bevels."): True Blue's panels are a
+        // gradient (#374267 to #181f34, KrimbleVisualStylePainted.h), and a gradient brush gives black as its color, so every bevel tone
+        // (black made lighter) came out black. The bevel now takes the gradient's middle color; solid panels are as before.
+        QColor krimbleBase = m_target ? m_target->palette().color(QPalette::Window) : palette().color(QPalette::Window);
+        if (m_target) {
+            if (const QGradient *krimbleGrad = m_target->palette().brush(QPalette::Window).gradient()) {
+                const QGradientStops krimbleStops = krimbleGrad->stops();
+                if (!krimbleStops.isEmpty()) {
+                    const QColor a = krimbleStops.first().second, b = krimbleStops.last().second;
+                    krimbleBase = QColor((a.red() + b.red()) / 2, (a.green() + b.green()) / 2, (a.blue() + b.blue()) / 2);
+                }
+            }
+        }
         QColor topTone    = krimbleBase.lighter(recessed ? 30 : 170);
         if (!qobject_cast<QMenuBar*>(m_target.data()) && !recessed && m_target) {
             if (QMainWindow *krimbleWin = qobject_cast<QMainWindow*>(m_target->window())) {
