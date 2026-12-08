@@ -9067,3 +9067,7 @@ shift the top bar up and down while everything else sits." "There should be hand
 ## 2026-12-08 5:19 AM MST: image scroll bars hidden by default (pushed, not built)
 - He asked: "Are scrollbars really necessary on an image when we have two finger drag and pinch zoom?" and said "Yeah. Where is it?"
 - kis_config.cc: hideScrollbars defaults to true (old line commented out). The setting is Edit > Preferences > Display > Hide Canvas Scrollbars. A saved choice is kept; only a phone that never set it changes.
+
+## 2026-12-08 5:19 AM MST: Scroll Bars in the View menu
+He said: "Put it in the View menu." (the image scroll bar setting)
+- New View > Scroll Bars checkmark (krimbleShowScrollbars), after Virtual Screens. Same setting as Edit > Preferences > Display > Hide Canvas Scrollbars; off by default (8d863429). Stays in step when Preferences changes it. KisViewManager.cpp, kritamenu.action, krita5.xmlgui (545 -> 546).

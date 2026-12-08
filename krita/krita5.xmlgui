@@ -2,7 +2,7 @@
 <kpartgui xmlns="http://www.kde.org/standards/kxmlgui/1.0"
 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 name="Krita"
-version="545"
+version="546"
 xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0  http://www.kde.org/standards/kxmlgui/1.0/kxmlgui.xsd">
 
 <!-- Do not add the word "Krimble" to this menu. It serves no purpose. -->
@@ -1128,6 +1128,10 @@ xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0  http://www.kde.org
     <Action name="krimbleShowVirtualScreens">
         <!-- Krimble 2026-12-08 5:00 AM MST: "Instead of Show Virtual Screens, just Virtual Screens with a checkmark." Was: <text>Show Virtual Screens</text> -->
         <text>Virtual Screens</text>
+    </Action>
+    <!-- Krimble 2026-12-08 5:19 AM MST: "Put it in the View menu." (image scroll bars) -->
+    <Action name="krimbleShowScrollbars">
+        <text>Scroll Bars</text>
     </Action>
     
     <Action name="view_ruler">

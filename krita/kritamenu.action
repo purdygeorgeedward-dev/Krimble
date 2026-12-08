@@ -990,6 +990,19 @@
       <isCheckable>true</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <!-- Krimble 2026-12-08 5:19 AM MST: "Put it in the View menu." (image scroll bars) -->
+    <Action name="krimbleShowScrollbars">
+      <icon></icon>
+      <text>&amp;Scroll Bars</text>
+      <whatsThis></whatsThis>
+      <toolTip>Show or hide the scroll bars on images</toolTip>
+      <iconText>Scroll Bars</iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>true</isCheckable>
+      <statusTip></statusTip>
+    </Action>
     <Action name="view_pixel_grid">
       <icon></icon>
       <text>Show Pixel Grid</text>

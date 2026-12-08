@@ -796,6 +796,20 @@ void KisViewManager::createActions()
         }
     });
 
+    // Krimble 2026-12-08 5:19 AM MST (he said "Put it in the View menu." about the image scroll bars):
+    // View > Scroll Bars with a checkmark, the same setting as Edit > Preferences > Display > Hide Canvas Scrollbars.
+    tAction = actionManager()->createAction("krimbleShowScrollbars");
+    tAction->setCheckable(true);
+    tAction->setChecked(!cfg.hideScrollbars());
+    connect(tAction, &QAction::toggled, this, [this](bool on) {
+        KisConfig(false).setHideScrollbars(!on);
+        showHideScrollbars();
+    });
+    connect(KisConfigNotifier::instance(), &KisConfigNotifier::configChanged, tAction, [tAction]() {
+        QSignalBlocker b(tAction);
+        tAction->setChecked(!KisConfig(true).hideScrollbars());
+    });
+
     tAction = actionManager()->createAction("view_show_canvas_only");
     tAction->setChecked(false);
     tAction->setAutoRepeat(false);
