@@ -151,15 +151,23 @@ protected:
         if (!recessed) { if (QDockWidget *krimbleTabbedDock = qobject_cast<QDockWidget*>(m_target.data())) { if (krimbleDockInTabGroup(krimbleTabbedDock)) topTone = QColor(0, 0, 0, 0); } }
         if (krimbleToolBoxTarget && !recessed && topTone.alpha() != 0) topTone = krimbleBase.lighter(250);   // was QColor(150, 160, 208)
         const QColor leftTone   = krimbleBase.lighter(recessed ? 83 : (krimbleToolBoxTarget ? 210 : 150));
-        const QColor rightTone  = krimbleBase.lighter(recessed ? 170 : (krimbleToolBoxTarget ? 48 : 90));
+        // const QColor rightTone  = krimbleBase.lighter(recessed ? 170 : (krimbleToolBoxTarget ? 48 : 90));
         // const QColor bottomTone = recessed ? QColor(214, 222, 250) : (krimbleToolBoxTarget ? QColor(12, 13, 24) : QColor(32, 34, 56));
-        const QColor bottomTone = krimbleBase.lighter(recessed ? 300 : (krimbleToolBoxTarget ? 22 : 60));
+        // const QColor bottomTone = krimbleBase.lighter(recessed ? 300 : (krimbleToolBoxTarget ? 22 : 60));
+        // Krimble 2026-12-08 (1.0.91 list 8: "Mauve needs more bevel shadow edge on bottom and right side of toolbox and other panels."): in
+        // Mauve the toolbox and every panel get a wider, darker shadow on the right and bottom: twice as wide (6 screen pixels, was 3), and
+        // a little darker (right 70 of the panel color, was 90; bottom 45, was 60). Other themes and the menus are as before.
+        const bool krimbleMauveShadow = !recessed && qApp->property("krimbleMauveTheme").toBool() && qobject_cast<QDockWidget*>(m_target.data());
+        const QColor rightTone  = krimbleBase.lighter(recessed ? 170 : (krimbleToolBoxTarget ? 48 : (krimbleMauveShadow ? 70 : 90)));
+        const QColor bottomTone = krimbleBase.lighter(recessed ? 300 : (krimbleToolBoxTarget ? 22 : (krimbleMauveShadow ? 45 : 60)));
         const qreal w = width();
         const qreal h = height();
         const qreal t = qMin(one, qMin(w, h) / 2.0);
         // const qreal ts = (krimbleToolBoxTarget && !recessed) ? qMin(one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t;   // the toolbox's right and bottom shadow: one more line
         // Krimble 2026-11-29 (poo1: "Toolbox has insufficient shadow line thickness."): the toolbox's right and bottom shadow twice as thick
-        const qreal ts = (krimbleToolBoxTarget && !recessed) ? qMin(2.0 * one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t;
+        // const qreal ts = (krimbleToolBoxTarget && !recessed) ? qMin(2.0 * one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t;
+        const qreal ts = (krimbleToolBoxTarget && !recessed) ? qMin(2.0 * one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0)
+                                                             : (krimbleMauveShadow ? qMin(2.0 * one, qMin(w, h) / 2.0) : t);
         QDockWidget *dock = qobject_cast<QDockWidget*>(m_target.data());
         // const bool allEdges = !dock || dock->isFloating();
         // const bool allEdges = !dock || dock->isFloating() || krimbleToolBoxTarget;   // 674th+: the docked toolbox has all four edges too

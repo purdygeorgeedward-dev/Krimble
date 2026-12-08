@@ -325,6 +325,7 @@ void ThemeManager::slotChangePalette()
     qApp->setPalette(palette);
 #ifdef Q_OS_ANDROID
     qApp->setProperty("krimblePaintedTheme", theme == QStringLiteral("Painted"));
+    qApp->setProperty("krimbleMauveTheme", theme == QStringLiteral("Blue-Gray"));   // Krimble 2026-12-08: 1.0.91 list 8, Mauve's wider panel shadow (KrimbleBevelsAndTabs.inc)
     const bool krimbleOwn = theme == QStringLiteral("Blue") || theme == QStringLiteral("Blue-Gray") || theme == QStringLiteral("Warm Gray") || theme == QStringLiteral("Painted");
     qApp->setProperty("krimbleFlatTheme", theme == QStringLiteral("Warm Gray") || !krimbleOwn);
     // 2026-12-04 (George, Dec 1: "Just the panel and menu outlines." "Like you showed. Everything was good."; colors sampled from his Ps toolbars image, v4): the gray themes outline
@@ -554,6 +555,13 @@ void ThemeManager::slotChangePalette()
         // line under each unselected tab, which is the top edge of the page area there; none under the selected tab
         krimbleSheet += QStringLiteral("\nQTabBar#krimbleNewDialogTabs::tab:!selected { border-bottom: %2px solid %1; }\nQTabBar#krimbleNewDialogTabs::tab:selected { border-bottom: none; }\n")
                             .arg(tabLine).arg(tabLineWidth);
+        // Krimble 2026-12-08 (1.0.91 list 9: "Preferences needs dark area above tabs on top."; 11: "File - New dialog needs dark above
+        // tabs."): the top row of tabs in Preferences (its own tab widget, marked krimbleTopTabs in kis_dlg_preferences.cc) and in New
+        // stands on a dark band, the same dark as the strip behind the image tabs (behind, above), with 6 of it showing above the tabs.
+        // The rows of tabs inside a page are not touched.
+        krimbleSheet += QStringLiteral("\nQTabWidget[krimbleTopTabs=\"true\"] > QTabBar, QTabBar#krimbleNewDialogTabs { background: %1; }\n"
+                                       "QTabWidget[krimbleTopTabs=\"true\"] > QTabBar::tab, QTabBar#krimbleNewDialogTabs::tab { margin-top: 6px; }\n")
+                            .arg(behind.name());
     }
     // Krimble 2026-11-28 (George: "the scrollbar on the layers is too small and has no grips. Check all scroll bars in
     // the app for size and grips." "Big enough for a finger" "Middle"): every scroll bar, every theme, 40 units thick

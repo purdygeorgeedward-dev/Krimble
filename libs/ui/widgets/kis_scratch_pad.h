@@ -260,6 +260,8 @@ private:
 
     KoColor m_defaultColor;
     Mode m_toolMode;
+    // Krimble 2026-12-08, 1.0.91 list 16 ("Mixer test pad does nothing"): the mode the Mixer chose, restored after a show/hide/focus reset
+    Mode m_manualToolMode {PAINTING};
     bool isModeManuallySet;
     bool isMouseDown;
     bool m_linkCanvasZoomLevel;

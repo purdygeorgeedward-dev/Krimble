@@ -13,6 +13,8 @@
 #include <opengl/kis_opengl.h>
 
 #include <QBitmap>
+#include <QTabWidget>  // Krimble 2026-12-08: 1.0.91 list 9, the top tab row is marked
+#include <QTabBar>
 #ifdef Q_OS_ANDROID
 #include <QGuiApplication>
 #include <QApplication>
@@ -2918,6 +2920,24 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     }
 
     connect(restoreDefaultsButton, SIGNAL(clicked(bool)), this, SLOT(slotDefault()));
+
+    // Krimble 2026-12-08 (1.0.91 list 9: "Preferences needs dark area above tabs on top."): the dialog's own tab widget (the top row,
+    // not the rows inside the pages) is marked, and the theme's style sheet gives its tab row the dark band (thememanager.cpp)
+    Q_FOREACH (QTabWidget *krimbleTabs, findChildren<QTabWidget *>()) {
+        bool nested = false;
+        for (QWidget *p = krimbleTabs->parentWidget(); p && p != this; p = p->parentWidget()) {
+            if (qobject_cast<QTabWidget *>(p)) { nested = true; break; }
+        }
+        if (!nested) {
+            krimbleTabs->setProperty("krimbleTopTabs", true);
+            // the tab widget was already styled while the dialog was sized, so its tab row is styled again to take the mark
+            Q_FOREACH (QTabBar *bar, krimbleTabs->findChildren<QTabBar *>(QString(), Qt::FindDirectChildrenOnly)) {
+                bar->style()->unpolish(bar);
+                bar->style()->polish(bar);
+                bar->updateGeometry();
+            }
+        }
+    }
 
     KisConfig cfg(true);
     QString currentPageName = cfg.readEntry<QString>("KisDlgPreferences/CurrentPage");

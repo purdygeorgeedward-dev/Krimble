@@ -793,8 +793,12 @@ void KisScratchPad::resetState()
         m_helper->endPaint();
     }
 
-    m_toolMode = HOVERING;
-    setCursor(m_cursor);
+    // m_toolMode = HOVERING;
+    // setCursor(m_cursor);
+    // Krimble 2026-12-08, 1.0.91 list 16: "Mixer test pad does nothing. Garbage." Every show, hide or focus change reset the pad to
+    // hovering, and with the mode set by the Mixer's buttons nothing set it back, so a press painted nothing. Keep the chosen mode.
+    m_toolMode = isModeManuallySet ? m_manualToolMode : HOVERING;
+    setCursor(m_toolMode == PANNING ? QCursor(Qt::OpenHandCursor) : (m_toolMode == SAMPLING ? m_colorSamplerCursor : m_cursor));
 }
 
 void KisScratchPad::setupScratchPad(KisCanvasResourceProvider* resourceProvider,
@@ -835,12 +839,15 @@ void KisScratchPad::setModeType(QString mode)
 {
     if (mode.toLower() == "painting") {
         m_toolMode = PAINTING;
+        m_manualToolMode = PAINTING;   // Krimble 2026-12-08, 1.0.91 list 16
         setCursor(m_cursor);
     } else if (mode.toLower() == "panning") {
         m_toolMode = PANNING;
+        m_manualToolMode = PANNING;   // Krimble 2026-12-08, 1.0.91 list 16
         setCursor(Qt::OpenHandCursor);
     } else if (mode.toLower() == "colorsampling") {
         m_toolMode = SAMPLING;
+        m_manualToolMode = SAMPLING;   // Krimble 2026-12-08, 1.0.91 list 16
         setCursor(m_colorSamplerCursor);
     }
 }

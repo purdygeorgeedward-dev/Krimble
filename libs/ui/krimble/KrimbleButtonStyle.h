@@ -411,6 +411,31 @@ public:
             krimblePaintPill(painter, QRectF(option->rect), selected, enabled, widget ? widget->devicePixelRatioF() : 1.0);
             return;
         }
+        // Krimble 2026-12-08 (1.0.91 list 9: "And more bevel on triangle buttons."): the tab row's scroll buttons (the triangles at the
+        // right end of the tabs in Preferences, New and the image tabs) were drawn by the base style with a thin 1-unit edge. They are
+        // drawn here with a 2-unit bevel: light top and left, dark bottom and right (swapped while pressed), in the same light and dark
+        // the scroll bar buttons use (the face made lighter 150 and darker 230). Chicago keeps its own black and white buttons.
+        if ((element == PE_PanelButtonTool || element == PE_FrameButtonTool) && !krimbleBW() && !krimbleBrim()
+                && widget && widget->parentWidget() && qobject_cast<const QTabBar *>(widget->parentWidget())) {
+            if (element == PE_FrameButtonTool) return;
+            const bool pressed = option->state & (State_Sunken | State_On);
+            // the face is the scroll bar handle's color (Window lighter 135), as the scroll bar buttons ("Directional buttons need bevels
+            // and should match handle.", Dec 6); the Button color was nearly as dark as the band behind it, so no bevel could show
+            const QColor handle = option->palette.color(QPalette::Window).lighter(135);
+            const QColor face = pressed ? handle.darker(130) : handle;
+            const QColor light = face.lighter(150);
+            const QColor dark = face.darker(230);
+            const QRect r = option->rect;
+            painter->save();
+            painter->fillRect(r, face);
+            const int w = 2;
+            painter->fillRect(QRect(r.left(), r.top(), r.width(), w), pressed ? dark : light);
+            painter->fillRect(QRect(r.left(), r.top(), w, r.height()), pressed ? dark : light);
+            painter->fillRect(QRect(r.left(), r.bottom() - w + 1, r.width(), w), pressed ? light : dark);
+            painter->fillRect(QRect(r.right() - w + 1, r.top(), w, r.height()), pressed ? light : dark);
+            painter->restore();
+            return;
+        }
         if (element == PE_FrameFocusRect && krimbleHandles(widget)) return;
         // Krimble 2026-11-29 (poo1: "Directional triangles on buttons for sliding tabs should be larger."): the tab bar's
         // scroll arrows are drawn here as solid triangles filling 60% of the button

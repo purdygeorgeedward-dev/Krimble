@@ -528,10 +528,35 @@ protected:
                             grip->setFixedSize(16, 16);
                             grip->setProperty("krimbleInvisible", true);
                         }
+                        // if (gripDialog->layout() && !krimbleSmallGrip && !gripDialog->property("krimbleGripStrip").toBool()) {
+                        //     QMargins m = gripDialog->layout()->contentsMargins();
+                        //     m.setBottom(m.bottom() + grip->height());
+                        //     gripDialog->layout()->setContentsMargins(m);
+                        //     gripDialog->setProperty("krimbleGripStrip", true);
+                        // }
+                        // Krimble 2026-12-08 (1.0.91 list 9: "There is an empty row on the bottom where the buttons could be. Why?"): the grip
+                        // got a strip of its own under everything (the dialog's bottom margin grew by the grip's height), an empty row under the
+                        // buttons. When the dialog ends with its row of buttons, the grip now sits beside them: the button row gets the grip's
+                        // width as room on its right, and the bottom margin stays as it was. Dialogs without a button row keep the strip.
                         if (gripDialog->layout() && !krimbleSmallGrip && !gripDialog->property("krimbleGripStrip").toBool()) {
-                            QMargins m = gripDialog->layout()->contentsMargins();
-                            m.setBottom(m.bottom() + grip->height());
-                            gripDialog->layout()->setContentsMargins(m);
+                            // the button row is the dialog's own QDialogButtonBox (in Preferences it sits inside the page widget) when its
+                            // bottom is within 40 of the dialog's bottom once the layout is laid out (the dialog's own margins are about 20)
+                            QDialogButtonBox *krimbleButtonRow = nullptr;
+                            gripDialog->layout()->activate();
+                            Q_FOREACH (QDialogButtonBox *box, gripDialog->findChildren<QDialogButtonBox *>()) {
+                                if (box->isHidden() || box->window() != gripDialog) continue;
+                                const int bottom = box->mapTo(gripDialog, QPoint(0, box->height())).y();
+                                if (gripDialog->height() - bottom <= 40) { krimbleButtonRow = box; break; }
+                            }
+                            if (krimbleButtonRow && krimbleButtonRow->layout()) {
+                                QMargins bm = krimbleButtonRow->layout()->contentsMargins();
+                                bm.setRight(bm.right() + grip->width());
+                                krimbleButtonRow->layout()->setContentsMargins(bm);
+                            } else {
+                                QMargins m = gripDialog->layout()->contentsMargins();
+                                m.setBottom(m.bottom() + grip->height());
+                                gripDialog->layout()->setContentsMargins(m);
+                            }
                             gripDialog->setProperty("krimbleGripStrip", true);
                         }
                         grip->move(gripDialog->width() - grip->width(), gripDialog->height() - grip->height());
