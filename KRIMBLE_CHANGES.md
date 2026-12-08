@@ -8989,3 +8989,13 @@ shift the top bar up and down while everything else sits." "There should be hand
   1-unit top edge, now moves the whole window. No code change in this entry.
 - Proven in the Preview Tool with Qt's own touch-to-mouse path (new h_mdidrag): with the .91 frame, presses 15%, 35% and 50% down the
   title bar resized and 75% moved; with the new frame all four moved the whole window.
+
+## 2026-12-07 9:40 PM MST: Panels menu columns at large zoom; 3D Color Triangle buttons squished
+- His words: "Dividing up the panels menu based on the separators looks ok when they fit on screen, but in a 365% view the last section
+  disappears." / "Yes." / "Also, the 3d triangles buttons are getting squished." / "Buttons don't resize."
+- Menu cause: splitting at separators made more columns than Qt's own layout; Qt clamps the menu to the screen width, so the last column
+  fell off the edge. Fix (KrimbleMenus.inc): split at separators only when that adds no column and the menu still fits the screen;
+  otherwise keep Qt's own column breaks. Old code commented out, not deleted.
+- Buttons cause: Rotate, 4th Corner and Gray had a minimum width of 0, so a narrow panel squeezed them below their text. Fix
+  (krimble_color_tetra_dock.h): fixed size policy, stretch on both sides. Old loop commented out.
+- Checked in the Preview Tool (h_menucols at 3.65 landscape, h_tetra at 230x120).

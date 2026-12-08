@@ -64,11 +64,20 @@ public:
         fourth->setToolTip(tr("The fourth corner becomes the foreground color"));
         auto *gray = new QPushButton(tr("Gray"), panel);
         gray->setToolTip(tr("The fourth corner goes back to mid-gray"));
+        // for (QPushButton *b : {rotate, fourth, gray}) {
+        //     b->setMinimumHeight(30);
+        //     b->setMinimumWidth(0);
+        //     buttons->addWidget(b);
+        // }
+        // 2026-12-07 9:35 PM MST ("Also, the 3d triangles buttons are getting squished." / "You can't let the buttons do that anywhere.
+        // Buttons don't resize."): the buttons were allowed down to 30 tall and no width, so a small panel cut their words to a strip.
+        // They now keep their own size; the triangle above gives up the room instead, and the panel can't get narrower than the row.
+        buttons->addStretch(1);
         for (QPushButton *b : {rotate, fourth, gray}) {
-            b->setMinimumHeight(30);
-            b->setMinimumWidth(0);
+            b->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
             buttons->addWidget(b);
         }
+        buttons->addStretch(1);
         layout->addLayout(buttons);
         setWidget(panel);
 

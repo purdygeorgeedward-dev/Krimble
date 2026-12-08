@@ -95,9 +95,13 @@ static void krimbleMatchSubmenu(QMenu *parent, QMenu *sub)
 // untappable spacer fills the rest of the column, so the group after it starts the next column; the line between the columns is
 // drawn by the style (KrimbleButtonStyle.h krimblePaintMenuDividers). A separator that already falls at a break is just hidden.
 // Undone and worked out again each time the menu opens, so turning the phone is followed.
-static void krimbleBreakColumnsAtSeparators(QMenu *menu)
+// 2026-12-07 9:27 PM MST ("Dividing up the panels menu based on the separators looks ok when they fit on screen, but in a 365% view the
+// last section disappears." / "Yes." to: split at separators only when it doesn't add a column, otherwise keep Qt's own breaks): moving a
+// break up to a separator leaves room at the bottom of the column, which can push rows into one more column than Qt made, and that column
+// can land past the screen's edge. The columns Qt makes are counted first; if the splits end with more columns, or the menu wider than
+// the screen, every split is undone and the menu keeps Qt's own breaks.
+static void krimbleUndoColumnBreaks(QMenu *menu)
 {
-    if (!menu) return;
     Q_FOREACH (QAction *a, menu->actions()) {
         if (a->objectName() == QLatin1String("krimbleColumnFiller")) {
             menu->removeAction(a);
@@ -107,6 +111,48 @@ static void krimbleBreakColumnsAtSeparators(QMenu *menu)
             a->setVisible(true);
         }
     }
+}
+
+static int krimbleMenuColumnCount(QMenu *menu)
+{
+    QList<int> lefts;
+    Q_FOREACH (QAction *a, menu->actions()) {
+        if (!a->isVisible()) continue;
+        const QRect g = menu->actionGeometry(a);
+        if (g.isEmpty()) continue;
+        if (!lefts.contains(g.left())) lefts << g.left();
+    }
+    return lefts.size();
+}
+
+static void krimbleBreakColumnsAtSeparatorsInner(QMenu *menu);
+
+static void krimbleBreakColumnsAtSeparators(QMenu *menu)
+{
+    if (!menu) return;
+    krimbleUndoColumnBreaks(menu);
+    const int qtColumns = krimbleMenuColumnCount(menu);
+    if (qtColumns < 2) return;
+    krimbleBreakColumnsAtSeparatorsInner(menu);
+    const QScreen *screen = menu->screen();
+    const int screenWidth = screen ? screen->availableGeometry().width() : QWIDGETSIZE_MAX;
+    if (krimbleMenuColumnCount(menu) > qtColumns || menu->sizeHint().width() > screenWidth) krimbleUndoColumnBreaks(menu);
+}
+
+// static void krimbleBreakColumnsAtSeparators(QMenu *menu)
+// {
+//     if (!menu) return;
+//     Q_FOREACH (QAction *a, menu->actions()) {
+//         if (a->objectName() == QLatin1String("krimbleColumnFiller")) {
+//             menu->removeAction(a);
+//             a->deleteLater();
+//         } else if (a->property("krimbleHiddenSeparator").toBool()) {
+//             a->setProperty("krimbleHiddenSeparator", false);
+//             a->setVisible(true);
+//         }
+//     }
+static void krimbleBreakColumnsAtSeparatorsInner(QMenu *menu)   // 2026-12-07 9:27 PM MST: the splits themselves, unchanged
+{
     for (int pass = 0; pass < 8; ++pass) {
         QList<QAction *> shown;
         Q_FOREACH (QAction *a, menu->actions()) {
