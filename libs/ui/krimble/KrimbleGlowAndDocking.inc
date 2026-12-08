@@ -184,6 +184,15 @@ public:
     // It was built on a plain base style, so those scroll bars skipped the app style: thin, no ridges. It is now built on the
     // same chain as the app style (KisApplication.cpp), so the image's scroll bars are the app's: 24 wide, with ridges.
     KrimbleMdiTitleStyle() : QProxyStyle(new KrimbleButtonStyle(new KisWideDockSeparatorStyle(QApplication::style()))) {}
+    // Krimble 2026-12-08 5:14 AM MST (he said "The minimize, maximize, and X close on the menu bar are Windows gadgets. They have to
+    // go."): Qt moves a maximized image window's minimize, restore and close buttons into the menu bar's corner. With this hint
+    // Qt keeps them on the window's own title bar (Krimble's square buttons) when it is maximized, so the menu bar has none.
+    int styleHint(StyleHint hint, const QStyleOption *option = nullptr, const QWidget *widget = nullptr,
+                  QStyleHintReturn *returnData = nullptr) const override
+    {
+        if (hint == QStyle::SH_Workspace_FillSpaceOnMaximize) return 1;
+        return QProxyStyle::styleHint(hint, option, widget, returnData);
+    }
     // 2026-12-01: the old drawing, before George's answers on the image title bar (commented, not deleted):
     // int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override
     // {

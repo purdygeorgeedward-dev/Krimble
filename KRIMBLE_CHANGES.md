@@ -9057,3 +9057,9 @@ shift the top bar up and down while everything else sits." "There should be hand
 - The panel itself stays on every screen (left out of what a screen holds).
 - KisMainWindow.cpp: KrimbleScreensDockFactory registered with the other panels (id KrimbleScreensDocker, hidden until opened from the Panels menu).
 - Preview Tool harness h_vscreens: 6 new checks pass (25 total). Picture: krimble-preview/pt-virtual-screens-panel.png (Mauve).
+
+## 2026-12-08 5:14 AM MST: no window buttons on the menu bar (pushed, not built)
+- He said: "The minimize, maximize, and X close on the menu bar are Windows gadgets. They have to go." and "They are mapping over menus in the build I am running and it's very annoying."
+- Cause: Qt moves a maximized image window's minimize, restore and close buttons into the menu bar's right corner, over the menu titles.
+- KrimbleGlowAndDocking.inc, KrimbleMdiTitleStyle (the image window's style): styleHint returns 1 for SH_Workspace_FillSpaceOnMaximize, so a maximized image window keeps its own title bar with Krimble's square buttons and the menu bar gets none.
+- Checked in a small real-Qt test: without the hint the menu bar had the corner buttons; with it, none. No picture (the Preview Tool does not have the image window style).
