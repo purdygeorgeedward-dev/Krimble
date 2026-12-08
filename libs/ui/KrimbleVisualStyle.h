@@ -89,7 +89,8 @@ QLineEdit, QSpinBox, QDoubleSpinBox {
     border-right: 1px solid #3b456b;
     padding: 3px 5px;
     /* background: #141926; */
-    background: palette(base);   /* 2026-12-08, 1.0.91 list 13: fields were near black; the theme's own field color (View) */
+    /* background: palette(base); */   /* 2026-12-08, 1.0.91 list 13: fields were near black; the theme's own field color (View) */
+    background: #141926;   /* 2026-12-08 12:03 PM MST: "No. The near black parts were fine. I didn't ask to change those." */
 }
 QComboBox {
     color: #f0f3ff;
@@ -101,7 +102,8 @@ QComboBox {
     border-right: 1px solid #3b456b;
     padding: 3px 5px;
     /* background: #141926; */
-    background: palette(base);   /* 2026-12-08, 1.0.91 list 13: fields were near black; the theme's own field color (View) */
+    /* background: palette(base); */   /* 2026-12-08, 1.0.91 list 13: fields were near black; the theme's own field color (View) */
+    background: #141926;   /* 2026-12-08 12:03 PM MST: "No. The near black parts were fine. I didn't ask to change those." */
 }
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {
     /* border: 1px solid #3bd5f7; (aqua, removed 2026-12-01 as on .85: "No Aqua!!!") */
@@ -196,8 +198,11 @@ QAbstractItemView {
     /* background: #151a2b; */
     /* alternate-background-color: #1a2033; */
     /* 2026-12-08, 1.0.91 list 13: lists were near black; they take the theme's own field colors (the .colors file's View colors) */
-    background: palette(base);
-    alternate-background-color: palette(alternate-base);
+    /* background: palette(base); */
+    /* alternate-background-color: palette(alternate-base); */
+    /* 2026-12-08 12:03 PM MST: "No. The near black parts were fine. I didn't ask to change those." */
+    background: #151a2b;
+    alternate-background-color: #1a2033;
     color: #ffffff;
 }
 /* QDockWidget > QWidget, QScrollArea, QScrollArea > QWidget > QWidget { */

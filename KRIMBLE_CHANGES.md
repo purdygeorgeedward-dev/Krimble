@@ -9085,3 +9085,4 @@ He said: "It's not that it looks awful. It just looks inconsistent." (his 1.0.91
 - The palette's Window color is unchanged: raising it to the menu bar color crossed Krita's icon-set cutoff (kis_icon_utils.cpp, value > 100) and turned the icons dark. Tried in the Preview Tool and reverted.
 - Not changed: the pale yellow selected-layer row is his Nov 28 choice, and Layers panel menu > Colors can change it. The blue swatch is the current color.
 - Pictures: pt-13-toolbox-mauve-before-after.png, pt-13-prefs-mauve-before-after.png, pt-13-new-fields-mauve-before-after.png.
+- 2026-12-08 12:03 PM MST correction: "No. The near black parts were fine. I didn't ask to change those." Fields and lists are back to #141926 and #151a2b/#1a2033 (the palette(base) lines are commented out). Panels, toolbox and dialogs stay at the menu bar color.
