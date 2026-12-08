@@ -1359,7 +1359,11 @@ void KisConfig::setCanvasBorderColor(const QColor& color) const
 
 bool KisConfig::hideScrollbars(bool defaultValue) const
 {
-    return (defaultValue ? false : m_cfg.readEntry("hideScrollbars", false));
+    // return (defaultValue ? false : m_cfg.readEntry("hideScrollbars", false));
+    // Krimble 2026-12-08 5:19 AM MST (he asked "Are scrollbars really necessary on an image when we have two finger drag and pinch
+    // zoom?" and said "Yeah." to hiding them by default): the image scroll bars are hidden unless turned on in
+    // Edit > Preferences > Display > Hide Canvas Scrollbars.
+    return (defaultValue ? true : m_cfg.readEntry("hideScrollbars", true));
 }
 
 void KisConfig::setHideScrollbars(bool value) const

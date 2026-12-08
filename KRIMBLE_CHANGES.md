@@ -9063,3 +9063,7 @@ shift the top bar up and down while everything else sits." "There should be hand
 - Cause: Qt moves a maximized image window's minimize, restore and close buttons into the menu bar's right corner, over the menu titles.
 - KrimbleGlowAndDocking.inc, KrimbleMdiTitleStyle (the image window's style): styleHint returns 1 for SH_Workspace_FillSpaceOnMaximize, so a maximized image window keeps its own title bar with Krimble's square buttons and the menu bar gets none.
 - Checked in a small real-Qt test: without the hint the menu bar had the corner buttons; with it, none. No picture (the Preview Tool does not have the image window style).
+
+## 2026-12-08 5:19 AM MST: image scroll bars hidden by default (pushed, not built)
+- He asked: "Are scrollbars really necessary on an image when we have two finger drag and pinch zoom?" and said "Yeah. Where is it?"
+- kis_config.cc: hideScrollbars defaults to true (old line commented out). The setting is Edit > Preferences > Display > Hide Canvas Scrollbars. A saved choice is kept; only a phone that never set it changes.
