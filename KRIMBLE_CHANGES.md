@@ -9028,3 +9028,9 @@ shift the top bar up and down while everything else sits." "There should be hand
 - strings.xml: the six product_* texts (Supporter Subscription, Supporter Pack, Supporter Badge, Digital Atelier bundles) are in an XML comment.
 - KisAndroidDonations.cpp: the badge check on "thankyoukiki" is commented out and returns false.
 - Billing code kept: Billing Library 9, purchase, acknowledge, restore, Manage Subscriptions.
+
+## 2026-12-08: View > Show Virtual Screens (pushed, not built)
+- He asked "Does that thing with the dots overlay on top of your images on screen all the time?" (yes: bottom center of the image area, above the scroll bar) and said "You should be able to disable that thing just like the status bar. Not everyone needs an extra screen."
+- New checkable action krimbleShowVirtualScreens, "Show Virtual Screens", in the View menu under Show Status Bar (kritamenu.action, krita5.xmlgui version 545). Saved in the config like the status bar; on by default.
+- Off: everything goes back to screen 1, the dots hide, the screen count reads 1, so the panel "Send to Screen" submenu and Window > Send Image to Screen are not shown. On: the dots come back.
+- Preview Tool harness h_vscreens: 5 new checks pass (off hides, one screen, gathers; on shows, count restored).

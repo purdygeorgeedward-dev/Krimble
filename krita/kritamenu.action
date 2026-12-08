@@ -975,6 +975,19 @@
       <isCheckable>true</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <!-- Krimble 2026-12-08 4:35 AM MST: "You should be able to disable that thing just like the status bar." -->
+    <Action name="krimbleShowVirtualScreens">
+      <icon></icon>
+      <text>Show &amp;Virtual Screens</text>
+      <whatsThis></whatsThis>
+      <toolTip>Show or hide the virtual screen dots</toolTip>
+      <iconText>Show Virtual Screens</iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>true</isCheckable>
+      <statusTip></statusTip>
+    </Action>
     <Action name="view_pixel_grid">
       <icon></icon>
       <text>Show Pixel Grid</text>

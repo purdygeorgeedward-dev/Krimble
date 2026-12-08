@@ -153,6 +153,13 @@ public:
         setFocusPolicy(Qt::NoFocus);
         setFixedSize(m_screens.size() * kCell, kCell);
         setToolTip(QStringLiteral("Screens"));
+        // Krimble 2026-12-08 4:35 AM MST (he said "You should be able to disable that thing just like the status bar. Not everyone needs an extra screen."):
+        // View > Show Virtual Screens turns them off. Off = no dots, no Send to Screen menus, everything on screen 1. Read once; no watcher.
+        KisConfig cfg(true);
+        if (!cfg.readEntry<bool>(QStringLiteral("krimbleShowVirtualScreens"), true)) {
+            setProperty("krimbleScreensOff", true);
+            setProperty("krimbleScreenCount", 1);
+        }
     }
 
     static const int kCell = 28;
@@ -225,6 +232,25 @@ protected:
                     setProperty("krimbleSendItem", QVariant());
                     setProperty("krimbleSendTo", QVariant());
                     sendTo(item, to.toInt());
+                }
+                return true;
+            }
+            // Krimble 2026-12-08 4:35 AM MST: turning the screens off puts everything back on screen 1 and hides the dots;
+            // turning them on shows the dots again over the image area.
+            if (name == "krimbleScreensOff") {
+                const bool off = property("krimbleScreensOff").toBool();
+                if (off) {
+                    gatherAll();
+                    setProperty("krimbleScreenCount", 1);
+                    hide();
+                } else {
+                    setProperty("krimbleScreenCount", int(m_screens.size()));
+                    QStackedWidget *stack = qobject_cast<QStackedWidget *>(parentWidget());
+                    if (stack && stack->currentIndex() == 1) {
+                        move(qMax(0, (stack->width() - width()) / 2), qMax(0, stack->height() - height() - 26));
+                        show();
+                        raise();
+                    }
                 }
                 return true;
             }
@@ -462,6 +488,8 @@ private:
         if (!m_dots) return;
         // Only over the image area (page 1), never over the Recent Images page.
         if (currentIndex() != 1) { m_dots->hide(); return; }
+        // Krimble 2026-12-08 4:35 AM MST: none when the screens are turned off (View > Show Virtual Screens).
+        if (m_dots->property("krimbleScreensOff").toBool()) { m_dots->hide(); return; }
         // Clear of the horizontal scroll bar (20 units) with a small gap.
         const int x = (width() - m_dots->width()) / 2;
         const int y = height() - m_dots->height() - 26;

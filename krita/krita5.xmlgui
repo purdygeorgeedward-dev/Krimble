@@ -2,7 +2,7 @@
 <kpartgui xmlns="http://www.kde.org/standards/kxmlgui/1.0"
 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 name="Krita"
-version="544"
+version="545"
 xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0  http://www.kde.org/standards/kxmlgui/1.0/kxmlgui.xsd">
 
 <!-- Do not add the word "Krimble" to this menu. It serves no purpose. -->
@@ -1123,6 +1123,10 @@ xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0  http://www.kde.org
                      
     <Action name="showStatusBar">
         <text>Show Status Bar</text>
+    </Action>
+    <!-- Krimble 2026-12-08 4:35 AM MST: "You should be able to disable that thing just like the status bar." -->
+    <Action name="krimbleShowVirtualScreens">
+        <text>Show Virtual Screens</text>
     </Action>
     
     <Action name="view_ruler">

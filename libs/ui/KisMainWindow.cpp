@@ -3587,6 +3587,8 @@ void KisMainWindow::updateWindowMenu()
                 }
             });
         }
+        // Krimble 2026-12-08 4:35 AM MST (he said "You should be able to disable that thing just like the status bar. Not everyone needs an extra screen."): not shown when the screens are off.
+        sendMenu->menuAction()->setVisible(krimbleDots->property("krimbleScreenCount").toInt() > 1);
         menu->addMenu(sendMenu);
     }
 
