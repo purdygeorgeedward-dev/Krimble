@@ -133,7 +133,10 @@ void KisAndroidDonations::showDonationDialog(bool splash)
 
 bool KisAndroidDonations::shouldShowSupporterBadge() const
 {
-    return m_state == State::Supporter && isProductOwned(QStringLiteral("thankyoukiki"));
+    // Krimble 2026-12-08: he said "Why would it still sell the Krita subscription? I gave you the instruction to remove all that Krita stuff months ago."
+    // Krita's badge product is commented out, so no badge is shown.
+    // return m_state == State::Supporter && isProductOwned(QStringLiteral("thankyoukiki"));
+    return false;
 }
 
 void KisAndroidDonations::setShowDonationManagementDialogPending(bool pending)

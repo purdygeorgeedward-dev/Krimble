@@ -9020,3 +9020,11 @@ shift the top bar up and down while everything else sits." "There should be hand
 - Checked in the Preview Tool (new h_vscreens, real KrimbleVirtualScreens.inc): 13 checks pass, including a touch drag of an image
   window onto dot 2.
 - README.md: the "Android | arm64-v8a — F-Droid" row is off the BUILD TARGETS table. packaging/android/fdroid is not touched.
+
+## 2026-12-08: Krita's Play subscription and products commented out (pushed, not built)
+- He said: "Why would it still sell the Krita subscription? I gave you the instruction to remove all that Krita stuff months ago."
+- Why it was still there: the 2026-10-03 entry flagged the Play billing products as Krita's ("Decide whether to hide them for now") and nothing followed.
+- DonationProduct.java: the three Krita products ("kritasupportersubscription1", "krita5x3x0supporterbundle", "thankyoukiki") are commented out; the list is empty, so nothing is queried or sold.
+- strings.xml: the six product_* texts (Supporter Subscription, Supporter Pack, Supporter Badge, Digital Atelier bundles) are in an XML comment.
+- KisAndroidDonations.cpp: the badge check on "thankyoukiki" is commented out and returns false.
+- Billing code kept: Billing Library 9, purchase, acknowledge, restore, Manage Subscriptions.

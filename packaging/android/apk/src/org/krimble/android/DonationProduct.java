@@ -68,31 +68,34 @@ public final class DonationProduct {
 
     public static void initAllProducts(Activity activity) {
         if (allProducts == null) {
-            allProducts = List.of(
-                    new DonationProduct(
-                            1L << 1L,
-                            "kritasupportersubscription1",
-                            activity.getString(R.string.product_subscription_title),
-                            activity.getString(R.string.product_subscription_description, 8, 150),
-                            activity.getDrawable(R.drawable.product_subscription),
-                            true,
-                            true),
-                    new DonationProduct(
-                            1L << 2L,
-                            "krita5x3x0supporterbundle",
-                            activity.getString(R.string.product_onetime_title),
-                            activity.getString(R.string.product_onetime_description, 8, 150),
-                            activity.getDrawable(R.drawable.product_onetime),
-                            false,
-                            true),
-                    new DonationProduct(
-                            1L,
-                            "thankyoukiki",
-                            activity.getString(R.string.product_supporter_badge_title),
-                            activity.getString(R.string.product_supporter_badge_description),
-                            null,
-                            false,
-                            false));
+            // Krimble 2026-12-08: he said "Why would it still sell the Krita subscription? I gave you the instruction to remove all that Krita stuff months ago."
+            // Krita's Play products (subscription, supporter bundle, badge) are commented out, not deleted. The billing code stays; with no products nothing is queried or sold.
+//          allProducts = List.of(
+//                  new DonationProduct(
+//                          1L << 1L,
+//                          "kritasupportersubscription1",
+//                          activity.getString(R.string.product_subscription_title),
+//                          activity.getString(R.string.product_subscription_description, 8, 150),
+//                          activity.getDrawable(R.drawable.product_subscription),
+//                          true,
+//                          true),
+//                  new DonationProduct(
+//                          1L << 2L,
+//                          "krita5x3x0supporterbundle",
+//                          activity.getString(R.string.product_onetime_title),
+//                          activity.getString(R.string.product_onetime_description, 8, 150),
+//                          activity.getDrawable(R.drawable.product_onetime),
+//                          false,
+//                          true),
+//                  new DonationProduct(
+//                          1L,
+//                          "thankyoukiki",
+//                          activity.getString(R.string.product_supporter_badge_title),
+//                          activity.getString(R.string.product_supporter_badge_description),
+//                          null,
+//                          false,
+//                          false));
+            allProducts = List.of();
         }
     }
 
