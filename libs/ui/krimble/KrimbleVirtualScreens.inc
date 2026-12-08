@@ -156,7 +156,9 @@ public:
         // Krimble 2026-12-08 4:35 AM MST (he said "You should be able to disable that thing just like the status bar. Not everyone needs an extra screen."):
         // View > Show Virtual Screens turns them off. Off = no dots, no Send to Screen menus, everything on screen 1. Read once; no watcher.
         KisConfig cfg(true);
-        if (!cfg.readEntry<bool>(QStringLiteral("krimbleShowVirtualScreens"), true)) {
+        // if (!cfg.readEntry<bool>(QStringLiteral("krimbleShowVirtualScreens"), true)) {
+        // Krimble 2026-12-08 4:56 AM MST (he said "Leave virtual screens off by default."): off unless turned on in View.
+        if (!cfg.readEntry<bool>(QStringLiteral("krimbleShowVirtualScreens"), false)) {
             setProperty("krimbleScreensOff", true);
             setProperty("krimbleScreenCount", 1);
         }

@@ -9034,3 +9034,8 @@ shift the top bar up and down while everything else sits." "There should be hand
 - New checkable action krimbleShowVirtualScreens, "Show Virtual Screens", in the View menu under Show Status Bar (kritamenu.action, krita5.xmlgui version 545). Saved in the config like the status bar; on by default.
 - Off: everything goes back to screen 1, the dots hide, the screen count reads 1, so the panel "Send to Screen" submenu and Window > Send Image to Screen are not shown. On: the dots come back.
 - Preview Tool harness h_vscreens: 5 new checks pass (off hides, one screen, gathers; on shows, count restored).
+
+## 2026-12-08 4:56 AM MST: virtual screens off by default (pushed, not built)
+- He said: "Leave virtual screens off by default."
+- KrimbleVirtualScreens.inc and KisViewManager.cpp: the krimbleShowVirtualScreens default is false (old lines commented out). Turn them on in View > Show Virtual Screens; the choice is saved.
+- Preview Tool harness h_vscreens: new check "off by default: no dots, one screen"; all 19 checks pass.

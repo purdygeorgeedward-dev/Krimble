@@ -781,10 +781,12 @@ void KisViewManager::createActions()
     connect(tAction, SIGNAL(toggled(bool)), this, SLOT(showStatusBar(bool)));
 
     // Krimble 2026-12-08 4:35 AM MST (he said "You should be able to disable that thing just like the status bar. Not everyone needs an extra screen."):
-    // View > Show Virtual Screens, saved like the status bar. On by default.
+    // View > Show Virtual Screens, saved like the status bar. Off by default (4:56 AM).
     tAction = actionManager()->createAction("krimbleShowVirtualScreens");
     tAction->setCheckable(true);
-    tAction->setChecked(cfg.readEntry<bool>(QStringLiteral("krimbleShowVirtualScreens"), true));
+    // tAction->setChecked(cfg.readEntry<bool>(QStringLiteral("krimbleShowVirtualScreens"), true));
+    // Krimble 2026-12-08 4:56 AM MST (he said "Leave virtual screens off by default.")
+    tAction->setChecked(cfg.readEntry<bool>(QStringLiteral("krimbleShowVirtualScreens"), false));
     connect(tAction, &QAction::toggled, this, [this](bool on) {
         KisConfig(false).writeEntry<bool>(QStringLiteral("krimbleShowVirtualScreens"), on);
         if (KisMainWindow *mw = mainWindow()) {
