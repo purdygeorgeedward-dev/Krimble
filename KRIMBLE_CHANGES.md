@@ -8976,3 +8976,16 @@ blue toolbox. Show me an actual light modern instead of a second dark modern." "
   minimize, maximize or restore, and an X to close (KrimbleGlowAndDocking.inc KrimbleMdiTitleStyle).
 - Preview Tool: new h_mdi (floating image window). Pictures: krimble-preview/pt-image-window-before-after.png (Mauve, Dark Modern;
   before on the left), pt-true-blue-toolbox-bevel.png (before on the left), pt-light-modern.png.
+
+## 2026-12-07 9:05 PM MST: floating image window title bar resizes instead of moving (1.0.91 list 23): cause found (master, not built)
+
+His words: "You must figure out why the top title bar does not move image windows when they float. That's a bad bug." "All it does is
+shift the top bar up and down while everything else sits." "There should be handles there that move the whole window."
+
+- Cause: Qt (QMdiSubWindow) gives a top-edge resize to a press in the top frame-width of the window, and a move only to the title bar
+  below that. On Android the frame width was 16 units (KisWideDockSeparatorStyle) and the title bar is 25, so the top two thirds of the
+  title bar was the top edge: dragging it moved the top edge and left the rest of the window in place.
+- Fix: already in 9e357563 (KrimbleMdiTitleStyle frame width 3 screen pixels, 1 unit). The whole title bar, apart from the buttons and a
+  1-unit top edge, now moves the whole window. No code change in this entry.
+- Proven in the Preview Tool with Qt's own touch-to-mouse path (new h_mdidrag): with the .91 frame, presses 15%, 35% and 50% down the
+  title bar resized and 75% moved; with the new frame all four moved the whole window.
