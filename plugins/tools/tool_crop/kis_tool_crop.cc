@@ -200,6 +200,11 @@ void KisToolCrop::cancelStroke()
 
 void KisToolCrop::deactivate()
 {
+    // Krimble 2026-12-08 4:59 AM MST: the size has no timeout now, so it is cleared when another tool is picked.
+    if (KisCanvas2 *krimbleCanvas = dynamic_cast<KisCanvas2*>(canvas())) {
+        QMainWindow *krimbleWindow = qobject_cast<QMainWindow*>(krimbleCanvas->viewManager()->mainWindowAsQWidget());
+        if (krimbleWindow && krimbleWindow->statusBar()) krimbleWindow->statusBar()->clearMessage();
+    }
     cancelStroke();
     KisTool::deactivate();
 }
@@ -752,7 +757,10 @@ bool KisToolCrop::lockRatio() const
 static void krimbleShowSizeInStatusBar(KisCanvas2 *kisCanvas, const QString &text)
 {
     QMainWindow *krimbleWindow = qobject_cast<QMainWindow*>(kisCanvas->viewManager()->mainWindowAsQWidget());
-    if (krimbleWindow && krimbleWindow->statusBar()) krimbleWindow->statusBar()->showMessage(QString(text).replace(QLatin1Char('\n'), QStringLiteral("   ")), 1000);
+    // if (krimbleWindow && krimbleWindow->statusBar()) krimbleWindow->statusBar()->showMessage(QString(text).replace(QLatin1Char('\n'), QStringLiteral("   ")), 1000);
+    // Krimble 2026-12-08 4:59 AM MST (he said "There appears to be a timeout on the pixel dimensions of the crop tool. Since it's on the status bar, just leave it on."):
+    // no timeout; the size stays until it changes or another tool is picked.
+    if (krimbleWindow && krimbleWindow->statusBar()) krimbleWindow->statusBar()->showMessage(QString(text).replace(QLatin1Char('\n'), QStringLiteral("   ")));
 }
 
 void KisToolCrop::showSizeOnCanvas()

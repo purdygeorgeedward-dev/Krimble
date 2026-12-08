@@ -9039,3 +9039,8 @@ shift the top bar up and down while everything else sits." "There should be hand
 - He said: "Leave virtual screens off by default."
 - KrimbleVirtualScreens.inc and KisViewManager.cpp: the krimbleShowVirtualScreens default is false (old lines commented out). Turn them on in View > Show Virtual Screens; the choice is saved.
 - Preview Tool harness h_vscreens: new check "off by default: no dots, one screen"; all 19 checks pass.
+
+## 2026-12-08 4:59 AM MST: crop size stays on the status bar (pushed, not built)
+- He said: "There appears to be a timeout on the pixel dimensions of the crop tool. Since it's on the status bar, just leave it on."
+- kis_tool_crop.cc: the crop size and position go to the status bar with no timeout (was 1 second; old line commented out). The message is cleared when another tool is picked (deactivate).
+- Cause of the missing size he saw first: since Nov 18 (746th) the size goes to the status bar, and since Nov 29 the status bar starts off.
