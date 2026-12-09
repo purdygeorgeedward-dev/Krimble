@@ -50,6 +50,7 @@ KisTagToolButton::KisTagToolButton(QWidget* parent)
     buttonLayout->setSpacing(0);
 
     d->tagToolButton = new QToolButton(this);
+    d->tagToolButton->setObjectName(QStringLiteral("krimbleResourceTag"));
     loadIcon();
     d->tagToolButton->setText(i18n("Tag"));
     d->tagToolButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);

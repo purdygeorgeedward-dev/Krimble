@@ -251,7 +251,9 @@ void KisToolFreehand::continuePrimaryAction(KoPointerEvent *event)
 
 void KisToolFreehand::endPrimaryAction(KoPointerEvent *event)
 {
+#ifndef Q_OS_ANDROID
     Q_UNUSED(event);
+#endif
     CHECK_MODE_SANITY_OR_RETURN(KisTool::PAINT_MODE);
 
     endStroke();
@@ -266,6 +268,9 @@ void KisToolFreehand::endPrimaryAction(KoPointerEvent *event)
     }
 
     setMode(KisTool::HOVER_MODE);
+#ifdef Q_OS_ANDROID
+    if (event && event->isTouchEvent()) requestUpdateOutline(event->point, event);
+#endif
 }
 
 bool KisToolFreehand::trySampleByPaintOp(KoPointerEvent *event, AlternateAction action)

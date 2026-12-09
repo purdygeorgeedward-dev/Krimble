@@ -383,9 +383,14 @@ void KisConfig::setNewCursorStyle(CursorStyle style)
 
 QColor KisConfig::getCursorMainColor(bool defaultValue) const
 {
-    QColor col;
-    col.setRgbF(1.0, 0.0, 1.0);
-    return (defaultValue ? col : m_cfg.readEntry("cursorMaincColor", col));
+    const QColor legacyDefault(Qt::magenta);
+#ifdef Q_OS_ANDROID
+    const QColor neutral(224, 224, 224);
+    const QColor saved = m_cfg.readEntry("cursorMaincColor", neutral);
+    return defaultValue || saved == legacyDefault ? neutral : saved;
+#else
+    return defaultValue ? legacyDefault : m_cfg.readEntry("cursorMaincColor", legacyDefault);
+#endif
 }
 
 void KisConfig::setCursorMainColor(const QColor &v) const

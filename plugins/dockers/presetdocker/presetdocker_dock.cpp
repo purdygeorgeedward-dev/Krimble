@@ -12,7 +12,8 @@
 #include <QLineEdit>
 #include <QSpinBox>
 #include <QLabel>
-#include <QTimer>
+#include <QToolButton>
+#include <QShowEvent>
 #include <QSignalBlocker>
 #include <kis_canvas_resource_provider.h>
 #include <brushengine/kis_paintop_settings.h>
@@ -39,6 +40,15 @@ PresetDockerDock::PresetDockerDock( )
     m_presetChooser->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
     m_presetChooser->setResponsiveness(true);
     QWidget *panel = new QWidget(this);
+#ifdef Q_OS_ANDROID
+    m_presetChooser->setStyleSheet(QStringLiteral(
+        "QToolButton#krimbleResourcePrevious, QToolButton#krimbleResourceNext,"
+        "QToolButton#krimbleResourceDisplay, QToolButton#krimbleResourceTag {"
+        " min-height: 22px; min-width: 20px; padding: 1px 3px; border: none; background: transparent; }"
+        "QToolButton#krimbleResourcePrevious:pressed, QToolButton#krimbleResourceNext:pressed,"
+        "QToolButton#krimbleResourceDisplay:pressed, QToolButton#krimbleResourceTag:pressed {"
+        " background: palette(highlight); }"));
+#endif
     QVBoxLayout *panelLayout = new QVBoxLayout(panel);
     panelLayout->setContentsMargins(6, 6, 6, 6);
     panelLayout->setSpacing(4);
@@ -46,12 +56,25 @@ PresetDockerDock::PresetDockerDock( )
     {
         QHBoxLayout *nameRow = new QHBoxLayout();
         QLabel *nameLabel = new QLabel(i18n("Brush"), panel);
-        nameLabel->setMinimumWidth(70);
+        nameLabel->setMinimumWidth(56);
         m_nameField = new QLineEdit(panel);
         m_nameField->setReadOnly(true);
-        m_nameField->setMinimumHeight(38);
+        m_nameField->setFocusPolicy(Qt::NoFocus);
+        m_nameField->setMinimumHeight(28);
+        auto *reset = new QToolButton(panel);
+        reset->setText(i18n("Reset"));
+        reset->setToolTip(i18n("Reset the brush to the default preset"));
+        reset->setAutoRaise(true);
+        reset->setMinimumHeight(28);
+        reset->setStyleSheet(QStringLiteral("QToolButton { border: none; padding: 2px 4px; }"));
+        connect(reset, &QToolButton::clicked, this, [this]() {
+            if (m_canvas && m_canvas->viewManager() && m_canvas->viewManager()->paintOpBox()) {
+                m_canvas->viewManager()->paintOpBox()->resetBrushToDefault();
+            }
+        });
         nameRow->addWidget(nameLabel);
         nameRow->addWidget(m_nameField, 1);
+        nameRow->addWidget(reset);
         panelLayout->addLayout(nameRow);
     }
 
@@ -67,6 +90,15 @@ PresetDockerDock::PresetDockerDock( )
         spin->setSuffix(suffix);
         row->addWidget(name);
         row->addWidget(slider, 1);
+#ifdef Q_OS_ANDROID
+        spin->setMinimumSize(76, 36);
+        spin->setStyleSheet(QStringLiteral(
+            "QSpinBox { padding-right: 22px; }"
+            "QSpinBox::up-button { subcontrol-origin: border; subcontrol-position: top right;"
+            " width: 20px; height: 18px; border: none; }"
+            "QSpinBox::down-button { subcontrol-origin: border; subcontrol-position: bottom right;"
+            " width: 20px; height: 18px; border: none; }"));
+#endif
         row->addWidget(spin);
         panelLayout->addLayout(row);
     };
@@ -83,19 +115,12 @@ PresetDockerDock::PresetDockerDock( )
     connect(m_flowSlider, &QSlider::valueChanged, this, [this](int v) { QSignalBlocker b(m_flowSpin); m_flowSpin->setValue(v); slotKrimbleFlowChanged(v); });
     connect(m_flowSpin, qOverload<int>(&QSpinBox::valueChanged), this, [this](int v) { QSignalBlocker b(m_flowSlider); m_flowSlider->setValue(v); slotKrimbleFlowChanged(v); });
 
-    // the controls follow the brush if its size, opacity or flow is changed somewhere else (a preset is picked, a shortcut)
-    m_syncTimer = new QTimer(this);
-    m_syncTimer->setInterval(400);
-    connect(m_syncTimer, SIGNAL(timeout()), this, SLOT(slotKrimbleSync()));
-    m_syncTimer->start();
 }
 
 void PresetDockerDock::slotKrimbleSizeChanged(int value)
 {
     if (!m_canvas || !m_canvas->viewManager()) return;
-    KisPaintOpPresetSP preset = m_canvas->viewManager()->canvasResourceProvider()->currentPreset();
-    if (!preset || !preset->settings()) return;
-    if (qRound(preset->settings()->paintOpSize()) != value) preset->settings()->setPaintOpSize(value);
+    m_canvas->viewManager()->canvasResourceProvider()->setSize(value);
 }
 
 void PresetDockerDock::slotKrimbleOpacityChanged(int value)
@@ -117,49 +142,35 @@ void PresetDockerDock::slotKrimbleSync()
     if (!provider) return;
 
     KisPaintOpPresetSP preset = provider->currentPreset();
-    if (m_nameField) {
-        const QString brushName = preset ? preset->name() : QString();
-        if (m_nameField->text() != brushName) {
-            m_nameField->setText(brushName);
-            m_nameField->setCursorPosition(0);
-        }
+    const QString brushName = preset ? preset->name() : QString();
+    if (m_nameField->text() != brushName) {
+        m_nameField->setText(brushName);
+        m_nameField->setCursorPosition(0);
     }
-    if (preset && preset->settings() && !m_sizeSpin->hasFocus()) {
-        const int size = qBound(m_sizeSpin->minimum(), qRound(preset->settings()->paintOpSize()), m_sizeSpin->maximum());
-        if (m_sizeSpin->value() != size) {
-            QSignalBlocker b1(m_sizeSpin); QSignalBlocker b2(m_sizeSlider);
-            m_sizeSpin->setValue(size); m_sizeSlider->setValue(size);
+    auto syncValue = [](QSpinBox *spin, QSlider *slider, int value) {
+        value = qBound(spin->minimum(), value, spin->maximum());
+        if (spin->value() != value) {
+            const QSignalBlocker blocker(spin);
+            spin->setValue(value);
         }
+        const QSignalBlocker blocker(slider);
+        slider->setValue(value);
+    };
+    if (preset && preset->settings()) {
+        syncValue(m_sizeSpin, m_sizeSlider, qRound(provider->size()));
     }
-    if (!m_opacitySpin->hasFocus()) {
-        const int opacity = qBound(0, qRound(provider->opacity() * 100.0), 100);
-        if (m_opacitySpin->value() != opacity) {
-            QSignalBlocker b1(m_opacitySpin); QSignalBlocker b2(m_opacitySlider);
-            m_opacitySpin->setValue(opacity); m_opacitySlider->setValue(opacity);
-        }
-    }
-    if (!m_flowSpin->hasFocus()) {
-        const int flow = qBound(0, qRound(provider->flow() * 100.0), 100);
-        if (m_flowSpin->value() != flow) {
-            QSignalBlocker b1(m_flowSpin); QSignalBlocker b2(m_flowSlider);
-            m_flowSpin->setValue(flow); m_flowSlider->setValue(flow);
-        }
-    }
+    syncValue(m_opacitySpin, m_opacitySlider, qRound(provider->opacity() * 100.0));
+    syncValue(m_flowSpin, m_flowSlider, qRound(provider->flow() * 100.0));
 }
 
 void PresetDockerDock::setCanvas(KoCanvasBase *canvas)
 {
-    setEnabled(canvas != 0);
-
-    if (m_canvas) {
-        m_canvas->disconnectCanvasObserver(this);
-        m_presetChooser->disconnect(m_canvas->viewManager()->paintOpBox());
-    }
-
+    unsetCanvas();
     m_canvas = dynamic_cast<KisCanvas2*>(canvas);
 
     if (!m_canvas || !m_canvas->viewManager() || !m_canvas->resourceManager()) return;
 
+    setEnabled(true);
     connect(m_presetChooser, SIGNAL(resourceSelected(KoResourceSP )),
             m_canvas->viewManager()->paintOpBox(), SLOT(resourceSelected(KoResourceSP )));
     connect(m_presetChooser, SIGNAL(resourceClicked(KoResourceSP )),
@@ -174,18 +185,36 @@ void PresetDockerDock::setCanvas(KoCanvasBase *canvas)
     canvasResourceChanged(KoCanvasResource::CurrentPaintOpPreset);
 }
 
-void PresetDockerDock::canvasResourceChanged(int key, const QVariant& /*v*/)
+void PresetDockerDock::unsetCanvas()
 {
-    if (key == KoCanvasResource::CurrentPaintOpPreset) {
-        if (m_canvas && m_canvas->resourceManager()) {
-            if (sender()) sender()->blockSignals(true);
-            KisPaintOpPresetSP preset = m_canvas->resourceManager()->resource(KoCanvasResource::CurrentPaintOpPreset).value<KisPaintOpPresetSP>();
-            if(preset)
-                m_presetChooser->canvasResourceChanged(preset);
-            if (sender()) sender()->blockSignals(false);
+    if (m_canvas) {
+        m_canvas->disconnectCanvasObserver(this);
+        if (m_canvas->viewManager()) {
+            m_presetChooser->disconnect(m_canvas->viewManager()->paintOpBox());
         }
     }
+    m_canvas = nullptr;
+    setEnabled(false);
 }
 
+void PresetDockerDock::showEvent(QShowEvent *event)
+{
+    QDockWidget::showEvent(event);
+    slotKrimbleSync();
+}
 
+void PresetDockerDock::canvasResourceChanged(int key, const QVariant &)
+{
+    if (!m_canvas || !m_canvas->resourceManager()) return;
 
+    if (key == KoCanvasResource::CurrentPaintOpPreset) {
+        auto *resources = m_canvas->resourceManager();
+        const KisPaintOpPresetSP preset = resources->resource(KoCanvasResource::CurrentPaintOpPreset).value<KisPaintOpPresetSP>();
+        if (preset) m_presetChooser->canvasResourceChanged(preset);
+    }
+
+    if (key == KoCanvasResource::CurrentPaintOpPreset || key == KoCanvasResource::Size
+        || key == KoCanvasResource::Opacity || key == KoCanvasResource::Flow) {
+        slotKrimbleSync();
+    }
+}

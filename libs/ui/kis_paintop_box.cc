@@ -1090,6 +1090,20 @@ void KisPaintopBox::slotCanvasResourceChanged(int key, const QVariant &value)
     }
 }
 
+void KisPaintopBox::resetBrushToDefault()
+{
+    if (!m_viewManager->image()) return;
+
+    const auto preset = defaultPreset(KoID(QStringLiteral("paintbrush"), i18n("Brush")));
+    if (!preset || !preset->valid() || !preset->settings()) return;
+
+    m_presetsEditor->setCreatingBrushFromScratch(false);
+    setCurrentPaintop(preset);
+    m_resourceProvider->setEraserMode(false);
+    m_eraseAction->setChecked(false);
+    m_presetsEditor->resourceSelected(preset);
+}
+
 void KisPaintopBox::slotSetupDefaultPreset()
 {
     KisPaintOpPresetSP preset = defaultPreset(m_resourceProvider->currentPreset()->paintOp());

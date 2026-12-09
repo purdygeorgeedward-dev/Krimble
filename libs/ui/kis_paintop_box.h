@@ -100,6 +100,7 @@ public:
     ~KisPaintopBox() override;
 
     void restoreResource(KoResourceSP resource);
+    void resetBrushToDefault();
     /**
      * Update the option widgets to the argument ones, removing the currently set widgets.
      */

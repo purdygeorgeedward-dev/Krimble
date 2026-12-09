@@ -9130,3 +9130,24 @@ Configure the image tab bar as soon as Qt creates it when changing modes. Apply 
 George: "The image window edges went from massive to nothing. This was a typical AI overcompensation. The windows need a little frame."
 
 Use a six-logical-pixel resize edge with a two-logical-pixel bevel in the theme colors. The corner grip still offers a larger target. Offscreen Qt verified the bevel and a drag starting four logical pixels inside the right edge.
+
+## Dec 9, 2026, 10:08 AM MST — Brush and panel fixes (Codex branch)
+
+- “I want a pinch zoom for brush size.” On Android, hold the Brush tool and turn on **Pinch to Resize Brush**. A two-finger pinch adjusts the actual brush size while that mode is on and Brush is active.
+- “The arrow buttons should be taller.” Brushes has taller arrow targets and a flatter chooser toolbar. “I have an unusable brush with a giant magenta ring around it which is not the size of the brush and I have no brush reset.” **Reset** in Brushes and **Reset Brush** in the Brush flyout restore the default preset. Android clears finger outlines after a stroke, honors the actual outline size, and uses a neutral color in place of the legacy magenta default.
+- “The opacity slider in the layers panel should go all the way to the margin edge like the layers do.” Layers opacity now spans the header. The panel settings button sits with the bottom controls.
+- “Orange K in top left corner should be bigger.” The menu bar reserves the full width of the enlarged K. “Menu titles should be spaced closer together on the menu bar so you don't lose the Help menu so easily.” Menu items use less side padding.
+- “They have no hilights and the shadows are too thin.” Raised toolbox buttons have brighter upper and left edges and thicker right and bottom edges.
+- “This should be a very small, simple panel with two sliders and a couple of buttons.” The direct Android Brightness/Contrast dialog has two adjustment rows, Preview, Reset, Cancel, and OK. The title, grip, and close X share a row. The common slider handle comes from Quick Adjust, and Color Lab is capped at its content width of 384 logical pixels. George asked for handles to “all match the ones that are in the QuickAdjust panel” and said Color Lab “should have a max width.”
+
+## Dec 9, 2026, 10:08 AM MST — New Mixer scratchpad and preset strokes (Codex branch)
+
+George said “The Krita scratchpad which I wanted to use for color mixing doesn't work. I want to make a scratchpad from scratch.” Mixer now paints on its own surface and has Paint, Blend, Sample, Move, size and opacity, and its own Undo, Redo, and Clear. Sample sets the foreground color. **+ Color** saves it to the palette.
+
+George said “Krita brushes show useless images of store bought art brushes.” The Brushes panel and brush picker now ask the paint engine for stroke previews. Grid, Details, and tooltips use the rendered stroke. Erasers and smudgers render over sample paint. Brushes that need a canvas source and cannot show a standalone sample display **No preview**. Reference files are `docs/krimble-refs/1000457140.avif` and `docs/krimble-refs/1000457141.avif`.
+
+Offscreen tests exercised the Mixer and rendered six shipped presets with the paint engine. Android installation and touch behavior on the phone are pending.
+
+## Dec 9, 2026, 10:39 AM MST — Version 1.0.95-beta
+
+George said “Push all and build.” The Codex branch moves to build number 95 after the successful 94 build.

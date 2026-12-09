@@ -236,11 +236,7 @@ protected:
             p.fillRect(QRectF(w - krimbleDividerDark, 0, krimbleDividerDark, h), Qt::black);
         }
         if (QMenuBar *kBar = qobject_cast<QMenuBar*>(m_target.data())) {
-            const QFontMetrics kMetrics(kBar->font());
-            const int kSize = qMin(kBar->height() - 4, qMax(14, kMetrics.height()));
-            p.setRenderHint(QPainter::SmoothPixmapTransform, true);
-            // qApp->windowIcon().paint(&p, QRect(2, (kBar->height() - kBar->property("krimbleBarExtra").toInt() - kSize) / 2, kSize, kSize));
-            krimblePaintK(&p, QRect(2, (kBar->height() - kBar->property("krimbleBarExtra").toInt() - kSize) / 2, kSize, kSize), devicePixelRatioF());   // 2026-12-07 5:12 PM MST: sharp K
+            krimblePaintK(&p, krimbleMenuKRect(kBar), devicePixelRatioF());
         }
     }
 

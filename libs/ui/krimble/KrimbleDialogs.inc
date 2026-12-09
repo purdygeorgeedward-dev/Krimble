@@ -137,7 +137,8 @@ static bool krimbleKeepsRows(QObject *layoutOrWidget)
 
 static void krimbleNarrowDialogLayouts(QDialog *dialog)
 {
-    if (!dialog || !dialog->isWindow() || dialog->property("krimbleNarrowed").toBool() || dialog->inherits("KisOpenPane")) return;
+    if (!dialog || !dialog->isWindow() || dialog->property("krimbleNarrowed").toBool()
+        || dialog->property("krimbleCompactAdjustment").toBool() || dialog->inherits("KisOpenPane")) return;
     QScreen *screen = dialog->screen() ? dialog->screen() : QGuiApplication::primaryScreen();
     if (!screen) return;
     const int available = screen->availableGeometry().width();
@@ -429,7 +430,7 @@ public:
     }
     static void krimbleRememberDialog(QDialog *dialog, QEvent *event)
     {
-        if (!dialog || !dialog->isWindow()) return;
+        if (!dialog || !dialog->isWindow() || dialog->property("krimbleCompactAdjustment").toBool()) return;
         if (event->type() == QEvent::Resize || event->type() == QEvent::Move) {
             if (dialog->isVisible() && QApplication::mouseButtons() != Qt::NoButton) dialog->setProperty("krimbleUserSized", true);
         } else if (event->type() == QEvent::Hide) {

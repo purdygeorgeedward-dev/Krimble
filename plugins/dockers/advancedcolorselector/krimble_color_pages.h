@@ -172,7 +172,7 @@ protected:
         QColor ballColor = ballOverride.isValid() ? ballOverride : (trackColor ? trackColor(t) : QColor(Qt::gray));
         ballColor.setAlpha(255);
         p.setRenderHint(QPainter::SmoothPixmapTransform);
-        static const QPixmap bearing(QStringLiteral(":/krimble-ball-bearing.png"));
+        static const QPixmap bearing(QStringLiteral(":/krimble-control-knob-small.png"));
         p.drawPixmap(QRectF(center.x() - ballR, center.y() - ballR, 2 * ballR, 2 * ballR), bearing, QRectF(bearing.rect()));
     }
     void mousePressEvent(QMouseEvent *e) override { pick(e->pos().x()); }

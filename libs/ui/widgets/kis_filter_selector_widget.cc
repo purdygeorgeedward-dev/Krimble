@@ -172,6 +172,16 @@ void KisFilterSelectorWidget::setPaintDevice(bool showAll, KisPaintDeviceSP _pai
 
 }
 
+void KisFilterSelectorWidget::setCompactControls(bool compact)
+{
+    d->uiFilterSelector.comboBoxPresets->setVisible(!compact);
+    d->uiFilterSelector.chkRememberPreset->setVisible(!compact);
+    d->uiFilterSelector.pushButtonEditPresets->setVisible(!compact);
+    d->uiFilterSelector.btnXML->setVisible(!compact);
+    d->uiFilterSelector.verticalLayout->invalidate();
+    update();
+}
+
 void KisFilterSelectorWidget::showFilterGallery(bool visible)
 {
     if (d->showFilterGallery == visible) {

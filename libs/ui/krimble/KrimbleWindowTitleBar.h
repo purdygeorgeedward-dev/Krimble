@@ -3,6 +3,7 @@
  */
 #pragma once
 
+#include <KSqueezedTextLabel>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMainWindow>
@@ -139,6 +140,7 @@ public:
         : QWidget(window)
     {
         setObjectName(QStringLiteral("krimbleWindowTitleBar"));
+        setProperty("krimbleKeepRows", true);
         setAutoFillBackground(true);
         setLayoutDirection(Qt::LeftToRight);
         setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
@@ -150,12 +152,12 @@ public:
         if (logo) {
             row->addWidget(logo, 1);
         } else {
-            auto *title = new QLabel(window->windowTitle(), this);
+            auto *title = new KSqueezedTextLabel(window->windowTitle(), this);
             title->setTextFormat(Qt::PlainText);
+            title->setTextElideMode(Qt::ElideRight);
             title->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-            title->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-            connect(window, &QWidget::windowTitleChanged, title, &QLabel::setText);
-            row->addWidget(title, 1);
+            connect(window, &QWidget::windowTitleChanged, title, &KSqueezedTextLabel::setText);
+            row->addWidget(title);
         }
         row->addWidget(new KrimbleWindowDragGrip(this), 1);
 

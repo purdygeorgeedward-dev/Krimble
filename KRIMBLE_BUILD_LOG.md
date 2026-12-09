@@ -51,3 +51,4 @@ Numbers 45 to 54 were given afterwards, on 2026-11-08, to the ten builds that ha
 | 74 release | Nov 22, 9:28 AM | — | `775e32cd` | — | branch release-1.0.74 pushed as the release target; build 74 finished 3:23 AM, success; APK artifact 14750545614 (krimble-apk, 135 MB, kept until Dec 6) |
 
 | 93 | Dec 8, 10:54 PM | 48238030549 | `174458a` | no | Codex branch frameless Android dialog test. Signed APK artifact 16252978029. |
+| 94 | Dec 9, 7:55 AM | 48327202774 | `dfab970` | no | Codex branch window controls, tabbed docking, centered virtual-screen controls, image tabs, and slim resize edges. Signed APK artifact 16299350118. |

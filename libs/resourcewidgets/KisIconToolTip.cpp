@@ -41,16 +41,26 @@ void KisIconToolTip::setToolTipShouldRenderCheckers(bool value)
     }
 }
 
+void KisIconToolTip::setThumbnailProvider(std::function<QImage(const QModelIndex &)> provider)
+{
+    m_thumbnailProvider = std::move(provider);
+}
+
 QTextDocument *KisIconToolTip::createDocument(const QModelIndex &index)
 {
     QTextDocument *doc = new QTextDocument(this);
 
-    QImage thumb = index.data(Qt::DecorationRole).value<QImage>();
-    if (thumb.isNull()) {
-        thumb = index.data(Qt::UserRole + KisAbstractResourceModel::Thumbnail).value<QImage>();
+    QImage thumb;
+    if (m_thumbnailProvider) {
+        thumb = m_thumbnailProvider(index);
+    } else {
+        thumb = index.data(Qt::DecorationRole).value<QImage>();
+        if (thumb.isNull()) {
+            thumb = index.data(Qt::UserRole + KisAbstractResourceModel::Thumbnail).value<QImage>();
+        }
     }
 
-    if (!m_fixedToolTipThumbnailSize.isEmpty() && !thumb.isNull()) {
+    if (!m_thumbnailProvider && !m_fixedToolTipThumbnailSize.isEmpty() && !thumb.isNull()) {
         int pixelSize = 48; //  // let's say, 48x48?
         if (!thumb.isNull()) {
             // affects mostly gradients, which are very long but only 1px tall
@@ -116,7 +126,7 @@ QTextDocument *KisIconToolTip::createDocument(const QModelIndex &index)
 
     const QString footerTable = QString("<p><table>%1%2%3</table></p>").arg(brokenRow).arg(tagsRow).arg(locationRow);
 
-    const QString image = QString("<center><img src=\"data:thumbnail\"></center>");
+    const QString image = thumb.isNull() ? QString() : QStringLiteral("<center><img src=\"data:thumbnail\"></center>");
     QString body = QString("<h3 align=\"center\">%1</h3>%2%3").arg(name, image, footerTable);
     if (translatedName != name) {
         body = QString("<h3 align=\"center\">%1</h3><h4 align=\"center\">%2</h4>%3%4").arg(name, translatedName, image, footerTable);

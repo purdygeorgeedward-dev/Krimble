@@ -180,7 +180,9 @@ KisDlgFilter::KisDlgFilter(KisViewManager *view, KisNodeSP node, KisFilterManage
 
 KisDlgFilter::~KisDlgFilter()
 {
-    KisConfig(false).writeEntry("filterdialog/geometry", saveGeometry());
+    if (!property("krimbleCompactAdjustment").toBool()) {
+        KisConfig(false).writeEntry("filterdialog/geometry", saveGeometry());
+    }
     delete d;
 }
 
@@ -188,6 +190,31 @@ void KisDlgFilter::setFilter(KisFilterSP f, KisFilterConfigurationSP overrideDef
 {
     Q_ASSERT(f);
     setDialogTitle(f);
+#ifdef Q_OS_ANDROID
+    const bool compact = f->id() == QLatin1String("brightnesscontrast");
+    const bool wasCompact = property("krimbleCompactAdjustment").toBool();
+    setProperty("krimbleCompactAdjustment", compact);
+    setProperty("krimbleNoGrip", compact);
+    if (compact || wasCompact) {
+        auto &ui = d->uiFilterDialog;
+        ui.filterSelection->showFilterGallery(!compact && KisConfig(true).showFilterGallery());
+        ui.filterSelection->setCompactControls(compact);
+        ui.filterGalleryToggle->setVisible(!compact);
+        ui.chkFilterSelectedFrames->setVisible(!compact || ui.chkFilterSelectedFrames->isChecked());
+        ui.pushButtonCreateMaskEffect->setVisible(!compact && !d->node->inherits("KisMask"));
+        const QString spacing = compact ? QStringLiteral("QPushButton { min-height: 22px; padding: 3px 10px; }") : QString();
+        for (auto *button : ui.buttonBox->buttons()) {
+            button->setStyleSheet(spacing);
+        }
+        if (auto *reset = findChild<QPushButton *>(QStringLiteral("krimbleFilterResetButton"))) {
+            reset->setStyleSheet(spacing);
+        }
+        layout()->setSpacing(compact ? 4 : 12);
+        if (QWidget *grip = findChild<QWidget *>(QStringLiteral("krimbleResizeGrip"), Qt::FindDirectChildrenOnly)) {
+            grip->setVisible(!compact);
+        }
+    }
+#endif
     d->uiFilterDialog.filterSelection->setFilter(f, overrideDefaultConfig);
     // 2026-12-06 6:26 PM MST ("Wasted space in brightness/contrast." / "Correct. Wasted space.")
     krimbleSyncFilterReset(this, d->uiFilterDialog.filterSelection);
@@ -195,6 +222,9 @@ void KisDlgFilter::setFilter(KisFilterSP f, KisFilterConfigurationSP overrideDef
     d->uiFilterDialog.pushButtonCreateMaskEffect->setEnabled(f->supportsAdjustmentLayers() && !multiframeEnabled);
     d->currentFilter = f;
     d->updateCompressor.start();
+#ifdef Q_OS_ANDROID
+    if (compact) adjustSize();
+#endif
 }
 
 void KisDlgFilter::setDialogTitle(KisFilterSP filter)
@@ -256,7 +286,9 @@ void KisDlgFilter::slotOnAccept()
 
     d->uiFilterDialog.buttonBox->button(QDialogButtonBox::Ok)->setEnabled(false);
 
-    KisConfig(false).setShowFilterGallery(d->uiFilterDialog.filterSelection->isFilterGalleryVisible());
+    if (!property("krimbleCompactAdjustment").toBool()) {
+        KisConfig(false).setShowFilterGallery(d->uiFilterDialog.filterSelection->isFilterGalleryVisible());
+    }
 }
 
 void KisDlgFilter::slotOnReject()
@@ -265,7 +297,9 @@ void KisDlgFilter::slotOnReject()
         d->filterManager->cancelRunningStroke();
     }
 
-    KisConfig(false).setShowFilterGallery(d->uiFilterDialog.filterSelection->isFilterGalleryVisible());
+    if (!property("krimbleCompactAdjustment").toBool()) {
+        KisConfig(false).setShowFilterGallery(d->uiFilterDialog.filterSelection->isFilterGalleryVisible());
+    }
 }
 
 void KisDlgFilter::createMask()

@@ -1,3 +1,5 @@
+#include "KrimbleMenuBarMetrics.h"
+#include "KrimbleCommonStyle.h"
 #ifdef Q_OS_ANDROID
 #include "KrimbleWindowTitleBar.h"
 #endif
@@ -304,15 +306,8 @@ public:
         if (bar->minimumHeight() != 0) bar->setMinimumHeight(0);
         if (bar->property("krimbleBarExtra").toInt() != krimbleBarExtra) bar->setProperty("krimbleBarExtra", krimbleBarExtra);
         {
-            const QFontMetrics holderMetrics(bar->font());
-            // const int holderWidth = 2 + qMin(bar->height() - 4, qMax(14, holderMetrics.height())) + 8;
-            // Krimble 2026-11-28 (George: "13 then. Move it as far right as 13 can go without losing select."): menu titles 13 apart,
-            // the row 16 units further left so Select still fits
-            // const int holderWidth = 2 + qMin(bar->height() - 4, qMax(14, holderMetrics.height())) - 8;
-            // Krimble 2026-12-06 4:27 AM MST (.90; Dec 6 4:23 AM: "3. Fix." for "the K must stay out of the File title"): the K is drawn
-            // 2 + its size wide, but the room kept for it was 8 less, so the File title area ran under the K. The room is the K's full width
-            // again; the menu titles are 1 closer on each side (KrimbleCommonStyle.h) so Select still fits.
-            const int holderWidth = 2 + qMin(bar->height() - 4, qMax(14, holderMetrics.height()));
+            // Match the painted logo so the File title starts beyond it.
+            const int holderWidth = krimbleMenuKRect(bar).right() + 1;
             QWidget *corner = bar->cornerWidget(Qt::TopLeftCorner);
             if (!corner) {
                 corner = new KrimbleKHolder(bar);
@@ -325,10 +320,7 @@ public:
             }
         }
         {
-            const QFontMetrics krimbleKMetrics(bar->font());
-            // const int krimbleKRoom = 2 + qMin(bar->height() - 4, qMax(14, krimbleKMetrics.height())) + 8;
-            // const int krimbleKRoom = 2 + qMin(bar->height() - 4, qMax(14, krimbleKMetrics.height())) - 8;   // 2026-11-28
-            const int krimbleKRoom = 2 + qMin(bar->height() - 4, qMax(14, krimbleKMetrics.height()));   // 2026-12-06 4:27 AM: the K's full width
+            const int krimbleKRoom = krimbleMenuKRect(bar).right() + 1;
             QAction *krimbleFirst = nullptr;
             Q_FOREACH (QAction *a, bar->actions()) {
                 if (a->isVisible() && a->objectName() != QLatin1String("krimbleKSpacer") && !qobject_cast<QWidgetAction*>(a)) { krimbleFirst = a; break; }
@@ -361,10 +353,8 @@ public:
             break;
         }
         if (!first) return;
-        const int krimbleKSize = qMin(bar->height() - 4, qMax(14, QFontMetrics(bar->font()).height()));
-        // const int deficit = (2 + krimbleKSize + 8) - bar->actionGeometry(first).x();
-        // const int deficit = (2 + krimbleKSize - 8) - bar->actionGeometry(first).x();   // 2026-11-28
-        const int deficit = (2 + krimbleKSize) - bar->actionGeometry(first).x();   // 2026-12-06 4:27 AM: the K's full width
+
+        const int deficit = krimbleMenuKRect(bar).right() + 1 - bar->actionGeometry(first).x();
         if (deficit <= 0) return;
         if (!spacer) {
             ensureSpacer(bar);
@@ -416,12 +406,9 @@ protected:
         } else if (event->type() == QEvent::Paint && qobject_cast<QMenuBar *>(watched)) {
             auto drawK = [watched]() {   // after the painting of the bar when the bar is painted (the Painted theme), or at once
                 QWidget *kBar = static_cast<QWidget *>(watched);
-                const QFontMetrics kMetrics(kBar->font());
-                const int kSize = qMin(kBar->height() - 4, qMax(14, kMetrics.height()));
                 QPainter kPainter(kBar);
                 kPainter.setRenderHint(QPainter::SmoothPixmapTransform, true);
-                // qApp->windowIcon().paint(&kPainter, QRect(2, (kBar->height() - kBar->property("krimbleBarExtra").toInt() - kSize) / 2, kSize, kSize));
-                krimblePaintK(&kPainter, QRect(2, (kBar->height() - kBar->property("krimbleBarExtra").toInt() - kSize) / 2, kSize, kSize), kBar->devicePixelRatioF());   // 2026-12-07 5:12 PM MST: sharp K
+                krimblePaintK(&kPainter, krimbleMenuKRect(kBar), kBar->devicePixelRatioF());
             };
             if (!qApp->property("krimblePaintedTheme").toBool()) {
                 drawK();
@@ -524,16 +511,7 @@ public:
             m_sliders[i]->setMinimumWidth(1);
             m_sliders[i]->setMinimumHeight(18);
             m_sliders[i]->setObjectName(QStringLiteral("krimbleQuickAdjustSlider"));
-            // const QString thinHandle = QStringLiteral(
-            //     "QSlider::handle:horizontal { width: 12px; height: 12px; margin: -5px 0; border: none; background: transparent; border-image: url(:/krimble-ball-bearing-small.png) 0 0 0 0 stretch stretch; }");
-            // 2026-12-05 12:40 AM MST (George, 1.0.88 list: "QuickAdjust: make logo and bearings slightly bigger. Change button shapes and other oblong shapes to match the new buttons."): the ball bearings 14 (was 12), still centered on the 3 high line
-            // const QString thinHandle = QStringLiteral(
-            //     "QSlider::handle:horizontal { width: 14px; height: 14px; margin: -6px 0; border: none; background: transparent; border-image: url(:/krimble-ball-bearing-small.png) 0 0 0 0 stretch stretch; }");
-            // 2026-12-06 1:53 PM MST ("Also I have another graphic for control knobs. It may need to be hue matched and scaled down." / "What would it look like without the glow?" / "Even better. Push it."): the knob is the new steel
-            // control knob without its glowing ring (krimble-control-knob-small.png, made from docs/krimble-refs/2026-12-06-control-knob.png
-            // by docs/krimble-refs/2026-12-06-control-knob-make.py); same 14 size. The ball bearing stays on every other slider.
-            const QString thinHandle = QStringLiteral(
-                "QSlider::handle:horizontal { width: 14px; height: 14px; margin: -6px 0; border: none; background: transparent; border-image: url(:/krimble-control-knob-small.png) 0 0 0 0 stretch stretch; }");
+            const QString thinHandle = krimbleSliderHandleStyleSheet();
             if (i != Hue) {
                 // m_sliders[i]->setStyleSheet(QStringLiteral(
                 //     "QSlider::groove:horizontal { height: 4px; border: 1px solid #535c80; border-radius: 3px; background: #20263f; }"
