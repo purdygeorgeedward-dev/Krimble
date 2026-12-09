@@ -9106,3 +9106,27 @@ He said: "Does it need to be more than just using the app?" and "$3.99 per month
 George: "Go through and identify every part of the interface which uses the white frames and rebuild them without frames one by one until there are no white frames in the app." He asked for "custom title bars with title on the left and then a grip area" and "an X in the top right corner to close them."
 
 The Android Qt window manager paints the white decoration for top-level Dialog and Tool windows. Krimble now asks Qt to skip it before showing these windows and supplies a title bar with a move grip and Close button. The shared setup covers New, File Info, Preferences, adjustments and filters, plugin and export dialogs, Qt widget prompts, detachable popup windows, and the separate text editor. Existing dock title bars and image subwindows use their own code paths. KoDialog preserves the title bar when rebuilding its button layout. The Close button uses each window's usual close behavior.
+
+## Dec 8, 2026, 11:33 PM MST — Frameless window controls (Codex branch)
+
+George: "Grip area needs to be much wider." He asked for "a square button with a big X in it, bevels not outline" and "Hilight on top and left, shadow on right and bottom." For Quick Adjust and Color Lab, "Put the grip lines and X beside the logo." For Brightness/Contrast, "the title centered, no grips, and no X. Fix it."
+
+Filter dialogs use the shared left-aligned title, wider drag area, and beveled close button. Quick Adjust uses its logo as the title. Color Lab keeps its dock and drag controls beside the logo and uses the shared close button. The frameless Android dialogs and floating Color Lab have highlighted top and left edges and shadowed right and bottom edges.
+
+## Dec 9, 2026, 4:08 AM MST — Dock tabs and fixed screen controls (Codex branch)
+
+George: "Restore tabbed docking behavior for panels instead of stacking." "Fix virtual screen control overlay to center of screen, not center of canvas area." "Add top hilight and top margin area to panels even when docked. Restore docking tabs with hilights."
+
+Dropping on a docked panel or choosing Tab With creates a tab group. Attach Panel joins the nearest dock on its side. The virtual-screen dots center over the whole editor and keep clear of the status bar. Dock title bars have top padding and panel bodies and tabs get a top highlight.
+
+## Dec 9, 2026, 4:13 AM MST — Image-tab controls after switching modes (Codex branch)
+
+George: "Switch to tabs somehow brought back the weirdo symbol we replaced with the X as a closing gadget and the tabs for image windows are too tall and the k is too small again."
+
+Configure the image tab bar as soon as Qt creates it when changing modes. Apply the existing X artwork, remove vertical tab padding, and enlarge the K while preserving the 26-unit close target.
+
+## Dec 9, 2026, 5:25 AM MST — Floating image-window frame (Codex branch)
+
+George: "The image window edges went from massive to nothing. This was a typical AI overcompensation. The windows need a little frame."
+
+Use a six-logical-pixel resize edge with a two-logical-pixel bevel in the theme colors. The corner grip still offers a larger target. Offscreen Qt verified the bevel and a drag starting four logical pixels inside the right edge.

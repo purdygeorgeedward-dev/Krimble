@@ -89,7 +89,7 @@ KoDockWidgetTitleBar::KoDockWidgetTitleBar(QDockWidget* dockWidget)
     // 2026-12-01 (George: "Panels (most of them) need margins ... Negative space guides the viewer to the positive space." and
     // "Yes. Margins."): the panel name sat 2 units from the panel's left edge; it now starts 28 screen pixels in, the same
     // inset .85 already had and the same as the panel contents below it
-    layout->setContentsMargins(2 + qRound(28.0 / qMax<qreal>(1.0, qApp->devicePixelRatio())), 0, 2, 0);
+    layout->setContentsMargins(2 + qRound(28.0 / qMax<qreal>(1.0, qApp->devicePixelRatio())), 5, 2, 0);
     layout->setSpacing(SPACING);
     layout->addWidget(d->titleLabel, 1);
     layout->addWidget(d->floatButton);
@@ -223,7 +223,7 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
             // const qreal gap = 9.0 / dpr;
             // QColor c = palette().color(QPalette::WindowText);
             // c.setAlpha(150);
-            // const qreal mid = height() / 2.0;
+            // const qreal mid = (height() + layout()->contentsMargins().top()) / 2.0;
             // for (int i = -1; i <= 1; ++i) p.fillRect(QRectF(left, mid + i * gap - thick / 2, right - left, thick), c);
             {
                 QColor c = palette().color(QPalette::WindowText);
@@ -410,20 +410,25 @@ void KoDockWidgetTitleBar::krimbleShowDockMenu(const QPoint &globalPos)
             dock->show();
         });
     }
-    QMenu *stackUnder = menu.addMenu(i18n("Stack Under"));
+    QMenu *tabWith = menu.addMenu(i18n("Tab With"));
     bool anyOther = false;
     Q_FOREACH (QDockWidget *other, mainWindow->findChildren<QDockWidget*>()) {
-        if (other == dock || other->isFloating() || !other->isVisible() || tabMates.contains(other)) continue;
+        if (other == dock || other->isFloating() || !other->isVisible() || tabMates.contains(other)
+            || other->objectName() == QLatin1String("ToolBox") || dock->objectName() == QLatin1String("ToolBox")) continue;
         anyOther = true;
-        QAction *under = stackUnder->addAction(other->windowTitle());
-        connect(under, &QAction::triggered, dock, [dock, mainWindow, other]() {
+        QAction *tab = tabWith->addAction(other->windowTitle());
+        connect(tab, &QAction::triggered, dock, [dock, mainWindow, other]() {
             dock->setAllowedAreas(Qt::AllDockWidgetAreas);
-            mainWindow->splitDockWidget(other, dock, Qt::Vertical);
-            if (dock->isFloating()) dock->setFloating(false);
+            if (dock->isFloating()) {
+                mainWindow->addDockWidget(mainWindow->dockWidgetArea(other), dock);
+                dock->setFloating(false);
+            }
+            mainWindow->tabifyDockWidget(other, dock);
             dock->show();
+            dock->raise();
         });
     }
-    stackUnder->setEnabled(anyOther);
+    tabWith->setEnabled(anyOther);
     // KRIMBLE 2026-12-07 9:45 PM MST ("or send something to one, like dragging or sending the side panels or the toolbox ...
     // to the second screen"): Send to Screen. The screen dots live in the main window as "krimbleScreenDots"; setting their
     // "krimbleSendTo" property moves this panel to that screen.

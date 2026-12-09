@@ -40,6 +40,13 @@ public:
 protected:
     void paintEvent(QPaintEvent *) override
     {
+        if (auto *dock = qobject_cast<QDockWidget *>(m_target.data())) {
+            if (dock->isFloating() && dock->objectName() == QLatin1String("ColorSelectorNg")) {
+                QPainter painter(this);
+                krimblePaintWindowBevel(painter, rect(), palette().color(QPalette::Window));
+                return;
+            }
+        }
         // Krimble 2026-11-29 (George, ref 1000445735.png: "It needs an outline to match the picture."): in Black and White the
         // toolbox gets the classic black outline instead of a bevel
         if (qApp->property("krimbleBWTheme").toBool()) {
@@ -47,7 +54,7 @@ protected:
                 QPainter bw(this);
                 KrimbleBW::paintOutline(bw, QRectF(rect()));
             }
-            return;
+            if (m_target && m_target->objectName() == QLatin1String("ToolBox")) return;
         }
         // 2026-12-04 (George, Dec 1: "Just the panel and menu outlines." "Like you showed. Everything was good."; colors sampled from his Ps toolbars image, v4): in the gray themes
         // (thememanager.cpp krimblePsEdges) every panel and menu gets the outline from the Ps v4 toolbox, #514F50, one line
@@ -65,7 +72,10 @@ protected:
             const QColor outline = qApp->property("krimblePsEdgeColor").isValid() ? qApp->property("krimblePsEdgeColor").value<QColor>() : QColor(0x51, 0x4f, 0x50);
             // ps.fillRect(QRect(0, 0, W, t), outline);
             // 2026-12-06 9:11 PM MST (.90 list 4; "There should never be any separation between menu title area and menu area. I made that rule before."): no top edge on a menu opened from the menu bar
-            if (!m_target->property("krimbleBarMenu").toBool()) ps.fillRect(QRect(0, 0, W, t), outline);
+            if (!m_target->property("krimbleBarMenu").toBool()) {
+                const QColor top = qobject_cast<QDockWidget *>(m_target.data()) ? m_target->palette().color(QPalette::Window).lighter(165) : outline;
+                ps.fillRect(QRect(0, 0, W, t), top);
+            }
             ps.fillRect(QRect(0, H - t, W, t), outline);
             ps.fillRect(QRect(0, 0, t, H), outline);
             ps.fillRect(QRect(W - t, 0, t, H), outline);
@@ -79,7 +89,13 @@ protected:
             }
             return;
         }
-        if (qApp->property("krimbleFlatTheme").toBool()) return;
+        if (qApp->property("krimbleFlatTheme").toBool() || qApp->property("krimbleBWTheme").toBool()) {
+            if (qobject_cast<QDockWidget *>(m_target.data())) {
+                QPainter painter(this);
+                painter.fillRect(0, 0, width(), 2, palette().color(QPalette::Window).lighter(165));
+            }
+            return;
+        }
         if (QMdiSubWindow *krimbleSub = qobject_cast<QMdiSubWindow*>(m_target.data())) {
             if (krimbleSub->isMaximized()) return;
         }
@@ -140,7 +156,7 @@ protected:
             }
         }
         QColor topTone    = krimbleBase.lighter(recessed ? 30 : 170);
-        if (!qobject_cast<QMenuBar*>(m_target.data()) && !recessed && m_target) {
+        if (!qobject_cast<QMenuBar*>(m_target.data()) && !qobject_cast<QDockWidget*>(m_target.data()) && !recessed && m_target) {
             if (QMainWindow *krimbleWin = qobject_cast<QMainWindow*>(m_target->window())) {
                 if (QMenuBar *krimbleBar = krimbleWin->menuBar()) {
                     const qreal krimbleGap = (m_target->mapToGlobal(QPoint(0, 0)).y() - krimbleBar->mapToGlobal(QPoint(0, krimbleBar->height())).y()) * qMax<qreal>(1.0, devicePixelRatioF());
@@ -148,7 +164,6 @@ protected:
                 }
             }
         }
-        if (!recessed) { if (QDockWidget *krimbleTabbedDock = qobject_cast<QDockWidget*>(m_target.data())) { if (krimbleDockInTabGroup(krimbleTabbedDock)) topTone = QColor(0, 0, 0, 0); } }
         if (krimbleToolBoxTarget && !recessed && topTone.alpha() != 0) topTone = krimbleBase.lighter(250);   // was QColor(150, 160, 208)
         const QColor leftTone   = krimbleBase.lighter(recessed ? 83 : (krimbleToolBoxTarget ? 210 : 150));
         // const QColor rightTone  = krimbleBase.lighter(recessed ? 170 : (krimbleToolBoxTarget ? 48 : 90));

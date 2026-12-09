@@ -12,13 +12,88 @@
 #include <QToolButton>
 #include <QWindow>
 
+inline void krimblePaintWindowBevel(QPainter &painter, const QRect &rect, const QColor &base, bool pressed = false)
+{
+    const QColor light = base.lighter(165);
+    const QColor dark = base.darker(175);
+    const int edge = 2;
+    painter.fillRect(rect.x(), rect.y(), rect.width(), edge, pressed ? dark : light);
+    painter.fillRect(rect.x(), rect.y(), edge, rect.height(), pressed ? dark : light);
+    painter.fillRect(rect.x(), rect.bottom() - edge + 1, rect.width(), edge, pressed ? light : dark);
+    painter.fillRect(rect.right() - edge + 1, rect.y(), edge, rect.height(), pressed ? light : dark);
+}
+
+class KrimbleWindowCloseButton : public QToolButton
+{
+public:
+    explicit KrimbleWindowCloseButton(QWidget *parent) : QToolButton(parent)
+    {
+        setText(QStringLiteral("×"));
+        setAccessibleName(tr("Close window"));
+        setFixedSize(36, 36);
+        setFocusPolicy(Qt::NoFocus);
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter painter(this);
+        const QColor face = palette().color(QPalette::Button);
+        painter.fillRect(rect(), face);
+        krimblePaintWindowBevel(painter, rect(), face, isDown());
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(QPen(palette().color(QPalette::ButtonText), 3, Qt::SolidLine, Qt::RoundCap));
+        const QPointF center(width() / 2.0, height() / 2.0);
+        const qreal offset = width() / 5.0;
+        painter.drawLine(center + QPointF(-offset, -offset), center + QPointF(offset, offset));
+        painter.drawLine(center + QPointF(-offset, offset), center + QPointF(offset, -offset));
+    }
+};
+
+class KrimbleWindowBevel : public QWidget
+{
+public:
+    explicit KrimbleWindowBevel(QWidget *parent) : QWidget(parent)
+    {
+        setObjectName(QStringLiteral("krimbleWindowBevel"));
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setAttribute(Qt::WA_NoSystemBackground);
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter painter(this);
+        krimblePaintWindowBevel(painter, rect(), palette().color(QPalette::Window));
+    }
+};
+
+inline void krimbleUpdateWindowBevel(QWidget *widget, bool showing)
+{
+    auto *bevel = widget->findChild<QWidget *>(QStringLiteral("krimbleWindowBevel"), Qt::FindDirectChildrenOnly);
+    const bool enabled = widget->isWindow() && (widget->windowType() == Qt::Dialog || widget->windowType() == Qt::Tool)
+        && !widget->windowFlags().testFlag(Qt::FramelessWindowHint);
+    if (!enabled) {
+        if (bevel) bevel->hide();
+        return;
+    }
+    if (!bevel && showing) bevel = new KrimbleWindowBevel(widget);
+    if (bevel) {
+        bevel->setGeometry(widget->rect());
+        bevel->raise();
+        if (showing) bevel->show();
+    }
+}
+
 class KrimbleWindowDragGrip : public QWidget
 {
 public:
     explicit KrimbleWindowDragGrip(QWidget *parent)
         : QWidget(parent)
     {
-        setFixedSize(44, 36);
+        setMinimumWidth(64);
+        setFixedHeight(36);
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         setCursor(Qt::SizeAllCursor);
         setAccessibleName(tr("Move window"));
     }
@@ -30,7 +105,7 @@ protected:
         painter.setPen(palette().color(QPalette::WindowText));
         const QPoint center = rect().center();
         for (int offset : {-4, 0, 4}) {
-            painter.drawLine(center + QPoint(-8, offset), center + QPoint(8, offset));
+            painter.drawLine(QPoint(8, center.y() + offset), QPoint(width() - 9, center.y() + offset));
         }
     }
 
@@ -60,7 +135,7 @@ private:
 class KrimbleWindowTitleBar : public QWidget
 {
 public:
-    explicit KrimbleWindowTitleBar(QWidget *window)
+    explicit KrimbleWindowTitleBar(QWidget *window, QWidget *logo = nullptr)
         : QWidget(window)
     {
         setObjectName(QStringLiteral("krimbleWindowTitleBar"));
@@ -72,18 +147,19 @@ public:
         row->setContentsMargins(8, 0, 0, 0);
         row->setSpacing(4);
 
-        auto *title = new QLabel(window->windowTitle(), this);
-        title->setTextFormat(Qt::PlainText);
-        title->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-        connect(window, &QWidget::windowTitleChanged, title, &QLabel::setText);
-        row->addWidget(title, 1);
-        row->addWidget(new KrimbleWindowDragGrip(this));
+        if (logo) {
+            row->addWidget(logo, 1);
+        } else {
+            auto *title = new QLabel(window->windowTitle(), this);
+            title->setTextFormat(Qt::PlainText);
+            title->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+            title->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+            connect(window, &QWidget::windowTitleChanged, title, &QLabel::setText);
+            row->addWidget(title, 1);
+        }
+        row->addWidget(new KrimbleWindowDragGrip(this), 1);
 
-        auto *close = new QToolButton(this);
-        close->setText(QStringLiteral("×"));
-        close->setAccessibleName(tr("Close window"));
-        close->setFixedSize(36, 36);
-        close->setFocusPolicy(Qt::NoFocus);
+        auto *close = new KrimbleWindowCloseButton(this);
         connect(close, &QToolButton::clicked, window, &QWidget::close);
         row->addWidget(close);
     }

@@ -15,6 +15,9 @@
 #include <kis_icon_utils.h>
 #include "krimble_color_paint.h"
 #include "krimble_color_logo.h"
+#ifdef Q_OS_ANDROID
+#include <krimble/KrimbleWindowTitleBar.h>
+#endif
 
 // the color the panel is working on: opaque RGB, the alpha channel apart, and the hue to keep when a color is gray (a gray has no hue)
 struct KrimbleColorState
@@ -816,9 +819,13 @@ public:
         m_float->setIcon(KisIconUtils::loadIcon(QStringLiteral("docker_float")));
         m_float->setStyleSheet(look);
         m_float->setFocusPolicy(Qt::NoFocus);
+#ifdef Q_OS_ANDROID
+        m_close = new KrimbleWindowCloseButton(this);
+#else
         m_close = new QToolButton(this);
         m_close->setIcon(KisIconUtils::loadIcon(QStringLiteral("docker_close")));
         m_close->setStyleSheet(look);
+#endif
         m_close->setFocusPolicy(Qt::NoFocus);
         connect(m_float, &QToolButton::clicked, this, [this]() { if (QDockWidget *d = dock()) d->setFloating(!d->isFloating()); });
         connect(m_close, &QToolButton::clicked, this, [this]() { if (QDockWidget *d = dock()) d->close(); });
@@ -838,6 +845,7 @@ protected:
         const int gap = qMax(4, side / 4);
         const int right = qMax(6, qRound(24 * scale()));
         const int y = (height() - side) / 2;
+        m_close->setFixedSize(side, side);
         m_close->setGeometry(width() - right - side, y, side, side);
         m_float->setGeometry(width() - right - 2 * side - gap, y, side, side);
         if (!m_lines) { m_lines = new KrimbleBandGrabLines(this); m_lines->setAttribute(Qt::WA_TransparentForMouseEvents); m_lines->show(); }
@@ -854,7 +862,7 @@ protected:
             // of each, and show when there are at least 48 screen pixels of room
             const qreal lh = height() * 1.2, lw = lh * 900.0 / 211.0;
             const int lettersEnd = qRound(24 * scale() - 0.0514 * lw + lw * 851.0 / 900.0);
-            const int margin = qRound(24.0 / dpr);
+            const int margin = qRound(8.0 / dpr);
             const int l = lettersEnd + margin, r = m_float->x() - margin;
             m_lines->setGeometry(l, 0, qMax(0, r - l), height());
             m_lines->setVisible(r - l >= qRound(48.0 / dpr));

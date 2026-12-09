@@ -1,3 +1,6 @@
+#ifdef Q_OS_ANDROID
+#include "KrimbleWindowTitleBar.h"
+#endif
 // 2026-12-07 5:12 PM MST (1.0.91 screenshots, "Also anti aliasing on the icon k looks weird."): the K by File was painted with
 // qApp->windowIcon().paint(), which on the phone made a small picture of the K and stretched it up to the screen's pixels, so its
 // edges came out blocky and smeared. The K is now made once at the screen's own pixel size from the full 512 picture, shrunk with
@@ -782,6 +785,12 @@ static void krimbleShowQuickAdjustDialog(KisMainWindow *win)
     QWidget *content = new QWidget(dialog);
     KrimbleQuickAdjust *adjust = new KrimbleQuickAdjust(win, content);
     QDialogButtonBox *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, dialog);
+#ifdef Q_OS_ANDROID
+    const qreal bannerDpr = qMax<qreal>(1.0, dialog->devicePixelRatioF());
+    auto *logo = new KrimbleLogoLabel(QStringLiteral(":/dark_krimble-quickadjust-logo.png"),
+                                     QStringLiteral("QuickAdjust"), dialog, qRound(410 / bannerDpr));
+    layout->setMenuBar(new KrimbleWindowTitleBar(dialog, logo));
+#else
     {
         QHBoxLayout *logoRow = new QHBoxLayout;
         {
@@ -797,6 +806,7 @@ static void krimbleShowQuickAdjustDialog(KisMainWindow *win)
         }
         layout->addLayout(logoRow);
     }
+#endif
     layout->addWidget(content);
     QPushButton *resetButton = buttons->addButton(i18n("Reset"), QDialogButtonBox::ResetRole);
     QObject::connect(resetButton, &QPushButton::clicked, adjust, [adjust]() { adjust->resetAll(); });

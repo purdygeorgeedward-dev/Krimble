@@ -297,7 +297,8 @@ android {
     // def krimbleBuildNumber = 90   // 2026-12-06 7:23 PM MST (his words: "Just build it."; 1.0.89 built, so the next number is 90)
     // def krimbleBuildNumber = 91   // 2026-12-07 6:34 AM MST (his words: "Great. Build it."; 1.0.90 built, so the next number is 91)
     // def krimbleBuildNumber = 92   // 2026-12-08 12:07 PM MST (his words: "Build"; 1.0.91 built, so the next number is 92)
-    def krimbleBuildNumber = 93   // Frameless window test on the Codex branch
+    // def krimbleBuildNumber = 93   // Frameless window test on the Codex branch
+    def krimbleBuildNumber = 94   // Codex window, docking, and image-tab fixes
     // (counter-file reading, replaced by the hand-set number above)
     // def krimbleBuildNumber = 0
     // try {

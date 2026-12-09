@@ -6,6 +6,9 @@
  */
 
 #include "kis_dlg_filter.h"
+#ifdef Q_OS_ANDROID
+#include "krimble/KrimbleWindowTitleBar.h"
+#endif
 
 
 
@@ -100,17 +103,7 @@ KisDlgFilter::KisDlgFilter(KisViewManager *view, KisNodeSP node, KisFilterManage
     d->node = node;
 
 #ifdef Q_OS_ANDROID
-    {
-        QLabel *titleLabel = new QLabel(this);
-        titleLabel->setObjectName(QStringLiteral("krimbleFilterTitleLabel"));
-        titleLabel->setAlignment(Qt::AlignCenter);
-        QFont titleFont = titleLabel->font();
-        titleFont.setBold(true);
-        titleLabel->setFont(titleFont);
-        if (QBoxLayout *box = qobject_cast<QBoxLayout*>(layout())) {
-            box->insertWidget(0, titleLabel);
-        }
-    }
+    layout()->setMenuBar(new KrimbleWindowTitleBar(this));
 #endif
 
     d->uiFilterDialog.filterSelection->setView(view);
@@ -206,11 +199,10 @@ void KisDlgFilter::setFilter(KisFilterSP f, KisFilterConfigurationSP overrideDef
 
 void KisDlgFilter::setDialogTitle(KisFilterSP filter)
 {
-    setWindowTitle(filter.isNull() ? i18nc("@title:window", "Filter") : i18nc("@title:window", "Filter: %1", filter->name()));
 #ifdef Q_OS_ANDROID
-    if (QLabel *titleLabel = findChild<QLabel*>(QStringLiteral("krimbleFilterTitleLabel"))) {
-        titleLabel->setText(filter.isNull() ? i18nc("@title:window", "Filter") : filter->name());
-    }
+    setWindowTitle(filter.isNull() ? i18nc("@title:window", "Filter") : filter->name());
+#else
+    setWindowTitle(filter.isNull() ? i18nc("@title:window", "Filter") : i18nc("@title:window", "Filter: %1", filter->name()));
 #endif
 }
 

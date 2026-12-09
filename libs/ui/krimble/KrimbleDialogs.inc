@@ -579,6 +579,7 @@ protected:
                     grip->setVisible(!gripSub->isMaximized() && !gripSub->isMinimized());
                     grip->raise();
                 }
+                krimbleUpdateWindowBevel(dialog, event->type() == QEvent::Show);
                 if (isKeptWindow(dialog)) {
                     // Watch the dialog's window for touches: a window sees ALL fingers, while a
                     // widget only sees them if it accepts the first touch (which would stop one-finger
