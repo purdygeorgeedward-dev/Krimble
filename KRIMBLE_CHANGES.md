@@ -9100,3 +9100,9 @@ He said: "Does it need to be more than just using the app?" and "$3.99 per month
 - The GitHub release v1.0.92-beta could not be created from this session; tag, target, title and notes were given to him to create it.
 - Next build number: 93.
 - Dec 8 12:51 PM MST question "Why is the top of the toolbox white?": the Preview Tool's stand-in toolbox strip always paints the Black and White (Chicago) stripes. In the app, white stripes show only in Chicago; Mauve draws its lines on the panel color. No code change.
+
+## Dec 8, 2026, 8:53 PM MST — Android dialog title bars (Codex branch)
+
+George: "Go through and identify every part of the interface which uses the white frames and rebuild them without frames one by one until there are no white frames in the app." He asked for "custom title bars with title on the left and then a grip area" and "an X in the top right corner to close them."
+
+The Android Qt window manager paints the white decoration for top-level Dialog and Tool windows. Krimble now asks Qt to skip it before showing these windows and supplies a title bar with a move grip and Close button. The shared setup covers New, File Info, Preferences, adjustments and filters, plugin and export dialogs, Qt widget prompts, detachable popup windows, and the separate text editor. Existing dock title bars and image subwindows use their own code paths. KoDialog preserves the title bar when rebuilding its button layout. The Close button uses each window's usual close behavior.

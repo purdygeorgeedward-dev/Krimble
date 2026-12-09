@@ -61,6 +61,8 @@ private:
 };
 
 #ifdef Q_OS_ANDROID
+#include "KrimbleWindowTitleBar.h"
+
 static void krimbleRestackGrid(QGridLayout *grid)
 {
     struct Entry { QLayoutItem *item; int row; int col; int rowSpan; int colSpan; };
@@ -462,6 +464,9 @@ protected:
         case QEvent::Show:
         case QEvent::Resize: {
             if (QWidget *dialog = qobject_cast<QWidget*>(watched)) {
+                if (event->type() == QEvent::Show) {
+                    krimblePrepareWindowChrome(dialog);
+                }
                 if (QDialog *wrapDialog = qobject_cast<QDialog*>(dialog)) {
                     if (wrapDialog->isWindow()) {
                         bool changed = false;
