@@ -3,9 +3,9 @@
 Krimble: a mobile-first Android fork of Krita, aiming at industry-standard editor parity. Owner: George Edward Purdy. He works from his phone.
 
 ## Where we are (update this section after every build or release)
-- Working branch: `fork-1.0.71` (1.0.71 plus picked changes, nothing from 1.0.72).
-- Last build: 83 (`1.0.83-beta`, Nov 28 2026, run 46208195355). Next build number: 84.
-- Last public release: v1.0.80-beta. History: `docs/releases/`.
+- Working branch: `codex/frameless-dialogs`.
+- Last build: 95 (`1.0.95-beta`, Dec 9 2026, run 48364539782). Next build number: 96.
+- Last public release: v1.0.94-beta. History: `docs/releases/`.
 - Open bugs: the newest list in `KRIMBLE_BUG_LISTS.md`. Older lists are history, not work.
 - What changed since the last build: newest entries at the end of `KRIMBLE_CHANGES.md`.
 

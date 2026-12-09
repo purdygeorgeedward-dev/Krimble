@@ -50,5 +50,6 @@ Numbers 45 to 54 were given afterwards, on 2026-11-08, to the ten builds that ha
 | 82 | Nov 27, 1:50 PM | 46066304972 | `cbcf5802` | no (special test build 1.0.82-test-fork71) | branch fork-1.0.71: a new start from 1.0.71 with nothing from 1.0.72 (entries 924 to 926); APK in the run artifact krimble-apk. Built in 42m42s. |
 | 74 release | Nov 22, 9:28 AM | — | `775e32cd` | — | branch release-1.0.74 pushed as the release target; build 74 finished 3:23 AM, success; APK artifact 14750545614 (krimble-apk, 135 MB, kept until Dec 6) |
 
-| 93 | Dec 8, 10:54 PM | 48238030549 | `174458a` | no | Codex branch frameless Android dialog test. Signed APK artifact 16252978029. |
-| 94 | Dec 9, 7:55 AM | 48327202774 | `dfab970` | no | Codex branch window controls, tabbed docking, centered virtual-screen controls, image tabs, and slim resize edges. Signed APK artifact 16299350118. |
+| 93 | Dec 8, 10:54 PM | 48238030549 | `174458a` | yes (v1.0.93-beta, Dec 9) | Codex branch frameless Android dialog test. Signed APK artifact 16252978029. |
+| 94 | Dec 9, 7:55 AM | 48327202774 | `dfab970` | yes (v1.0.94-beta, Dec 9) | Codex branch window controls, tabbed docking, centered virtual-screen controls, image tabs, and slim resize edges. Signed APK artifact 16299350118. |
+| 95 | Dec 9, 10:57 AM | 48364539782 | `ffa395d` | no | Codex branch Mixer, brush stroke previews, brush controls, and panel fixes. Signed arm64 APK artifact 16312904929. Verified version 1.0.95-beta and signing certificate matches .94. |
