@@ -9156,3 +9156,4 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - His words (8:52 AM MST, answering whether to build 96 from its branch or merge first): "Merge and build."
 - fix/brush-drag-and-reset (1.0.93 to 1.0.96 work, build number 96) merged into master with no conflicts; fork-1.0.71 kept equal to master. No other changes.
 - Build 1.0.96-beta started from master on GitHub Actions.
+- Dec 11, 2026, 8:58 AM MST, his words: "Write documentation, release notes, push target and tag." README: 1.0.92 to 1.0.96 features added to the tools list. RELEASE_NOTES_1.0.96-beta.md written. Target branch release-1.0.96 and tag v1.0.96-beta are pushed once the build passes.

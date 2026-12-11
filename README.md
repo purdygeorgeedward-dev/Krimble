@@ -166,6 +166,14 @@ Recent and active work includes:
 - **Quick Mask and Screen Mode** 🎭: two simple buttons under the color swatches, as in the industry-standard toolbox: paint a selection as a mask, or show the picture only
 - **Rotation and Zoom gadgets** 🎛️: off by default, in the View menu
 - **Krimble Log** 🧾: Help > Show Krimble Log... shows what happened, for reporting problems
+- **Krimble window title bars**: New, File Info, Preferences and the other dialogs have Krimble title bars with a grip and a close X in place of the thick white frames (1.0.93 to 1.0.94)
+- **Tabbed panels**: drop a panel onto another docked panel, or choose Tab With, to group them as tabs; Stack Panels is still in the Panels menu (1.0.94)
+- **Mixer scratchpad**: the Mixer panel has its own pad to paint, blend, sample and move, with Size, Opacity, Undo, Redo, Clear and + Color (1.0.95)
+- **Brush Reset**: a full-width button in the Brushes panel and in the Brush tool's long-press menu puts the brush back to Krimble's 40 px startup brush (1.0.95 to 1.0.96)
+- **Pinch to Resize Brush**: in the Brush tool's long-press menu, two fingers change the brush size (1.0.95)
+- **Brush stroke previews**: the brush list and grid show a sample stroke for each brush (1.0.95 to 1.0.96)
+- **Subscription**: one monthly Krimble subscription unlocks the app (1.0.92)
+- **Illustrated menu guide**: Help > Krimble Help shows the current menus with pictures (1.0.96)
 - additional restoration and editing tools
 
 Everything in this list is built, except where it says in development.
