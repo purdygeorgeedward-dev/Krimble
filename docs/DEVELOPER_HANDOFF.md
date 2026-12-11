@@ -1,0 +1,22 @@
+# Krimble developer handoff
+
+**Priority: Krimble before other projects.** Snapshot: 2026-12-11. These notes live on a docs-only branch to keep an in-flight Android build reproducible. See the [developer journal](DEVELOPER_JOURNAL.md) for changes and evidence.
+
+## Build the exact candidate
+
+- Target: [`fix/brush-drag-and-reset` at `1aa5928`](https://github.com/purdygeorgeedward-dev/Krimble/commit/1aa5928e9591f1a99f303e10360c897414422ace).
+- In [Android Build](https://github.com/purdygeorgeedward-dev/Krimble/actions/workflows/android-build.yml), select that branch and enter `1.0.96-beta` for **beta**. Do not accept the visible 1.0.95 default: the version check compares this input with `packaging/android/apk/build.gradle`.
+- No manual run for this SHA was found at this snapshot. Source is pushed; a passing Android build or APK is not implied. Do not build from the docs branch.
+- Known published baseline: [1.0.95 beta](https://github.com/purdygeorgeedward-dev/Krimble/releases/tag/v1.0.95-beta). After a successful build, record run, exact SHA, and result in [the build log](../KRIMBLE_BUILD_LOG.md). Release metadata: target SHA, tag `v1.0.96-beta`, title **Krimble 1.0.96 Beta**, version **1.0.96-beta**, notes from the verified changes, marked **pre-release**. Confirm the artifact/version before attaching or publishing. No production rollout is implied.
+
+## Phone acceptance order
+
+1. On Galaxy A26 5G, first use a fresh install if you can do so without losing work. Also test an in-place upgrade with a saved panel layout. **Do not clear data without a backup.** Confirm Android rotation, opening a new image, and usable canvas.
+2. Brushes: drag a continuous finger stroke, change size repeatedly, use visible Reset Brush, and confirm the restored stroke is not pencil-thin. Verify the Brushes panel shows useful sample strokes across several presets.
+3. Gradient: test Apply for both Multi-point Path and Spread, undo the fill once, and verify Add in a conventional gradient mode opens its choices when tapped anywhere on the button.
+4. Save As: resize vertically and check title/grips. Resize Canvas: set extension color, grow canvas, preserve original pixels and active layer, then undo. Confirm Recent Files wraps without a horizontal scrollbar.
+5. Panels: detach and reattach near a visible dock to test tabs. Check old saved stacks separately; do not assume they migrate. Verify Help, its illustrations, Find, Close and visible button labels at ordinary and larger system text sizes.
+
+## Source checks
+
+From the candidate checkout, run `python3 tools/ci/check_build_number.py 1.0.96-beta`, `python3 tools/help/make_help.py --check`, and `tools/button-audit/run.sh` with Qt development dependencies. Update Help from the sources under `tools/help/` after menu changes. Link future journal entries to a commit and distinguish source, desktop checks, Android artifact, handset test, and published release.
