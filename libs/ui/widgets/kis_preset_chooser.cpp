@@ -16,10 +16,14 @@
 #include <QAbstractItemDelegate>
 #include <QStyleOptionViewItem>
 #include <QCache>
+#include <QHash>
 #include <QPointer>
 #include <QQueue>
+#include <QTimer>
 #include <KisResourceModel.h>
 #include <QApplication>
+
+#include <utility>
 
 #include <kis_config.h>
 #include <klocalizedstring.h>
@@ -60,6 +64,7 @@ public:
             for (int row = first.row(); row <= last.row(); ++row) {
                 const QModelIndex index = first.sibling(row, first.column());
                 m_previews.remove(previewKey(index));
+                m_previewRetries.remove(previewKey(index));
                 if (index == m_activeIndex) m_activeIndex = QPersistentModelIndex();
             }
         });
@@ -101,9 +106,16 @@ public:
         if (m_showText) {
             sampleArea.setWidth(qMin(tile.width() / 2, sampleArea.height() * 2));
         }
-        const QImage *stroke = m_previews.object(previewKey(index));
+        const QString key = previewKey(index);
+        const QImage *stroke = m_previews.object(key);
         if (!stroke) {
-            requestPreview(index);
+            if (m_previewRetries.value(key) > maxPreviewRetries) {
+                painter->setPen(option.palette.text().color());
+                painter->drawText(sampleArea, Qt::AlignCenter,
+                                  option.fontMetrics.elidedText(i18n("Preview delayed"), Qt::ElideRight, sampleArea.width()));
+            } else {
+                requestPreview(index);
+            }
         } else if (!stroke->isNull()) {
             const QSize sampleSize = stroke->size().scaled(sampleArea.size(), Qt::KeepAspectRatio);
             QRect sample(QPoint(), sampleSize);
@@ -171,10 +183,28 @@ private:
             m_activeIndex = index;
             const auto *model = dynamic_cast<const KisAbstractResourceModel *>(index.model());
             const auto preset = model ? model->resourceForIndex(index).dynamicCast<KisPaintOpPreset>() : KisPaintOpPresetSP();
-            m_renderer.render(preset, [this, key](const QImage &stroke) {
+            m_renderer.render(preset, [this, key](std::optional<QImage> stroke) {
                 // A preset can change or disappear while the engine is rendering it.
                 if (m_activeIndex.isValid() && previewKey(m_activeIndex) == key) {
-                    m_previews.insert(key, new QImage(stroke));
+                    if (stroke.has_value()) {
+                        m_previews.insert(key, new QImage(std::move(*stroke)));
+                        m_previewRetries.remove(key);
+                    } else {
+                        const int retries = ++m_previewRetries[key];
+                        if (retries <= maxPreviewRetries) {
+                            // Do not cache a timeout as "No preview" or run other
+                            // tiles against an image whose previous stroke is busy.
+                            const QPersistentModelIndex retryIndex = m_activeIndex;
+                            QTimer::singleShot(500 * retries, &m_renderer, [this, retryIndex, key] {
+                                if (retryIndex.isValid() && previewKey(retryIndex) == key)
+                                    m_pending.prepend(retryIndex);
+                                m_activeIndex = QPersistentModelIndex();
+                                m_previewInProgress = false;
+                                schedulePreview();
+                            });
+                            return;
+                        }
+                    }
                     m_view->update(m_activeIndex);
                 }
                 m_activeIndex = QPersistentModelIndex();
@@ -189,7 +219,9 @@ private:
     KisResourceItemListView *m_view;
     bool m_showText = false;
     bool m_useDirtyPresets = false;
+    static constexpr int maxPreviewRetries = 2;
     mutable QCache<QString, QImage> m_previews {128};
+    mutable QHash<QString, int> m_previewRetries;
     mutable QQueue<QPersistentModelIndex> m_pending;
     mutable QPersistentModelIndex m_activeIndex;
     mutable bool m_previewInProgress = false;

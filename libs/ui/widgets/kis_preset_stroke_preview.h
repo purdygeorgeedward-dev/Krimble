@@ -9,6 +9,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 
 class KoCanvasResourceProvider;
 
@@ -18,12 +19,13 @@ public:
     explicit KisPresetStrokePreview(QObject *parent);
     ~KisPresetStrokePreview() override;
 
-    // Finish the current request before starting another one.
-    void render(KisPaintOpPresetSP preset, std::function<void(const QImage &)> done);
+    // nullopt means busy or timed out; an empty QImage means no sample can be drawn.
+    using Completion = std::function<void(std::optional<QImage>)>;
+    void render(KisPaintOpPresetSP preset, Completion done);
 
 private:
     void waitForPreview(const QImage &before, QElapsedTimer timer,
-                        std::function<void(const QImage &)> done);
+                        Completion done);
     std::unique_ptr<KoCanvasResourceProvider> m_resources;
     KisImageSP m_image;
     KisPaintLayerSP m_layer;

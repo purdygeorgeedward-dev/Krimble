@@ -33,7 +33,7 @@ KisPresetStrokePreview::~KisPresetStrokePreview()
     if (m_image) m_image->waitForDone();
 }
 
-void KisPresetStrokePreview::render(KisPaintOpPresetSP preset, std::function<void(const QImage &)> done)
+void KisPresetStrokePreview::render(KisPaintOpPresetSP preset, Completion done)
 {
     if (!preset || !preset->valid() || !preset->settings()) {
         done(QImage());
@@ -54,7 +54,7 @@ void KisPresetStrokePreview::render(KisPaintOpPresetSP preset, std::function<voi
 
     // An earlier render may still be finishing after the preview timed out.
     if (m_previousRenderTimedOut && !m_image->isIdle()) {
-        done(QImage());
+        done(std::nullopt);
         return;
     }
     m_previousRenderTimedOut = false;
@@ -126,14 +126,14 @@ void KisPresetStrokePreview::render(KisPaintOpPresetSP preset, std::function<voi
 }
 
 void KisPresetStrokePreview::waitForPreview(const QImage &before, QElapsedTimer timer,
-                                           std::function<void(const QImage &)> done)
+                                           Completion done)
 {
     if (m_image->isIdle()) {
         const QImage result = m_layer->paintDevice()->convertToQImage(nullptr, m_image->bounds());
         done(result == before ? QImage() : result);
     } else if (timer.hasExpired(5000)) {
         m_previousRenderTimedOut = true;
-        done(QImage());
+        done(std::nullopt);
     } else {
         QTimer::singleShot(24, this, [this, before, timer, done = std::move(done)]() mutable {
             waitForPreview(before, timer, std::move(done));
