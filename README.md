@@ -97,7 +97,7 @@ I am a lifelong professional artist trained across traditional media and digital
 
 ---
 
-## What krimble changes 🪄
+## What Krimble changes 🪄
 
 Krimble already includes many changes to make the app more usable and familiar on mobile:
 
