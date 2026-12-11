@@ -9168,3 +9168,10 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - Runtime risk to watch: the brush stroke preview no longer adds its sample layer to its private image (removed in 3b2a3668). If previews come up blank or "Preview delayed", that is the first place to look.
 - Not changed, already reported: new event filter in KrimbleStrokeBarLayout.h; 24 ms preview poll and retry timers; about 546 code lines deleted instead of commented out.
 - Build number stays 96.
+
+## Dec 11, 2026, 12:57 PM MST: 1.0.96-beta built
+
+- Run 48856340996 from master at 169efcfe: success. APK artifact 16564606061 (krimble-apk).
+- Branch release-1.0.96 pushed at 169efcfe (release target).
+- Tag v1.0.96-beta could not be pushed from here (GitHub refused), and this session can't create releases. Tag, target, title (Krimble v1.0.96-beta) and RELEASE_NOTES_1.0.96-beta.md go to George.
+- Next build number: 97.
