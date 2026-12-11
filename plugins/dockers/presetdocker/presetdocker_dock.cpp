@@ -38,9 +38,14 @@ PresetDockerDock::PresetDockerDock( )
 {
     m_presetChooser = new KisPaintOpPresetsChooserPopup(this);
     m_presetChooser->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+#ifndef Q_OS_ANDROID
     m_presetChooser->setResponsiveness(true);
+#endif
     QWidget *panel = new QWidget(this);
 #ifdef Q_OS_ANDROID
+    // Let the preview tiles use the panel width instead of competing with
+    // the filter controls in the narrow, horizontal-strip layout.
+    m_presetChooser->setResponsiveness(false);
     m_presetChooser->setStyleSheet(QStringLiteral(
         "QToolButton#krimbleResourcePrevious, QToolButton#krimbleResourceNext,"
         "QToolButton#krimbleResourceDisplay, QToolButton#krimbleResourceTag {"

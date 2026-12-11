@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "kis_preset_stroke_preview.h"
 
+#include <QElapsedTimer>
 #include <QLinearGradient>
 #include <QPainter>
+#include <QTimer>
+
+#include <utility>
 #include <QVariant>
 
 #include <KoCanvasResourceProvider.h>
@@ -14,32 +18,10 @@
 #include <brushengine/kis_paintop_settings.h>
 #include <kis_image.h>
 #include <kis_paint_layer.h>
-#include <kis_simple_stroke_strategy.h>
 
 #include "KisAsynchronousStrokeUpdateHelper.h"
 #include "strokes/KisFreehandStrokeInfo.h"
 #include "strokes/freehand_stroke.h"
-
-namespace
-{
-// Read the paint device only after the final asynchronous dab has been applied.
-class PreviewCompleteStroke : public QObject, public KisSimpleStrokeStrategy
-{
-    Q_OBJECT
-public:
-    PreviewCompleteStroke()
-        : KisSimpleStrokeStrategy(QLatin1String("preset-preview-complete"))
-    {
-        setClearsRedoOnStart(false);
-        enableJob(JOB_INIT, true, KisStrokeJobData::BARRIER);
-    }
-
-    void initStrokeCallback() override { Q_EMIT ready(); }
-
-Q_SIGNALS:
-    void ready();
-};
-}
 
 KisPresetStrokePreview::KisPresetStrokePreview(QObject *parent)
     : QObject(parent)
@@ -67,9 +49,15 @@ void KisPresetStrokePreview::render(KisPaintOpPresetSP preset, std::function<voi
     if (!m_image) {
         m_image = new KisImage(nullptr, 160, 72, colorSpace, QStringLiteral("Preset stroke preview"));
         m_layer = new KisPaintLayer(m_image, QStringLiteral("Sample stroke"), OPACITY_OPAQUE_U8, colorSpace);
-        m_image->addNode(m_layer);
         m_resources = std::make_unique<KoCanvasResourceProvider>();
     }
+
+    // An earlier render may still be finishing after the preview timed out.
+    if (m_previousRenderTimedOut && !m_image->isIdle()) {
+        done(QImage());
+        return;
+    }
+    m_previousRenderTimedOut = false;
 
     const auto previewPreset = preset->clone().dynamicCast<KisPaintOpPreset>();
     auto settings = previewPreset->settings();
@@ -111,6 +99,8 @@ void KisPresetStrokePreview::render(KisPaintOpPresetSP preset, std::function<voi
     KisResourcesSnapshotSP resources = new KisResourcesSnapshot(m_image, m_layer, m_resources.get(),
                                                                nullptr, {}, previewPreset);
     resources->setOpacity(settings->paintOpOpacity());
+    resources->setFGColorOverride(KoColor(ink, colorSpace));
+    resources->setMirroring(false, false);
 
     auto *stroke = new FreehandStrokeStrategy(resources, new KisFreehandStrokeInfo,
                                                kundo2_noi18n("Preset stroke preview"));
@@ -127,13 +117,26 @@ void KisPresetStrokePreview::render(KisPaintOpPresetSP preset, std::function<voi
     m_image->addJob(strokeId, new KisAsynchronousStrokeUpdateHelper::UpdateData(true));
     m_image->endStroke(strokeId);
 
-    auto *notification = new PreviewCompleteStroke;
-    connect(notification, &PreviewCompleteStroke::ready, this, [device, bounds, before, done] {
-        const QImage result = device->convertToQImage(nullptr, bounds);
-        done(result == before ? QImage() : result);
-    }, Qt::QueuedConnection);
-    const KisStrokeId notificationId = m_image->startStroke(notification);
-    m_image->endStroke(notificationId);
+    // In Wash mode the brush first paints to a temporary device, then merges
+    // it into the layer in follow-up jobs. Read the layer only once all work
+    // has finished, without blocking the UI or the user's canvas.
+    QElapsedTimer timer;
+    timer.start();
+    waitForPreview(before, timer, std::move(done));
 }
 
-#include "kis_preset_stroke_preview.moc"
+void KisPresetStrokePreview::waitForPreview(const QImage &before, QElapsedTimer timer,
+                                           std::function<void(const QImage &)> done)
+{
+    if (m_image->isIdle()) {
+        const QImage result = m_layer->paintDevice()->convertToQImage(nullptr, m_image->bounds());
+        done(result == before ? QImage() : result);
+    } else if (timer.hasExpired(5000)) {
+        m_previousRenderTimedOut = true;
+        done(QImage());
+    } else {
+        QTimer::singleShot(24, this, [this, before, timer, done = std::move(done)]() mutable {
+            waitForPreview(before, timer, std::move(done));
+        });
+    }
+}
