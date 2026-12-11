@@ -18,6 +18,10 @@
 #include <kis_document_aware_spin_box_unit_manager.h>
 
 #include <QButtonGroup>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <KoColorSpaceRegistry.h>
+#include <kis_color_button.h>
 
 const QString DlgCanvasSize::PARAM_PREFIX = "canvasizedlg";
 const QString DlgCanvasSize::PARAM_WIDTH_UNIT = DlgCanvasSize::PARAM_PREFIX + "_widthunit";
@@ -45,6 +49,23 @@ DlgCanvasSize::DlgCanvasSize(QWidget *parent, int width, int height, double reso
     Q_CHECK_PTR(m_page);
     m_page->layout()->setContentsMargins(0, 0, 0, 0);
     m_page->setObjectName("canvas_size");
+
+    auto *extensionRow = new QHBoxLayout;
+    auto *extensionLabel = new QLabel(i18n("&Extension color:"), m_page);
+    const KoColor transparent = KoColor::createTransparent(KoColorSpaceRegistry::instance()->rgb8());
+    m_extensionColorButton = new KisColorButton(transparent, transparent, m_page);
+    m_extensionColorButton->setObjectName(QStringLiteral("canvasExtensionColor"));
+    m_extensionColorButton->setAlphaChannelEnabled(true);
+    m_extensionColorButton->setAccessibleName(i18n("Extension color"));
+    m_extensionColorButton->setToolTip(i18n("Fill only newly exposed canvas. Transparent leaves it unfilled."));
+    extensionLabel->setBuddy(m_extensionColorButton);
+    extensionRow->addWidget(extensionLabel);
+    extensionRow->addWidget(m_extensionColorButton);
+    extensionRow->addStretch();
+    m_page->verticalLayout->addLayout(extensionRow);
+    connect(m_extensionColorButton, &KisColorButton::changed, this, [this](const KoColor &color) {
+        m_page->canvasPreview->setExtensionColor(color.toQColor());
+    });
 
     _widthUnitManager = new KisDocumentAwareSpinBoxUnitManager(this);
     _heightUnitManager = new KisDocumentAwareSpinBoxUnitManager(this, KisDocumentAwareSpinBoxUnitManager::PIX_DIR_Y);
@@ -224,6 +245,11 @@ qint32 DlgCanvasSize::xOffset()
 qint32 DlgCanvasSize::yOffset()
 {
     return (qint32) m_yOffset;
+}
+
+QColor DlgCanvasSize::extensionColor() const
+{
+    return m_extensionColorButton->color().toQColor();
 }
 
 void DlgCanvasSize::slotAspectChanged(bool keep)

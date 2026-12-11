@@ -422,13 +422,19 @@ void KisWelcomePageWidget::slotUpdateThemeColors()
 
     // recentDocumentsListView->setIconSize(QSize(88, 88));
     recentDocumentsListView->setIconSize(QSize(140, 140));   // bigger thumbnails
+#ifdef Q_OS_ANDROID
+    // Let the outer scroll area fit this width. The thumbnail list relayouts
+    // its wrapped rows instead of asking to be as wide as its content.
+    setSizePolicy(QSizePolicy::Ignored, sizePolicy().verticalPolicy());
+    recentDocumentsListView->setSizeAdjustPolicy(QAbstractScrollArea::AdjustIgnored);
+#endif
     {
         // finger-sized scroll bars (48 real px) on the recent pictures, in place of the thin default ones
         const qreal dpr = qMax<qreal>(1.0, devicePixelRatioF());
         // const int bar = qCeil(48.0 / dpr);
         const int bar = 20;   // 2026-11-28: the same size as every scroll bar (20 units; 40 was "double what they should be")
         Q_UNUSED(dpr);
-        recentDocumentsListView->setStyleSheet(blendedStyle + QStringLiteral("\nQScrollBar:vertical { width: %1px; } QScrollBar:horizontal { height: %1px; }").arg(bar));
+        recentDocumentsListView->setStyleSheet(blendedStyle + QStringLiteral("\nQScrollBar:vertical { width: %1px; }").arg(bar));
         recentDocumentsListView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);   // the pictures wrap: they never need a sideways bar
     }
     recentDocumentsListView->setResizeMode(QListView::Adjust);

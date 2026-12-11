@@ -10,11 +10,13 @@
 #define DLG_CANVASSIZE
 
 #include <KoDialog.h>
+#include <QColor>
 #include <QIcon>
 
 #include "ui_wdg_canvassize.h"
 
 class KisDocumentAwareSpinBoxUnitManager;
+class KisColorButton;
 
 class WdgCanvasSize : public QWidget, public Ui::WdgCanvasSize
 {
@@ -49,6 +51,7 @@ public:
     qint32 height();
     qint32 xOffset();
     qint32 yOffset();
+    QColor extensionColor() const;
     WdgCanvasSize * m_page;
 
 private Q_SLOTS:
@@ -84,6 +87,7 @@ private:
 
     QIcon m_anchorIcons[9];
     QButtonGroup *m_group;
+    KisColorButton *m_extensionColorButton {nullptr};
 
     KisDocumentAwareSpinBoxUnitManager* _widthUnitManager;
     KisDocumentAwareSpinBoxUnitManager* _heightUnitManager;

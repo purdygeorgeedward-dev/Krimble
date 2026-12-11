@@ -330,7 +330,13 @@ public:
         if (id.isNull()) this->id = QUuid::createUuid();
 
         welcomeScroller = new QScrollArea();
+#ifdef Q_OS_ANDROID
+        // Recent Images wraps its tiles inside the welcome page. The outer
+        // scroller only needs to scroll vertically on short screens.
+        welcomeScroller->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+#else
         welcomeScroller->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+#endif
         welcomeScroller->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         welcomeScroller->setWidget(welcomePage);
         welcomeScroller->setWidgetResizable(true);
@@ -341,7 +347,7 @@ public:
             // const int bar = qCeil(48.0 / dpr);
             const int bar = 20;   // 2026-11-28: the same size as every scroll bar (20 units; 40 was "double what they should be")
             Q_UNUSED(dpr);
-            welcomeScroller->setStyleSheet(QStringLiteral("QScrollBar:vertical { width: %1px; } QScrollBar:horizontal { height: %1px; }").arg(bar));
+            welcomeScroller->setStyleSheet(QStringLiteral("QScrollBar:vertical { width: %1px; }").arg(bar));
         }
 #endif
 

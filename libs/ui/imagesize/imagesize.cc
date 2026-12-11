@@ -12,6 +12,7 @@
 #include <kis_debug.h>
 #include <kpluginfactory.h>
 
+#include <KoColor.h>
 #include <kis_image.h>
 #include <kis_layer.h>
 #include <kis_global.h>
@@ -92,6 +93,7 @@ public:
             configuration->setProperty("height", dlgCanvasSize->height());
             configuration->setProperty("xOffset", dlgCanvasSize->xOffset());
             configuration->setProperty("yOffset", dlgCanvasSize->yOffset());
+            configuration->setProperty("extensionColor", dlgCanvasSize->extensionColor().name(QColor::HexArgb));
             success = true;
         }
         delete dlgCanvasSize;
@@ -113,7 +115,14 @@ public:
         const qint32 xOffset = config.getInt("xOffset", 0);
         const qint32 yOffset = config.getInt("yOffset", 0);
 
-        view->imageManager()->resizeCurrentImage(width, height, xOffset, yOffset);
+        const QColor color(config.getString("extensionColor"));
+        KisImageSP image = view->image();
+        if (image && color.isValid() && color.alpha() > 0) {
+            image->resizeImageWithExtensionColor(QRect(-xOffset, -yOffset, width, height),
+                                                 KoColor(color, image->colorSpace()));
+        } else {
+            view->imageManager()->resizeCurrentImage(width, height, xOffset, yOffset);
+        }
     }
 };
 

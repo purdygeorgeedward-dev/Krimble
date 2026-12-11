@@ -241,6 +241,7 @@ public:
      * generic "Resize Image" -- see KRIMBLE_CHANGES.md.
      */
     void resizeImage(const QRect& newRect, const KUndo2MagicString &customActionName = KUndo2MagicString());
+    void resizeImageWithExtensionColor(const QRect &newRect, const KoColor &extensionColor);
 
     /**
      * @brief start asynchronous operation on cropping the image
@@ -1257,7 +1258,9 @@ private:
 
     void emitSizeChanged();
 
-    void resizeImageImpl(const QRect& newRect, bool cropLayers, const KUndo2MagicString &customActionName = KUndo2MagicString());
+    void resizeImageImpl(const QRect& newRect, bool cropLayers,
+                         const KUndo2MagicString &customActionName = KUndo2MagicString(),
+                         const KoColor *extensionColor = nullptr);
     void rotateImpl(const KUndo2MagicString &actionName, KisNodeSP rootNode, double radians,
                     bool resizeImage, KisSelectionSP selection);
     void rotateImpl(const KUndo2MagicString &actionName, KisNodeList nodes, double radians,
