@@ -97,7 +97,7 @@ I am a lifelong professional artist trained across traditional media and digital
 
 ---
 
-## What krimble changes 🪄
+## What Krimble changes 🪄
 
 Krimble already includes many changes to make the app more usable and familiar on mobile:
 
@@ -152,19 +152,15 @@ Recent and active work includes:
 - **Image Donkey** 🫏: File > A. I. Image gen opens the free Image Donkey image generator (perchance.org/image-donkey) in the browser; save the picture there and open it in Krimble. The address is a setting (krimblerc, `[Krimble] ImageDonkeyUrl`), so it can point at another generator.
 - **Lightsaber** ⚔️: Filter > Render > Lightsaber..., a glowing energy blade made from scratch: a white-hot core with a colored glow (Blue, Green, Red, Purple, Yellow, White or any color). Drag a finger on the picture to move either end of the blade; sliders for blade width, glow and brightness.
 - **Auto Tone, Auto Contrast, Auto Color** 🪄: one-tap fixes built on curves worked out from the picture (open, published methods); **Curves** has an **Auto** button that puts those curves in the window to adjust by hand
-- **Aqua-style selections** 💎: selected tools, buttons, menu items, list rows, layers, progress bars and Color Lab items have a glossy, multi-layered blue highlight
+- **Virtual Screens**: If you run out of screen real estate, enable virtual screens and put a few tools or images on another screen.
 - **Industry-standard Edit menu** ✂️: Copy Merged, Paste Into, Paste as New Image (sized to what you copied), Fill (Foreground, Background, Pattern, Content-Aware), Stroke, Puppet Warp, Free Transform, Copy and Paste Layer Style, Sample Color
 - **Desaturate** ⚫: one tap, no dialog
 - **Photo Filter** 📷: warm, cool and colored lens filters
 - **Indexed Color with retro palettes** 👾: Image > Mode > Indexed Color..., with Macintosh 8-bit, VGA, CGA, EGA, Windows, Commodore 64, Game Boy, Amiga Workbench and Grayscale palettes
-- **Color Lab palettes** 🎨: named palettes you can save, import and export (GIMP palette format), the Krimble 256 palette, a History tab, up to 256 swatches when the panel is taller, and grip lines on its logo band to move it
-- **Free Rotate** 🔄: turn the picture with two fingers
+- **Color Lab** 🎨: named palettes you can save, import and export (GIMP palette format), the Krimble 256 palette, a History tab, up to 256 swatches when the panel is taller, and grip lines on its logo band to move it
 - **Take Photo and Share** 📤: File > Take Photo... brings a camera photo in; File > Share... sends the picture to another app as JPG or PNG
 - **Hex Lines, Hex Pattern and Star** ⬢: line thickness, color and opacity for the hex overlay, hexagons drawn into the picture on a vector layer, and stars on a new vector layer
-- **Steel ball bearing slider handles** ⚙️
-- **Status bar reports** 📏: sizes and positions show in the status bar, not in boxes over your work
-- **Don'tCrash** 🔋: Android no longer closes Krimble while you switch apps (a small "Don'tCrash" notice shows)
-- **New pictures fit the screen** 📱: the first New picture is the size of your screen, and opened pictures fit the window
+- **Brushed chrome slider handles** ⚙️
 - **Panels you can grab** ✋: grip lines on panel titles to tear panels off and dock them again
 - **Panel layouts** 🗂️: Stack Panels, a saved startup layout for portrait and for landscape, Reset Layout, Close All Toolbars
 - **Quick Mask and Screen Mode** 🎭: two simple buttons under the color swatches, as in the industry-standard toolbox: paint a selection as a mask, or show the picture only
