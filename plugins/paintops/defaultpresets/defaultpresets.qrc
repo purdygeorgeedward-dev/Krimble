@@ -17,6 +17,7 @@
         <file>experimentbrush.kpp</file>
         <file>gridbrush.kpp</file>
         <file>paintbrush.kpp</file>
+        <file alias="basic-5-size-opacity.kpp">../../../krita/data/paintoppresets/b)_Basic-5_Size_Opacity.kpp</file>
         <file>colorsmudge.kpp</file>
         <file>sketchbrush.kpp</file>
         <file>hatchingbrush.kpp</file>
