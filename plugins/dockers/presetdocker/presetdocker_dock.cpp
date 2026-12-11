@@ -104,6 +104,16 @@ PresetDockerDock::PresetDockerDock( )
         panelLayout->addLayout(row);
     };
     addRow(i18n("Size"), m_sizeSlider, m_sizeSpin, 500, QStringLiteral(" px"));
+#ifdef Q_OS_ANDROID
+    // Size changes rebuild brush settings. Keep the handle and readout live,
+    // but apply the selected size only when the drag or numeric edit ends.
+    m_sizeSlider->setTracking(false);
+    m_sizeSpin->setKeyboardTracking(false);
+    connect(m_sizeSlider, &QSlider::sliderMoved, this, [this](int v) {
+        const QSignalBlocker blocker(m_sizeSpin);
+        m_sizeSpin->setValue(v);
+    });
+#endif
     addRow(i18n("Opacity"), m_opacitySlider, m_opacitySpin, 100, QStringLiteral(" %"));
     addRow(i18n("Flow"), m_flowSlider, m_flowSpin, 100, QStringLiteral(" %"));
     panelLayout->addWidget(m_presetChooser, 1);
@@ -157,7 +167,11 @@ void PresetDockerDock::slotKrimbleSync()
         const QSignalBlocker blocker(slider);
         slider->setValue(value);
     };
-    if (preset && preset->settings()) {
+    if (preset && preset->settings()
+#ifdef Q_OS_ANDROID
+        && !m_sizeSlider->isSliderDown()
+#endif
+    ) {
         syncValue(m_sizeSpin, m_sizeSlider, qRound(provider->size()));
     }
     syncValue(m_opacitySpin, m_opacitySlider, qRound(provider->opacity() * 100.0));
