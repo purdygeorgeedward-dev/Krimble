@@ -614,7 +614,11 @@ void KisToolGradient::krimbleApply()
                                        KisImageSignalVector(), kundo2_i18n("Multi-point Gradient"));
     applicator.applyCommand(
         new KisCommandUtils::LambdaCommand(
-            [resources, pts, mode]() {
+            // Dec 11, 2026: "Fix and proceed." Build 1.0.96 failed here: a captured
+            // KisResourcesSnapshotSP is const inside a plain lambda, and setupPainter()
+            // is not const. The lambda is now mutable.
+            // [resources, pts, mode]() {
+            [resources, pts, mode]() mutable {
                 KisNodeSP node = resources->currentNode();
                 KisPaintDeviceSP device = node->paintDevice();
                 if (!device) return static_cast<KUndo2Command *>(nullptr);

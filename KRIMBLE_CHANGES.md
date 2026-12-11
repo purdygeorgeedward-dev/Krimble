@@ -9158,3 +9158,13 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - Build 1.0.96-beta started from master on GitHub Actions.
 - Dec 11, 2026, 8:58 AM MST, his words: "Write documentation, release notes, push target and tag." README: 1.0.92 to 1.0.96 features added to the tools list. RELEASE_NOTES_1.0.96-beta.md written. Target branch release-1.0.96 and tag v1.0.96-beta are pushed once the build passes.
 - Dec 11, 2026, 9:20 AM MST: build 1.0.96-beta FAILED (run 48818768773, commit 0f622b2f). Compile error, plugins/tools/basictools/kis_tool_gradient.cc line 644: resources->setupPainter(&painter) is called on a const KisResourcesSnapshot inside the multi-point gradient Apply lambda (from "Fix recursive multi-point gradient Apply and mobile options", d0a39aed). The 96 branch had never been built on GitHub. No release branch or tag pushed. The number stays 96.
+
+## Dec 11, 2026, 12:25 PM MST: gradient compile fix; rebuilding 1.0.96
+
+"Fix and proceed. Review."
+
+- plugins/tools/basictools/kis_tool_gradient.cc: the multi-point Apply lambda is `mutable` again (the 1.0.95 code had it; d0a39aed dropped it). Without it the captured KisResourcesSnapshotSP is const and setupPainter() won't compile. Old line kept as a comment.
+- Review of everything new since the 1.0.95 build (10 commits, 29 C++ files): no other compile problems found. Checked the canvas extension color (KisImage, Canvas Size dialog), Reset Brush preset (resource is in defaultpresets.qrc), touch drag input, brush preview retries, Save As format list, gradient touch controls, stroke bar layout and button style changes.
+- Runtime risk to watch: the brush stroke preview no longer adds its sample layer to its private image (removed in 3b2a3668). If previews come up blank or "Preview delayed", that is the first place to look.
+- Not changed, already reported: new event filter in KrimbleStrokeBarLayout.h; 24 ms preview poll and retry timers; about 546 code lines deleted instead of commented out.
+- Build number stays 96.
