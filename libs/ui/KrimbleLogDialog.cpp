@@ -85,8 +85,13 @@ KrimbleLogDialog::KrimbleLogDialog(QWidget *parent, const QString &logPath, cons
     QPushButton *copyButton = new QPushButton(i18n("Copy"), this);
     QPushButton *closeButton = new QPushButton(i18n("Close"), this);
     QHBoxLayout *row = new QHBoxLayout();
-    row->addWidget(copyButton, 1);
-    row->addWidget(closeButton, 1);
+    row->addStretch(1);
+    row->addWidget(copyButton);
+    row->addWidget(closeButton);
+#ifdef Q_OS_ANDROID
+    copyButton->setMinimumHeight(44);
+    closeButton->setMinimumHeight(44);
+#endif
     root->addLayout(row);
     connect(copyButton, &QPushButton::clicked, this, [this]() { QGuiApplication::clipboard()->setText(m_text->toPlainText()); });
     connect(closeButton, &QPushButton::clicked, this, [this]() { this->close(); });

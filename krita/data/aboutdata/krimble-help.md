@@ -161,6 +161,12 @@ After the text is on the picture, a **frame** appears around it: drag a **corner
 
 Emoji (as plain black shapes) can be used in text.
 
+## Multi-point gradients
+
+1. Choose **Gradient**, then choose **Multi-point Path** or **Multi-point Spread** in **Tool Options**. Path blends along the points in the order you place them; Spread blends outward from each point.
+2. Tap the canvas to add a point. Tap an existing point to select it, drag it to move it, or change the foreground color to recolor it.
+3. **Apply** paints the preview onto the editable layer in one undo step. **Remove Point** deletes the selected point; **Clear** discards the pending points without painting. The regular gradient presets and **Add...** menu are available in the other gradient modes.
+
 ## Erasing: painting with transparency
 
 - The **Eraser** tool (in the toolbox, after the stamp) is the brush that paints **transparency** instead of color. It uses the brush you have picked: its size, softness and opacity. Pick the Brush tool again to paint with color.
@@ -171,7 +177,7 @@ Emoji (as plain black shapes) can be used in text.
 ## Selecting
 
 - **Rectangle, Ellipse and Lasso** selections are made with one drag.
-- **Polygonal Selection:** tap or drag to put down each point. The point stays where you lift your finger. To finish, drop a point on the **first point** (it rings when it is close enough), or tap **END**. While the polygon is being made, a bar at the bottom of the picture has three buttons: **Undo point** (takes back the last point), **END** (closes the polygon and makes the selection; it needs at least three points) and **Cancel** (throws the polygon away). The same three buttons are at the top of **Tool Options**. Changing to another tool also throws an unfinished polygon away.
+- **Polygonal Selection:** tap or drag to put down each point. The point stays where you lift your finger. To finish, drop a point on the **first point** (it rings when it is close enough), or tap **END**. While the polygon is being made, a bar at the bottom of the picture has three buttons: **Undo point** (takes back the last point), **END** (closes the polygon and makes the selection; it needs at least three points) and **Cancel** (throws the polygon away). On a narrow canvas the controls can stack so the labels remain visible. Changing to another tool throws an unfinished polygon away.
 - **Select > Deselect** and **Edit > Undo** work on a finished selection as on any other change.
 
 ## Content-Aware Fill

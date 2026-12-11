@@ -80,8 +80,8 @@ PresetDockerDock::PresetDockerDock( )
         nameRow->addWidget(nameLabel);
         nameRow->addWidget(m_nameField, 1);
         panelLayout->addLayout(nameRow);
-        // Keep the whole label visible even when the Brushes panel is narrow.
-        panelLayout->addWidget(reset);
+        // Use the label's natural width, not the entire docker width.
+        panelLayout->addWidget(reset, 0, Qt::AlignLeft);
     }
 
     auto addRow = [&](const QString &label, QSlider *&slider, QSpinBox *&spin, int maximum, const QString &suffix) {

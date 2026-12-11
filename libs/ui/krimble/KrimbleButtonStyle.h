@@ -71,10 +71,18 @@ public:
         return false;
     }
 
+    // Preserve Qt's separate menu hit region and arrow. The custom pill
+    // painter only draws a label and otherwise paints over that region.
+    static bool krimbleMenuTool(const QWidget *w)
+    {
+        const auto *tool = qobject_cast<const QToolButton *>(w);
+        return tool && tool->menu();
+    }
+
     static bool krimbleHandles(const QWidget *w)
     {
         if (!w) return false;
-        if (krimbleSmall(w)) return false;   // 2026-12-05 4:22 PM MST (George: "Leave it the old square button.")
+        if (krimbleSmall(w) || krimbleMenuTool(w)) return false;   // 2026-12-05 4:22 PM MST (George: "Leave it the old square button.")
         if (!qobject_cast<const QPushButton *>(w)) {
             if (!qobject_cast<const QToolButton *>(w)) return false;
             bool inDialog = false;
@@ -97,7 +105,7 @@ public:
     static bool krimbleHandlesPanelTool(const QWidget *w)
     {
         if (!w || !qobject_cast<const QToolButton *>(w)) return false;
-        if (krimbleSmall(w)) return false;   // 2026-12-05 4:22 PM MST (George: "Leave it the old square button.")
+        if (krimbleSmall(w) || krimbleMenuTool(w)) return false;   // 2026-12-05 4:22 PM MST (George: "Leave it the old square button.")
         if (krimbleHandles(w)) return false;
         if (w->inherits("KoToolBoxButton") || w->inherits("KisColorButton") || w->inherits("KoColorPopupButton") || w->inherits("KoDualColorButton")) return false;
         for (const QWidget *p = w->parentWidget(); p; p = p->parentWidget()) {
@@ -771,7 +779,10 @@ public:
                 // buttons are good."): an icon-and-name tool button keeps its icon inside the rounded outline. The label moves in from both
                 // ends by a quarter of the height, the room sizeFromContents already adds (h / 2).
                 if (tb->toolButtonStyle == Qt::ToolButtonTextBesideIcon && !tb->text.isEmpty()) {
-                    const int inset = tb->rect.height() / 4;
+                    const int needs = tb->fontMetrics.size(Qt::TextShowMnemonic, tb->text).width()
+                        + (tb->icon.isNull() ? 0 : tb->iconSize.width() + 4) + 8;
+                    const int spare = qMax(0, tb->rect.width() - needs);
+                    const int inset = qMin(tb->rect.height() / 4, spare / 2);
                     copy.rect.adjust(inset, 0, -inset, 0);
                 }
                 // 2026-11-30 10:55 MST (.86, George: "No oval. Just the icon."): an icon-only tool button in a dialog is just its icon until pressed or on
