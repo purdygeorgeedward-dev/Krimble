@@ -124,6 +124,7 @@ public:
 
     QWidget *containerEditWidgets;
     QToolButton *buttonAddGradient;
+    QPushButton *touchAddGradient {nullptr};
     QPushButton *buttonEditGradient;
 
     QAction *actionViewModeIcon;
@@ -462,10 +463,25 @@ void KisGradientChooser::setNameLabelVisible(bool newNameLabelVisible)
 
 void KisGradientChooser::useTouchControls()
 {
-    // The split arrow was too small to tap. Open the same menu from the
-    // entire Add button so both gradient types remain available.
-    m_d->buttonAddGradient->setPopupMode(QToolButton::InstantPopup);
-    m_d->buttonAddGradient->setMinimumHeight(44);
+    // Match the neighboring Edit button, and let the whole button
+    // open the menu instead of relying on a small split arrow.
+    if (!m_d->touchAddGradient) {
+        QToolButton *oldAdd = m_d->buttonAddGradient;
+        auto *touchAdd = new QPushButton(oldAdd->icon(), oldAdd->text(), m_d->containerEditWidgets);
+        QLayoutItem *oldItem = m_d->containerEditWidgets->layout()->replaceWidget(oldAdd, touchAdd);
+        if (oldItem) {
+            delete oldItem;
+            QMenu *addMenu = oldAdd->menu();
+            oldAdd->setMenu(nullptr);
+            addMenu->setParent(touchAdd, addMenu->windowFlags());
+            touchAdd->setMenu(addMenu);
+            touchAdd->setMinimumHeight(44);
+            oldAdd->hide();
+            m_d->touchAddGradient = touchAdd;
+        } else {
+            delete touchAdd;
+        }
+    }
     m_d->buttonEditGradient->setMinimumHeight(44);
 
     KisPopupButton *display = m_d->itemChooser->viewModeButton();
@@ -486,7 +502,11 @@ void KisGradientChooser::setEditOptionsVisible(bool newEditOptionsVisible)
 void KisGradientChooser::slotUpdateIcons()
 {
     if (m_d->buttonAddGradient && m_d->buttonEditGradient) {
-        m_d->buttonAddGradient->setIcon(KisIconUtils::loadIcon("list-add"));
+        const QIcon addIcon = KisIconUtils::loadIcon("list-add");
+        m_d->buttonAddGradient->setIcon(addIcon);
+        if (m_d->touchAddGradient) {
+            m_d->touchAddGradient->setIcon(addIcon);
+        }
     }
 }
 
