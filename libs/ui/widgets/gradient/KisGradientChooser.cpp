@@ -460,6 +460,22 @@ void KisGradientChooser::setNameLabelVisible(bool newNameLabelVisible)
     m_d->labelName->setVisible(newNameLabelVisible);
 }
 
+void KisGradientChooser::useTouchControls()
+{
+    // The split arrow was too small to tap. Open the same menu from the
+    // entire Add button so both gradient types remain available.
+    m_d->buttonAddGradient->setPopupMode(QToolButton::InstantPopup);
+    m_d->buttonAddGradient->setMinimumHeight(44);
+    m_d->buttonEditGradient->setMinimumHeight(44);
+
+    KisPopupButton *display = m_d->itemChooser->viewModeButton();
+    display->setText(i18nc("gradient preset display settings button", "View"));
+    display->setAccessibleName(i18n("Gradient preset display settings"));
+    display->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    display->setAutoRaise(false);
+    display->setMinimumSize(44, 44);
+}
+
 void KisGradientChooser::setEditOptionsVisible(bool newEditOptionsVisible)
 {
     m_d->areEditOptionsVisible = newEditOptionsVisible;

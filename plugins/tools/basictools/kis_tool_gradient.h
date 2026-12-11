@@ -14,6 +14,7 @@
 #define KIS_TOOL_GRADIENT_H_
 
 #include <QKeySequence>
+#include <QPointer>
 
 #include <KisToolPaintFactoryBase.h>
 
@@ -108,9 +109,11 @@ private:
     bool m_krimbleDragging {false};
     int m_krimbleShapeIndex {0};
     QRectF m_krimbleLastArea;
-    QPushButton *m_krimbleApplyButton {nullptr};
-    QPushButton *m_krimbleRemoveButton {nullptr};
-    QPushButton *m_krimbleClearButton {nullptr};
+    QPointer<QWidget> m_krimblePresetChooser;
+    QPointer<QWidget> m_krimbleActionRow;
+    QPointer<QPushButton> m_krimbleApplyButton;
+    QPointer<QPushButton> m_krimbleRemoveButton;
+    QPointer<QPushButton> m_krimbleClearButton;
 
     QPointF m_startPos;
     QPointF m_endPos;
@@ -122,14 +125,14 @@ private:
     bool m_reverse {false};
     double m_antiAliasThreshold {0.0};
 
-    QLabel *m_lbShape {nullptr};
-    QLabel *m_lbRepeat {nullptr};
-    QCheckBox *m_ckDither {nullptr};
-    QCheckBox *m_ckReverse {nullptr};
-    KComboBox *m_cmbShape {nullptr};
-    KComboBox *m_cmbRepeat {nullptr};
-    QLabel *m_lbAntiAliasThreshold {nullptr};
-    KisDoubleSliderSpinBox *m_slAntiAliasThreshold {nullptr};
+    QPointer<QLabel> m_lbShape;
+    QPointer<QLabel> m_lbRepeat;
+    QPointer<QCheckBox> m_ckDither;
+    QPointer<QCheckBox> m_ckReverse;
+    QPointer<KComboBox> m_cmbShape;
+    QPointer<KComboBox> m_cmbRepeat;
+    QPointer<QLabel> m_lbAntiAliasThreshold;
+    QPointer<KisDoubleSliderSpinBox> m_slAntiAliasThreshold;
     KConfigGroup m_configGroup;
 };
 
