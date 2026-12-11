@@ -23,6 +23,9 @@ KisColorSelectorNgDock::KisColorSelectorNgDock(bool classic)
     m_colorSelectorNgWidget = new KisColorSelectorNgDockerWidget(this, classic);
 
     setWidget(m_colorSelectorNgWidget);
+    if (!classic) {
+        setMaximumWidth(m_colorSelectorNgWidget->maximumWidth());
+    }
     m_colorSelectorNgWidget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
     auto krimbleApplyHeightCap = [this](bool floating) {

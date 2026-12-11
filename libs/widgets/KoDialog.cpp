@@ -80,6 +80,9 @@ void KoDialogPrivate::queuedLayoutUpdate()
         delete q->layout();
     }
 
+#ifdef Q_OS_ANDROID
+    QWidget *titleBar = mTopLayout ? mTopLayout->menuBar() : nullptr;
+#endif
     delete mTopLayout;
 
     if (mButtonOrientation == Qt::Horizontal) {
@@ -87,6 +90,11 @@ void KoDialogPrivate::queuedLayoutUpdate()
     } else {
         mTopLayout = new QHBoxLayout(q);
     }
+#ifdef Q_OS_ANDROID
+    if (titleBar) {
+        mTopLayout->setMenuBar(titleBar);
+    }
+#endif
 
     if (mUrlHelp) {
         mTopLayout->addWidget(mUrlHelp, 0, Qt::AlignRight);

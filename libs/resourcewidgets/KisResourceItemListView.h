@@ -9,6 +9,9 @@
 
 #include <QListView>
 #include <QScopedPointer>
+#include <QImage>
+
+#include <functional>
 
 #include <KisKineticScroller.h>
 
@@ -48,6 +51,7 @@ public:
 
     void setFixedToolTipThumbnailSize(const QSize &size);
     void setToolTipShouldRenderCheckers(bool value);
+    void setToolTipThumbnailProvider(std::function<QImage(const QModelIndex &)> provider);
 
 public Q_SLOTS:
     void slotScrollerStateChange(QScroller::State state){ KisKineticScroller::updateCursor(this, state); }

@@ -9100,3 +9100,54 @@ He said: "Does it need to be more than just using the app?" and "$3.99 per month
 - The GitHub release v1.0.92-beta could not be created from this session; tag, target, title and notes were given to him to create it.
 - Next build number: 93.
 - Dec 8 12:51 PM MST question "Why is the top of the toolbox white?": the Preview Tool's stand-in toolbox strip always paints the Black and White (Chicago) stripes. In the app, white stripes show only in Chicago; Mauve draws its lines on the panel color. No code change.
+
+## Dec 8, 2026, 8:53 PM MST — Android dialog title bars (Codex branch)
+
+George: "Go through and identify every part of the interface which uses the white frames and rebuild them without frames one by one until there are no white frames in the app." He asked for "custom title bars with title on the left and then a grip area" and "an X in the top right corner to close them."
+
+The Android Qt window manager paints the white decoration for top-level Dialog and Tool windows. Krimble now asks Qt to skip it before showing these windows and supplies a title bar with a move grip and Close button. The shared setup covers New, File Info, Preferences, adjustments and filters, plugin and export dialogs, Qt widget prompts, detachable popup windows, and the separate text editor. Existing dock title bars and image subwindows use their own code paths. KoDialog preserves the title bar when rebuilding its button layout. The Close button uses each window's usual close behavior.
+
+## Dec 8, 2026, 11:33 PM MST — Frameless window controls (Codex branch)
+
+George: "Grip area needs to be much wider." He asked for "a square button with a big X in it, bevels not outline" and "Hilight on top and left, shadow on right and bottom." For Quick Adjust and Color Lab, "Put the grip lines and X beside the logo." For Brightness/Contrast, "the title centered, no grips, and no X. Fix it."
+
+Filter dialogs use the shared left-aligned title, wider drag area, and beveled close button. Quick Adjust uses its logo as the title. Color Lab keeps its dock and drag controls beside the logo and uses the shared close button. The frameless Android dialogs and floating Color Lab have highlighted top and left edges and shadowed right and bottom edges.
+
+## Dec 9, 2026, 4:08 AM MST — Dock tabs and fixed screen controls (Codex branch)
+
+George: "Restore tabbed docking behavior for panels instead of stacking." "Fix virtual screen control overlay to center of screen, not center of canvas area." "Add top hilight and top margin area to panels even when docked. Restore docking tabs with hilights."
+
+Dropping on a docked panel or choosing Tab With creates a tab group. Attach Panel joins the nearest dock on its side. The virtual-screen dots center over the whole editor and keep clear of the status bar. Dock title bars have top padding and panel bodies and tabs get a top highlight.
+
+## Dec 9, 2026, 4:13 AM MST — Image-tab controls after switching modes (Codex branch)
+
+George: "Switch to tabs somehow brought back the weirdo symbol we replaced with the X as a closing gadget and the tabs for image windows are too tall and the k is too small again."
+
+Configure the image tab bar as soon as Qt creates it when changing modes. Apply the existing X artwork, remove vertical tab padding, and enlarge the K while preserving the 26-unit close target.
+
+## Dec 9, 2026, 5:25 AM MST — Floating image-window frame (Codex branch)
+
+George: "The image window edges went from massive to nothing. This was a typical AI overcompensation. The windows need a little frame."
+
+Use a six-logical-pixel resize edge with a two-logical-pixel bevel in the theme colors. The corner grip still offers a larger target. Offscreen Qt verified the bevel and a drag starting four logical pixels inside the right edge.
+
+## Dec 9, 2026, 10:08 AM MST — Brush and panel fixes (Codex branch)
+
+- “I want a pinch zoom for brush size.” On Android, hold the Brush tool and turn on **Pinch to Resize Brush**. A two-finger pinch adjusts the actual brush size while that mode is on and Brush is active.
+- “The arrow buttons should be taller.” Brushes has taller arrow targets and a flatter chooser toolbar. “I have an unusable brush with a giant magenta ring around it which is not the size of the brush and I have no brush reset.” **Reset** in Brushes and **Reset Brush** in the Brush flyout restore the default preset. Android clears finger outlines after a stroke, honors the actual outline size, and uses a neutral color in place of the legacy magenta default.
+- “The opacity slider in the layers panel should go all the way to the margin edge like the layers do.” Layers opacity now spans the header. The panel settings button sits with the bottom controls.
+- “Orange K in top left corner should be bigger.” The menu bar reserves the full width of the enlarged K. “Menu titles should be spaced closer together on the menu bar so you don't lose the Help menu so easily.” Menu items use less side padding.
+- “They have no hilights and the shadows are too thin.” Raised toolbox buttons have brighter upper and left edges and thicker right and bottom edges.
+- “This should be a very small, simple panel with two sliders and a couple of buttons.” The direct Android Brightness/Contrast dialog has two adjustment rows, Preview, Reset, Cancel, and OK. The title, grip, and close X share a row. The common slider handle comes from Quick Adjust, and Color Lab is capped at its content width of 384 logical pixels. George asked for handles to “all match the ones that are in the QuickAdjust panel” and said Color Lab “should have a max width.”
+
+## Dec 9, 2026, 10:08 AM MST — New Mixer scratchpad and preset strokes (Codex branch)
+
+George said “The Krita scratchpad which I wanted to use for color mixing doesn't work. I want to make a scratchpad from scratch.” Mixer now paints on its own surface and has Paint, Blend, Sample, Move, size and opacity, and its own Undo, Redo, and Clear. Sample sets the foreground color. **+ Color** saves it to the palette.
+
+George said “Krita brushes show useless images of store bought art brushes.” The Brushes panel and brush picker now ask the paint engine for stroke previews. Grid, Details, and tooltips use the rendered stroke. Erasers and smudgers render over sample paint. Brushes that need a canvas source and cannot show a standalone sample display **No preview**. Reference files are `docs/krimble-refs/1000457140.avif` and `docs/krimble-refs/1000457141.avif`.
+
+Offscreen tests exercised the Mixer and rendered six shipped presets with the paint engine. Android installation and touch behavior on the phone are pending.
+
+## Dec 9, 2026, 10:39 AM MST — Version 1.0.95-beta
+
+George said “Push all and build.” The Codex branch moves to build number 95 after the successful 94 build.

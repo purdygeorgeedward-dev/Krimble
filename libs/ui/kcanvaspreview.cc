@@ -9,6 +9,7 @@
 
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPainterPath>
 #include <QCursor>
 
 KCanvasPreview::KCanvasPreview(QWidget * parent) : QWidget(parent), m_dragging(false)
@@ -29,9 +30,24 @@ void KCanvasPreview::paintEvent(QPaintEvent *)
     m_xCanvasOffset = (width() - scale * m_width) / 2.0;
     m_yCanvasOffset = (height() - scale * m_height) / 2.0;
 
-    p.fillRect(m_xCanvasOffset, m_yCanvasOffset, m_width * scale, m_height * scale, QBrush(Qt::white));
+    const QRectF canvasRect(m_xCanvasOffset, m_yCanvasOffset, m_width * scale, m_height * scale);
+    const QRectF imageRect(m_xCanvasOffset + m_xOffset * scale, m_yCanvasOffset + m_yOffset * scale,
+                           m_imageWidth * scale, m_imageHeight * scale);
+    p.fillRect(canvasRect, Qt::white);
+    if (m_extensionColor.alpha() > 0) {
+        QPainterPath canvas, original;
+        canvas.addRect(canvasRect);
+        original.addRect(imageRect);
+        p.fillPath(canvas.subtracted(original), m_extensionColor);
+    }
     p.setPen(QPen(Qt::red));
-    p.drawRect(m_xCanvasOffset + m_xOffset * scale, m_yCanvasOffset + m_yOffset * scale, m_imageWidth * scale, m_imageHeight * scale);
+    p.drawRect(imageRect);
+}
+
+void KCanvasPreview::setExtensionColor(const QColor &color)
+{
+    m_extensionColor = color;
+    update();
 }
 
 void KCanvasPreview::mousePressEvent(QMouseEvent *event)

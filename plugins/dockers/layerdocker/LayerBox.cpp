@@ -471,14 +471,9 @@ LayerBox::LayerBox()
             topRow->addWidget(m_wdgLayerBox->bnLayerFilters);
             header->addLayout(topRow, 0, 0, 1, 2);
         }
-        {
-            QHBoxLayout *opacityRow = new QHBoxLayout;
-            opacityRow->setContentsMargins(6, 0, 0, 0);
-            opacityRow->setSpacing(0);
-            opacityRow->addWidget(opacityBar);
-            header->addLayout(opacityRow, 1, 0);
-        }
-        header->addWidget(m_wdgLayerBox->configureLayerDockerToolbar, 1, 1);
+        header->addWidget(opacityBar, 1, 0, 1, 2);
+        m_wdgLayerBox->hbox1->insertWidget(m_wdgLayerBox->hbox1->count() - 1,
+                                           m_wdgLayerBox->configureLayerDockerToolbar);
         header->setColumnStretch(0, 1);
         m_wdgLayerBox->bnLayerFilters->setFixedSize(34, 34);
         m_wdgLayerBox->configureLayerDockerToolbar->setFixedSize(34, 34);

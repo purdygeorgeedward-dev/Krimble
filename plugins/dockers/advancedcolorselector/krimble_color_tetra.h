@@ -11,6 +11,7 @@
 #include <QWheelEvent>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPainterPath>
 #include <QQuaternion>
 #include <QVector3D>
 #include <QWidget>

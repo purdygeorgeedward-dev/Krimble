@@ -1090,6 +1090,27 @@ void KisPaintopBox::slotCanvasResourceChanged(int key, const QVariant &value)
     }
 }
 
+void KisPaintopBox::resetBrushToDefault()
+{
+    if (!m_viewManager->image()) return;
+
+    // Use the shipped Krimble brush, not the paint engine's 5 px default.
+    // Load a fresh copy so temporary changes to size or opacity do not survive Reset.
+    KisPaintOpPresetSP preset(new KisPaintOpPreset(QStringLiteral(":/presets/basic-5-size-opacity.kpp")));
+    if (!preset->load(KisGlobalResourcesInterface::instance()) || !preset->valid()) {
+        qWarning() << "Failed to load Krimble's default brush preset";
+        return;
+    }
+    findDefaultPresets();
+    preset->setName(m_defaultPresetName);
+
+    m_presetsEditor->setCreatingBrushFromScratch(false);
+    setCurrentPaintop(preset);
+    m_resourceProvider->setEraserMode(false);
+    m_eraseAction->setChecked(false);
+    m_presetsEditor->resourceSelected(preset);
+}
+
 void KisPaintopBox::slotSetupDefaultPreset()
 {
     KisPaintOpPresetSP preset = defaultPreset(m_resourceProvider->currentPreset()->paintOp());

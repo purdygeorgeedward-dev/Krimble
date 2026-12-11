@@ -6,6 +6,13 @@
 
 #include <QString>
 
+inline QString krimbleSliderHandleStyleSheet()
+{
+    return QStringLiteral(
+        "QSlider::handle:horizontal { width: 14px; height: 14px; margin: -6px 0;"
+        " border: none; background: transparent; border-image: url(:/krimble-control-knob-small.png) 0 0 0 0 stretch stretch; }");
+}
+
 inline QString krimbleCommonStyleSheet()
 {
     return QStringLiteral(R"KRIMBLE(
@@ -17,7 +24,7 @@ QStackedWidget#m_widgetStack { background: #374165; }   /* the New dialog's page
 /* QMenuBar::item { padding: 1px 13px 4px 13px; } */
 /* 2026-12-06 4:27 AM MST (.90; Dec 6 4:23 AM: "3. Fix." for the K in the File title): the K gets its full room back, 8 more,
    so the titles are 1 closer on each side (24 apart, was 26) and Select still fits. */
-QMenuBar::item { padding: 1px 12px 4px 12px; }
+QMenuBar::item { padding: 1px 6px 4px 6px; }
 QTabBar::scroller { width: 64px; }
 QAbstractItemView::item:selected { color: #ffffff; border-radius: 0px; background: #0b87dd; }
 /* Menu items: color and background only. A border or border-radius here gives the hovered item its own (smaller) size, and the menu squeezed when Fill opened its submenu. */
@@ -38,7 +45,6 @@ KisSliderSpinBox, KisDoubleSliderSpinBox { min-height: 34px; }
    usual 12 x 24, so the dialog fits a small screen. The arrows are 36 x 36 (kedittoolbar.cpp); 4 units leaves room for their icons. */
 KisKEditToolBar QPushButton { padding: 4px 12px; }
 KisKEditToolBar QToolButton { padding: 4px; }
-QSlider::handle:horizontal { width: 12px; height: 12px; margin: -6px 0; border: none; background: transparent; border-image: url(:/krimble-ball-bearing-small.png) 0 0 0 0 stretch stretch; }
 
 QMainWindow > QTabBar { qproperty-drawBase: 0; }
 /* 2026-12-01 (George: "make sure the selected tab is always wide enough to read ... Ideally it should be a side scrolling collection
@@ -54,5 +60,5 @@ QMenu {
     padding-bottom: 16px;
     padding-right: 12px;
 }
-)KRIMBLE");
+)KRIMBLE") + krimbleSliderHandleStyleSheet();
 }

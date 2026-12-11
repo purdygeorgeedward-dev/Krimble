@@ -27,6 +27,7 @@
 #include <QAction>
 #include <QScreen>
 #include <QDynamicPropertyChangeEvent>
+#include <QPointer>
 #include <kis_icon_utils.h>
 
 #include <klocalizedstring.h>
@@ -37,6 +38,7 @@
 
 #include <kactioncollection.h>
 #include <KisViewManager.h>
+#include <kis_paintop_box.h>
 #include <KoCanvasController.h>
 #include <KoShapeLayer.h>
 
@@ -142,6 +144,9 @@ public:
     int iconSize {0};
     QMap<QAction*,int> contextIconSizes;
     QAction *defaultIconSizeAction {0};
+#ifdef Q_OS_ANDROID
+    QPointer<KisViewManager> viewManager;
+#endif
 };
 
 void KoToolBox::Private::addSection(Section *section, const QString &name)
@@ -212,6 +217,9 @@ void KoToolBox::applyIconSize()
 
 void KoToolBox::setViewManager(KisViewManager *viewManager)
 {
+#ifdef Q_OS_ANDROID
+    d->viewManager = viewManager;
+#endif
     KisKActionCollection *actionCollection = viewManager->actionCollection();
     Q_FOREACH(KoToolAction *toolAction, KoToolManager::instance()->toolActionList()) {
         QAction *toolQAction = actionCollection->action(toolAction->id());
@@ -296,6 +304,30 @@ void KoToolBox::addButton(KoToolAction *toolAction)
         button->krimbleSetLongPress(true);
         connect(button, &KoToolBoxButton::krimbleLongPressed, this, [this, krimbleGroup]() { krimbleShowFlyout(krimbleGroup); });
     }
+
+#ifdef Q_OS_ANDROID
+    if (toolAction->id() == QLatin1String("KritaShape/KisToolBrush")) {
+        button->krimbleSetLongPress(true);
+        connect(button, &KoToolBoxButton::krimbleLongPressed, this, [this, button]() {
+            if (!d->viewManager || !d->viewManager->image()) return;
+            const QPointer<KisPaintopBox> paintOpBox = d->viewManager->paintOpBox();
+            if (!paintOpBox) return;
+            auto *flyout = new KrimbleToolFlyout({}, nullptr, this);
+            const bool pinchResizes = qApp->property("krimblePinchBrushSize").toBool();
+            flyout->addRow(KisIconUtils::loadIcon("view-refresh"), i18n("Reset Brush"), button->iconSize(),
+                           button->height(), false, [paintOpBox, button]() {
+                button->click();
+                if (paintOpBox) paintOpBox->resetBrushToDefault();
+            });
+            flyout->addRow(button->icon(), i18n("Pinch to Resize Brush"), button->iconSize(), button->height(),
+                           pinchResizes, [button, pinchResizes]() {
+                qApp->setProperty("krimblePinchBrushSize", !pinchResizes);
+                if (!pinchResizes) button->click();
+            });
+            flyout->showBeside(button);
+        });
+    }
+#endif
 
     d->visibilityCodes.insert(button, toolAction->visibilityCode());
 }

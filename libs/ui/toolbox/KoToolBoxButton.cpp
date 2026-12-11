@@ -214,59 +214,47 @@ void KoToolBoxButton::krimblePaintRaisedBox(QWidget *widget, bool down)
         bool openLeft = true, openTop = true;
         krimbleCellOpenSides(widget, &openLeft, &openTop);
         const QRect c = whole.adjusted(openLeft ? lt : 0, openTop ? lt : 0, -lt, -lt);
-        const int bt = qMax(qRound(2 * dpr), qRound(qMin(c.width(), c.height()) * 0.075));
+        const int side = qMin(c.width(), c.height());
+        const int highlight = qMax(qRound(2 * dpr), qRound(side * 0.085));
+        const int shadow = qMax(highlight + qRound(dpr), qRound(side * 0.15));
+        const QRect inner = c.adjusted(highlight, highlight, -shadow, -shadow);
         box.scale(1.0 / dpr, 1.0 / dpr);
         box.fillRect(whole, down ? QColor(128, 128, 128) : QColor(192, 192, 192));
         const QColor tl = down ? QColor(0, 0, 0) : QColor(255, 255, 255);
         const QColor br = down ? QColor(255, 255, 255) : QColor(128, 128, 128);
         box.setPen(Qt::NoPen);
         QPolygon bp;
-        bp << c.topLeft() << c.topRight() << QPoint(c.right() - bt, c.top() + bt) << QPoint(c.left() + bt, c.top() + bt)
-           << QPoint(c.left() + bt, c.bottom() - bt) << c.bottomLeft();
+        bp << c.topLeft() << c.topRight() << inner.topRight() << inner.topLeft() << inner.bottomLeft() << c.bottomLeft();
         box.setBrush(tl); box.drawPolygon(bp);
         bp.clear();
-        bp << c.bottomRight() << c.bottomLeft() << QPoint(c.left() + bt, c.bottom() - bt) << QPoint(c.right() - bt, c.bottom() - bt)
-           << QPoint(c.right() - bt, c.top() + bt) << c.topRight();
+        bp << c.bottomRight() << c.bottomLeft() << inner.bottomLeft() << inner.bottomRight() << inner.topRight() << c.topRight();
         box.setBrush(br); box.drawPolygon(bp);
         return;
     }
     const QRect r = widget->rect().adjusted(1, 1, -1, -1);
     const QColor krimbleWindow = qApp->palette().color(QPalette::Window);
     const bool krimbleLight = krimbleWindow.lightness() > 150;
-    // const QColor face = krimbleLight ? krimbleWindow.darker(108) : krimbleWindow.lighter(150);
-    // 2026-12-04 (George, Dec 1: "Offer a raised button option that is agnostic and works with any theme, not just one."): the raised box is
-    // drawn from the theme's own palette in every theme: face = Button, raised edges = Light (top, left) and Dark (right, bottom), swapped when pressed
-    // const QColor face = qApp->palette().color(QPalette::Button);
-    // 2026-12-06 4:39 AM MST (.90; "Raised buttons now look darker than default color instead of lighter? Why?" Dec 6: "Why the hell would a
-    // button be darker than the theme IN THE DARK THEME????"): the theme's Button color is darker than its Window color in the dark themes,
-    // so the raised face came out darker. Back to the face from before Dec 4: lighter than the window in dark themes, a touch darker in light ones.
+    // Keep the raised face lighter than the toolbox in dark themes.
     const QColor face = krimbleLight ? krimbleWindow.darker(108) : krimbleWindow.lighter(150);
-    const int t = qMax(2, qRound(qMin(r.width(), r.height()) * 0.075));
+    const int side = qMin(r.width(), r.height());
+    const int highlight = qMax(2, qRound(side * 0.085));
+    const int shadow = qMax(highlight + 1, qRound(side * 0.15));
     box.fillRect(r, face);
-    const int hiTop = krimbleLight ? 255 : 85;
-    const int hiLeft = krimbleLight ? 170 : 40;
-    // const QColor topTone    = down ? QColor(0, 0, 0, 90)            : QColor(255, 255, 255, hiTop);
-    // const QColor leftTone   = down ? QColor(0, 0, 0, 55)            : QColor(255, 255, 255, hiLeft);
-    // const QColor rightTone  = down ? QColor(255, 255, 255, hiLeft)  : QColor(0, 0, 0, 55);
-    // const QColor bottomTone = down ? QColor(255, 255, 255, hiTop)   : QColor(0, 0, 0, 90);
-    Q_UNUSED(hiTop); Q_UNUSED(hiLeft);
-    // 2026-12-04: the theme's own light and dark shades (thememanager.cpp); palette Light is overridden on Android
-    const QColor krimbleHi = qApp->property("krimbleRaisedHi").isValid() ? qApp->property("krimbleRaisedHi").value<QColor>() : qApp->palette().color(QPalette::Light);
-    const QColor krimbleLo = qApp->property("krimbleRaisedLo").isValid() ? qApp->property("krimbleRaisedLo").value<QColor>() : qApp->palette().color(QPalette::Dark);
-    const QColor topTone    = down ? krimbleLo : krimbleHi;
-    const QColor leftTone   = down ? krimbleLo : krimbleHi;
-    const QColor rightTone  = down ? krimbleHi : krimbleLo;
-    const QColor bottomTone = down ? krimbleHi : krimbleLo;
+
+    const QColor topTone = down ? QColor(0, 0, 0, 170) : QColor(255, 255, 255, 150);
+    const QColor leftTone = down ? QColor(0, 0, 0, 130) : QColor(255, 255, 255, 100);
+    const QColor rightTone = down ? QColor(255, 255, 255, 100) : QColor(0, 0, 0, 145);
+    const QColor bottomTone = down ? QColor(255, 255, 255, 150) : QColor(0, 0, 0, 190);
+    const QRect inner = r.adjusted(highlight, highlight, -shadow, -shadow);
     box.setPen(Qt::NoPen);
-    QPolygon poly;
-    poly << r.topLeft() << r.topRight() << QPoint(r.right() - t, r.top() + t) << QPoint(r.left() + t, r.top() + t);
-    box.setBrush(topTone); box.drawPolygon(poly);
-    poly.clear(); poly << r.topLeft() << QPoint(r.left() + t, r.top() + t) << QPoint(r.left() + t, r.bottom() - t) << r.bottomLeft();
-    box.setBrush(leftTone); box.drawPolygon(poly);
-    poly.clear(); poly << r.topRight() << r.bottomRight() << QPoint(r.right() - t, r.bottom() - t) << QPoint(r.right() - t, r.top() + t);
-    box.setBrush(rightTone); box.drawPolygon(poly);
-    poly.clear(); poly << r.bottomLeft() << QPoint(r.left() + t, r.bottom() - t) << QPoint(r.right() - t, r.bottom() - t) << r.bottomRight();
-    box.setBrush(bottomTone); box.drawPolygon(poly);
+    box.setBrush(topTone);
+    box.drawPolygon(QPolygon() << r.topLeft() << r.topRight() << inner.topRight() << inner.topLeft());
+    box.setBrush(leftTone);
+    box.drawPolygon(QPolygon() << r.topLeft() << inner.topLeft() << inner.bottomLeft() << r.bottomLeft());
+    box.setBrush(rightTone);
+    box.drawPolygon(QPolygon() << r.topRight() << r.bottomRight() << inner.bottomRight() << inner.topRight());
+    box.setBrush(bottomTone);
+    box.drawPolygon(QPolygon() << r.bottomLeft() << inner.bottomLeft() << inner.bottomRight() << r.bottomRight());
 }
 
 // 2026-12-01 (George, old Mac ref: "Black and white theme still has unfinished toolbar. It should look like this."):

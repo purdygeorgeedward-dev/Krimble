@@ -144,6 +144,9 @@ public:
      */
     bool areEditOptionsVisible() const;
 
+    /// Make the embedded gradient chooser usable on a narrow touch panel.
+    void useTouchControls();
+
 public Q_SLOTS:
     void slotUpdateIcons();
 

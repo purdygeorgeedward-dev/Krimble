@@ -11,6 +11,9 @@
 
 #include "KoItemToolTip.h"
 
+#include <QImage>
+#include <functional>
+
 #include "kritaresourcewidgets_export.h"
 
 class KoCheckerBoardPainter;
@@ -24,6 +27,7 @@ public:
 
     void setFixedToolTipThumbnailSize(const QSize &size);
     void setToolTipShouldRenderCheckers(bool value);
+    void setThumbnailProvider(std::function<QImage(const QModelIndex &)> provider);
 
 protected:
     QTextDocument *createDocument( const QModelIndex &index ) override;
@@ -31,6 +35,7 @@ protected:
 private:
     QSize m_fixedToolTipThumbnailSize;
     QScopedPointer<KoCheckerBoardPainter> m_checkersPainter;
+    std::function<QImage(const QModelIndex &)> m_thumbnailProvider;
 };
 
 #endif // KISICONTOOLTIP_H

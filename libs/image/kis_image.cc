@@ -17,6 +17,7 @@
 #include <QSize>
 #include <QDateTime>
 #include <QRect>
+#include <QRegion>
 
 #include <klocalizedstring.h>
 
@@ -832,7 +833,39 @@ void KisImage::setSize(const QSize& size)
     m_d->height = size.height();
 }
 
-void KisImage::resizeImageImpl(const QRect& newRect, bool cropLayers, const KUndo2MagicString &customActionName)
+namespace
+{
+class KisCanvasExtensionLayerCommand : public KisImageLayerAddCommand
+{
+public:
+    KisCanvasExtensionLayerCommand(KisImageWSP image, KisPaintLayerSP layer, KisNodeSP root,
+                                   const QRegion &added, const KoColor &color)
+        : KisImageLayerAddCommand(image, layer, root, quint32(0), DoRedoUpdates | DoUndoUpdates | DontActivateOnAddition)
+        , m_layer(layer)
+        , m_added(added)
+        , m_color(color)
+    {
+    }
+
+    void redo() override
+    {
+        for (const QRect &rect : m_added) {
+            m_layer->paintDevice()->fill(rect, m_color);
+        }
+        m_added = QRegion(); // Subsequent redo reuses the already filled layer.
+        KisImageLayerAddCommand::redo();
+    }
+
+private:
+    KisPaintLayerSP m_layer;
+    QRegion m_added;
+    KoColor m_color;
+};
+}
+
+void KisImage::resizeImageImpl(const QRect& newRect, bool cropLayers,
+                               const KUndo2MagicString &customActionName,
+                               const KoColor *extensionColor)
 {
     if (newRect == bounds() && !cropLayers) return;
 
@@ -860,13 +893,26 @@ void KisImage::resizeImageImpl(const QRect& newRect, bool cropLayers, const KUnd
             new KisCropProcessingVisitor(newRect, cropLayers, true);
         applicator.applyVisitorAllFrames(visitor, KisStrokeJobData::CONCURRENT);
     }
+    // Move the old bounds into the resized canvas's coordinates and subtract them.
+    const QRegion added = extensionColor && extensionColor->opacityU8() > 0
+        ? QRegion(QRect(QPoint(), newRect.size())).subtracted(QRegion(bounds().translated(-newRect.topLeft())))
+        : QRegion();
     applicator.applyCommand(new KisImageResizeCommand(this, newRect.size()));
+    if (!added.isEmpty()) {
+        KisPaintLayerSP layer = new KisPaintLayer(this, i18n("Canvas extension"), 255);
+        applicator.applyCommand(new KisCanvasExtensionLayerCommand(this, layer, m_d->rootLayer, added, *extensionColor));
+    }
     applicator.end();
 }
 
 void KisImage::resizeImage(const QRect& newRect, const KUndo2MagicString &customActionName)
 {
     resizeImageImpl(newRect, false, customActionName);
+}
+
+void KisImage::resizeImageWithExtensionColor(const QRect &newRect, const KoColor &extensionColor)
+{
+    resizeImageImpl(newRect, false, KUndo2MagicString(), &extensionColor);
 }
 
 void KisImage::cropImage(const QRect& newRect)

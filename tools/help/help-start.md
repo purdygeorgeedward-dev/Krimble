@@ -1,11 +1,11 @@
 # Krimble Help
 
-Krimble is a graphics editor for Android phones and tablets, made from Krita and changed to work well with a finger. This help is inside the app: **Help > Krimble Help**. Use the **Go to** list to jump to a part, and the **Find** box to search.
+Krimble is a graphics editor for Android phones and tablets, made from Krita and changed to work well with a finger. This help is inside the app: **Help > Krimble Help**. Use **Go to** to jump to a menu or topic, and **Find** to search for a command. Press Enter to move to the next match. On a narrow screen, **»** reveals menus that do not fit in the bar. A dim command usually needs an open image, an editable layer, or a selection. Optional plugins and other platforms can add commands. The diagrams explain what commands do; they are not screenshots.
 
 ## Moving around
 
 - The **Hand** tool is the tool Krimble starts with: drag a finger to move the picture. Pick another tool from the toolbox when you want to draw, select or edit.
-- Every open picture has its own window. Drag a window by its title bar. The three buttons in the corner make it small, make it big, and close it. **Window > Switch to Tabs** shows the pictures as tabs instead; **Switch to Floating Windows** goes back.
+- Open pictures can occupy tabs or floating document windows. **Window > Switch to Tabs / Switch to Floating Windows** switches modes. In floating mode, drag a window by its title bar; the title bar buttons minimize, maximize and close it.
 - **View > Rotation Gadget** and **View > Zoom Gadget** put a rotation control and a zoom slider on the bottom bar. Both are off until you turn them on.
 - The bottom bar shows the picture's color kind and its size.
 
@@ -23,25 +23,11 @@ Krimble is a graphics editor for Android phones and tablets, made from Krita and
 - **Docking:** in the toolbox menu, **Dock Left**, **Dock Right**, **Dock Top** and **Dock Bottom** put the toolbox on that side of the screen, and **Undock** makes it float. On the left or right it is a column as tall as the screen; at the top or bottom it is a row. A floating toolbox can also be dragged by its handle to an edge of the screen and let go there. **Dock by Dragging**, in the same menu, turns that off for the toolbox and every panel: they then stay wherever they are let go.
 - **Columns** sets how many columns an upright toolbox uses, so that more tools fit.
 
-## Panels and toolbars
-
-- **Panels** (Tool Options, Layers, Color Lab and others) sit on the right, as tabs when several share a place. Each has a lock button, a button that makes it float, and a close button. A locked panel cannot be made to float: unlock it first.
-- The **Window** menu has the commands for panels: **Panels** (turn each panel on or off), **Show Panels**, **Detach Panel** (makes a panel float), **Attach Panel**, **Hide Right Panels**, **Hide All Panels** and **Stack Panels** (puts the floating panels in a neat pile).
-- For toolbars, the Window menu has **Toolbars** (turn each toolbar on or off), **Configure Toolbars...** and **Lock Toolbars**.
-- **Color Lab** is the panel for choosing colors. It keeps its size in a wide panel: it does not grow past the width of the phone held upright.
-
-## Themes
-
-**Window > Themes** changes the look of the whole app. The themes are **Krimble Blue-Gray**, **Krimble Dark Gray**, **Krimble Painted**, **Breeze Dark**, **Breeze Light** and **Breeze High Contrast**. Krimble Dark Gray is flat: warm grays, no bevels. **Window > Switch Application Language...** changes the language.
-
-## Files
-
-- **File > New** starts a picture of the size you choose. **File > Open** opens pictures; each opens in its own window.
-- **File > Save** keeps your work as a Krimble/Krita file with layers. **File > Export** (or Save As) writes a flat picture: JPG, PNG, WebP and others.
-- **File > Share...** sends the picture to another app, as JPG or PNG. **File > Take Photo...** opens the camera and brings the photo in as a picture.
-- **WebP** keeps transparency. In its export window, **Lossless encoding** keeps every pixel; with it off, the quality slider sets the size.
-
 ## Type tool
+
+![Use a corner to scale text, a side handle to set its box width, and the interior to move or reopen it](qrc:/krimble-help/type.png)
+
+The **T** toolbox button is where you start; the main menu bar has no separate Type menu.
 
 Pick the **T** tool and tap the picture where the text should go. The text window has four tabs:
 
@@ -56,28 +42,23 @@ After the text is on the picture, a **frame** appears around it: drag a **corner
 
 Emoji (as plain black shapes) can be used in text.
 
-## The Image menu
+## Multi-point gradients
 
-- **Mode** changes the color kind. **Indexed Color...** limits a picture to a palette (see below).
-- **Quick Adjust...** is the first entry: six sliders in one window (**Brightness**, **Contrast**, **Saturation**, **Hue**, **Lightness**, **Vibrance**), a **Preview** switch, **Reset**, and **Keep as layers**, which leaves the changes as adjustment layers you can edit later.
-- **Adjustments**: Quick Adjust, Brightness/Contrast, Levels, Curves, Vibrance, Hue/Saturation, Color Balance, Photo Filter, Invert, Posterize, Threshold, Gradient Map, Desaturate, Match Color.
-- **Auto Tone**, **Auto Contrast**, **Auto Color**: one-tap fixes.
-- **Image Size...**, **Resolution...**, **Canvas Size...**, **Image Rotation** (with **Free Rotate**, which turns the picture with two fingers), **Crop**, **Crop to Image Size**, **Crop to Layer**, **Auto Crop...**, **Crop to Selection**, **Duplicate...**, **Shear...**, **Offset...**.
-- **Properties...**, **Purge Unused Data**, **Split Image...**, **Wavelet Decompose...**, **Separate**.
-- **Upscale...** makes a picture 2, 3 or 4 times larger, and can add a light sharpen layer on top. It refuses a result of more than 100 million pixels.
-- **Batch Process...** works on many pictures at once (see below).
+1. Choose **Gradient**, then choose **Multi-point Path** or **Multi-point Spread** in **Tool Options**. Path blends along the points in the order you place them; Spread blends outward from each point.
+2. Tap the canvas to add a point. Tap an existing point to select it, drag it to move it, or change the foreground color to recolor it.
+3. **Apply** paints the preview onto the editable layer in one undo step. **Remove Point** deletes the selected point; **Clear** discards the pending points without painting. The regular gradient presets and **Add...** menu are available in the other gradient modes.
 
 ## Erasing: painting with transparency
 
 - The **Eraser** tool (in the toolbox, after the stamp) is the brush that paints **transparency** instead of color. It uses the brush you have picked: its size, softness and opacity. Pick the Brush tool again to paint with color.
 - Another way to the same: the **eraser switch** of the brush toolbar (the Retouch toolbar has one too; turn a toolbar on in **Window > Toolbars**). The Eraser tool turns this switch on while it is the tool, and puts it back as it was when you change tools.
-- For erasing that you can change your mind about, add a **transparency mask** to the layer (**Layer > Add Transparency Mask**) and paint on it: black hides, white shows.
+- For erasing that you can change your mind about, add a **transparency mask** to the layer (**Layer > New > Layer Mask**) and paint on it: black hides, white shows.
 - To clear a whole area: select it, then **Edit > Clear**.
 
 ## Selecting
 
 - **Rectangle, Ellipse and Lasso** selections are made with one drag.
-- **Polygonal Selection:** tap or drag to put down each point. The point stays where you lift your finger. To finish, drop a point on the **first point** (it rings when it is close enough), or tap **END**. While the polygon is being made, a bar at the bottom of the picture has three buttons: **Undo point** (takes back the last point), **END** (closes the polygon and makes the selection; it needs at least three points) and **Cancel** (throws the polygon away). The same three buttons are at the top of **Tool Options**. Changing to another tool also throws an unfinished polygon away.
+- **Polygonal Selection:** tap or drag to put down each point. The point stays where you lift your finger. To finish, drop a point on the **first point** (it rings when it is close enough), or tap **END**. While the polygon is being made, a bar at the bottom of the picture has three buttons: **Undo point** (takes back the last point), **END** (closes the polygon and makes the selection; it needs at least three points) and **Cancel** (throws the polygon away). On a narrow canvas the controls can stack so the labels remain visible. Changing to another tool throws an unfinished polygon away.
 - **Select > Deselect** and **Edit > Undo** work on a finished selection as on any other change.
 
 ## Content-Aware Fill

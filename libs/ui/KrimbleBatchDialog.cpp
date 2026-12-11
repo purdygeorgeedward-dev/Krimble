@@ -61,8 +61,9 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     QHBoxLayout *recipeRow = new QHBoxLayout();
     m_saveRecipeButton = new QPushButton(i18n("Save recipe..."), form);
     m_deleteRecipeButton = new QPushButton(i18n("Delete"), form);
-    recipeRow->addWidget(m_saveRecipeButton, 1);
+    recipeRow->addWidget(m_saveRecipeButton);
     recipeRow->addWidget(m_deleteRecipeButton);
+    recipeRow->addStretch(1);
     formLayout->addWidget(new QLabel(i18n("Recipe"), form));
     formLayout->addWidget(m_recipeCombo);
     formLayout->addLayout(recipeRow);
@@ -132,8 +133,9 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     m_scriptFromSettings = new QPushButton(i18n("Settings as script"), form);
     m_scriptHelpButton = new QPushButton(i18n("Help"), form);
     QHBoxLayout *scriptButtons = new QHBoxLayout();
-    scriptButtons->addWidget(m_scriptFromSettings, 1);
+    scriptButtons->addWidget(m_scriptFromSettings);
     scriptButtons->addWidget(m_scriptHelpButton);
+    scriptButtons->addStretch(1);
     formLayout->addWidget(m_useScript);
     formLayout->addWidget(m_scriptEdit);
     formLayout->addWidget(m_scriptError);
@@ -159,6 +161,7 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     m_cancelButton->setEnabled(false);
     m_closeButton = new QPushButton(i18n("Close"), this);
     QHBoxLayout *buttonRow = new QHBoxLayout();
+    buttonRow->addStretch(1);
     buttonRow->addWidget(m_cancelButton);
     buttonRow->addWidget(m_closeButton);
     root->addWidget(m_startButton);

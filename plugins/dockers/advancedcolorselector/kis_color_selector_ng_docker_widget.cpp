@@ -123,6 +123,7 @@ KisColorSelectorNgDockerWidget::KisColorSelectorNgDockerWidget(QWidget *parent, 
     studioScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_krimbleStudio->setMinimumWidth(330);
     m_krimbleStudio->setMaximumWidth(384);
+    setMaximumWidth(m_krimbleStudio->maximumWidth());
     studioScroll->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     studioScroll->setWidget(m_krimbleStudio);
     {

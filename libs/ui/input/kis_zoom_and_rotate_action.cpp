@@ -20,6 +20,12 @@
 #include <KisUsageLogger.h>   // KRIMBLE 2026-11-30 (George: "Ok. Do that."): KRIMBLE-VIEW lines in Show Krimble Log, to catch the blurry, turned image on open
 #include <kis_coordinates_converter.h>
 #include <kis_image.h>
+#ifdef Q_OS_ANDROID
+#include <KoToolManager.h>
+#include <brushengine/kis_paintop_preset.h>
+#include <kis_canvas_resource_provider.h>
+#include <kis_image_config.h>
+#endif
 
 static void krimbleLogPinch(const QString &where, KisCanvas2 *canvas)
 {
@@ -45,6 +51,11 @@ public:
     qreal initialReferenceAngle {0.0};
     qreal accumRotationAngle {0.0};
 
+#ifdef Q_OS_ANDROID
+    KisPaintOpPresetSP brushPreset;
+    qreal initialBrushSize {0.0};
+    qreal initialBrushDistance {0.0};
+#endif
     KoViewTransformStillPoint actionStillPoint;
 };
 
@@ -80,9 +91,26 @@ void KisZoomAndRotateAction::deactivate(int shortcut)
 
 void KisZoomAndRotateAction::begin(int shortcut, QEvent *event)
 {
+#ifdef Q_OS_ANDROID
+    d->brushPreset.clear();
+    d->initialBrushDistance = 0.0;
+#endif
     QTouchEvent *touchEvent = dynamic_cast<QTouchEvent *>(event);
 
     if (touchEvent && touchEvent->touchPoints().size() > 0) {
+#ifdef Q_OS_ANDROID
+        if (qApp->property("krimblePinchBrushSize").toBool()
+            && KoToolManager::instance()->activeToolId() == QLatin1String("KritaShape/KisToolBrush")) {
+            KisCanvas2 *canvas = inputManager()->canvas();
+            KisViewManager *view = canvas ? canvas->viewManager() : nullptr;
+            KisCanvasResourceProvider *resources = view ? view->canvasResourceProvider() : nullptr;
+            if (resources && resources->size() > 0.0) {
+                d->brushPreset = resources->currentPreset();
+                d->initialBrushSize = resources->size();
+                if (d->brushPreset) return;
+            }
+        }
+#endif
         d->shortcutIndex = shortcut;
         d->lastPosition = touchEvent->touchPoints().at(0).pos();
         d->lastDistance = 0;
@@ -96,6 +124,14 @@ void KisZoomAndRotateAction::begin(int shortcut, QEvent *event)
 
 void KisZoomAndRotateAction::cursorMovedAbsolute(const QPointF &, const QPointF &)
 {
+}
+
+void KisZoomAndRotateAction::end(QEvent *event)
+{
+#ifdef Q_OS_ANDROID
+    d->brushPreset.clear();
+#endif
+    KisAbstractInputAction::end(event);
 }
 
 qreal angleForSnapping(qreal angle)
@@ -112,6 +148,31 @@ void KisZoomAndRotateAction::inputEvent(QEvent *event)
     switch (event->type()) {
     case QEvent::TouchUpdate: {
         QTouchEvent *tevent = dynamic_cast<QTouchEvent *>(event);
+#ifdef Q_OS_ANDROID
+        if (d->brushPreset && tevent) {
+            const auto points = tevent->touchPoints();
+            if (points.size() != 2 || (tevent->touchPointStates() & Qt::TouchPointReleased)) {
+                d->initialBrushDistance = 0.0;
+                return;
+            }
+
+            KisCanvas2 *canvas = inputManager()->canvas();
+            KisViewManager *view = canvas ? canvas->viewManager() : nullptr;
+            KisCanvasResourceProvider *resources = view ? view->canvasResourceProvider() : nullptr;
+            if (!resources || resources->currentPreset() != d->brushPreset) return;
+
+            const qreal distance = QLineF(points[0].pos(), points[1].pos()).length();
+            if (distance < 10.0) return;
+            if (d->initialBrushDistance == 0.0) {
+                d->initialBrushDistance = distance;
+                d->initialBrushSize = resources->size();
+                return;
+            }
+            const qreal maxSize = KisImageConfig(true).maxBrushSize();
+            resources->setSize(qBound<qreal>(0.01, d->initialBrushSize * distance / d->initialBrushDistance, maxSize));
+            return;
+        }
+#endif
         if (tevent && tevent->touchPoints().size() > 1) {
 
             const QPointF p0 = tevent->touchPoints().at(0).pos();

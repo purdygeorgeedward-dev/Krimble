@@ -140,6 +140,11 @@ void KisResourceItemListView::setToolTipShouldRenderCheckers(bool value)
     m_d->tip.setToolTipShouldRenderCheckers(value);
 }
 
+void KisResourceItemListView::setToolTipThumbnailProvider(std::function<QImage(const QModelIndex &)> provider)
+{
+    m_d->tip.setThumbnailProvider(std::move(provider));
+}
+
 void KisResourceItemListView::rowsAboutToBeRemoved(const QModelIndex &parent, int start, int end)
 {
     // QAbstractItemView moves the current index if the row it points to is removed,

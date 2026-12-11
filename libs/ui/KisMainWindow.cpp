@@ -330,7 +330,13 @@ public:
         if (id.isNull()) this->id = QUuid::createUuid();
 
         welcomeScroller = new QScrollArea();
+#ifdef Q_OS_ANDROID
+        // Recent Images wraps its tiles inside the welcome page. The outer
+        // scroller only needs to scroll vertically on short screens.
+        welcomeScroller->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+#else
         welcomeScroller->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+#endif
         welcomeScroller->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         welcomeScroller->setWidget(welcomePage);
         welcomeScroller->setWidgetResizable(true);
@@ -341,7 +347,7 @@ public:
             // const int bar = qCeil(48.0 / dpr);
             const int bar = 20;   // 2026-11-28: the same size as every scroll bar (20 units; 40 was "double what they should be")
             Q_UNUSED(dpr);
-            welcomeScroller->setStyleSheet(QStringLiteral("QScrollBar:vertical { width: %1px; } QScrollBar:horizontal { height: %1px; }").arg(bar));
+            welcomeScroller->setStyleSheet(QStringLiteral("QScrollBar:vertical { width: %1px; }").arg(bar));
         }
 #endif
 
@@ -691,9 +697,13 @@ KisMainWindow::KisMainWindow(QUuid uuid)
                     continue;
                 }
                 QAction *attachAction = attachPanelMenu->addAction(dock->windowTitle());
-                connect(attachAction, &QAction::triggered, this, [dock]() {
-                    dock->setFloating(false);
-                    dock->show();
+                connect(attachAction, &QAction::triggered, this, [this, dock]() {
+                    if (dock->objectName() == QLatin1String("ToolBox")) {
+                        dock->setFloating(false);
+                        dock->show();
+                    } else {
+                        krimbleAttachDockWhereItIs(this, dock);
+                    }
                 });
             }
             if (attachPanelMenu->isEmpty()) {
@@ -1172,16 +1182,6 @@ KisMainWindow::KisMainWindow(QUuid uuid)
 #endif
 
     setAcceptDrops(true);
-    QTabBar *tabBar = d->findTabBarHACK();
-    if (tabBar) {
-        tabBar->setElideMode(Qt::ElideRight);
-        // load customized tab style
-        customizeTabBar();
-        tabBar->setExpanding(true);
-        tabBar->setAcceptDrops(true);
-        tabBar->setChangeCurrentOnDrag(true);
-    }
-
     applyMainWindowSettings(d->windowStateConfig);
 }
 
@@ -1333,13 +1333,6 @@ void KisMainWindow::showView(KisView *imageView, QMdiSubWindow *subwin)
         subwin->setOption(QMdiSubWindow::RubberBandResize, cfg.readEntry<int>("mdi_rubberband", krimbleRubberBandDefault(cfg)));
         subwin->setWindowIcon(qApp->windowIcon());
 #ifdef Q_OS_ANDROID
-        // 2026-12-05 12:30 AM MST (George, 1.0.88 list: "Same visual issues as the other build."; 1.0.87 list: "4. K icon on image window
-        // title too small and too close to edge." "Fix it."): the tab's K is the image window's icon, shown at the tab bar's small default
-        // icon size. The icon size is now the height of the tab text, so the K is larger and the title moves over to make room for it.
-        if (QTabBar *krimbleTabs = d->findTabBarHACK()) {
-            const int krimbleTabKSize = QFontMetrics(krimbleTabs->font()).height();
-            if (krimbleTabs->iconSize() != QSize(krimbleTabKSize, krimbleTabKSize)) krimbleTabs->setIconSize(QSize(krimbleTabKSize, krimbleTabKSize));
-        }
         {
             KrimbleMdiTitleStyle *titleStyle = new KrimbleMdiTitleStyle();
             titleStyle->setParent(subwin);
@@ -1526,6 +1519,18 @@ void KisMainWindow::slotThemeChanged()
 
 void KisMainWindow::customizeTabBar()
 {
+    QTabBar *tabBar = d->findTabBarHACK();
+    if (!tabBar) return;
+
+    tabBar->setElideMode(Qt::ElideRight);
+    tabBar->setExpanding(true);
+    tabBar->setAcceptDrops(true);
+    tabBar->setChangeCurrentOnDrag(true);
+#ifdef Q_OS_ANDROID
+    const int iconSize = qBound(20, QFontMetrics(tabBar->font()).height() + 3, 24);
+    tabBar->setIconSize(QSize(iconSize, iconSize));
+#endif
+
     // update MDI area theme
     // Tab close button override
     // just switch this icon out for all OSs so it is easier to see
@@ -1571,11 +1576,11 @@ void KisMainWindow::customizeTabBar()
            .arg(closeButtonImageUrl, closeButtonHoverColor);
 
 
-    QTabBar* tabBar = d->findTabBarHACK();
-    if (tabBar) {
-        tabBar->setStyleSheet(tabStyleSheet);
-    }
-
+#ifdef Q_OS_ANDROID
+    tabStyleSheet += QStringLiteral("\nQTabBar::tab { padding-top: 0px; padding-bottom: 0px; }\n"
+                                    "QTabBar::close-button { width: 26px; height: 26px; }\n");
+#endif
+    if (tabBar->styleSheet() != tabStyleSheet) tabBar->setStyleSheet(tabStyleSheet);
 }
 
 bool KisMainWindow::canvasDetached() const
@@ -2264,6 +2269,9 @@ void KisMainWindow::resizeEvent(QResizeEvent * e)
 {
     d->windowSizeDirty = true;
     KXmlGuiWindow::resizeEvent(e);
+#ifdef Q_OS_ANDROID
+    static_cast<KrimbleScreenStack *>(d->widgetStack)->placeDots();
+#endif
 }
 
 
@@ -3949,6 +3957,7 @@ void KisMainWindow::configChanged()
     }
     QMdiArea::ViewMode viewMode = (QMdiArea::ViewMode)KisConfig(true).readEntry<int>("mdi_viewmode", (int)QMdiArea::TabbedView);
     d->mdiArea->setViewMode(viewMode);
+    if (viewMode == QMdiArea::TabbedView) customizeTabBar();
     Q_FOREACH (QMdiSubWindow *subwin, d->mdiArea->subWindowList()) {
         // subwin->setOption(QMdiSubWindow::RubberBandMove, cfg.readEntry<int>("mdi_rubberband", cfg.useOpenGL()));
         subwin->setOption(QMdiSubWindow::RubberBandMove, cfg.readEntry<int>("mdi_rubberband", krimbleRubberBandDefault(cfg)));

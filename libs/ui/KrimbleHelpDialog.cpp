@@ -10,12 +10,15 @@
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLineEdit>
+#include <QPalette>
 #include <QPushButton>
 #include <QScreen>
 #include <QScrollBar>
+#include <QSizePolicy>
 #include <QTextBlock>
 #include <QTextBrowser>
 #include <QTextDocument>
+#include <QTextOption>
 #include <QVBoxLayout>
 
 QString KrimbleHelpDialog::handbookText()
@@ -46,6 +49,13 @@ KrimbleHelpDialog::KrimbleHelpDialog(QWidget *parent, const QString &markdown)
     }
     m_parts->addItems(headings);
     m_find = new QLineEdit(this);
+    m_find->setObjectName(QStringLiteral("krimbleHelpFind"));
+    QPalette findPalette = m_find->palette();
+    findPalette.setColor(QPalette::PlaceholderText, QColor(QStringLiteral("#555")));
+    m_find->setPalette(findPalette);
+    m_find->setStyleSheet(QStringLiteral(
+        "QLineEdit#krimbleHelpFind { background-color: #fff; color: #000; "
+        "border: 1px solid #aaa; border-radius: 3px; padding: 3px 5px; }"));
     m_find->setPlaceholderText(i18n("Find"));
     m_find->setClearButtonEnabled(true);
     QHBoxLayout *top = new QHBoxLayout();
@@ -54,6 +64,21 @@ KrimbleHelpDialog::KrimbleHelpDialog(QWidget *parent, const QString &markdown)
     root->addLayout(top);
 
     m_browser = new QTextBrowser(this);
+    m_browser->setObjectName(QStringLiteral("krimbleHelpPaper"));
+    // The manual is a printed page, independent of the selected canvas theme.
+    QPalette paper = m_browser->palette();
+    paper.setColor(QPalette::Base, Qt::white);
+    paper.setColor(QPalette::Text, Qt::black);
+    paper.setColor(QPalette::Link, QColor(QStringLiteral("#174a91")));
+    paper.setColor(QPalette::Highlight, QColor(QStringLiteral("#c6ddff")));
+    paper.setColor(QPalette::HighlightedText, Qt::black);
+    m_browser->setPalette(paper);
+    m_browser->setStyleSheet(QStringLiteral(
+        "QTextBrowser#krimbleHelpPaper { background-color: #fff; color: #000; "
+        "selection-background-color: #c6ddff; selection-color: #000; "
+        "border: 1px solid #aaa; padding: 4px; }"));
+    m_browser->document()->setDocumentMargin(8);
+    m_browser->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
     m_browser->setOpenExternalLinks(true);
     m_browser->document()->setDefaultStyleSheet(QStringLiteral("td, th { padding: 4px; } code { font-family: monospace; }"));
     if (markdown.trimmed().isEmpty()) m_browser->setPlainText(i18n("The help could not be found."));
@@ -61,7 +86,11 @@ KrimbleHelpDialog::KrimbleHelpDialog(QWidget *parent, const QString &markdown)
     root->addWidget(m_browser, 1);
 
     QPushButton *closeButton = new QPushButton(i18n("Close"), this);
-    root->addWidget(closeButton);
+    closeButton->setObjectName(QStringLiteral("krimbleHelpClose"));
+    closeButton->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
+    closeButton->setMinimumHeight(44);
+    closeButton->setAutoDefault(false);
+    root->addWidget(closeButton, 0, Qt::AlignRight);
 
     connect(closeButton, &QPushButton::clicked, this, [this]() { this->close(); });
     connect(m_parts, QOverload<int>::of(&QComboBox::activated), this, [this](int index) {

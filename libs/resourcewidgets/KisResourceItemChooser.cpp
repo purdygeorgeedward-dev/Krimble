@@ -123,6 +123,7 @@ KisResourceItemChooser::KisResourceItemChooser(const QString &resourceType, bool
 
     // Viewmode button
     d->viewModeButton = new KisPopupButton(this);
+    d->viewModeButton->setObjectName(QStringLiteral("krimbleResourceDisplay"));
     d->viewModeButton->setToolTip(i18n("Display settings"));
     d->viewModeButton->setVisible(false);
     d->viewModeButton->setArrowVisible(false);
@@ -267,9 +268,11 @@ KisResourceItemChooser::KisResourceItemChooser(const QString &resourceType, bool
 
         // Scroll buttons
         d->scroll_left = new QToolButton(this);
+        d->scroll_left->setObjectName(QStringLiteral("krimbleResourcePrevious"));
         d->scroll_left->setIcon(KisIconUtils::loadIcon("draw-arrow-back"));
         connect(d->scroll_left, &QToolButton::clicked, this, &KisResourceItemChooser::scrollBackwards);
         d->scroll_right = new QToolButton(this);
+        d->scroll_right->setObjectName(QStringLiteral("krimbleResourceNext"));
         d->scroll_right->setIcon(KisIconUtils::loadIcon("draw-arrow-forward"));
         connect(d->scroll_right, &QToolButton::clicked, this, &KisResourceItemChooser::scrollForwards);
 

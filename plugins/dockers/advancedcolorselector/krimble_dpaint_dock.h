@@ -9,6 +9,7 @@
 
 #include <cmath>
 #include <QAbstractButton>
+#include <QAction>
 #include <QColorDialog>
 #include <QDockWidget>
 #include <QGridLayout>

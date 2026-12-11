@@ -2,16 +2,16 @@
 // (up to 4 depending on resources), then 3d color triangle."; Nov 21 spec: "Dots make sense.").
 //
 // Virtual screens: up to 4 screens, each remembering one image and its own panel layout.
-// Page dots sit at the bottom centre of the image area; a tap on a dot switches screens.
+// Page dots sit at the bottom centre of the editor window; a tap on a dot switches screens.
 // The number of screens follows the device's memory: 4 at 7.5 GB or more, 3 at 5.5 GB or more, otherwise 2.
 //
-// No watcher and no event filter: the dots live inside KrimbleScreenStack (the main window's own
-// central stacked widget), which places them from its own resizeEvent.
+// The dots are a child of the main window. The central stack controls when they are visible.
 
 #include <QMainWindow>
 #include <QMdiArea>
 #include <QMouseEvent>
 #include <QStackedWidget>
+#include <QStatusBar>
 #include <QDockWidget>
 #include <QMdiSubWindow>
 #include <QTabBar>
@@ -145,8 +145,9 @@ private:
 class KrimbleScreenDots : public QWidget
 {
 public:
-    explicit KrimbleScreenDots(QWidget *parent)
-        : QWidget(parent)
+    explicit KrimbleScreenDots(QStackedWidget *stack)
+        : QWidget(stack->parentWidget())
+        , m_stack(stack)
         , m_screens(krimbleVirtualScreenCount())
     {
         setObjectName(QStringLiteral("krimbleScreenDots"));
@@ -201,12 +202,27 @@ public:
         notifyPanel();
     }
 
+    void placeOverCanvas()
+    {
+        if (!m_stack || m_stack->currentIndex() != 1 || property("krimbleScreensOff").toBool()) {
+            hide();
+            return;
+        }
+        const QWidget *editor = parentWidget();
+        const QStatusBar *status = editor->findChild<QStatusBar *>(QString(), Qt::FindDirectChildrenOnly);
+        const int bottom = status && status->isVisible() ? status->y() : editor->height();
+        move(qMax(0, (editor->width() - width()) / 2), qMax(0, bottom - height() - 26));
+        show();
+        raise();
+    }
+
     void switchTo(int target)
     {
         if (target == m_current || target < 0 || target >= m_screens.size()) return;
         leave(m_current);
         m_current = target;
         enter(m_current);
+        placeOverCanvas();
         update();
         notifyPanel();   // Krimble 2026-12-08 5:02 AM MST
     }
@@ -266,12 +282,7 @@ protected:
                     notifyPanel();   // Krimble 2026-12-08 5:02 AM MST
                 } else {
                     setProperty("krimbleScreenCount", int(m_screens.size()));
-                    QStackedWidget *stack = qobject_cast<QStackedWidget *>(parentWidget());
-                    if (stack && stack->currentIndex() == 1) {
-                        move(qMax(0, (stack->width() - width()) / 2), qMax(0, stack->height() - height() - 26));
-                        show();
-                        raise();
-                    }
+                    placeOverCanvas();
                     notifyPanel();   // Krimble 2026-12-08 5:02 AM MST
                 }
                 return true;
@@ -344,7 +355,9 @@ private:
     }
 
     QMainWindow *mainWindow() const { return qobject_cast<QMainWindow *>(window()); }
-    QMdiArea *mdiArea() const { return parentWidget() ? parentWidget()->findChild<QMdiArea *>() : nullptr; }
+    QMdiArea *mdiArea() const { return m_stack ? m_stack->findChild<QMdiArea *>() : nullptr; }
+
+    QPointer<QStackedWidget> m_stack;
 
     QList<QWidget *> items() const
     {
@@ -660,31 +673,22 @@ public:
     {
         m_dots = new KrimbleScreenDots(this);
         m_dots->hide();
-        QObject::connect(this, &QStackedWidget::currentChanged, m_dots, [this](int) { placeDots(); });
+        QObject::connect(this, &QObject::destroyed, m_dots.data(), &QObject::deleteLater);
+        QObject::connect(this, &QStackedWidget::currentChanged, m_dots.data(), [this](int) { placeDots(); });
+    }
+
+    void placeDots()
+    {
+        if (m_dots) m_dots->placeOverCanvas();
     }
 
 protected:
-    void resizeEvent(QResizeEvent *e) override
+    void resizeEvent(QResizeEvent *event) override
     {
-        QStackedWidget::resizeEvent(e);
+        QStackedWidget::resizeEvent(event);
         placeDots();
     }
 
 private:
-    void placeDots()
-    {
-        if (!m_dots) return;
-        // Only over the image area (page 1), never over the Recent Images page.
-        if (currentIndex() != 1) { m_dots->hide(); return; }
-        // Krimble 2026-12-08 4:35 AM MST: none when the screens are turned off (View > Show Virtual Screens).
-        if (m_dots->property("krimbleScreensOff").toBool()) { m_dots->hide(); return; }
-        // Clear of the horizontal scroll bar (20 units) with a small gap.
-        const int x = (width() - m_dots->width()) / 2;
-        const int y = height() - m_dots->height() - 26;
-        m_dots->move(qMax(0, x), qMax(0, y));
-        m_dots->show();
-        m_dots->raise();
-    }
-
-    KrimbleScreenDots *m_dots {nullptr};
+    QPointer<KrimbleScreenDots> m_dots;
 };

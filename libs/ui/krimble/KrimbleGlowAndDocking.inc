@@ -231,11 +231,11 @@ public:
     //     return QProxyStyle::pixelMetric(metric, option, widget);
     // }
     // 2026-12-07 6:05 PM MST ("Show me new image window borders." "Show me new corner gadgets."; 1.0.91 list 12: "Floating windows in Mauve have GIANT BORDERS for no reason and they are SUPER DARK for no reason." 17: "Where is the X to close a floating window???" 18: "In Dark Modern theme the minimize, maximize, and close gadgets in the corner don't reach the corner."): the image window's frame was the
-    // Android minimum of 16 units (KisWideDockSeparatorStyle), filled with the window color. It is now as wide as a panel's bevel,
-    // 3 screen pixels, and drawn as one (drawPrimitive below).
+    // Android minimum of 16 units (KisWideDockSeparatorStyle), then cut to roughly one logical pixel.
+    // Give Qt a six-unit edge for resizing and keep the bright bevel on the outer two units.
     int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override
     {
-        if (metric == PM_MdiSubWindowFrameWidth) return qMax(1, qRound(3.0 / krimbleDpr(widget)));
+        if (metric == PM_MdiSubWindowFrameWidth) return 6;
         return QProxyStyle::pixelMetric(metric, option, widget);
     }
     // the frame: the panels' bevel (KrimbleBevelsAndTabs.inc), lit top and left, shaded right and bottom, from the theme's panel color
@@ -243,8 +243,7 @@ public:
     {
         if (element != PE_FrameWindow) { QProxyStyle::drawPrimitive(element, option, painter, widget); return; }
         const QColor base = qApp->palette().color(QPalette::Window);
-        const qreal dpr = krimbleDpr(widget);
-        const int t = qMax(1, qRound(3.0 / dpr));
+        const int t = 2;
         const QRect r = option->rect;
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, false);
@@ -536,14 +535,6 @@ protected:
                         allowed = Qt::NoDockWidgetArea;       // not deliberate (yet): no side of the window (panels to tab with are added below)
                     }
                 }
-                // 2026-12-05 5:40 PM MST: the docked panels under the finger, to dock beside or tab with (back from before picklist 40)
-                const bool farEnough = QLineF(QPointF(p), QPointF(m_startPos)).length() >= 120.0;
-                for (const QPointer<QDockWidget> &other : qAsConst(m_others)) {
-                    if (!farEnough) break;
-                    if (!other || other->isFloating() || !other->isVisible()) continue;
-                    const QRect otherRect(other->mapToGlobal(QPoint(0, 0)), other->size());
-                    if (otherRect.contains(p)) allowed |= m_win->dockWidgetArea(other);
-                }
                 if (m_dock->objectName() == QLatin1String("ToolBox")) allowed = Qt::NoDockWidgetArea;
                 if (!krimbleDragDockingOn()) allowed = Qt::NoDockWidgetArea;
                 if (m_dock->allowedAreas() != allowed) {
@@ -553,8 +544,20 @@ protected:
             }
         } else if (event->type() == QEvent::MouseButtonRelease && m_dragging) {
             m_dragging = false;
-            m_others.clear();   // 2026-12-05 5:40 PM MST: back from before picklist 40
             const QPoint releasePos = static_cast<QMouseEvent*>(event)->globalPos();
+            QPointer<QDockWidget> tabTarget;
+            if (krimbleDragDockingOn() && m_dock->objectName() != QLatin1String("ToolBox")
+                && (releasePos - m_startPos).manhattanLength() >= QApplication::startDragDistance()) {
+                for (const QPointer<QDockWidget> &other : qAsConst(m_others)) {
+                    if (!other || other == m_dock || other->isFloating() || !other->isVisible()
+                        || other->objectName() == QLatin1String("ToolBox")) continue;
+                    if (other->rect().contains(other->mapFromGlobal(releasePos))) {
+                        tabTarget = other;
+                        break;
+                    }
+                }
+            }
+            m_others.clear();
             const bool dwelled = m_reachMask != Qt::NoDockWidgetArea && m_reachClock.isValid() && m_reachClock.elapsed() >= DwellMs;
             m_reachMask = Qt::NoDockWidgetArea;
             // KRIMBLE 2026-12-07 9:45 PM MST ("like dragging ... the side panels or the toolbox ... to the second screen"): a panel
@@ -579,11 +582,25 @@ protected:
             }
             QPointer<QDockWidget> dock(m_dock);
             QPointer<QMainWindow> window(m_win);
-            QTimer::singleShot(0, m_dock, [dock, window, releasePos, dwelled]() {
+            QTimer::singleShot(0, m_dock, [dock, window, tabTarget, releasePos, dwelled]() {
                 if (dock) {
                     dock->setAllowedAreas(Qt::AllDockWidgetAreas);
                 }
-                if (!dock || !window || !dock->isFloating()) return;
+                if (!dock || !window) return;
+                if (tabTarget && !tabTarget->isFloating() && tabTarget->isVisible()) {
+                    const Qt::DockWidgetArea area = window->dockWidgetArea(tabTarget);
+                    if (area != Qt::NoDockWidgetArea) {
+                        if (dock->isFloating()) {
+                            window->addDockWidget(area, dock);
+                            dock->setFloating(false);
+                        }
+                        window->tabifyDockWidget(tabTarget, dock);
+                        dock->show();
+                        dock->raise();
+                        return;
+                    }
+                }
+                if (!dock->isFloating()) return;
                 if (!dwelled) return;
                 if (!krimbleDragDockingOn()) return;
                 const QRect r(window->mapToGlobal(QPoint(0, 0)), window->size());

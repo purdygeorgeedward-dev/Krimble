@@ -13,6 +13,7 @@
  * ============================================================ */
 
 #include "thememanager.h"
+#include "krimble/KrimbleMenuBarMetrics.h"
 // Qt includes
 
 #include <QStringList>
@@ -303,12 +304,6 @@ void ThemeManager::slotChangePalette()
         palette.setColor(state, QPalette::Mid,             schemeWindow.shade(KColorScheme::MidShade));
         palette.setColor(state, QPalette::Dark,            schemeWindow.shade(KColorScheme::DarkShade));
         palette.setColor(state, QPalette::Shadow,          schemeWindow.shade(KColorScheme::ShadowShade));
-        // 2026-12-04 (George, Dec 1: "Offer a raised button option that is agnostic and works with any theme, not just one."): the raised toolbox buttons take their edges
-        // from the theme's own shades, kept before the Android Light override below (that override is the Blue-Gray color in every theme)
-        if (state == QPalette::Active) {
-            qApp->setProperty("krimbleRaisedHi", schemeWindow.shade(KColorScheme::LightShade));
-            qApp->setProperty("krimbleRaisedLo", schemeWindow.shade(KColorScheme::DarkShade));
-        }
 #ifdef Q_OS_ANDROID
         palette.setColor(state, QPalette::Light,           QColor(0x4A, 0x50, 0x74));
         palette.setColor(state, QPalette::Midlight,        QColor(0x41, 0x46, 0x6A));
@@ -526,7 +521,10 @@ void ThemeManager::slotChangePalette()
         // the selected panel tab's black right edge (KrimbleVisualStyle.h, QTabBar::tab:selected) ran down through the tab
         // row's bottom unit, cutting the light line under the next tab. The selected panel tab now has no right edge; the
         // dark gap beside it marks its side, and the light line runs unbroken up to the tab
-        krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:selected { border-right: none; }\n");
+        krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab { margin-top: 5px; }\n"
+                                       "QMainWindow > QTabBar::tab:selected { border-right: none; border-bottom: none; border-top: 2px solid %1; }\n"
+                                       "QMainWindow > QTabBar::tab:!selected { border-top: 2px solid %2; }\n")
+                            .arg(panel.lighter(175).name(), panel.lighter(132).name());
         // 2026-12-05 12:30 AM MST (George, 1.0.88 list: "Same visual issues as the other build."; 1.0.87 list: "5. Selected image tab title
         // looks weird. Very thick black shadow on right." "Fix it."): the image tabs (the tab bar inside the image area) still had the
         // selected tab's black right edge, which with the dark gap beside it read as a thick black shadow. The selected image tab has
@@ -652,7 +650,7 @@ void ThemeManager::slotChangePalette()
             barItems.remove(QRegularExpression(QStringLiteral("/\\*.*?\\*/"), QRegularExpression::DotMatchesEverythingOption));
             const bool krimbleItemHadLine = barItems.contains(QRegularExpression(QStringLiteral("border\\s*:\\s*1px")));
             const bool krimbleItemHadGap = barItems.contains(QRegularExpression(QStringLiteral("margin\\s*:\\s*1px\\s+1px")));
-            const int krimbleSidePad = 12 - (krimbleItemHadLine ? 0 : 1) + (krimbleItemHadGap ? 1 : 0);
+            const int krimbleSidePad = 6 - (krimbleItemHadLine ? 0 : 1) + (krimbleItemHadGap ? 1 : 0);
             krimbleSheet += QStringLiteral("\nQMenuBar::item { border-left: 1px solid transparent; border-right: 1px solid transparent;"
                                            " margin-left: 0px; margin-right: 0px; padding-left: %1px; padding-right: %1px; }\n"
                                            "QMenuBar::item:pressed { border-left: 1px solid %2; border-right: 1px solid %2; }\n")
@@ -666,7 +664,7 @@ void ThemeManager::slotChangePalette()
     // placeK gives (the K's size, the font's height, at least 14, plus 2, less 8; George Nov 28: "13 then."). Only where the K is
     // painted from the start: not Black and White or the flat themes.
     if (!krimbleBW && !qApp->property("krimbleFlatTheme").toBool()) {
-        const int krimbleKSize = qMax(14, QFontMetrics(qApp->font("QMenuBar")).height());
+        const int krimbleKSize = krimbleMenuKSizeHint(qApp->font("QMenuBar"));
         // krimbleSheet += QStringLiteral("\nQMenuBar { padding-left: %1px; }\n").arg(qMax(0, 2 + krimbleKSize - 8));
         // 2026-12-07 3:38 PM MST (1.0.91 list 1: "Pre-load still maps orange K onto File menu title. Scoot."): the 8 taken back is
         // given back, so File starts clear of the K before an image is open

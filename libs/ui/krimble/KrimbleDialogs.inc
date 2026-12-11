@@ -61,6 +61,8 @@ private:
 };
 
 #ifdef Q_OS_ANDROID
+#include "KrimbleWindowTitleBar.h"
+
 static void krimbleRestackGrid(QGridLayout *grid)
 {
     struct Entry { QLayoutItem *item; int row; int col; int rowSpan; int colSpan; };
@@ -135,7 +137,8 @@ static bool krimbleKeepsRows(QObject *layoutOrWidget)
 
 static void krimbleNarrowDialogLayouts(QDialog *dialog)
 {
-    if (!dialog || !dialog->isWindow() || dialog->property("krimbleNarrowed").toBool() || dialog->inherits("KisOpenPane")) return;
+    if (!dialog || !dialog->isWindow() || dialog->property("krimbleNarrowed").toBool()
+        || dialog->property("krimbleCompactAdjustment").toBool() || dialog->inherits("KisOpenPane")) return;
     QScreen *screen = dialog->screen() ? dialog->screen() : QGuiApplication::primaryScreen();
     if (!screen) return;
     const int available = screen->availableGeometry().width();
@@ -427,7 +430,7 @@ public:
     }
     static void krimbleRememberDialog(QDialog *dialog, QEvent *event)
     {
-        if (!dialog || !dialog->isWindow()) return;
+        if (!dialog || !dialog->isWindow() || dialog->property("krimbleCompactAdjustment").toBool()) return;
         if (event->type() == QEvent::Resize || event->type() == QEvent::Move) {
             if (dialog->isVisible() && QApplication::mouseButtons() != Qt::NoButton) dialog->setProperty("krimbleUserSized", true);
         } else if (event->type() == QEvent::Hide) {
@@ -462,6 +465,9 @@ protected:
         case QEvent::Show:
         case QEvent::Resize: {
             if (QWidget *dialog = qobject_cast<QWidget*>(watched)) {
+                if (event->type() == QEvent::Show) {
+                    krimblePrepareWindowChrome(dialog);
+                }
                 if (QDialog *wrapDialog = qobject_cast<QDialog*>(dialog)) {
                     if (wrapDialog->isWindow()) {
                         bool changed = false;
@@ -574,6 +580,7 @@ protected:
                     grip->setVisible(!gripSub->isMaximized() && !gripSub->isMinimized());
                     grip->raise();
                 }
+                krimbleUpdateWindowBevel(dialog, event->type() == QEvent::Show);
                 if (isKeptWindow(dialog)) {
                     // Watch the dialog's window for touches: a window sees ALL fingers, while a
                     // widget only sees them if it accepts the first touch (which would stop one-finger

@@ -16,7 +16,7 @@ class KisPaintOpPresetsChooserPopup;
 class QSlider;
 class QLineEdit;
 class QSpinBox;
-class QTimer;
+class QShowEvent;
 
 class PresetDockerDock : public QDockWidget, public KoCanvasObserverBase {
     Q_OBJECT
@@ -24,7 +24,9 @@ public:
     PresetDockerDock( );
     QString observerName() override { return "PresetDockerDock"; }
     void setCanvas(KoCanvasBase *canvas) override;
-    void unsetCanvas() override { m_canvas = 0; setEnabled(false);}
+    void unsetCanvas() override;
+protected:
+    void showEvent(QShowEvent *event) override;
 public Q_SLOTS:
     void canvasResourceChanged(int key = 0, const QVariant& v = QVariant());
 private Q_SLOTS:
@@ -42,7 +44,6 @@ private:
     QSpinBox *m_opacitySpin {nullptr};
     QSlider *m_flowSlider {nullptr};
     QSpinBox *m_flowSpin {nullptr};
-    QTimer *m_syncTimer {nullptr};
 };
 
 

@@ -8,6 +8,7 @@
 #ifndef KCANVASPREVIEW_H
 #define KCANVASPREVIEW_H
 
+#include <QColor>
 #include <QWidget>
 
 class KCanvasPreview : public QWidget
@@ -27,6 +28,7 @@ public:
     void setImageSize(qint32 w, qint32 h);
     void setCanvasSize(qint32 w, qint32 h);
     void setImageOffset(qint32 x, qint32 y);
+    void setExtensionColor(const QColor &color);
 
     bool xOffsetLocked() const;
     bool yOffsetLocked() const;
@@ -52,6 +54,7 @@ protected:
     bool m_dragging {false};
 
     QImage m_image;
+    QColor m_extensionColor {Qt::transparent};
     QPoint m_prevDragPoint;
 
     bool m_xOffsetLocked {false};

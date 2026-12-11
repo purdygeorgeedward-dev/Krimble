@@ -13,9 +13,12 @@
 #include <QPointer>
 #include <QImageReader>
 #include <QClipboard>
-#include <QInputDialog>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QListWidget>
+#include <QPushButton>
+#include <QVBoxLayout>
 #include <QScrollBar>
-#include <QListView>
 #include <QLayout>
 #include <QTimer>
 #include <QMessageBox>
@@ -174,15 +177,14 @@ public:
         if (watched == m_dialog && event->type() == QEvent::Show) {
             QPointer<QDialog> guard(m_dialog);
             QTimer::singleShot(0, m_dialog, [guard]() { fit(guard); });
-            QTimer::singleShot(150, m_dialog, [guard]() { fit(guard); });
         }
         return false;
     }
     static void fit(QDialog *dialog)
     {
         if (!dialog) return;
-        QListView *list = dialog->findChild<QListView*>();
-        QScreen *screen = QApplication::primaryScreen();
+        auto *list = dialog->findChild<QListWidget*>();
+        QScreen *screen = dialog->screen() ? dialog->screen() : QApplication::primaryScreen();
         if (!list || !list->model() || !screen) return;
         const QRect avail = screen->availableGeometry();
         const int rows = list->model()->rowCount();
@@ -199,30 +201,13 @@ public:
             widest = qMax(widest, list->fontMetrics().horizontalAdvance(text) + 24);
         }
         const int wantListW = widest + frame + list->verticalScrollBar()->sizeHint().width() + 8;
-        list->setTextElideMode(Qt::ElideRight);
-        list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        list->setWordWrap(false);
-        // George, 2026-11-30 8:15 PM MST: "Buttons in file type dialog and lots of negative space? Why? Cut the fat around the buttons."
-        // Tight margins and spacing, no size grip, and the list set to the height of its rows, so the
-        // window ends right under the Cancel and OK buttons instead of leaving empty space around them.
-        if (QLayout *lay = dialog->layout()) {
-            lay->setContentsMargins(8, 8, 8, 8);
-            lay->setSpacing(6);
-        }
-        dialog->setSizeGripEnabled(false);
-        // const int extraH = qMax(0, dialog->height() - list->height());   // the label, the buttons, the margins
-        // const int extraW = qMax(0, dialog->width() - list->width());
-        // const int h = qMin(wantListH + extraH, int(avail.height() * 0.98));
-        // the label, the buttons and the margins: the layout's height without the list (its hint as the layout uses it)
-        const int listHint = list->sizeHint().expandedTo(list->minimumSize()).boundedTo(list->maximumSize()).height();
-        const int otherH = dialog->layout() ? qMax(0, dialog->layout()->sizeHint().height() - listHint) : 0;
-        const int listH = qMax(list->sizeHintForRow(0) + frame, qMin(wantListH, int(avail.height() * 0.98) - otherH));
-        list->setFixedHeight(listH);
+        // Fit the first showing without imposing a fixed height on the list
+        // or the window. The list stretches with the dialog and scrolls.
         if (dialog->layout()) dialog->layout()->activate();
+        const int otherH = dialog->layout() ? qMax(0, dialog->layout()->totalSizeHint().height() - list->sizeHint().height()) : 0;
+        const int h = qMin(wantListH + otherH, int(avail.height() * 0.95));
         const int extraW = qMax(0, dialog->width() - list->width());
-        const int h = dialog->layout() ? dialog->layout()->sizeHint().height() : dialog->height();
-        // const int w = qMin(qMax(240, wantListW + extraW), int(avail.width() * 0.95));
-        const int w = qMin(qMax(240, wantListW + extraW), int(avail.width() * 0.60));   // never wide: at most 60% of the screen
+        const int w = qMin(qMax(240, wantListW + extraW), int(avail.width() * 0.60));
         if (qAbs(h - dialog->height()) > 2 || qAbs(w - dialog->width()) > 2) {
             dialog->resize(w, h);
             dialog->move(avail.left() + (avail.width() - w) / 2, avail.top() + (avail.height() - h) / 2);
@@ -384,23 +369,34 @@ QString KoFileDialog::filename()
 #ifdef Q_OS_ANDROID
     if (d->type == SaveFile) {
         QString extension = ".kra";
-        QInputDialog mimeSelector;
-        mimeSelector.setLabelText(i18n("Save As:"));
-        mimeSelector.setComboBoxItems(d->filterList);
-        mimeSelector.setOkButtonText(KStandardGuiItem::ok().text());
-        mimeSelector.setCancelButtonText(KStandardGuiItem::cancel().text());
-        // combobox as they stand, are very hard to scroll on a touch device
-        mimeSelector.setOption(QInputDialog::UseListViewForComboBoxItems);
-        if (QScreen *screen = QApplication::primaryScreen()) {
-            const QRect avail = screen->availableGeometry();
-            mimeSelector.resize(qMin(int(avail.width() * 0.95), 300), int(avail.height() * 0.98));
-        }
-#ifdef Q_OS_ANDROID
-        mimeSelector.installEventFilter(new KrimbleTypeListFit(&mimeSelector));
-#endif
+        QDialog mimeSelector(d->parent);
+        mimeSelector.setObjectName(QStringLiteral("krimbleSaveFormatDialog"));
+        mimeSelector.setWindowTitle(i18n("Save As"));
+        mimeSelector.setSizeGripEnabled(false);
+        auto *layout = new QVBoxLayout(&mimeSelector);
+        layout->setContentsMargins(8, 8, 8, 8);
+        layout->setSpacing(6);
 
-        if (mimeSelector.exec() == QDialog::Accepted) {
-            const QString selectedFilter = mimeSelector.textValue();
+        auto *types = new QListWidget(&mimeSelector);
+        types->setTextElideMode(Qt::ElideRight);
+        types->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        types->setWordWrap(false);
+        types->setUniformItemSizes(true);
+        types->addItems(d->filterList);
+        types->setCurrentRow(0);
+        layout->addWidget(types, 1);
+
+        auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &mimeSelector);
+        buttons->button(QDialogButtonBox::Ok)->setText(KStandardGuiItem::ok().text());
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(types->currentItem() != nullptr);
+        buttons->button(QDialogButtonBox::Cancel)->setText(KStandardGuiItem::cancel().text());
+        connect(buttons, &QDialogButtonBox::accepted, &mimeSelector, &QDialog::accept);
+        connect(buttons, &QDialogButtonBox::rejected, &mimeSelector, &QDialog::reject);
+        layout->addWidget(buttons);
+        mimeSelector.installEventFilter(new KrimbleTypeListFit(&mimeSelector));
+
+        if (mimeSelector.exec() == QDialog::Accepted && types->currentItem()) {
+            const QString selectedFilter = types->currentItem()->text();
             int start = selectedFilter.indexOf("*.") + 1;
             int end = selectedFilter.indexOf(" ", start);
             int n = end - start;

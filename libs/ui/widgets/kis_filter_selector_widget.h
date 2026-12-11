@@ -35,6 +35,7 @@ public:
     ~KisFilterSelectorWidget() override;
     void setFilter(KisFilterSP f, KisFilterConfigurationSP overrideDefaultConfig);
     void setView(KisViewManager *view);
+    void setCompactControls(bool compact);
     void setPaintDevice(bool showAll, KisPaintDeviceSP);
     KisFilterConfigurationSP configuration();
     bool isFilterGalleryVisible() const;

@@ -8,6 +8,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QHBoxLayout>
+#include "krimble/KrimbleStrokeBarLayout.h"
 #include <QPalette>
 #include <QPushButton>
 
@@ -360,7 +361,7 @@ void KisToolPolylineBase::showStrokeBar(bool show)
     QPointer<KisView> view = kiscanvas ? kiscanvas->imageView() : QPointer<KisView>();
     if (!view) return;
     if (!m_strokeBar) {
-        QWidget *bar = new QWidget(view);
+        QWidget *bar = new Krimble::StrokeBar(view);
         bar->setObjectName(QStringLiteral("krimbleStrokeBar"));
         bar->setAutoFillBackground(true);
         QPalette pal = QApplication::palette();
@@ -390,8 +391,7 @@ void KisToolPolylineBase::showStrokeBar(bool show)
         connect(cancelButton, &QPushButton::clicked, this, [this]() { touchCancelPolygon(); });
         m_strokeBar = bar;
     }
-    m_strokeBar->adjustSize();
-    m_strokeBar->move(qMax(0, (view->width() - m_strokeBar->width()) / 2), qMax(0, view->height() - m_strokeBar->height() - 36));
+    Krimble::fitStrokeBar(m_strokeBar, view);
     m_strokeBar->show();
     m_strokeBar->raise();
 }

@@ -15,4 +15,18 @@
         <file>thanks-termux.png</file>
         <file>thanks-github.png</file>
     </qresource>
+    <qresource>
+        <file alias="krimble-help/file.png">help/file.png</file>
+        <file alias="krimble-help/edit.png">help/edit.png</file>
+        <file alias="krimble-help/image.png">help/image.png</file>
+        <file alias="krimble-help/layer.png">help/layer.png</file>
+        <file alias="krimble-help/type.png">help/type.png</file>
+        <file alias="krimble-help/select.png">help/select.png</file>
+        <file alias="krimble-help/filter.png">help/filter.png</file>
+        <file alias="krimble-help/view.png">help/view.png</file>
+        <file alias="krimble-help/panels.png">help/panels.png</file>
+        <file alias="krimble-help/window.png">help/window.png</file>
+        <file alias="krimble-help/help.png">help/help.png</file>
+        <file alias="krimble-help/tools.png">help/tools.png</file>
+    </qresource>
 </RCC>

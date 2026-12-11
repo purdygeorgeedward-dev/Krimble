@@ -121,45 +121,25 @@ static void krimbleAttachDockWhereItIs(QMainWindow *win, QDockWidget *dock, cons
     const qreal fx = qreal(center.x() - windowRect.left()) / windowRect.width();
     const Qt::DockWidgetArea area = (fx < 0.5) ? Qt::LeftDockWidgetArea : Qt::RightDockWidgetArea;
 
-    const bool vertical = (area == Qt::LeftDockWidgetArea || area == Qt::RightDockWidgetArea);
-    const Qt::Orientation stackOrientation = vertical ? Qt::Vertical : Qt::Horizontal;
-    const int centerAlong = vertical ? center.y() : center.x();
-
-    // Panels already docked in that area, in their order along it.
-    QList<QDockWidget*> docked;
-    Q_FOREACH (QDockWidget *other, win->findChildren<QDockWidget*>()) {
-        if (other != dock && other->isVisible() && !other->isFloating() && win->dockWidgetArea(other) == area) {
-            docked.append(other);
-        }
-    }
-    std::sort(docked.begin(), docked.end(), [vertical](QDockWidget *a, QDockWidget *b) {
-        return vertical ? a->geometry().top() < b->geometry().top() : a->geometry().left() < b->geometry().left();
-    });
-
-    // The panel after which the moved panel goes: the last one whose middle lies before it.
-    QDockWidget *after = nullptr;
-    Q_FOREACH (QDockWidget *other, docked) {
-        const QPoint otherCenter = other->geometry().center();
-        if ((vertical ? otherCenter.y() : otherCenter.x()) < centerAlong) {
-            after = other;
+    QDockWidget *nearest = nullptr;
+    int distance = 0;
+    for (QDockWidget *other : win->findChildren<QDockWidget *>(QString(), Qt::FindDirectChildrenOnly)) {
+        if (other == dock || !other->isVisible() || other->isFloating()
+            || other->objectName() == QLatin1String("ToolBox") || win->dockWidgetArea(other) != area) continue;
+        const QPoint otherCenter = other->mapToGlobal(other->rect().center());
+        const int gap = qAbs(otherCenter.y() - center.y());
+        if (!nearest || gap < distance) {
+            nearest = other;
+            distance = gap;
         }
     }
 
-    // A floating panel is only allowed in no area; allow all before docking it.
     dock->setAllowedAreas(Qt::AllDockWidgetAreas);
     win->addDockWidget(area, dock);
-    if (after) {
-        win->splitDockWidget(after, dock, stackOrientation);
-    } else if (!docked.isEmpty()) {
-        // Goes before every panel already there: put the others after it, in order.
-        QDockWidget *previous = dock;
-        Q_FOREACH (QDockWidget *other, docked) {
-            win->splitDockWidget(previous, other, stackOrientation);
-            previous = other;
-        }
-    }
+    if (nearest) win->tabifyDockWidget(nearest, dock);
     dock->setFloating(false);
     dock->show();
+    dock->raise();
     dock->setProperty("krimbleAttaching", false);
     dock->setProperty("krimbleFloatingCenter", QVariant());
 }

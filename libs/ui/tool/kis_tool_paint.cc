@@ -299,8 +299,13 @@ KisOptimizedBrushOutline KisToolPaint::tryFixBrushOutline(const KisOptimizedBrus
         outline.addPath(crossIcon);
 
     } else if (sum < minThresholdSize && !outline.isEmpty()) {
+#ifdef Q_OS_ANDROID
+        // A saved minimum outline must not turn a small brush tip into a large ring.
+        return originalOutline;
+#else
         outline = QPainterPath();
         outline.addEllipse(center, 0.5 * minThresholdSize, 0.5 * minThresholdSize);
+#endif
     }
 
     return outline;
@@ -640,7 +645,12 @@ void KisToolPaint::requestUpdateOutline(const QPointF &outlineDocPoint, const Ko
         const auto shouldShowOutlineWhilePainting = [&]() {
             return !useSeparateEraserCursor ? cfg.showOutlineWhilePainting() : cfg.showEraserOutlineWhilePainting();
         };
-        if (isOutlineEnabled() && isOutlineVisible() &&
+#ifdef Q_OS_ANDROID
+        const bool touchHover = event && event->isTouchEvent() && mode() == HOVER_MODE;
+#else
+        const bool touchHover = false;
+#endif
+        if (!touchHover && isOutlineEnabled() && isOutlineVisible() &&
                 (mode() == KisTool::GESTURE_MODE ||
                     (outlineStyleIsVisible() &&
                         (mode() == HOVER_MODE ||
@@ -667,6 +677,7 @@ void KisToolPaint::requestUpdateOutline(const QPointF &outlineDocPoint, const Ko
 
         m_outlineDocPoint = outlineDocPoint;
         m_currentOutline = getOutlinePath(m_outlineDocPoint, event, outlineMode);
+        if (!outlineMode.isVisible) m_currentOutline = KisOptimizedBrushOutline();
 
         outlinePixelRect = tryFixBrushOutline(m_currentOutline).boundingRect();
         outlineDocRect = currentImage()->pixelToDocument(outlinePixelRect);
