@@ -9151,3 +9151,8 @@ Offscreen tests exercised the Mixer and rendered six shipped presets with the pa
 ## Dec 9, 2026, 10:39 AM MST — Version 1.0.95-beta
 
 George said “Push all and build.” The Codex branch moves to build number 95 after the successful 94 build.
+
+## Dec 11, 2026, 8:53 AM MST: 1.0.96 merged into master; build 1.0.96 started
+- His words (8:52 AM MST, answering whether to build 96 from its branch or merge first): "Merge and build."
+- fix/brush-drag-and-reset (1.0.93 to 1.0.96 work, build number 96) merged into master with no conflicts; fork-1.0.71 kept equal to master. No other changes.
+- Build 1.0.96-beta started from master on GitHub Actions.
