@@ -812,6 +812,10 @@ bool KisInputManager::eventFilterImpl(QEvent * event)
 
         retval = d->matcher.touchEndEvent(touchEvent);
         if (d->touchStrokeStarted) {
+#ifdef Q_OS_ANDROID
+            // Deliver any coalesced drag while the brush still owns the stroke.
+            slotCompressedMoveEvent();
+#endif
             retval = d->matcher.buttonReleased(Qt::LeftButton, touchEvent);
             d->startingPos = {0, 0};
             d->previousPos = {0, 0};
@@ -971,6 +975,14 @@ bool KisInputManager::handleTouchUpdate(QTouchEvent *touchEvent)
             // we start it here not in TouchBegin, because Qt::TouchPointStationary doesn't work with hpdi devices.
             bool retval = d->matcher.buttonPressed(Qt::LeftButton, d->originatingTouchBeginEvent.data());
             d->touchStrokeStarted = retval;
+#ifdef Q_OS_ANDROID
+            if (d->touchStrokeStarted) {
+                // A quick drag may have only one TouchUpdate. Begin at the
+                // saved press, then send this first move to the active tool.
+                compressMoveEventCommon(touchEvent);
+                d->blockMouseEvents();
+            }
+#endif
             return retval;
         } else {
             // if it is a full-fledged stroke, then ignore (currentPos.x - previousPos.x)

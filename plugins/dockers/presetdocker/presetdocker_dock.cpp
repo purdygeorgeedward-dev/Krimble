@@ -12,7 +12,7 @@
 #include <QLineEdit>
 #include <QSpinBox>
 #include <QLabel>
-#include <QToolButton>
+#include <QPushButton>
 #include <QShowEvent>
 #include <QSignalBlocker>
 #include <kis_canvas_resource_provider.h>
@@ -61,21 +61,22 @@ PresetDockerDock::PresetDockerDock( )
         m_nameField->setReadOnly(true);
         m_nameField->setFocusPolicy(Qt::NoFocus);
         m_nameField->setMinimumHeight(28);
-        auto *reset = new QToolButton(panel);
-        reset->setText(i18n("Reset"));
-        reset->setToolTip(i18n("Reset the brush to the default preset"));
-        reset->setAutoRaise(true);
-        reset->setMinimumHeight(28);
-        reset->setStyleSheet(QStringLiteral("QToolButton { border: none; padding: 2px 4px; }"));
-        connect(reset, &QToolButton::clicked, this, [this]() {
+        auto *reset = new QPushButton(i18n("Reset Brush"), panel);
+        reset->setObjectName(QStringLiteral("krimbleResetBrushButton"));
+        reset->setToolTip(i18n("Restore the default brush preset without clearing app settings"));
+#ifdef Q_OS_ANDROID
+        reset->setMinimumHeight(44);
+#endif
+        connect(reset, &QPushButton::clicked, this, [this]() {
             if (m_canvas && m_canvas->viewManager() && m_canvas->viewManager()->paintOpBox()) {
                 m_canvas->viewManager()->paintOpBox()->resetBrushToDefault();
             }
         });
         nameRow->addWidget(nameLabel);
         nameRow->addWidget(m_nameField, 1);
-        nameRow->addWidget(reset);
         panelLayout->addLayout(nameRow);
+        // Keep the whole label visible even when the Brushes panel is narrow.
+        panelLayout->addWidget(reset);
     }
 
     auto addRow = [&](const QString &label, QSlider *&slider, QSpinBox *&spin, int maximum, const QString &suffix) {
