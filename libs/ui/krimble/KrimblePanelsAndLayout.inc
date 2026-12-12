@@ -333,6 +333,19 @@ static void krimbleTabStackedSides(QMainWindow *win)
     }
 }
 
+// Dec 11, 2026, 6:10 PM MST (.96: "the default is for the toolbox to sit on the left and the other tabs on the right. The app
+// opened the toolbox at the top"): a saved layout (or the one-time "default" layout, written on the first start of a version)
+// can hold the toolbox docked at the top or bottom. On opening, and after Reset Layout, it goes back to the left side.
+static void krimbleToolBoxToLeft(QMainWindow *win)
+{
+    QDockWidget *toolBox = win ? win->findChild<QDockWidget*>(QStringLiteral("ToolBox")) : nullptr;
+    if (!toolBox || toolBox->isFloating()) return;
+    const Qt::DockWidgetArea area = win->dockWidgetArea(toolBox);
+    if (area != Qt::TopDockWidgetArea && area != Qt::BottomDockWidgetArea) return;
+    win->addDockWidget(Qt::LeftDockWidgetArea, toolBox, Qt::Horizontal);
+    toolBox->show();
+}
+
 static void krimbleRestoreSavedLayout(QMainWindow *win)
 {
     KConfigGroup g = KSharedConfig::openConfig()->group("KrimbleLayouts");
@@ -341,6 +354,7 @@ static void krimbleRestoreSavedLayout(QMainWindow *win)
         win->restoreState(QByteArray::fromBase64(saved));
     }
     krimbleTabStackedSides(win);   // Dec 11, 2026, 6:01 PM MST: a stacked layout opens as tabs on mobile
+    krimbleToolBoxToLeft(win);     // Dec 11, 2026, 6:10 PM MST: the toolbox opens on the left
 }
 
 static void krimbleResetLayout(QMainWindow *win)
@@ -354,6 +368,7 @@ static void krimbleResetLayout(QMainWindow *win)
         win->restoreState(QByteArray::fromBase64(def));
     }
     krimbleTabStackedSides(win);   // Dec 11, 2026, 6:01 PM MST
+    krimbleToolBoxToLeft(win);     // Dec 11, 2026, 6:10 PM MST: Reset Layout puts the toolbox on the left
 }
 
 static void krimbleApplyLayerStyle(KisMainWindow *win, int preset)

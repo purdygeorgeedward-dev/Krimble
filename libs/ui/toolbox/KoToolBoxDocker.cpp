@@ -751,6 +751,15 @@ void KoToolBoxDocker::resizeEvent(QResizeEvent *event)
         krimbleFrame->setGeometry(rect());   // 2026-12-05 5:15 PM MST: the Brimstone frame covers the whole toolbox, on top
         krimbleFrame->raise();
     }
+    // Dec 11, 2026, 6:10 PM MST (.96: "The app opened the toolbox at the top and in the menu it said it was on the left."): the
+    // shape followed the side remembered from the last move signal, which a layout restore can leave out of date, while the
+    // menu reads the real side. The shape now reads the real side too.
+    if (!isFloating()) {
+        if (QMainWindow *krimbleMw = qobject_cast<QMainWindow*>(parentWidget())) {
+            const Qt::DockWidgetArea krimbleRealArea = krimbleMw->dockWidgetArea(this);
+            if (krimbleRealArea != m_dockArea) updateToolBoxOrientation(krimbleRealArea);   // also the tool order for the right side
+        }
+    }
     if (m_orientation == Auto && !isFloating()) {
         if (m_dockArea == Qt::TopDockWidgetArea || m_dockArea == Qt::BottomDockWidgetArea) {
             setToolBoxOrientation(Qt::Horizontal);
@@ -1292,7 +1301,10 @@ void KoToolBoxDocker::snapToColumns()
         m_snapTimer->start();
         return;
     }
-    const Qt::DockWidgetArea area = m_dockArea;
+    // const Qt::DockWidgetArea area = m_dockArea;
+    // Dec 11, 2026, 6:10 PM MST (.96, toolbox at the top while the menu said Left): the real side, not the remembered one.
+    QMainWindow *krimbleSnapMw = qobject_cast<QMainWindow*>(parentWidget());
+    const Qt::DockWidgetArea area = krimbleSnapMw ? krimbleSnapMw->dockWidgetArea(this) : m_dockArea;
     if (area != Qt::LeftDockWidgetArea && area != Qt::RightDockWidgetArea) return;
 
     const int columns = qBound(1, qRound(qreal(m_scrollArea->viewport()->width()) / iconWidth()), 40);

@@ -9203,3 +9203,9 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - New krimbleTabStackedSides (KrimblePanelsAndLayout.inc, Android only): open panels stacked on the left or right side are put together as tabs. Runs after the saved layout is restored at startup, after Reset Layout, and after a workspace is loaded.
 - The Dec 11 stacking pull (fd52dc44) is now Android only: krimbleTabIntoSide does nothing on desktop; the Dock Left/Right tabbing is inside #ifdef Q_OS_ANDROID; Stack Below and Stack Panels are back on desktop (#ifndef Q_OS_ANDROID), still commented out for Android.
 - No build.
+
+## Dec 11, 2026, 6:12 PM MST — toolbox opens on the left (push, no build)
+- His words (.96): "And the default is for the toolbox to sit on the left and the other tabs on the right. The app opened the toolbox at the top and in the menu it said it was on the left."
+- Cause 1: a saved layout (portrait/landscape, or the one-time "default" layout) can hold the toolbox docked at the top; the one-time "dock left" steps at startup only ran on the first start (ToolboxStartV58, ToolBoxDockedLeftReset), so they never corrected it again.
+- Cause 2: the toolbox's shape (sideways for top/bottom, upright for the sides) followed the side remembered from its last move signal, which a layout restore can leave out of date; the Dock menu reads the real side. So the toolbox could be on the left with the sideways top shape, and the menu said Left.
+- Fix: krimbleToolBoxToLeft() (KrimblePanelsAndLayout.inc) moves a toolbox docked at the top or bottom back to the left after the saved layout loads at startup, on turning the phone, and after Reset Layout. KoToolBoxDocker resizeEvent and snapToColumns now read the real side. Top and Bottom docking are not disabled.
