@@ -9214,3 +9214,6 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - His words (.96): "The height. I tore it off from the side. It should be a nice little box, not a column."
 - Cause: when the toolbox comes off the side, the panel code in KisMainWindow gave it back the size it had while docked (krimbleDockedSize), which is the full column. The toolbox's own fit to its tools only ran 350 and 900 ms later, and the column height stayed.
 - Fix: the docked size is no longer given to a torn-off toolbox (commented out in KisMainWindow.cpp), and KoToolBoxDocker fits it to its tools as soon as it comes off, as well as the later fits and the fit when the finger lifts.
+
+## Dec 11, 2026, 10:23 PM MST — build 1.0.97 started (his words: "Well, let's build it.")
+- build.gradle number 96 -> 97. Covers: stacking pulled on mobile and stacked layouts opened as tabs (fd52dc44, 0659daaa), no resize corner on tabbed images (c3265c6c), toolbox back on the left (d3c87529), torn-off toolbox fitted to its tools (90628dc5).

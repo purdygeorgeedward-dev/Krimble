@@ -300,7 +300,8 @@ android {
     // def krimbleBuildNumber = 93   // Frameless window test on the Codex branch
     // def krimbleBuildNumber = 94   // Codex window, docking, and image-tab fixes
     // def krimbleBuildNumber = 95   // Codex Mixer, brush previews, and panel fixes
-    def krimbleBuildNumber = 96   // Brush and mobile dialog test candidate
+    // def krimbleBuildNumber = 96   // Brush and mobile dialog test candidate
+    def krimbleBuildNumber = 97   // 2026-12-11 10:23 PM MST (his words: "Well, let's build it."; 1.0.96 built, so the next number is 97)
     // (counter-file reading, replaced by the hand-set number above)
     // def krimbleBuildNumber = 0
     // try {
