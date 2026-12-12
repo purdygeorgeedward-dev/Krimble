@@ -309,6 +309,30 @@ static void krimbleSaveLayout(QMainWindow *win)
     g.sync();
 }
 
+// Dec 11, 2026, 6:01 PM MST ("Yes, if there is a remaining stacked layout, put them in tabs on mobile. Desktop can stack, but it makes no sense on mobile platforms"):
+// open panels stacked on the left or right side are put together as tabs.
+static void krimbleTabStackedSides(QMainWindow *win)
+{
+    const Qt::DockWidgetArea sides[] = {Qt::LeftDockWidgetArea, Qt::RightDockWidgetArea};
+    for (const Qt::DockWidgetArea side : sides) {
+        QList<QDockWidget *> open;
+        QDockWidget *front = nullptr;
+        for (QDockWidget *dock : win->findChildren<QDockWidget *>(QString(), Qt::FindDirectChildrenOnly)) {
+            if (dock->isFloating() || dock->objectName() == QLatin1String("ToolBox")
+                || win->dockWidgetArea(dock) != side || !dock->toggleViewAction()->isChecked()) continue;
+            open << dock;
+            if (!front && dock->isVisible()) front = dock;
+        }
+        if (open.size() < 2) continue;
+        if (!front) front = open.first();
+        for (QDockWidget *dock : open) {
+            if (dock == front || win->tabifiedDockWidgets(front).contains(dock)) continue;
+            win->tabifyDockWidget(front, dock);
+        }
+        front->raise();
+    }
+}
+
 static void krimbleRestoreSavedLayout(QMainWindow *win)
 {
     KConfigGroup g = KSharedConfig::openConfig()->group("KrimbleLayouts");
@@ -316,6 +340,7 @@ static void krimbleRestoreSavedLayout(QMainWindow *win)
     if (!saved.isEmpty()) {
         win->restoreState(QByteArray::fromBase64(saved));
     }
+    krimbleTabStackedSides(win);   // Dec 11, 2026, 6:01 PM MST: a stacked layout opens as tabs on mobile
 }
 
 static void krimbleResetLayout(QMainWindow *win)
@@ -328,6 +353,7 @@ static void krimbleResetLayout(QMainWindow *win)
     if (!def.isEmpty()) {
         win->restoreState(QByteArray::fromBase64(def));
     }
+    krimbleTabStackedSides(win);   // Dec 11, 2026, 6:01 PM MST
 }
 
 static void krimbleApplyLayerStyle(KisMainWindow *win, int preset)

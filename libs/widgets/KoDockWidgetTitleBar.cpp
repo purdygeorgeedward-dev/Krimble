@@ -392,6 +392,8 @@ void KoDockWidgetTitleBar::krimbleShowDockMenu(const QPoint &globalPos)
             }
             dock->show();
             // Dec 11, 2026 ("We need to just pull the stacking feature."): join a panel already on that side as a tab, not below it.
+            // Dec 11, 2026, 6:01 PM MST ("Desktop can stack, but it makes no sense on mobile platforms"): Android only.
+#ifdef Q_OS_ANDROID
             if (dock->objectName() != QLatin1String("ToolBox")) {
                 Q_FOREACH (QDockWidget *other, mainWindow->findChildren<QDockWidget*>()) {
                     if (other == dock || other->isFloating() || !other->isVisible()
@@ -401,6 +403,7 @@ void KoDockWidgetTitleBar::krimbleShowDockMenu(const QPoint &globalPos)
                     break;
                 }
             }
+#endif
         });
     }
     menu.addSeparator();
@@ -421,6 +424,18 @@ void KoDockWidgetTitleBar::krimbleShowDockMenu(const QPoint &globalPos)
     //         dock->show();
     //     });
     // }
+    // Dec 11, 2026, 6:01 PM MST ("Desktop can stack, but it makes no sense on mobile platforms"): Stack Below stays on desktop.
+#ifndef Q_OS_ANDROID
+    if (!dock->isFloating() && !tabMates.isEmpty()) {
+        QDockWidget *mate = tabMates.first();
+        QAction *stackBelow = menu.addAction(i18n("Stack Below %1", mate->windowTitle()));
+        connect(stackBelow, &QAction::triggered, dock, [dock, mainWindow, mate]() {
+            dock->setAllowedAreas(Qt::AllDockWidgetAreas);
+            mainWindow->splitDockWidget(mate, dock, Qt::Vertical);
+            dock->show();
+        });
+    }
+#endif
     QMenu *tabWith = menu.addMenu(i18n("Tab With"));
     bool anyOther = false;
     Q_FOREACH (QDockWidget *other, mainWindow->findChildren<QDockWidget*>()) {

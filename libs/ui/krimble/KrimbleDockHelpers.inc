@@ -109,6 +109,13 @@ private:
 // as a tab. Panels are no longer stacked one below another.
 static bool krimbleTabIntoSide(QMainWindow *win, QDockWidget *dock, Qt::DockWidgetArea area)
 {
+#ifndef Q_OS_ANDROID
+    // Dec 11, 2026, 6:01 PM MST ("Desktop can stack, but it makes no sense on mobile platforms"): only on Android.
+    Q_UNUSED(win);
+    Q_UNUSED(dock);
+    Q_UNUSED(area);
+    return false;
+#endif
     if (!win || !dock || area == Qt::NoDockWidgetArea || dock->isFloating()
         || dock->objectName() == QLatin1String("ToolBox")) return false;
     const QList<QDockWidget *> mates = win->tabifiedDockWidgets(dock);

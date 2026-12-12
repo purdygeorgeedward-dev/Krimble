@@ -9195,3 +9195,11 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - Cause: the image window's resize corner (KrimbleResizeGrip, libs/ui/krimble/KrimbleDialogs.inc) was hidden only when the window was maximized or minimized. In tab view the image window isn't always maximized, so the corner showed and could shrink the image, uncovering the one under it.
 - Fix: new krimbleSubWindowTabbed() check. In tab view the corner is hidden and ignores presses and drags. Old visibility line kept as a comment.
 - No build.
+
+## Dec 11, 2026, 6:05 PM MST: stacked layouts open as tabs on mobile; desktop keeps stacking
+
+"Yes, if there is a remaining stacked layout, put them in tabs on mobile. Desktop can stack, but it makes no sense on mobile platforms"
+
+- New krimbleTabStackedSides (KrimblePanelsAndLayout.inc, Android only): open panels stacked on the left or right side are put together as tabs. Runs after the saved layout is restored at startup, after Reset Layout, and after a workspace is loaded.
+- The Dec 11 stacking pull (fd52dc44) is now Android only: krimbleTabIntoSide does nothing on desktop; the Dock Left/Right tabbing is inside #ifdef Q_OS_ANDROID; Stack Below and Stack Panels are back on desktop (#ifndef Q_OS_ANDROID), still commented out for Android.
+- No build.

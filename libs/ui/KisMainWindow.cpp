@@ -628,6 +628,12 @@ KisMainWindow::KisMainWindow(QUuid uuid)
             // QAction *stackPanelsAction = mark(new QAction(i18n("Stack Panels"), panelsMenu));
             // panelsMenu->insertAction(firstPanel, stackPanelsAction);
             // connect(stackPanelsAction, &QAction::triggered, this, [this]() { krimbleStackPanels(this); });
+            // Dec 11, 2026, 6:01 PM MST ("Desktop can stack, but it makes no sense on mobile platforms"): Stack Panels stays on desktop.
+#ifndef Q_OS_ANDROID
+            QAction *stackPanelsAction = mark(new QAction(i18n("Stack Panels"), panelsMenu));
+            panelsMenu->insertAction(firstPanel, stackPanelsAction);
+            connect(stackPanelsAction, &QAction::triggered, this, [this]() { krimbleStackPanels(this); });
+#endif
             if (firstPanel) mark(panelsMenu->insertSeparator(firstPanel));
         });
     }
@@ -2688,6 +2694,9 @@ bool KisMainWindow::restoreWorkspaceState(const QByteArray &state)
     }
 
     bool success = KXmlGuiWindow::restoreState(state);
+#ifdef Q_OS_ANDROID
+    if (success) krimbleTabStackedSides(this);   // Dec 11, 2026, 6:01 PM MST: a stacked workspace opens as tabs on mobile
+#endif
 
     if (!success) {
         KXmlGuiWindow::restoreState(oldState);
