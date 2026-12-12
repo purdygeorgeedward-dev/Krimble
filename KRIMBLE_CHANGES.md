@@ -9220,3 +9220,9 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 
 ## Dec 11, 2026, 10:40 PM MST — build 1.0.97 passed
 - Run 48935951819 from 95628707 succeeded at 05:39 UTC; APK artifact 16600212531 (krimble-apk). release-1.0.97 pushed at 95628707. RELEASE_NOTES_1.0.97-beta.md written. Next build number 98.
+
+## Dec 11, 2026, 10:50 PM MST — the build also makes a signed .aab (push, no build)
+- His words: "I want to go into aab testing this week." / "Yes" (to adding an .aab step to the build).
+- android-build.yml: new steps after the APK upload: Package AAB (build-tools/ci-scripts/krimble-build-aab.py, ./gradlew bundleRelease), verify its signature, upload artifact krimble-aab. Same KRIMBLE_KEYSTORE secrets and key as the APK.
+- krimble-build-aab.py checked against today's build-android-package.py: unchanged apart from bundleRelease and *.aab; header comment updated. BUILD_ANDROID.md section 5 notes the new step.
+- Not checkable without a build: that bundleRelease finishes on the runner, the .aab size against Play's limit (October's was 258.8 MiB), and the extra time in the 355-minute job.

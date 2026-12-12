@@ -12,6 +12,9 @@
 # including KDECI_ANDROID_ABI=arm64-v8a and KDECI_WORKDIR_PATH=$HOME/kwd.
 # Output: $KDECI_WORKDIR_PATH/krita/_packaging/*.aab
 # Known gap: --package-type debug runs no gradle task (commandToRun is not set for it).
+# Krimble Dec 11, 2026, 10:47 PM MST ("I want to go into aab testing this week."): checked against today's
+# build-android-package.py (the only differences are still bundleRelease and *.aab) and now run by
+# .github/workflows/android-build.yml (step 4) after the APK, in the same run. The cloud server above no longer exists.
 
 import os
 import sys

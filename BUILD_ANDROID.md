@@ -296,6 +296,10 @@ tests, but nobody compared the Gradle log before and after.
 
 ### 5. Building the AAB for Google Play
 
+**Dec 11, 2026, 10:47 PM MST:** the GitHub Actions build (`.github/workflows/android-build.yml`) now makes the AAB in the
+same run as the APK (step 4, after the APK is saved), signed with the same Krimble key, and uploads it as the artifact
+`krimble-aab`. The server steps below are the October record.
+
 Play Store needs an `.aab`, not an `.apk`.
 
 Script: `build-tools/ci-scripts/krimble-build-aab.py` [verified: in repo]

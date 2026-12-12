@@ -243,3 +243,32 @@ jobs:
           name: krimble-apk
           path: out/*.apk
           retention-days: 14
+
+      # Krimble Dec 11, 2026, 10:47 PM MST (his words: "I want to go into aab testing this week." and "Yes", to adding an .aab step to the build):
+      # the same run now also makes the .aab that Google Play takes for testing, signed with the same Krimble key as the APK. It runs after
+      # the APK is copied to out/ and uploaded, because the packaging script empties ~/kwd/krita/_packaging first; if the .aab step fails,
+      # the APK is already saved.
+      - name: Package AAB for Google Play (step 4)
+        env:
+          KRIMBLE_KEYSTORE_PASSWORD: ${{ secrets.KRIMBLE_KEYSTORE_PASSWORD }}
+          KRIMBLE_KEY_PASSWORD: ${{ secrets.KRIMBLE_KEY_PASSWORD }}
+        run: |
+          source "$RUNNER_TEMP/krimble-env.sh"
+          python3 -u build-tools/ci-scripts/krimble-build-aab.py --package-type release 2>&1 | tee "$HOME/build-aab.log"
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Verify signature and name the AAB
+        run: |
+          AAB=$(ls "$HOME"/kwd/krita/_packaging/*.aab | head -n 1)
+          "$JAVA_HOME/bin/jarsigner" -verify "$AAB" | tail -n 2
+          "$JAVA_HOME/bin/keytool" -printcert -jarfile "$AAB" | head -n 6
+          NAME="Krimble-${{ inputs.beta || '1.0.95-beta' }}-$(TZ=America/Denver date +%b%d-%H%M).aab"
+          mkdir -p out-aab && cp "$AAB" "out-aab/$NAME"
+          ls -l out-aab
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: krimble-aab
+          path: out-aab/*.aab
+          retention-days: 14
