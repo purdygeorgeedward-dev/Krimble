@@ -9209,3 +9209,8 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - Cause 1: a saved layout (portrait/landscape, or the one-time "default" layout) can hold the toolbox docked at the top; the one-time "dock left" steps at startup only ran on the first start (ToolboxStartV58, ToolBoxDockedLeftReset), so they never corrected it again.
 - Cause 2: the toolbox's shape (sideways for top/bottom, upright for the sides) followed the side remembered from its last move signal, which a layout restore can leave out of date; the Dock menu reads the real side. So the toolbox could be on the left with the sideways top shape, and the menu said Left.
 - Fix: krimbleToolBoxToLeft() (KrimblePanelsAndLayout.inc) moves a toolbox docked at the top or bottom back to the left after the saved layout loads at startup, on turning the phone, and after Reset Layout. KoToolBoxDocker resizeEvent and snapToColumns now read the real side. Top and Bottom docking are not disabled.
+
+## Dec 11, 2026, 8:03 PM MST — torn-off toolbox is a box, not a column (push, no build)
+- His words (.96): "The height. I tore it off from the side. It should be a nice little box, not a column."
+- Cause: when the toolbox comes off the side, the panel code in KisMainWindow gave it back the size it had while docked (krimbleDockedSize), which is the full column. The toolbox's own fit to its tools only ran 350 and 900 ms later, and the column height stayed.
+- Fix: the docked size is no longer given to a torn-off toolbox (commented out in KisMainWindow.cpp), and KoToolBoxDocker fits it to its tools as soon as it comes off, as well as the later fits and the fit when the finger lifts.

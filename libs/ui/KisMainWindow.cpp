@@ -3314,10 +3314,13 @@ QDockWidget* KisMainWindow::createDockWidget(KoDockFactoryBase* factory)
             KisFloatingDockSizeGrip *grip = static_cast<KisFloatingDockSizeGrip*>(
                 dockWidget->findChild<QWidget*>(QStringLiteral("krimbleResizeHandle"), Qt::FindDirectChildrenOnly));
             if (floating && isToolBox) {
-                const QSize dockedSize = dockWidget->property("krimbleDockedSize").toSize();
-                if (dockedSize.isValid()) {
-                    dockWidget->resize(dockedSize);
-                }
+                // Dec 11, 2026, 8:05 PM MST (.96: "The height. I tore it off from the side. It should be a nice little box, not a
+                // column."): a torn-off toolbox was given its docked size, the full column. It now keeps to its tools
+                // (KoToolBoxDocker fits it as it comes off).
+                // const QSize dockedSize = dockWidget->property("krimbleDockedSize").toSize();
+                // if (dockedSize.isValid()) {
+                //     dockWidget->resize(dockedSize);
+                // }
                 if (grip) {
                     grip->hide();
                 }

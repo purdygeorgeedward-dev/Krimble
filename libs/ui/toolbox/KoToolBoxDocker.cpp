@@ -345,6 +345,9 @@ KoToolBoxDocker::KoToolBoxDocker(KoToolBox *toolBox)
         krimbleLogState(floating ? "topLevelChanged: became floating (before)" : "topLevelChanged: became docked (before)");
         if (floating) {
             if (m_orientation == Auto) setToolBoxOrientation(Qt::Vertical);
+            // Dec 11, 2026, 8:05 PM MST (.96: "It should be a nice little box, not a column."): fitted to its tools at once too, not
+            // only 350 and 900 ms later, so it never shows as the docked column
+            QTimer::singleShot(0, this, [this]() { fitHeightToContents(true); });
             QTimer::singleShot(350, this, [this]() { krimbleLogState("tear-off: 350 ms, before fitHeightToContents"); fitHeightToContents(true); krimbleLogState("tear-off: 350 ms, after"); });
             QTimer::singleShot(900, this, [this]() { krimbleLogState("tear-off: 900 ms, before fitHeightToContents"); fitHeightToContents(true); krimbleLogState("tear-off: 900 ms, after"); });
             QTimer::singleShot(2000, this, [this]() { krimbleLogState("tear-off: 2 s later"); });
