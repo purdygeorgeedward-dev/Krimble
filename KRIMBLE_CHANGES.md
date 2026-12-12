@@ -9188,7 +9188,7 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - Not changed: a layout saved earlier with stacked panels is restored as saved until the panels are moved.
 - No build.
 
-## Dec 11, 2026, 6:05 PM MST: no resize corner on tabbed images
+## Dec 11, 2026, 6:00 PM MST: no resize corner on tabbed images (commit c3265c6c)
 
 "It also did something weird with an image. It had a resize gadget in tab mode and when I pulled it up the other open image was under it. Odd." / "Tabbed images don't need a resize corner. They're locked in place."
 
