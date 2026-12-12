@@ -1,4 +1,15 @@
 
+#include <QMdiArea>
+
+// Dec 11, 2026 ("Tabbed images don't need a resize corner. They're locked in place."): an image window shown as a tab
+// gets no resize corner and can't be resized.
+static bool krimbleSubWindowTabbed(const QWidget *w)
+{
+    const QMdiSubWindow *sub = qobject_cast<const QMdiSubWindow *>(w);
+    const QMdiArea *area = sub ? sub->mdiArea() : nullptr;
+    return area && area->viewMode() == QMdiArea::TabbedView;
+}
+
 class KrimbleResizeGrip : public QWidget
 {
 public:
@@ -31,6 +42,7 @@ protected:
     }
     void mousePressEvent(QMouseEvent *e) override
     {
+        if (krimbleSubWindowTabbed(parentWidget())) { e->ignore(); return; }   // Dec 11, 2026: tabbed images are locked in place
         m_start = e->globalPos();
         m_startSize = target()->size();
         e->accept();
@@ -38,6 +50,7 @@ protected:
     void mouseMoveEvent(QMouseEvent *e) override
     {
         if (!(e->buttons() & Qt::LeftButton)) return;
+        if (krimbleSubWindowTabbed(parentWidget())) return;   // Dec 11, 2026: tabbed images are locked in place
         const QPoint d = e->globalPos() - m_start;
         QWidget *w = target();
         QSize size(m_startSize.width() + d.x(), m_startSize.height() + d.y());
@@ -577,7 +590,9 @@ protected:
                         grip->setObjectName(QStringLiteral("krimbleResizeGrip"));
                     }
                     grip->move(gripSub->width() - grip->width(), gripSub->height() - grip->height());
-                    grip->setVisible(!gripSub->isMaximized() && !gripSub->isMinimized());
+                    // grip->setVisible(!gripSub->isMaximized() && !gripSub->isMinimized());
+                    // Dec 11, 2026 ("Tabbed images don't need a resize corner. They're locked in place.")
+                    grip->setVisible(!gripSub->isMaximized() && !gripSub->isMinimized() && !krimbleSubWindowTabbed(gripSub));
                     grip->raise();
                 }
                 krimbleUpdateWindowBevel(dialog, event->type() == QEvent::Show);

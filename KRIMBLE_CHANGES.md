@@ -9187,3 +9187,11 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - A newly opened panel tabs with the panels on its side (createDockWidget).
 - Not changed: a layout saved earlier with stacked panels is restored as saved until the panels are moved.
 - No build.
+
+## Dec 11, 2026, 6:05 PM MST: no resize corner on tabbed images
+
+"It also did something weird with an image. It had a resize gadget in tab mode and when I pulled it up the other open image was under it. Odd." / "Tabbed images don't need a resize corner. They're locked in place."
+
+- Cause: the image window's resize corner (KrimbleResizeGrip, libs/ui/krimble/KrimbleDialogs.inc) was hidden only when the window was maximized or minimized. In tab view the image window isn't always maximized, so the corner showed and could shrink the image, uncovering the one under it.
+- Fix: new krimbleSubWindowTabbed() check. In tab view the corner is hidden and ignores presses and drags. Old visibility line kept as a comment.
+- No build.
