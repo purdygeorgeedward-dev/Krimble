@@ -391,7 +391,7 @@ void KoDockWidgetTitleBar::krimbleShowDockMenu(const QPoint &globalPos)
                 dock->setFloating(false);
             }
             dock->show();
-            // Dec 12, 2026 ("We need to just pull the stacking feature."): join a panel already on that side as a tab, not below it.
+            // Dec 11, 2026 ("We need to just pull the stacking feature."): join a panel already on that side as a tab, not below it.
             if (dock->objectName() != QLatin1String("ToolBox")) {
                 Q_FOREACH (QDockWidget *other, mainWindow->findChildren<QDockWidget*>()) {
                     if (other == dock || other->isFloating() || !other->isVisible()
@@ -411,7 +411,7 @@ void KoDockWidgetTitleBar::krimbleShowDockMenu(const QPoint &globalPos)
 
     menu.addSeparator();
     const QList<QDockWidget*> tabMates = mainWindow->tabifiedDockWidgets(dock);
-    // Dec 12, 2026 ("We need to just pull the stacking feature."): Stack Below is taken out of the panel menu.
+    // Dec 11, 2026 ("We need to just pull the stacking feature."): Stack Below is taken out of the panel menu.
     // if (!dock->isFloating() && !tabMates.isEmpty()) {
     //     QDockWidget *mate = tabMates.first();
     //     QAction *stackBelow = menu.addAction(i18n("Stack Below %1", mate->windowTitle()));

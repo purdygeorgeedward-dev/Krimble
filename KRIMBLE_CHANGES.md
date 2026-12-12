@@ -9176,7 +9176,7 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - Tag v1.0.96-beta could not be pushed from here (GitHub refused), and this session can't create releases. Tag, target, title (Krimble v1.0.96-beta) and RELEASE_NOTES_1.0.96-beta.md go to George.
 - Next build number: 97.
 
-## Dec 12, 2026: panel stacking pulled (pushed Dec 11, about 6:20 PM MST)
+## Dec 11, 2026, 5:58 PM MST: panel stacking pulled (commit fd52dc44)
 
 "I'm running .96 and the right panels are not tabbing. They are still stacking. We need to just pull the stacking feature."
 

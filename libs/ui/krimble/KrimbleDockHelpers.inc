@@ -105,7 +105,7 @@ private:
 };
 #endif
 
-// Dec 12, 2026 ("We need to just pull the stacking feature."): a panel docked on a side joins a panel already there
+// Dec 11, 2026 ("We need to just pull the stacking feature."): a panel docked on a side joins a panel already there
 // as a tab. Panels are no longer stacked one below another.
 static bool krimbleTabIntoSide(QMainWindow *win, QDockWidget *dock, Qt::DockWidgetArea area)
 {

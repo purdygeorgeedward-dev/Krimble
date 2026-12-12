@@ -624,7 +624,7 @@ KisMainWindow::KisMainWindow(QUuid uuid)
             QAction *hideAllPanels = mark(new QAction(d->toggleDockers->isChecked() ? i18n("Hide All Panels") : i18n("Show All Panels"), panelsMenu));
             panelsMenu->insertAction(firstPanel, hideAllPanels);
             connect(hideAllPanels, &QAction::triggered, this, [this]() { d->toggleDockers->setChecked(!d->toggleDockers->isChecked()); });
-            // Dec 12, 2026 ("We need to just pull the stacking feature."): Stack Panels is taken out of the Panels menu.
+            // Dec 11, 2026 ("We need to just pull the stacking feature."): Stack Panels is taken out of the Panels menu.
             // QAction *stackPanelsAction = mark(new QAction(i18n("Stack Panels"), panelsMenu));
             // panelsMenu->insertAction(firstPanel, stackPanelsAction);
             // connect(stackPanelsAction, &QAction::triggered, this, [this]() { krimbleStackPanels(this); });
@@ -3199,7 +3199,7 @@ QDockWidget* KisMainWindow::createDockWidget(KoDockFactoryBase* factory)
         if (!visible) {
             dockWidget->hide();
         } else {
-            krimbleTabIntoSide(this, dockWidget, side);   // Dec 12, 2026 ("We need to just pull the stacking feature."): a newly opened panel is a tab, not stacked
+            krimbleTabIntoSide(this, dockWidget, side);   // Dec 11, 2026 ("We need to just pull the stacking feature."): a newly opened panel is a tab, not stacked
         }
 
         bool locked = false;

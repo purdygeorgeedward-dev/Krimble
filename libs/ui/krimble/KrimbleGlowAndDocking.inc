@@ -602,7 +602,7 @@ protected:
                 }
                 // if (!dock->isFloating()) return;
                 if (!dock->isFloating()) {
-                    // Dec 12, 2026 ("We need to just pull the stacking feature."): Qt's own drop put the panel below or
+                    // Dec 11, 2026 ("We need to just pull the stacking feature."): Qt's own drop put the panel below or
                     // beside the panels on that side. It joins them as a tab instead.
                     krimbleTabIntoSide(window, dock, window->dockWidgetArea(dock));
                     return;
@@ -640,7 +640,7 @@ protected:
                 }
                 dock->setFloating(false);
                 dock->show();
-                krimbleTabIntoSide(window, dock, area);   // Dec 12, 2026 ("We need to just pull the stacking feature."): a tab, not stacked
+                krimbleTabIntoSide(window, dock, area);   // Dec 11, 2026 ("We need to just pull the stacking feature."): a tab, not stacked
             });
         }
         return false;
