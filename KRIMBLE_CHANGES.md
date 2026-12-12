@@ -9217,3 +9217,6 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 
 ## Dec 11, 2026, 10:23 PM MST — build 1.0.97 started (his words: "Well, let's build it.")
 - build.gradle number 96 -> 97. Covers: stacking pulled on mobile and stacked layouts opened as tabs (fd52dc44, 0659daaa), no resize corner on tabbed images (c3265c6c), toolbox back on the left (d3c87529), torn-off toolbox fitted to its tools (90628dc5).
+
+## Dec 11, 2026, 10:40 PM MST — build 1.0.97 passed
+- Run 48935951819 from 95628707 succeeded at 05:39 UTC; APK artifact 16600212531 (krimble-apk). release-1.0.97 pushed at 95628707. RELEASE_NOTES_1.0.97-beta.md written. Next build number 98.
