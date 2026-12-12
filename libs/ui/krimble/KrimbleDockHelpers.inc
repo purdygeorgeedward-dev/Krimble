@@ -105,6 +105,25 @@ private:
 };
 #endif
 
+// Dec 12, 2026 ("We need to just pull the stacking feature."): a panel docked on a side joins a panel already there
+// as a tab. Panels are no longer stacked one below another.
+static bool krimbleTabIntoSide(QMainWindow *win, QDockWidget *dock, Qt::DockWidgetArea area)
+{
+    if (!win || !dock || area == Qt::NoDockWidgetArea || dock->isFloating()
+        || dock->objectName() == QLatin1String("ToolBox")) return false;
+    const QList<QDockWidget *> mates = win->tabifiedDockWidgets(dock);
+    if (!mates.isEmpty()) return false;   // already a tab (Qt's own drop onto a panel)
+    for (QDockWidget *other : win->findChildren<QDockWidget *>(QString(), Qt::FindDirectChildrenOnly)) {
+        if (other == dock || mates.contains(other) || !other->isVisible() || other->isFloating()
+            || other->objectName() == QLatin1String("ToolBox") || win->dockWidgetArea(other) != area) continue;
+        win->tabifyDockWidget(other, dock);
+        dock->show();
+        dock->raise();
+        return true;
+    }
+    return false;
+}
+
 static void krimbleAttachDockWhereItIs(QMainWindow *win, QDockWidget *dock, const QPoint &center)
 {
     const QRect windowRect = win->geometry();

@@ -9175,3 +9175,15 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - Branch release-1.0.96 pushed at 169efcfe (release target).
 - Tag v1.0.96-beta could not be pushed from here (GitHub refused), and this session can't create releases. Tag, target, title (Krimble v1.0.96-beta) and RELEASE_NOTES_1.0.96-beta.md go to George.
 - Next build number: 97.
+
+## Dec 12, 2026: panel stacking pulled (pushed Dec 11, about 6:20 PM MST)
+
+"I'm running .96 and the right panels are not tabbing. They are still stacking. We need to just pull the stacking feature."
+
+- New helper krimbleTabIntoSide (KrimbleDockHelpers.inc): a panel docked on a side joins a visible panel already there as a tab.
+- Dragging a panel to a window edge (Qt's own drop or Krimble's edge drop) now tabs it (KrimbleGlowAndDocking.inc).
+- Panel long-press menu: Dock Left/Right/Top/Bottom tab with a panel already on that side; Stack Below commented out (KoDockWidgetTitleBar.cpp).
+- Panels menu: Stack Panels commented out (KisMainWindow.cpp). krimbleStackPanels() is kept, unused.
+- A newly opened panel tabs with the panels on its side (createDockWidget).
+- Not changed: a layout saved earlier with stacked panels is restored as saved until the panels are moved.
+- No build.
