@@ -9196,7 +9196,7 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - Fix: new krimbleSubWindowTabbed() check. In tab view the corner is hidden and ignores presses and drags. Old visibility line kept as a comment.
 - No build.
 
-## Dec 11, 2026, 6:05 PM MST: stacked layouts open as tabs on mobile; desktop keeps stacking
+## Dec 11, 2026, 6:01 PM MST: stacked layouts open as tabs on mobile; desktop keeps stacking (commit 0659daaa)
 
 "Yes, if there is a remaining stacked layout, put them in tabs on mobile. Desktop can stack, but it makes no sense on mobile platforms"
 
