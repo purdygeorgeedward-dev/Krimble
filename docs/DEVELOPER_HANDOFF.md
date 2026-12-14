@@ -40,3 +40,7 @@ From the candidate checkout, run `python3 tools/ci/check_build_number.py 1.0.96-
 ## Next Android build: Menu outlines
 
 Build from master at or after [7e77611](https://github.com/purdygeorgeedward-dev/Krimble/commit/7e776110a7e591516c24a4bba448ed56b3077e0d). Start on the default Mauve theme and open a menu and submenu. Check that their outlines and the open menu title edges are visibly darker than the menu fill. Repeat on the other color themes, including a light one, and confirm the selection highlight, shadows, and Black and White outlines are unchanged. K99 does not contain this fix.
+
+## Android panel tabs and drag docking
+
+[a6a6634](https://github.com/purdygeorgeedward-dev/Krimble/commit/a6a6634d94a4841c79bd225a5243d800481c4a97). On the next Android build, test a floating Layers or Tool Options panel: drag its title onto a docked panel, then repeat onto the tab row. Check it joins as a tab instead of stacking, and that menu docking still works. Compare selected and inactive tab fills and confirm there is no line across the selected tab's base. Test a float over the canvas stays floating.
