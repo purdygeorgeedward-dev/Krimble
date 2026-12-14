@@ -440,38 +440,17 @@ public:
     {
         QVBoxLayout *layout = new QVBoxLayout(content);
         layout->setContentsMargins(4, 4, 4, 4);
-        layout->setSpacing(5);
-        QHBoxLayout *options = new QHBoxLayout;
-        options->addWidget(new KrimbleLogoLabel(QStringLiteral(":/dark_krimble-quickadjust-sliders.png"), i18n("Adjustments"), content, 34));
-        options->addStretch();
-        m_previewLabel = new QLabel(i18n("Preview"), content);
-        options->addWidget(m_previewLabel);
-        m_preview = new KrimbleToggleSwitch(content);
+        layout->setSpacing(2);
+        m_preview = new QCheckBox(i18n("Preview"), content);
         m_preview->setChecked(true);
-        options->addWidget(m_preview);
-        {
-            QFrame *topPanel = new QFrame(content);
-            topPanel->setObjectName(QStringLiteral("krimbleQuickTop"));
-            topPanel->setStyleSheet(QStringLiteral("QFrame#krimbleQuickTop { background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #313251, stop:1 #2d314e); border: 1px solid #343458; border-radius: 6px; }"
-                                                   "QFrame#krimbleQuickTop QLabel { background: transparent; border: none; }"));
-            options->setContentsMargins(4, 1, 4, 1);
-            topPanel->setLayout(options);
-            topPanel->hide();
-        }
         m_keepLayers = new QCheckBox(i18n("Keep as layers"), content);
         m_keepLayers->setChecked(g_krimbleQuickKeepLayers);
         connect(m_keepLayers, &QCheckBox::toggled, this, [](bool on) { g_krimbleQuickKeepLayers = on; });
         int nameWidth = 0;
         for (int i = 0; i < SliderCount; ++i) nameWidth = qMax(nameWidth, content->fontMetrics().horizontalAdvance(i18n(def(i).name)));
         for (int i = 0; i < SliderCount; ++i) {
-            QFrame *frame = new QFrame(content);
-            frame->setObjectName(QStringLiteral("krimbleQuickRow"));
-            frame->setStyleSheet(QStringLiteral("QFrame#krimbleQuickRow { background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #282a41, stop:1 #1f2235); border: 1px solid #404565; border-radius: 6px; }"));
-            // frame->setStyleSheet(QStringLiteral("QFrame#krimbleQuickRow { background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #202141, stop:1 #13142b); border: 1px solid #6058aa; border-radius: 10px; }"));
-            // 2026-12-05 12:40 AM MST (George, 1.0.88 list: "QuickAdjust: make logo and bearings slightly bigger. Change button shapes and other oblong shapes to match the new buttons."): the row boxes get the new buttons' shape, fully round ends (radius half the row's 28 height)
-            frame->setStyleSheet(QStringLiteral("QFrame#krimbleQuickRow { background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #202141, stop:1 #13142b); border: 1px solid #6058aa; border-radius: 14px; }"));
-            QGridLayout *row = new QGridLayout(frame);
-            row->setContentsMargins(4, 2, 6, 2);
+            QGridLayout *row = new QGridLayout;
+            row->setContentsMargins(4, 1, 6, 1);
             row->setHorizontalSpacing(6);
             row->setVerticalSpacing(0);
             QLabel *rowIcon = new QLabel(content);
@@ -482,30 +461,17 @@ public:
                 QPixmap sharp = big.scaled(qRound(20 * ratio), qRound(20 * ratio), Qt::KeepAspectRatio, Qt::SmoothTransformation);
                 sharp.setDevicePixelRatio(ratio);
                 rowIcon->setPixmap(sharp);
-                rowIcon->setStyleSheet(QStringLiteral("background: transparent; border: none;"));
             }
             rowIcon->setFixedSize(22, 22);
             row->addWidget(rowIcon, 0, 0, Qt::AlignCenter);
             m_labels[i] = new QLabel(i18n(def(i).name), content);
-            m_labels[i]->setStyleSheet(QStringLiteral("font-weight: bold; color: #ffffff; background: transparent; border: none;"));
             row->addWidget(m_labels[i], 0, 1, Qt::AlignLeft | Qt::AlignVCenter);
             m_numbers[i] = new QSpinBox(content);
             m_numbers[i]->setRange(def(i).min, def(i).max);
-            m_numbers[i]->setFixedSize(74, 20);
+            m_numbers[i]->setFixedWidth(74);
             m_numbers[i]->setAlignment(Qt::AlignCenter);
-            m_numbers[i]->setStyleSheet(QStringLiteral(
-                "QSpinBox { font-weight: bold; color: #ffffff; padding-right: 17px; padding-left: 0px; }"
-                // "QSpinBox::up-button { subcontrol-origin: border; subcontrol-position: top right; width: 22px; height: 10px; border: none; border-left: 1px solid #323252; background: transparent; }"
-                // "QSpinBox::down-button { subcontrol-origin: border; subcontrol-position: bottom right; width: 22px; height: 10px; border: none; border-left: 1px solid #323252; background: transparent; }"
-                // 
-                "QSpinBox::up-button { subcontrol-origin: border; subcontrol-position: top right; width: 16px; height: 10px; border: none; border-left: 1px solid #323252; background: transparent; }"
-                "QSpinBox::down-button { subcontrol-origin: border; subcontrol-position: bottom right; width: 16px; height: 10px; border: none; border-left: 1px solid #323252; background: transparent; }"
-                "QSpinBox::up-arrow { image: url(:/dark_krimble-quickadjust-arrow-up.png); width: 9px; height: 7px; }"
-                "QSpinBox::down-arrow { image: url(:/dark_krimble-quickadjust-arrow-down.png); width: 9px; height: 7px; }"));
-            // row->addWidget(m_numbers[i], 1, 1, Qt::AlignLeft | Qt::AlignTop);
             row->addWidget(m_numbers[i], 0, 3, Qt::AlignRight | Qt::AlignVCenter);
-            // layout->addLayout(row);
-            layout->addWidget(frame);
+            layout->addLayout(row);
             m_sliders[i] = new QSlider(Qt::Horizontal, content);
             m_sliders[i]->setRange(def(i).min, def(i).max);
             m_sliders[i]->setMinimumWidth(1);
@@ -574,7 +540,12 @@ public:
                 m_sliders[i]->setValue(value);
             });
         }
-        layout->addWidget(m_keepLayers);
+        auto *options = new QHBoxLayout;
+        options->setContentsMargins(4, 2, 6, 0);
+        options->addWidget(m_keepLayers);
+        options->addStretch();
+        options->addWidget(m_preview);
+        layout->addLayout(options);
         m_timer.setSingleShot(true);
         connect(&m_timer, &QTimer::timeout, this, [this]() { apply(); });
         for (int i = 0; i < SliderCount; ++i) m_values[i] = 0;
@@ -583,9 +554,6 @@ public:
             flush();
         });
     }
-
-    QWidget *previewLabel() const { return m_previewLabel; }
-    QAbstractButton *previewSwitch() const { return m_preview; }
 
     void resetAll()
     {
@@ -714,8 +682,7 @@ private:
     QLabel *m_labels[SliderCount];
     QSlider *m_sliders[SliderCount];
     QSpinBox *m_numbers[SliderCount];
-    QAbstractButton *m_preview = nullptr;
-    QLabel *m_previewLabel = nullptr;
+    QCheckBox *m_preview = nullptr;
     QCheckBox *m_keepLayers = nullptr;
     KisNodeWSP m_activeBefore;
     bool m_previewEnabled = true;
@@ -736,25 +703,6 @@ static void krimbleShowQuickAdjustDialog(KisMainWindow *win)
     }
     QDialog *dialog = new QDialog(win);
     dialog->setProperty("krimbleSmallGrip", true);
-    {
-        QFont smaller = dialog->font();
-        dialog->setFont(smaller);
-    }
-    // dialog->setStyleSheet(QStringLiteral(
-    //     "QLabel, QCheckBox { color: #ffffff; }"
-    //     "QDialog { background-color: #0e0e21; }"
-    //     "QSpinBox { background-color: #0c0c1e; border: 1px solid #51577b; border-radius: 6px; }"
-    //     "QPushButton { color: #f1f4fc; font-weight: bold; border: 1px solid #635ab0; border-radius: 10px; padding: 4px 10px;"
-    //     " background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #3c3971, stop:1 #323062); }"));
-    // 2026-12-05 12:40 AM MST (George, 1.0.88 list: "QuickAdjust: make logo and bearings slightly bigger. Change button shapes and other oblong shapes to match the new buttons."): the buttons and number boxes get the new
-    // buttons' shape, fully round ends: buttons at least 32 high (22 inside, 4 padding and 1 border each side) with radius 16; the
-    // number boxes are 20 high (setFixedSize), radius 10. Colors as before.
-    dialog->setStyleSheet(QStringLiteral(
-        "QLabel, QCheckBox { color: #ffffff; }"
-        "QDialog { background-color: #0e0e21; }"
-        "QSpinBox { background-color: #0c0c1e; border: 1px solid #51577b; border-radius: 10px; }"
-        "QPushButton { color: #f1f4fc; font-weight: bold; border: 1px solid #635ab0; border-radius: 16px; padding: 4px 10px; min-height: 22px;"
-        " background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #3c3971, stop:1 #323062); }"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setWindowTitle(i18n("Quick Adjust"));
     dialog->setModal(false);
@@ -767,7 +715,12 @@ static void krimbleShowQuickAdjustDialog(KisMainWindow *win)
     const qreal bannerDpr = qMax<qreal>(1.0, dialog->devicePixelRatioF());
     auto *logo = new KrimbleLogoLabel(QStringLiteral(":/dark_krimble-quickadjust-logo.png"),
                                      QStringLiteral("QuickAdjust"), dialog, qRound(410 / bannerDpr));
-    layout->setMenuBar(new KrimbleWindowTitleBar(dialog, logo));
+    auto *titleBar = new KrimbleWindowTitleBar(dialog, logo);
+    QPalette titlePalette = titleBar->palette();
+    titlePalette.setColor(QPalette::Window, Qt::black);
+    titlePalette.setColor(QPalette::WindowText, Qt::white);
+    titleBar->setPalette(titlePalette);
+    layout->setMenuBar(titleBar);
 #else
     {
         QHBoxLayout *logoRow = new QHBoxLayout;
@@ -789,46 +742,12 @@ static void krimbleShowQuickAdjustDialog(KisMainWindow *win)
     QPushButton *resetButton = buttons->addButton(i18n("Reset"), QDialogButtonBox::ResetRole);
     QObject::connect(resetButton, &QPushButton::clicked, adjust, [adjust]() { adjust->resetAll(); });
     if (QPushButton *okButton = buttons->button(QDialogButtonBox::Ok)) {
-        okButton->setStyleSheet(QStringLiteral(
-            "QPushButton { background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #2986f0, stop:1 #05429d); border: 1px solid #3da7ff; border-radius: 6px; }"));
+        okButton->setDefault(true);
     }
-    buttons->hide();
-    {
-        QVBoxLayout *bottomBox = new QVBoxLayout;
-        bottomBox->setContentsMargins(0, 6, 0, 2);
-        bottomBox->setSpacing(6);
-        if (QWidget *label = adjust->previewLabel()) { label->setParent(dialog); label->setStyleSheet(QStringLiteral("color: #ffffff; background: transparent; border: none;")); label->show();  }
-        if (QAbstractButton *sw = adjust->previewSwitch()) { sw->setParent(dialog); sw->show(); }
-        QHBoxLayout *bottom = new QHBoxLayout;
-        bottom->setProperty("krimbleKeepRows", true);
-        bottom->setSpacing(8);
-        QPushButton *resetRow = new QPushButton(i18n("Reset"), dialog);
-        QObject::connect(resetRow, &QPushButton::clicked, adjust, [adjust]() { adjust->resetAll(); });
-        bottom->addWidget(resetRow);
-        bottom->addStretch(1);
-        if (QWidget *pl = adjust->previewLabel()) bottom->addWidget(pl);
-        if (QAbstractButton *ps = adjust->previewSwitch()) bottom->addWidget(ps);
-        bottom->addStretch(1);
-        // The divider between Preview and Cancel is not used now that Preview has its own line.
-        // QFrame *divider = new QFrame(dialog);
-        // divider->setFixedSize(1, 36);
-        // divider->setStyleSheet(QStringLiteral("background: #f0f1fa; border: none;"));
-        // bottom->addWidget(divider);
-        QPushButton *cancelRow = new QPushButton(i18n("Cancel"), dialog);
-        QObject::connect(cancelRow, &QPushButton::clicked, buttons, &QDialogButtonBox::rejected);
-        bottom->addWidget(cancelRow);
-        QPushButton *okRow = new QPushButton(i18n("OK"), dialog);
-        okRow->setDefault(true);
-        // okRow->setStyleSheet(QStringLiteral("QPushButton { color: #ffffff; font-weight: bold; padding: 4px 10px; border: 1px solid #29c4ff; border-radius: 10px;"
-        // 2026-12-05 12:40 AM MST (George, 1.0.88 list: "QuickAdjust: make logo and bearings slightly bigger. Change button shapes and other oblong shapes to match the new buttons."): OK gets the same round ends as the other buttons
-        okRow->setStyleSheet(QStringLiteral("QPushButton { color: #ffffff; font-weight: bold; padding: 4px 10px; border: 1px solid #29c4ff; border-radius: 16px; min-height: 22px;"
-                                            " background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #006bfd, stop:1 #0033c5); }"));
-        QObject::connect(okRow, &QPushButton::clicked, buttons, &QDialogButtonBox::accepted);
-        bottom->addWidget(okRow);
-        bottom->addSpacing(18);
-        bottomBox->addLayout(bottom);
-        layout->addLayout(bottomBox);
-    }
+    auto *footer = new QHBoxLayout;
+    footer->setContentsMargins(4, 2, 18, 4);
+    footer->addWidget(buttons);
+    layout->addLayout(footer);
     QObject::connect(buttons, &QDialogButtonBox::accepted, dialog, [adjust, dialog]() {
         adjust->commitVisible();
         adjust->finish();
