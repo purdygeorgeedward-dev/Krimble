@@ -1,5 +1,9 @@
 # Krimble developer handoff
 
+## 2026-12-13 11:36 PM MST · Build 1.0.99 done (last build; next number 100)
+
+[Android build #112](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/49226210199) from `master` at `6bbfbf5b` succeeded (George, 11:16 PM: "Build it from current source."). Includes Basic smoothing at launch (`9fe39833`), the phone-screen Play fix (`d2dea673`), QuickAdjust and Brightness/Contrast dialog changes and the Blue menu outline. APK artifact 16724600286, AAB artifact 16724241289 (both expire Dec 28). Release target branch `release-1.0.99` pushed at `6bbfbf5b`; tag `v1.0.99-beta`, title "Krimble v1.0.99-beta", notes `RELEASE_NOTES_1.0.99-beta.md` on master: tag and release are George's to make. `KRIMBLE-STROKE` log lines (`0ee72649`) still in the code, his call. `master` and `fork-1.0.71` equal at `a5443527`. Phone checks owed: Basic smoothing after a full relaunch, Galaxy A26 eligibility in Play Console with this AAB, the dialogs listed in docs/releases/v1.0.99-beta.md.
+
 ## QuickAdjust uses the standard dialog style
 
 The Android title bar is black, the body follows the current theme, and the six adjustment rows no longer use individual outlines. Reset, Cancel and OK use the standard button row. Preview and Keep as layers sit together above it, with the same adjustment behavior. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/1a86717cb7bef55d909a981f4111511955c49e82). The Qt layout reproduction verified the black title, usable slider widths, and button signals at 296, 339 and 640 logical pixels. Retest the actual Android dialog in the next build.

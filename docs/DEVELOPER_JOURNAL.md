@@ -1,5 +1,11 @@
 # Krimble developer journal
 
+## 2026-12-13 11:36 PM MST · Build 1.0.99
+
+- 11:20 PM: pushed `6bbfbf5b` "Build number 99" to master and fork-1.0.71; dispatched Android Build on master, label `1.0.99-beta` (run #112, 49226210199).
+- 11:36 PM: success. APK artifact 16724600286, AAB artifact 16724241289.
+- 11:38 PM: pushed `release-1.0.99` at `6bbfbf5b`; pushed `a5443527` (release notes, build log row 99, release index, AGENTS.md "Where we are") to master and fork-1.0.71.
+
 ## Darker Blue menu outlines
 
 The Blue theme now uses `#1B2134` for menu and submenu outlines and the sides of the open menu title. The blue selection highlight, shadows, and other themes are unchanged. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/c05343ea963a971f6b97da41af24b9376b99e4cd). Verify the open title and submenu edges in the next Android build.
