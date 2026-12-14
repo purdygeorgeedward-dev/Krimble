@@ -1,0 +1,13 @@
+# Next Krimble Android build
+
+These notes describe source changes after 1.0.98-beta. They do not mark a build or release as completed.
+
+## Finger strokes start with Basic smoothing
+
+On the Galaxy A26, K98 accepted continuous finger strokes, but they felt stiff. Changing **Brush → Tool Options → Brush Smoothing** to **Basic** made them feel smooth immediately with the existing brush preset. The specific mode selected before that switch was not logged. A saved smoothing choice could carry over across launches; replacing the brush preset was not needed to get a smooth stroke.
+
+[The startup change](https://github.com/purdygeorgeedward-dev/Krimble/commit/9fe39833f18f55a382c1a0569ef4ca259ecc77ba) reapplies Basic on every full Android launch. Other modes remain available during the session. It does not reset the preset, size, opacity, or flow, and it does not change desktop behavior.
+
+**Verify on the next Android build:** Open the Brush Tool Options and confirm Basic is selected. Choose a different smoothing mode, fully quit and relaunch, and confirm Basic returns. Then draw a slow S-curve with the same preset. A background/resume does not count as a new launch.
+
+**Reference:** [Krita Manual: Brush Smoothing](https://docs.krita.org/en/reference_manual/tools/freehand_brush.html#smoothing).
