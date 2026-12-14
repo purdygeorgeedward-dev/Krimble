@@ -29,3 +29,7 @@ The Brightness and Contrast sliders now paint thinner tracks while keeping the s
 ## Larger Brightness/Contrast buttons
 
 Android’s compact Brightness/Contrast dialog now gives Reset, Cancel and OK at least 80 × 48 logical pixels, using the usual theme. Reset sits in the bottom row so Preview and Multiframe retain their room. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/66edfeb374044015017b2cadc63f2de9602c3928). The Qt form fit and all three buttons accepted clicks at 296, 339 and 640 logical pixels, with and without Multiframe; verify on the next Android build.
+
+## Darker Blue menu outlines
+
+The Blue theme now uses `#1B2134` for menu and submenu outlines and the sides of the open menu title. The blue selection highlight, shadows, and other themes are unchanged. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/c05343ea963a971f6b97da41af24b9376b99e4cd). Verify the open title and submenu edges in the next Android build.
