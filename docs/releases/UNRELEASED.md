@@ -26,3 +26,6 @@ The Android title bar is black, the body follows the current theme, and the six 
 
 The Brightness and Contrast sliders now paint thinner tracks while keeping the same knob and touch geometry. Other sliders are unchanged. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/6fba1ac5e06582256c4a57ea194cabd05303c6a3). Qt checks covered both track styles; the Android build is still pending.
 
+## Larger Brightness/Contrast buttons
+
+Android’s compact Brightness/Contrast dialog now gives Reset, Cancel and OK at least 80 × 48 logical pixels, using the usual theme. Reset sits in the bottom row so Preview and Multiframe retain their room. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/66edfeb374044015017b2cadc63f2de9602c3928). The Qt form fit and all three buttons accepted clicks at 296, 339 and 640 logical pixels, with and without Multiframe; verify on the next Android build.
