@@ -54,6 +54,54 @@
 #include "kis_algebra_2d.h"
 #include "config-qt-patches-present.h"
 
+#ifdef Q_OS_ANDROID
+// Krimble Dec 13, 2026 ("Brushes make dots. Brushes used to work fine." / "Ok. Fix it."): KRIMBLE-STROKE lines in
+// Show Krimble Log for each one-finger stroke: whether the brush got the stroke, how many moves reached it, the
+// finger pressure it saw, the brush and its size, opacity and flow, and how the stroke ended.
+#include <QElapsedTimer>
+#include <KisUsageLogger.h>
+#include <ksharedconfig.h>
+#include <kconfiggroup.h>
+#include <brushengine/kis_paintop_preset.h>
+
+namespace {
+struct KrimbleStrokeLog {
+    bool active = false;
+    int moves = 0;
+    qreal minPressure = 0.0;
+    qreal maxPressure = 0.0;
+    QElapsedTimer timer;
+};
+KrimbleStrokeLog s_krimbleStroke;
+
+QString krimbleBrushText(KisCanvas2 *canvas)
+{
+    if (!canvas || !canvas->viewManager() || !canvas->viewManager()->canvasResourceProvider()) return QStringLiteral("no canvas");
+    KisCanvasResourceProvider *provider = canvas->viewManager()->canvasResourceProvider();
+    KisPaintOpPresetSP preset = provider->currentPreset();
+    return QStringLiteral("tool %1 | brush \"%2\" size %3 opacity %4 flow %5 | touch pressure setting %6")
+            .arg(KoToolManager::instance()->activeToolId())
+            .arg(preset ? preset->name() : QStringLiteral("none"))
+            .arg(provider->size()).arg(provider->opacity()).arg(provider->flow())
+            .arg(KSharedConfig::openConfig()->group("").readEntry("useTouchPressureSensitivity", true) ? QStringLiteral("on") : QStringLiteral("off"));
+}
+
+qreal krimbleTouchPressure(const QTouchEvent *event)
+{
+    return event && !event->touchPoints().isEmpty() ? event->touchPoints().at(0).pressure() : -1.0;
+}
+
+void krimbleStrokeEnd(const QString &how)
+{
+    if (!s_krimbleStroke.active) return;
+    s_krimbleStroke.active = false;
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-STROKE end: %1 | %2 moves reached the brush in %3 ms | finger pressure %4 to %5")
+            .arg(how).arg(s_krimbleStroke.moves).arg(s_krimbleStroke.timer.elapsed())
+            .arg(s_krimbleStroke.minPressure).arg(s_krimbleStroke.maxPressure));
+}
+}
+#endif
+
 
 template <typename T>
 uint qHash(QPointer<T> value) {
@@ -621,6 +669,9 @@ bool KisInputManager::eventFilterImpl(QEvent * event)
         QPointF currentLocalPos =
                 canvas()->canvasWidget()->mapFromGlobal(QCursor::pos());
 
+#ifdef Q_OS_ANDROID
+        krimbleStrokeEnd(QStringLiteral("the canvas lost focus during the stroke"));
+#endif
         d->matcher.lostFocusEvent(currentLocalPos);
 
         break;
@@ -817,6 +868,9 @@ bool KisInputManager::eventFilterImpl(QEvent * event)
             slotCompressedMoveEvent();
 #endif
             retval = d->matcher.buttonReleased(Qt::LeftButton, touchEvent);
+#ifdef Q_OS_ANDROID
+            krimbleStrokeEnd(QStringLiteral("finger lifted"));
+#endif
             d->startingPos = {0, 0};
             d->previousPos = {0, 0};
             d->touchStrokeStarted = false; // stroke ended
@@ -829,6 +883,11 @@ bool KisInputManager::eventFilterImpl(QEvent * event)
             // response so that the tool responds to their input.
             d->matcher.buttonPressed(Qt::LeftButton, d->originatingTouchBeginEvent.data());
             d->matcher.buttonReleased(Qt::LeftButton, touchEvent);
+#ifdef Q_OS_ANDROID
+            KisUsageLogger::log(QStringLiteral("KRIMBLE-STROKE tap: the finger never moved more than 1 px, so the brush got one dab | finger pressure %1 | %2")
+                    .arg(krimbleTouchPressure(static_cast<QTouchEvent *>(d->originatingTouchBeginEvent.data())))
+                    .arg(krimbleBrushText(d->canvas)));
+#endif
         }
 
         endTouch();
@@ -868,6 +927,9 @@ bool KisInputManager::eventFilterImpl(QEvent * event)
             return true;
         }
         d->debugEvent<QTouchEvent, false>(event);
+#ifdef Q_OS_ANDROID
+        krimbleStrokeEnd(QStringLiteral("Android cancelled the touch"));
+#endif
         endTouch();
         d->allowMouseEvents();
         QTouchEvent *touchEvent = static_cast<QTouchEvent*>(event);
@@ -976,6 +1038,18 @@ bool KisInputManager::handleTouchUpdate(QTouchEvent *touchEvent)
             bool retval = d->matcher.buttonPressed(Qt::LeftButton, d->originatingTouchBeginEvent.data());
             d->touchStrokeStarted = retval;
 #ifdef Q_OS_ANDROID
+            {
+                const qreal downPressure = krimbleTouchPressure(static_cast<QTouchEvent *>(d->originatingTouchBeginEvent.data()));
+                const qreal movePressure = krimbleTouchPressure(touchEvent);
+                KisUsageLogger::log(QStringLiteral("KRIMBLE-STROKE start: brush %1 the stroke | finger pressure at touch %2, first move %3 | %4")
+                        .arg(retval ? QStringLiteral("took") : QStringLiteral("did NOT take"))
+                        .arg(downPressure).arg(movePressure).arg(krimbleBrushText(d->canvas)));
+                s_krimbleStroke.active = retval;
+                s_krimbleStroke.moves = 1;
+                s_krimbleStroke.minPressure = qMin(downPressure, movePressure);
+                s_krimbleStroke.maxPressure = qMax(downPressure, movePressure);
+                s_krimbleStroke.timer.start();
+            }
             if (d->touchStrokeStarted) {
                 // A quick drag may have only one TouchUpdate. Begin at the
                 // saved press, then send this first move to the active tool.
@@ -986,6 +1060,14 @@ bool KisInputManager::handleTouchUpdate(QTouchEvent *touchEvent)
             return retval;
         } else {
             // if it is a full-fledged stroke, then ignore (currentPos.x - previousPos.x)
+#ifdef Q_OS_ANDROID
+            if (s_krimbleStroke.active) {
+                const qreal pressure = krimbleTouchPressure(touchEvent);
+                ++s_krimbleStroke.moves;
+                s_krimbleStroke.minPressure = qMin(s_krimbleStroke.minPressure, pressure);
+                s_krimbleStroke.maxPressure = qMax(s_krimbleStroke.maxPressure, pressure);
+            }
+#endif
             bool retval = compressMoveEventCommon(touchEvent);
             d->blockMouseEvents();
             return retval;
@@ -1030,6 +1112,9 @@ void KisInputManager::slotAboutToChangeTool()
     // once more, don't forget the global state whenever matcher may trigger a KisAbstractInputAction
     KisAbstractInputAction::setInputManager(this);
 
+#ifdef Q_OS_ANDROID
+    krimbleStrokeEnd(QStringLiteral("the tool changed during the stroke"));
+#endif
     d->matcher.lostFocusEvent(currentLocalPos);
 }
 
