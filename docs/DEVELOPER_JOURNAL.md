@@ -1,5 +1,9 @@
 # Krimble developer journal
 
+## Thinner Brightness/Contrast tracks
+
+The Brightness and Contrast sliders now paint thinner tracks while keeping the same knob and touch geometry. Other sliders are unchanged. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/6fba1ac5e06582256c4a57ea194cabd05303c6a3). Qt checks covered both track styles; the Android build is still pending.
+
 ## QuickAdjust uses the standard dialog style
 
 The Android title bar is black, the body follows the current theme, and the six adjustment rows no longer use individual outlines. Reset, Cancel and OK use the standard button row. Preview and Keep as layers sit together above it, with the same adjustment behavior. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/1a86717cb7bef55d909a981f4111511955c49e82). The Qt layout reproduction verified the black title, usable slider widths, and button signals at 296, 339 and 640 logical pixels. Retest the actual Android dialog in the next build.
