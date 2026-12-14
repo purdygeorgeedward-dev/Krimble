@@ -1,5 +1,9 @@
 # Krimble developer handoff
 
+## Next Android build: include the phone eligibility fix
+
+Build from `master` at [`d2dea67`](https://github.com/purdygeorgeedward-dev/Krimble/commit/d2dea673964f550fd7f451529deed4dbff77cade) or later. Do not use the already-built 1.0.98-beta AAB from run #111 to verify phone eligibility: it still has `normalScreens=false` and `smallScreens=false`. Use the intended Gradle beta version and a version code not already consumed in Play. On the new bundle, check the merged manifest’s four screen flags and compare its signing certificate with Play Console’s upload certificate. In Play Console, confirm the Galaxy A26 is eligible for the internal-testing release before testing an install. The older instructions below are retained for the historical build, not the next Play test.
+
 **Priority: Krimble before other projects.** Snapshot: 2026-12-11. These notes live on a docs-only branch to keep an in-flight Android build reproducible. See the [developer journal](DEVELOPER_JOURNAL.md) for changes and evidence.
 
 ## Build the exact candidate
