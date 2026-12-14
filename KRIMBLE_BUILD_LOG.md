@@ -52,4 +52,4 @@ Numbers 45 to 54 were given afterwards, on 2026-11-08, to the ten builds that ha
 
 | 93 | Dec 8, 10:54 PM | 48238030549 | `174458a` | no | Codex branch frameless Android dialog test. Signed APK artifact 16252978029. |
 | 94 | Dec 9, 7:55 AM | 48327202774 | `dfab970` | no | Codex branch window controls, tabbed docking, centered virtual-screen controls, image tabs, and slim resize edges. Signed APK artifact 16299350118. |
-| 98 | Dec 13, 6:01 PM | [49187209300](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/49187209300) | `33af0f12` | no | First signed AAB and finger-stroke diagnostics. APK artifact 16707117810; AAB artifact 16706818847. Target `release-1.0.98`; the later phone-screen fix is not included. [Release notes](docs/releases/v1.0.98-beta.md). |
+| 98 | Dec 13, 6:01 PM | [49187209300](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/49187209300) | `33af0f12` | yes (source-only pre-release) | First signed AAB and finger-stroke diagnostics. APK artifact 16707117810; AAB artifact 16706818847. Target `release-1.0.98`; the later phone-screen fix is not included. [Release notes](docs/releases/v1.0.98-beta.md). |
