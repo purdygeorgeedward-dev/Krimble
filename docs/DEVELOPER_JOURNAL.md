@@ -1,5 +1,9 @@
 # Krimble developer journal
 
+## New Document button spacing
+
+On Android, the Cancel and Create buttons now have 8 logical pixels of padding below them, without reducing their tap targets or changing their spacing. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/e40e26c98d4ed38a2e92456596b682aa54ede95d). A Qt layout reproduction passed at three narrow and wide sizes; verify on the phone after the next build.
+
 ## 2026-12-13 · Start Android in Basic brush smoothing
 
 Owner’s K98 phone test restored a fluid stroke immediately with Basic smoothing. Full Android starts now reset only the smoothing mode to Basic before tools initialize. Other modes can still be selected during the session; the desktop preference is unchanged. [Source commit](https://github.com/purdygeorgeedward-dev/Krimble/commit/9fe39833f18f55a382c1a0569ef4ca259ecc77ba). A focused C++ test passed for both Android and desktop startup policy; the full Android app has not been rebuilt or tested for this change.
