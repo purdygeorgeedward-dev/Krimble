@@ -11,3 +11,8 @@ On the Galaxy A26, K98 accepted continuous finger strokes, but they felt stiff. 
 **Verify on the next Android build:** Open the Brush Tool Options and confirm Basic is selected. Choose a different smoothing mode, fully quit and relaunch, and confirm Basic returns. Then draw a slow S-curve with the same preset. A background/resume does not count as a new launch.
 
 **Reference:** [Krita Manual: Brush Smoothing](https://docs.krita.org/en/reference_manual/tools/freehand_brush.html#smoothing).
+
+## New Document button spacing
+
+On Android, the Cancel and Create buttons now have 8 logical pixels of padding below them, without reducing their tap targets or changing their spacing. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/e40e26c98d4ed38a2e92456596b682aa54ede95d). A Qt layout reproduction passed at three narrow and wide sizes; verify on the phone after the next build.
+
