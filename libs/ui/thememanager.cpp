@@ -619,25 +619,24 @@ void ThemeManager::slotChangePalette()
         qApp->setProperty("krimbleMenuBack", menuBack.isValid() ? menuBack : QColor());
         qApp->setProperty("krimbleMenuText", menuText.isValid() ? menuText : QColor());
         qApp->setProperty("krimbleMenuSelected", menuSelected.isValid() ? menuSelected : QColor(0x0b, 0x87, 0xdd));
-        // 2026-12-05 5:20 PM MST (George: "our menus and sub menus have no lines so when laid over each other they smush together."
-        // "That was in a gray one" "Yeah. Fix."): the menu blocks are taken out of the sheet above and the app style drew menus with
-        // no frame at all, so no theme had a line round its menus. The line color is the theme's own menu border where it gives one
-        // (Black and White black, Dark Modern #3f3f3f, Light Modern #5c5c5c); Cat Grey's #c8c8c8 on its #f0f0f0 menus could not be
-        // seen, so Cat Grey uses its own dark edge color #282828 (krimblePsEdgeColor); the themes that gave none (Blue, Mauve, Warm Gray,
-        // True Blue) get black, the color of their menu dividers. Brimstone draws a bevel instead (KrimbleButtonStyle.h).
         QColor menuEdge;
         {
             const QString clean = QString(menuBlock).remove(QRegularExpression(QStringLiteral("/\\*.*?\\*/")));
             QRegularExpressionMatchIterator it = QRegularExpression(QStringLiteral("border(?:-color)?\\s*:[^;}]*?(#[0-9a-fA-F]{6})")).globalMatch(clean);
             while (it.hasNext()) menuEdge = QColor(it.next().captured(1));
         }
-        // 2026-12-07 3:38 PM MST (1.0.91 list 10: "Try light edge around menus instead of dark."): on the dark menus the edge is a light
-        // line, the menu's own color made lighter; Chicago keeps its black line on white, Cat Grey its dark line on its light menus
-        const bool krimbleDarkMenu = menuBack.isValid() && menuBack.lightness() < 128;
-        if (krimbleDarkMenu && !krimbleBW && !krimbleBrim) menuEdge = menuBack.lighter(300);
-        // Mauve is the default theme; its saved theme ID is Blue-Gray, not Blue.
-        if (theme == QStringLiteral("Blue-Gray")) menuEdge = QColor(0x1b, 0x21, 0x34);
-        if (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) menuEdge = QColor(0x28, 0x28, 0x28);
+        // Keep the Black and White menu frame as-is. Other themes use an outline darker than the menu fill.
+        if (!krimbleBW) {
+            const QColor fill = menuBack.isValid() ? menuBack : palette.color(QPalette::Window);
+            if (theme == QStringLiteral("Blue-Gray") || theme == QStringLiteral("Blue")) {
+                menuEdge = QColor(0x1b, 0x21, 0x34);
+            } else if (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) {
+                menuEdge = QColor(0x28, 0x28, 0x28);
+            } else if (fill.lightness() < 128 || !menuEdge.isValid() || menuEdge == QColor(Qt::black)
+                       || menuEdge.lightness() >= fill.lightness()) {
+                menuEdge = fill.darker(130);
+            }
+        }
         qApp->setProperty("krimbleMenuEdge", menuEdge.isValid() ? menuEdge : QColor(0, 0, 0));
         // 2026-12-07 5:12 PM MST (1.0.91 list 4, his arrows at the top left corner of the open Image menu; "3. Right."): the menu's
         // edge line stopped where the menu starts, under the title. The open title now has the same line down its left and right
