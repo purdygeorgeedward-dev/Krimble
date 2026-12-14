@@ -54,3 +54,7 @@ Mobile panel direction: tabs, not vertically stacked docks. The candidate tabs a
 ## 2026-12-14: Extend dark menu outlines to the color themes
 
 [7e77611](https://github.com/purdygeorgeedward-dev/Krimble/commit/7e776110a7e591516c24a4bba448ed56b3077e0d) supersedes the Mauve-only change. Keep the approved edge on Mauve and Blue, retain already-dark edges on the light menus, and derive a darker edge where needed. Black and White and selection/shadow styling are unchanged. Verified source readback on master; Android build and phone check pending.
+
+## Android panel tabs and drag docking
+
+[a6a6634](https://github.com/purdygeorgeedward-dev/Krimble/commit/a6a6634d94a4841c79bd225a5243d800481c4a97). The Android title bar and dock share the drag-release handler so dropping onto a panel or tab group can tabify. Existing menu docking was not changed. Selected tabs match the window fill; the strip is lighter, highlights are thinner, and the selected tab meets the panel without a line. Tested the tab rendering in a Qt widget harness at 339 and 720 logical pixels; Android build and drag gesture remain unverified.
