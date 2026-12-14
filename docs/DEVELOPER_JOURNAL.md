@@ -46,3 +46,7 @@ Krimble is the first development and release priority. This journal records sour
 | `1aa5928` | Audited 283 Designer forms, fixed clipped labels and split-button affordances, reflowed selection controls, and added the multi-point gradient Help section. | Targeted Qt regression checks at 320, 360 and 412 px portrait widths and 740 px landscape. This was not a full Android or locale sweep. |
 
 Mobile panel direction: tabs, not vertically stacked docks. The candidate tabs a reattached panel when it finds a visible dock on the same side. It does not migrate a saved stack; test upgrades separately from fresh installs. Do not treat the legacy `master` stacking path as the intended mobile layout.
+
+## 2026-12-14: Default Mauve menu outline
+
+[46c6148](https://github.com/purdygeorgeedward-dev/Krimble/commit/46c6148a804dd477ab7f94171e138068dc9358ed) moves the approved `#1B2134` outline from the separate Blue theme to the default Mauve theme (saved ID `Blue-Gray`). The same edge color feeds the menu, submenu, and open-title sides. Selection and shadow styling were not changed. Verified source readback on master; no Android build or device test yet.
