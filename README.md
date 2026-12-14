@@ -17,19 +17,15 @@
 
 ## What is Krimble?
 
-Krimble is a **mobile-first fork of Krita** designed to be a graphics workhorse for Android phones rather than a paint/animation app squeezed onto a small screen.
+Krimble is a mobile-first fork of Krita designed to be a professional photo editor for Android phones rather than a paint/animation app squeezed onto a small screen.
 
-The project focuses on the realities of touchscreen input and limited screen space: removing unnecessary interface clutter, resizing and reorganizing controls, changing defaults that make more sense on a phone, improving touchscreen targets, simplifying workflows, and adding graphics-editing tools that are useful for professional creative work.
+The project focuses on the realities of touchscreen input and limited screen space: removing unnecessary interface clutter, resizing and reorganizing controls, changing defaults that make more sense on a phone, improving touchscreen targets, simplifying workflows, and adding photo editing tools that are useful for professional work.
 
-Krimble is built on the extraordinary foundation of [Krita](https://invent.kde.org/graphics/krita), while taking a different direction for mobile use.
-
-<div align="center">
-<img src="https://krimble.org/assets/kimmy-phone.jpg" alt="Kimmy using Krimble on a phone" width="100%">
-</div>
+Krimble is built on the extraordinary foundation of [Krita](https://invent.kde.org/graphics/krita), while taking it in a different direction.
 
 ### What is Mobile-First? 📱
 
-Krimble is designed around **phones and touch** on a smaller display.
+Krimble is designed around touchscreens.
 
 That means:
 
@@ -44,7 +40,7 @@ That means:
 
 ## SEE IT IN ACTION 📸
 
-Krimble works the way people actually work; **several images open at once, each in its own window**, with the toolbox and panels where you expect them, whether held sideways or upright.
+Krimble works the way people already work; **several images open at once, each in its own window**, with the toolbox and panels where you expect them, whether held sideways or upright.
 
 <div align="center">
 <img src="screenshots/krimble-queen-sideways.jpg" alt="Krimble on an Android phone held sideways: the toolbox on the left, an image in the middle, the Tool Options and Layers panels on the right" width="100%">
@@ -87,19 +83,15 @@ Krimble works the way people actually work; **several images open at once, each 
 
 ## WHY KRIMBLE? 🤔
 
-I am a lifelong professional artist trained across traditional media and digital tools. Trying to paint with a phone is as appealing to me as writing with a bar of soap. Instead of a paint app, Krimble is a graphics tool for basic tasks. Compare to your favorite desktop graphics applications.
+I am a lifelong professional artist trained across traditional media and digital tools. Trying to paint with a phone is as appealing to me as writing with a bar of soap. Instead of a paint app, Krimble is made for basic photo editing tasks.
 
 **Same job, but smaller.**
-
-<div align="center">
-<img src="https://krimble.org/assets/kimmy-cat-small.jpg" alt="Kimmy and her cat" width="360">
-</div>
 
 ---
 
 ## What Krimble changes 🪄
 
-Krimble already includes many changes to make the app more usable and familiar on mobile:
+Krimble already includes many changes to make the app more usable and familiar:
 
 | Area | Krimble direction |
 |---|---|
@@ -113,17 +105,13 @@ Krimble already includes many changes to make the app more usable and familiar o
 | **Editing** | Healing Brush, Content-Aware Fill, QuickAdjust menu |
 | **Branding** | Krimble identity, mascot, icon, app labels, splash, links, versioning and support graphics |
 | **Automation** | Batch Process recipes (JPG, PNG, WebP with transparency) and **Krimble Script**, a tiny script language for simple operations on many pictures |
-| **Shortcuts** | Wide shortcut-alignment pass for familiar keystrokes where practical |
+| **Shortcuts** | Wide shortcut-alignment pass for familiar keystrokes where practical for keyboard users|
 
 ---
 
 ## NEW CREATIVE TOOLS 🎨
 
-<div align="center">
-<img src="https://krimble.org/assets/holograms.jpg" alt="Kimmy exploring new Krimble tools" width="100%">
-</div>
-
-Krimble is expanding beyond interface adaptation into new graphics-editing capabilities.
+Krimble is expanding beyond interface adaptation into new capabilities.
 
 Recent and active work includes:
 
@@ -132,24 +120,23 @@ Recent and active work includes:
 - **Vibrance color adjustment** 🌈
 - **Image Upscaling** 🆙
 - **Advanced Color Matching and Separations** 🦚
-- improved graphics editing workflows
+- improved photo editing workflows
 - replayable Actions with captured parameters
 - **Eraser tool** 🧽: a dedicated toolbox tool that paints transparency with the current brush
 - **Batch Processing** 🧰 with saved **recipes**: resize, convert to JPG, PNG or **WebP with transparency**, rename, many pictures at once
 - **Krimble Help** 📖: a help file inside the app (Help > Krimble Help), with search function
-- **Animated GIF and WebP in Batch Processing** 🎞️: read animated GIF and WebP, write animated WebP (smaller than the GIF, with transparency), or save the frames as separate numbered pictures
+- **Animated GIF and WebP in Batch Processing** 🎞️: read animated GIF and WebP, write animated WebP (with transparency), or save the frames as separate numbered pictures
 - **Krimble Script** 📜: a tiny scripting language (15 commands) for simple operations: resize, crop, rotate, flip, gray, brightness, contrast, flatten, format, name, folder, frames, fps, loop. See [KRIMBLE_SCRIPT.md](KRIMBLE_SCRIPT.md)
 - **SmartCompression** 🗜️: saves a JPEG smaller where the loss does not show, with a live preview of the original and compressed sizes
 - **Custom CMYK** 🖨️: Edit > Custom CMYK... makes an ICC output profile from your own ink and paper settings, for converting a picture to CMYK and soft proofing
 - **Channels panel** 🎚️: tap a channel to isolate it, load a channel as a selection
-- **Color Lab** 🎨: a color panel with Picker, Sliders, Values, Palette and History tabs, a stretchable color square, and CMYK palettes
-- **QuickAdjust** ⚡: Image > Adjustments > QuickAdjust..., one window of sliders for the common corrections, with an option to keep the result as layers
-- **New themes** 🌙: Krimble Blue-Gray (the default), Krimble Bevel and Krimble Painted, with raised and recessed edges and a Flat or Raised toolbox button style
+- **QuickAdjust** ⚡: Image > Adjustments > QuickAdjust..., one window of sliders for the most common corrections, with the option to keep the result as separate layers
+- **New themes** 🌙: Krimble Blue-Gray (the default) and Krimble Painted, with raised and recessed edges and a Flat or Raised toolbox button style, novelty black and white theme
 - **Hexagon Selection** ⬢ and **Polygon and Star** ⭐ tools, with a hex grid overlay
 - **Auto Crop** ✂️ in the Image menu
 - **Long press flyouts** in the toolbox: hold a tool to reach the rest of its group (Marquee, Lasso, Wand, Shapes, Fill and more)
 - **Lens Flare** ✨: Filter > Render > Lens Flare..., four flare types made from scratch (Zoom lens, Prime lens, Cinematic anamorphic, Starburst), with a live preview. Put a finger on the picture and drag: the light follows and the ghosts swing across the center like a real lens. Sliders for brightness, rays, ghosts, ring and color.
-- **Image Donkey** 🫏: File > A. I. Image gen opens the free Image Donkey image generator (perchance.org/image-donkey) in the browser; save the picture there and open it in Krimble. The address is a setting (krimblerc, `[Krimble] ImageDonkeyUrl`), so it can point at another generator.
+- **Image Donkey** 🫏: File > A. I. Image gen opens free Image Donkey image generator (perchance.org/image-donkey) in the browser; save the picture there and open it in Krimble. The address is a setting (krimblerc, `[Krimble] ImageDonkeyUrl`), so it can point at another generator if you want.
 - **Lightsaber** ⚔️: Filter > Render > Lightsaber..., a glowing energy blade made from scratch: a white-hot core with a colored glow (Blue, Green, Red, Purple, Yellow, White or any color). Drag a finger on the picture to move either end of the blade; sliders for blade width, glow and brightness.
 - **Auto Tone, Auto Contrast, Auto Color** 🪄: one-tap fixes built on curves worked out from the picture (open, published methods); **Curves** has an **Auto** button that puts those curves in the window to adjust by hand
 - **Virtual Screens**: If you run out of screen real estate, enable virtual screens and put a few tools or images on another screen.
@@ -188,7 +175,7 @@ Everything in this list is built, except where it says in development.
 
 Unlike Krita, Krimble does not have a moratorium on artificial intelligence.
 
-AI is way too useful to exclude, and honestly without Claude this project would be impossible. Claude does the heavy lifting with coding, as is rapidly becoming an industry standard, and ChatGPT handles most of the original graphics.
+AI is way too useful to exclude, and without Claude this project would have been impossible. Claude (especially Fable and Duet) does the heavy lifting with coding, as is rapidly becoming an industry standard. ChatGPT handles most of the original graphics like logos or character art.
 
 <div align="center">
 <img src="https://krimble.org/assets/friend-robot-2.jpg" alt="Robot — I am your friend!" width="80%">
@@ -207,15 +194,6 @@ Artificial Intelligence is like a brilliant child. Children make mistakes. That'
 ## DEVELOPMENT ROADMAP
 
 Krimble has already completed a massive amount of work. The detailed engineering log is preserved, but documented elsewhere so the README remains readable.
-
-### Current Work 🚧
-
-- Finish the text-selection **magnifier/loupe** for precise cursor placement.
-- Extend two-finger movement selectively to additional floating windows where useful.
-- Decide how replayable **Actions** should target layers across different documents.
-- Complete and test additional restoration and editing tools.
-- Build and validate distribution targets.
-- **Animation and game sprites** (proposed): animated GIF and WebP, frame tags, sprite sheets, game-engine export. See the roadmap (`KRIMBLE_ROADMAP.md`).
 
 <details>
 <summary><strong>Completed and implemented work — 35 major roadmap items</strong></summary>
@@ -291,18 +269,11 @@ Planned Targets:
 | iOS | Planned |
 | macOS | Planned |
 
-Android is just the beginning.
-
 ---
-
-<div align="center">
-
-<img src="https://krimble.org/assets/thank-you.jpg" alt="Thank you from Krimble" width="430">
-</div>
 
 ## THANK YOU! 🙏
 
-Krimble exists because of these. They are not connected to Krimble and have not endorsed it; we are simply grateful for their services.
+Krimble exists because of these tools. They are not connected to Krimble and have not endorsed it; we are grateful for their services.
 
 - <img src="thanks-icons/claude.svg" width="24" height="24" align="absmiddle"> **Claude** (Anthropic): helped design and write much of Krimble's code and documentation.
 - <img src="thanks-icons/openai.svg" width="24" height="24" align="absmiddle"> **ChatGPT** (OpenAI): ideas, art direction and troubleshooting along the way.
@@ -319,11 +290,11 @@ Krimble exists because of these. They are not connected to Krimble and have not 
 
 ## SUPPORT KRIMBLE! ☕
 
-Krimble is open source, but development still takes time and resources.
+Krimble is open source, but development still takes time and resources and the developer is poor.
 
 If Krimble is useful to you, voluntary support helps fund continued development, testing, infrastructure, artwork, and future distribution.
 
-(I am currently indigent and living in a halfway house in El Paso, Texas. All development is being done on a Samsung Galaxy A26 5G smartphone. I use Claude for coding and ChatGPT for graphics, both by paid subscription. I am fueled by coffee ☕, but I also need clothing, new shoes, meds, dental work, and other stuff. Any help would be very much appreciated.)
+(I am currently indigent and living in a halfway house. All development is being done on a Samsung Galaxy A26 5G smartphone.)
 
 ### [Support Krimble on Buy Me a Coffee ☕](https://www.buymeacoffee.com/GeorgeEdwardPurdy)
 
@@ -355,7 +326,7 @@ See the repository's [LICENSES](LICENSES) directory for details.
 
 ### Create. Edit. Enhance. Anywhere!
 
-**Krimble — Your Creative Companion**
+**Krimble Photo Editor Pro — Your Creative Companion**
 
 [krimble.org](https://krimble.org)
 
