@@ -9233,3 +9233,6 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - Leading guess, unconfirmed: Reset Brush (1.0.96, 21423696) loads Basic-5 Size Opacity, whose size and opacity follow pressure from zero. Finger pressure on the phone is unknown; if it reads low during moves and higher at touch-down, only the first dab shows.
 - kis_input_manager.cpp (Android only): KRIMBLE-STROKE lines. "start": whether the brush took the stroke, finger pressure at touch-down and first move, tool, brush name, size, opacity, flow, touch pressure setting. "end": finger lifted, Android cancelled the touch, canvas lost focus, or tool changed; how many moves reached the brush, how long, pressure range. "tap": no move over 1 px, one dab. No code removed.
 - Next: build 98, one finger stroke, Show Krimble Log, read the KRIMBLE-STROKE lines.
+
+## Dec 13, 2026, 5:47 PM MST: build 1.0.98 started (his words: "Yes. Build.")
+- build.gradle number 97 -> 98. Covers: KRIMBLE-STROKE lines in Show Krimble Log for each finger stroke (0ee72649), and the build also packaging a signed .aab (13cbf89d, first run of that step).
