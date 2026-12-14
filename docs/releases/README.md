@@ -3,6 +3,8 @@
 Copy of every GitHub release's notes, word for word, kept as a backup.
 Newest first. Builds 45 to 54 were test builds and were never released.
 
+[Next Android build notes](UNRELEASED.md)
+
 ## Latest pre-release
 
 [Krimble 1.0.98 beta](v1.0.98-beta.md) finished building at 6:01 p.m. MST on December 13 and is [published on GitHub](https://github.com/purdygeorgeedward-dev/Krimble/releases/tag/v1.0.98-beta) with no uploaded binaries. The later phone eligibility fix needs a fresh build before Play testing.
