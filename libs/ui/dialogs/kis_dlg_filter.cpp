@@ -202,12 +202,19 @@ void KisDlgFilter::setFilter(KisFilterSP f, KisFilterConfigurationSP overrideDef
         ui.filterGalleryToggle->setVisible(!compact);
         ui.chkFilterSelectedFrames->setVisible(!compact || ui.chkFilterSelectedFrames->isChecked());
         ui.pushButtonCreateMaskEffect->setVisible(!compact && !d->node->inherits("KisMask"));
-        const QString spacing = compact ? QStringLiteral("QPushButton { min-height: 22px; padding: 3px 10px; }") : QString();
+        // Keep the regular themed buttons, but make the compact phone dialog easy to tap.
+        const int minimumButtonWidth = compact ? 80 : 0;
+        const int minimumButtonHeight = compact ? 48 : 0;
         for (auto *button : ui.buttonBox->buttons()) {
-            button->setStyleSheet(spacing);
+            button->setMinimumSize(minimumButtonWidth, minimumButtonHeight);
         }
         if (auto *reset = findChild<QPushButton *>(QStringLiteral("krimbleFilterResetButton"))) {
-            reset->setStyleSheet(spacing);
+            reset->setMinimumSize(minimumButtonWidth, minimumButtonHeight);
+            if (compact) {
+                ui.horizontalLayout_4->insertWidget(0, reset);
+            } else {
+                ui.horizontalLayout_3->addWidget(reset);
+            }
         }
         layout()->setSpacing(compact ? 4 : 12);
         if (QWidget *grip = findChild<QWidget *>(QStringLiteral("krimbleResizeGrip"), Qt::FindDirectChildrenOnly)) {
