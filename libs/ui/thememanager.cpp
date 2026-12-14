@@ -494,11 +494,25 @@ void ThemeManager::slotChangePalette()
         // 2026-11-30 12:40 MST (.86, George's Cat Grey values from the regular Ps: "Large UI areas show as #535353"): in Cat Grey the
         // strip behind the document tabs is #535353, as in his screenshot; other themes as before
         const QColor behind = krimbleCharcoal ? QColor(0x53, 0x53, 0x53) : panel.darker(200);
-        const QColor unselected = panel.darker(120);
-        krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar { background: %1; }\nQMainWindow > QTabBar::tab:!selected { background: %2; }\n")
-                            .arg(behind.name(), unselected.name());
+        // Match the flat dock fill as painted by the theme, not the underlying palette.
+        QColor dockFace = panel;
+        QString dockSheet = krimbleSheet;
+        dockSheet.remove(QRegularExpression(QStringLiteral("/\\*.*?\\*/"), QRegularExpression::DotMatchesEverythingOption));
+        auto dockRules = QRegularExpression(QStringLiteral("QMainWindow\\s*,\\s*QDockWidget\\s*\\{([^}]*)\\}")).globalMatch(dockSheet);
+        const QRegularExpression dockFill(QStringLiteral("(?:^|;)\\s*background\\s*:\\s*(#[0-9a-fA-F]{6})\\s*(?:;|$)"));
+        while (dockRules.hasNext()) {
+            const auto fill = dockFill.match(dockRules.next().captured(1));
+            if (fill.hasMatch()) dockFace = QColor(fill.captured(1));
+        }
+        const QColor dockInactive = dockFace.darker(135);
+        krimbleSheet += QStringLiteral(
+            "\nQMainWindow > QTabBar { background: %1; border-bottom: none; }\n"
+            "QMainWindow > QTabBar::tab { border: none; margin-top: 0px; margin-bottom: 0px; }\n"
+            "QMainWindow > QTabBar::tab:selected { background: %2; border: none; border-top: 1px solid %4; }\n"
+            "QMainWindow > QTabBar::tab:!selected { background: %3; border: none; border-top: 1px solid %5; }\n")
+            .arg(dockFace.darker(118).name(), dockFace.name(), dockInactive.name(),
+                 dockFace.lighter(130).name(), dockInactive.lighter(115).name());
         if (theme == QStringLiteral("Painted")) {
-            krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:selected { background: %1; }\n").arg(panel.name());
             // Krimble 2026-11-30 05:46 MST (George, start-screen shot: "Arrows point to menu bar which has nothing to separate it
             // from the gradient below. It needs a shadow line in painted theme." "Both."): a dark shadow line under the menu bar,
             // Painted only (Cyber keeps its own menu bar, KrimbleCyberTheme.h). Black, as the other shadow edges in Painted
@@ -515,16 +529,6 @@ void ThemeManager::slotChangePalette()
         // KrimbleBevelsAndTabs.inc); Chicago and Venus in Furs take black, the color of their own tab edges
         else if (krimbleBW || krimbleBrim) tabLine = QStringLiteral("#000000");
         else if (krimbleModern || krimbleCharcoal) tabLine = panel.lighter(150).name();
-        krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab:!selected { border-bottom: %2px solid %1; }\nQMainWindow > QTabBar { border-bottom: %2px solid %1; }\n")
-                            .arg(tabLine).arg(tabLineWidth);
-        // 2026-12-01 (George: "There's a pixel out of place. The dark shadow pixel intrudes into the hilight below. It must die."):
-        // the selected panel tab's black right edge (KrimbleVisualStyle.h, QTabBar::tab:selected) ran down through the tab
-        // row's bottom unit, cutting the light line under the next tab. The selected panel tab now has no right edge; the
-        // dark gap beside it marks its side, and the light line runs unbroken up to the tab
-        krimbleSheet += QStringLiteral("\nQMainWindow > QTabBar::tab { margin-top: 5px; }\n"
-                                       "QMainWindow > QTabBar::tab:selected { border-right: none; border-bottom: none; border-top: 2px solid %1; }\n"
-                                       "QMainWindow > QTabBar::tab:!selected { border-top: 2px solid %2; }\n")
-                            .arg(panel.lighter(175).name(), panel.lighter(132).name());
         // 2026-12-05 12:30 AM MST (George, 1.0.88 list: "Same visual issues as the other build."; 1.0.87 list: "5. Selected image tab title
         // looks weird. Very thick black shadow on right." "Fix it."): the image tabs (the tab bar inside the image area) still had the
         // selected tab's black right edge, which with the dark gap beside it read as a thick black shadow. The selected image tab has

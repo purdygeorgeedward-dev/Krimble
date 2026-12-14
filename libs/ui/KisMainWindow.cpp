@@ -3222,7 +3222,9 @@ QDockWidget* KisMainWindow::createDockWidget(KoDockFactoryBase* factory)
 
 #ifdef Q_OS_ANDROID
         dockWidget->installEventFilter(new KisDockedSizeTracker(dockWidget));
-        dockWidget->installEventFilter(new KrimbleDockTolerance(this, dockWidget));
+        auto *dockTolerance = new KrimbleDockTolerance(this, dockWidget);
+        dockWidget->installEventFilter(dockTolerance);
+        if (QWidget *title = dockWidget->titleBarWidget()) title->installEventFilter(dockTolerance);
         if (dockWidget->objectName() == QLatin1String("PresetDocker") || dockWidget->windowTitle() == QLatin1String("Brushes")) {
             dockWidget->setProperty("krimbleUserOpened", false);
             connect(dockWidget->toggleViewAction(), &QAction::triggered, dockWidget, [dockWidget](bool on) {

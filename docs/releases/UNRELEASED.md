@@ -4,6 +4,10 @@
 
 All current color themes use a darker outline on menus, submenus, and the sides of the open menu title. Default Mauve and Blue use `#1B2134`; the other themes use a darker edge suited to their menu fill. Black and White keeps its existing frame. The selection highlight and shadows are unchanged. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/7e776110a7e591516c24a4bba448ed56b3077e0d). Verified the source on master; the change has not been built or tested on Android.
 
+### Android panel tabs and drag docking
+
+Dragging a detached panel onto a docked panel or its tab row now reaches the tab docking handler from the panel's title bar. The menu docking commands are unchanged. The selected tab uses the window fill; the inactive tabs use a darker fill and the strip behind them is lighter. Tabs have a one-pixel top highlight without the extra top gap or a base line, and a tabbed panel no longer adds a bevel across the seam. A Qt widget test checked tab colors and open bases at 339 and 720 logical pixels. Verify title-bar drag docking, tab switching, and the selected-tab seam on Android after building.
+
 ## Already in 1.0.99-beta
 
 Build 1.0.99-beta (run #112, Dec 13, 2026, 11:36 PM MST; see [v1.0.99-beta.md](v1.0.99-beta.md)) included the changes below.

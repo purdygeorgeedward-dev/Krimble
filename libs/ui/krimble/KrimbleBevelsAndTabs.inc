@@ -49,6 +49,12 @@ protected:
         }
         // Krimble 2026-11-29 (George, ref 1000445735.png: "It needs an outline to match the picture."): in Black and White the
         // toolbox gets the classic black outline instead of a bevel
+        // No second top bevel under a north-facing panel tab group.
+        QDockWidget *tabbedDock = qobject_cast<QDockWidget *>(m_target.data());
+        QMainWindow *dockWindow = tabbedDock ? qobject_cast<QMainWindow *>(tabbedDock->parentWidget()) : nullptr;
+        const bool topIsTabbed = dockWindow && !tabbedDock->isFloating()
+            && !dockWindow->tabifiedDockWidgets(tabbedDock).isEmpty()
+            && dockWindow->tabPosition(dockWindow->dockWidgetArea(tabbedDock)) == QTabWidget::North;
         if (qApp->property("krimbleBWTheme").toBool()) {
             if (m_target && m_target->objectName() == QLatin1String("ToolBox")) {
                 QPainter bw(this);
@@ -74,7 +80,7 @@ protected:
             // 2026-12-06 9:11 PM MST (.90 list 4; "There should never be any separation between menu title area and menu area. I made that rule before."): no top edge on a menu opened from the menu bar
             if (!m_target->property("krimbleBarMenu").toBool()) {
                 const QColor top = qobject_cast<QDockWidget *>(m_target.data()) ? m_target->palette().color(QPalette::Window).lighter(165) : outline;
-                ps.fillRect(QRect(0, 0, W, t), top);
+                if (!topIsTabbed) ps.fillRect(QRect(0, 0, W, t), top);
             }
             ps.fillRect(QRect(0, H - t, W, t), outline);
             ps.fillRect(QRect(0, 0, t, H), outline);
@@ -84,7 +90,7 @@ protected:
             if (m_target->objectName() == QLatin1String("ToolBox")) ps.fillRect(QRect(W - 2, 0, 2, H), Qt::black);   // two screen pixels, as in Mauve
             if (qApp->property("krimblePsEdgeBevel").toBool() && qobject_cast<QDockWidget*>(m_target.data())) {
                 const QColor krimbleLift = m_target->palette().color(QPalette::Window).lighter(118);
-                ps.fillRect(QRect(t, t, W - 2 * t, t), krimbleLift);
+                if (!topIsTabbed) ps.fillRect(QRect(t, t, W - 2 * t, t), krimbleLift);
                 ps.fillRect(QRect(t, t, t, H - 2 * t), krimbleLift);
             }
             return;
@@ -92,7 +98,7 @@ protected:
         if (qApp->property("krimbleFlatTheme").toBool() || qApp->property("krimbleBWTheme").toBool()) {
             if (qobject_cast<QDockWidget *>(m_target.data())) {
                 QPainter painter(this);
-                painter.fillRect(0, 0, width(), 2, palette().color(QPalette::Window).lighter(165));
+                if (!topIsTabbed) painter.fillRect(0, 0, width(), 2, palette().color(QPalette::Window).lighter(165));
             }
             return;
         }
@@ -198,7 +204,7 @@ protected:
             { QPolygonF poly; poly << QPointF(0, 0) << QPointF(t, t) << QPointF(t, h - t) << QPointF(0, h); p.drawPolygon(poly); }
             return;
         }
-        p.setBrush(topTone);
+        p.setBrush(topIsTabbed ? QColor(Qt::transparent) : topTone);
         { QPolygonF poly; poly << QPointF(0, 0) << QPointF(w, 0) << QPointF(w - ts, t) << QPointF(t, t); p.drawPolygon(poly); }
         if (krimbleToolBoxTarget && !recessed) {
             QLinearGradient shade(QPointF(0, h - ts), QPointF(0, h));

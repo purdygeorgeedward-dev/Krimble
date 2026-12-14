@@ -497,10 +497,11 @@ public:
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override
     {
-        if (watched != m_dock || !m_dock->isFloating()) {
+        if ((watched != m_dock && watched != m_dock->titleBarWidget())
+            || (!m_dock->isFloating() && !m_dragging)) {
             return false;
         }
-        if (event->type() == QEvent::MouseMove) {
+        if (event->type() == QEvent::MouseMove && m_dock->isFloating()) {
             QMouseEvent *mouse = static_cast<QMouseEvent*>(event);
             if (mouse->buttons() & Qt::LeftButton) {
                 const QPoint p = mouse->globalPos();
@@ -551,7 +552,18 @@ protected:
                 for (const QPointer<QDockWidget> &other : qAsConst(m_others)) {
                     if (!other || other == m_dock || other->isFloating() || !other->isVisible()
                         || other->objectName() == QLatin1String("ToolBox")) continue;
-                    if (other->rect().contains(other->mapFromGlobal(releasePos))) {
+                    bool onTarget = other->rect().contains(other->mapFromGlobal(releasePos));
+                    if (!onTarget && !m_win->tabifiedDockWidgets(other).isEmpty()) {
+                        for (QTabBar *bar : m_win->findChildren<QTabBar *>(QString(), Qt::FindDirectChildrenOnly)) {
+                            if (!bar->isVisible() || bar->currentIndex() < 0
+                                || !bar->rect().contains(bar->mapFromGlobal(releasePos))) continue;
+                            QString activeTitle = bar->tabText(bar->currentIndex());
+                            QString targetTitle = other->windowTitle();
+                            onTarget = activeTitle.remove(QLatin1Char('&')) == targetTitle.remove(QLatin1Char('&'));
+                            if (onTarget) break;
+                        }
+                    }
+                    if (onTarget) {
                         tabTarget = other;
                         break;
                     }
