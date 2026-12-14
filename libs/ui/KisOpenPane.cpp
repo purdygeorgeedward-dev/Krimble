@@ -441,7 +441,12 @@ void KisOpenPane::addCustomDocumentWidget(QWidget *widget, const QString& title,
         confirmButtons->setParent(pageColumn);   // leaves the page's layout
         confirmButtons->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
         QHBoxLayout *confirmRow = new QHBoxLayout();
+#ifdef Q_OS_ANDROID
+        // Leave room below Cancel/Create without shrinking their tap targets.
+        confirmRow->setContentsMargins(0, 0, 0, 8);
+#else
         confirmRow->setContentsMargins(0, 0, 0, 0);
+#endif
         confirmRow->addStretch(1);
         confirmRow->addWidget(confirmButtons);
         confirmRow->addSpacing(22);
