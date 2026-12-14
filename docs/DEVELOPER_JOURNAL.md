@@ -1,5 +1,9 @@
 # Krimble developer journal
 
+## 2026-12-13 · Start Android in Basic brush smoothing
+
+Owner’s K98 phone test restored a fluid stroke immediately with Basic smoothing. Full Android starts now reset only the smoothing mode to Basic before tools initialize. Other modes can still be selected during the session; the desktop preference is unchanged. [Source commit](https://github.com/purdygeorgeedward-dev/Krimble/commit/9fe39833f18f55a382c1a0569ef4ca259ecc77ba). A focused C++ test passed for both Android and desktop startup policy; the full Android app has not been rebuilt or tested for this change.
+
 ## 2026-12-13 · Enable Google Play distribution to Android phones
 
 Commit [`d2dea67`](https://github.com/purdygeorgeedward-dev/Krimble/commit/d2dea673964f550fd7f451529deed4dbff77cade) changes only the Android manifest’s `supports-screens` declaration: small and normal screens are now enabled, alongside the unchanged large and extra-large support. The manifest was reread from `master` after the push. Run #111’s existing 1.0.98-beta AAB predates the fix. That bundle and its APK passed signature and 16 KB alignment preflight, but this change needs a fresh signed bundle and a handset eligibility check in Play Console. No Play upload or device test was performed.
