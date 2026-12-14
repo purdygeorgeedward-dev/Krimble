@@ -9239,3 +9239,7 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 
 ## Dec 13, 2026, 6:02 PM MST: build 1.0.98 passed
 - Run 49187209300 from 33af0f12 succeeded at 01:01 UTC (15 min). APK artifact 16707117810 (krimble-apk, 143 MB). AAB artifact 16706818847 (krimble-aab, 253 MB zipped): the .aab step worked on its first run. release-1.0.98 pushed at 33af0f12. RELEASE_NOTES_1.0.98-beta.md written. The KRIMBLE-STROKE code compiled. Next build number 99.
+
+## Dec 13, 2026, 10:37 PM MST: brush dots solved by a setting, no code change
+- His words: "I fixed the brush problem with ChatGPT Dot earlier. It just needed a different smoothing setting. Basic."
+- Brush tool smoothing set to Basic on the phone. Krimble's shipped default is already Basic (KisConfig::lineSmoothingType default 1 = simple smoothing); the phone's saved setting had been changed. No code changed for this. The KRIMBLE-STROKE log lines (0ee72649) stay in until he says otherwise.
