@@ -50,3 +50,7 @@ Mobile panel direction: tabs, not vertically stacked docks. The candidate tabs a
 ## 2026-12-14: Default Mauve menu outline
 
 [46c6148](https://github.com/purdygeorgeedward-dev/Krimble/commit/46c6148a804dd477ab7f94171e138068dc9358ed) moves the approved `#1B2134` outline from the separate Blue theme to the default Mauve theme (saved ID `Blue-Gray`). The same edge color feeds the menu, submenu, and open-title sides. Selection and shadow styling were not changed. Verified source readback on master; no Android build or device test yet.
+
+## 2026-12-14: Extend dark menu outlines to the color themes
+
+[7e77611](https://github.com/purdygeorgeedward-dev/Krimble/commit/7e776110a7e591516c24a4bba448ed56b3077e0d) supersedes the Mauve-only change. Keep the approved edge on Mauve and Blue, retain already-dark edges on the light menus, and derive a darker edge where needed. Black and White and selection/shadow styling are unchanged. Verified source readback on master; Android build and phone check pending.
