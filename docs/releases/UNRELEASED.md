@@ -1,6 +1,12 @@
 # Next Krimble Android build
 
-Everything below went into build 1.0.99-beta (run #112, Dec 13, 2026, 11:36 PM MST; see [v1.0.99-beta.md](v1.0.99-beta.md)). Changes after 1.0.99 go below this line.
+## After 1.0.99-beta
+
+The default **Mauve** theme now uses the approved dark, non-black `#1B2134` outline on menus, submenus, and the sides of an open menu title. The earlier change targeted the separate Blue theme; Blue now uses its previous outline again. The selection highlight and shadows are unchanged. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/46c6148a804dd477ab7f94171e138068dc9358ed). Source readback verified; not yet built or tested on Android.
+
+## Already in 1.0.99-beta
+
+Build 1.0.99-beta (run #112, Dec 13, 2026, 11:36 PM MST; see [v1.0.99-beta.md](v1.0.99-beta.md)) included the changes below.
 
 ## Finger strokes start with Basic smoothing
 
