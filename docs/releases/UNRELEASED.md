@@ -2,7 +2,7 @@
 
 ## After 1.0.99-beta
 
-The default **Mauve** theme now uses the approved dark, non-black `#1B2134` outline on menus, submenus, and the sides of an open menu title. The earlier change targeted the separate Blue theme; Blue now uses its previous outline again. The selection highlight and shadows are unchanged. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/46c6148a804dd477ab7f94171e138068dc9358ed). Source readback verified; not yet built or tested on Android.
+All current color themes use a darker outline on menus, submenus, and the sides of the open menu title. Default Mauve and Blue use `#1B2134`; the other themes use a darker edge suited to their menu fill. Black and White keeps its existing frame. The selection highlight and shadows are unchanged. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/7e776110a7e591516c24a4bba448ed56b3077e0d). Verified the source on master; the change has not been built or tested on Android.
 
 ## Already in 1.0.99-beta
 
