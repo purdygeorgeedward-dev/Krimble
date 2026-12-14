@@ -5,9 +5,13 @@ Newest first. Builds 45 to 54 were test builds and were never released.
 
 [Next Android build notes](UNRELEASED.md)
 
+## Latest build
+
+[Krimble 1.0.99 beta](v1.0.99-beta.md) finished building at 11:36 p.m. MST on December 13, 2026 (run #112). It includes the Basic smoothing brush fix and the phone eligibility fix. Tag and GitHub release not made yet.
+
 ## Latest pre-release
 
-[Krimble 1.0.98 beta](v1.0.98-beta.md) finished building at 6:01 p.m. MST on December 13 and is [published on GitHub](https://github.com/purdygeorgeedward-dev/Krimble/releases/tag/v1.0.98-beta) with no uploaded binaries. The later phone eligibility fix needs a fresh build before Play testing.
+[Krimble 1.0.98 beta](v1.0.98-beta.md) finished building at 6:01 p.m. MST on December 13 and is [published on GitHub](https://github.com/purdygeorgeedward-dev/Krimble/releases/tag/v1.0.98-beta) with no uploaded binaries.
 
 ## Verified builds without a GitHub release
 

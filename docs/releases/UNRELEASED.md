@@ -1,6 +1,6 @@
 # Next Krimble Android build
 
-These notes describe source changes after 1.0.98-beta. They do not mark a build or release as completed.
+Everything below went into build 1.0.99-beta (run #112, Dec 13, 2026, 11:36 PM MST; see [v1.0.99-beta.md](v1.0.99-beta.md)). Changes after 1.0.99 go below this line.
 
 ## Finger strokes start with Basic smoothing
 
