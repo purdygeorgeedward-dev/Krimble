@@ -3,6 +3,12 @@
 Copy of every GitHub release's notes, word for word, kept as a backup.
 Newest first. Builds 45 to 54 were test builds and were never released.
 
+## Built but not published
+
+[Krimble 1.0.98 beta](v1.0.98-beta.md) finished at 6:01 p.m. MST on December 13. The later phone eligibility fix needs a fresh build before Play testing.
+
+## Published releases
+
 | Release | Published | Target | File |
 |---|---|---|---|
 | v1.0.80-beta | 2026-11-25 | cyber-theme | [RELEASE_1.0.80-beta.md](RELEASE_1.0.80-beta.md) |
