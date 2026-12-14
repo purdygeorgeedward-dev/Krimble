@@ -36,3 +36,7 @@ Build from `master` at [`d2dea67`](https://github.com/purdygeorgeedward-dev/Krim
 ## Source checks
 
 From the candidate checkout, run `python3 tools/ci/check_build_number.py 1.0.96-beta`, `python3 tools/help/make_help.py --check`, and `tools/button-audit/run.sh` with Qt development dependencies. Update Help from the sources under `tools/help/` after menu changes. Link future journal entries to a commit and distinguish source, desktop checks, Android artifact, handset test, and published release.
+
+## Next Android build: Mauve menu outline
+
+Build from master at or after [46c6148](https://github.com/purdygeorgeedward-dev/Krimble/commit/46c6148a804dd477ab7f94171e138068dc9358ed). With Mauve selected on the phone, open a menu and a submenu and confirm their outlines and the open title edges are dark but not black. Confirm selection highlight and shadows are unchanged, then switch to the separate Blue theme and check its earlier outline is restored. Do not use K99 to verify this later source change.
