@@ -1,5 +1,9 @@
 # Krimble developer journal
 
+## 2026-12-13 · Enable Google Play distribution to Android phones
+
+Commit [`d2dea67`](https://github.com/purdygeorgeedward-dev/Krimble/commit/d2dea673964f550fd7f451529deed4dbff77cade) changes only the Android manifest’s `supports-screens` declaration: small and normal screens are now enabled, alongside the unchanged large and extra-large support. The manifest was reread from `master` after the push. Run #111’s existing 1.0.98-beta AAB predates the fix. That bundle and its APK passed signature and 16 KB alignment preflight, but this change needs a fresh signed bundle and a handset eligibility check in Play Console. No Play upload or device test was performed.
+
 ## 2026-12-11 · Build 96 candidate
 
 Krimble is the first development and release priority. This journal records source and test milestones; [the build log](../KRIMBLE_BUILD_LOG.md) is for successful builds, not candidates. See the [handoff](DEVELOPER_HANDOFF.md) for the current build and phone checks.
