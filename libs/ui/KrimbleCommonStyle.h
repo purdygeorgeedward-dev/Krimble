@@ -34,6 +34,19 @@ NodeView::item { background: transparent; color: #f1f4fc; border: none; }
 NodeView::item:selected { background: transparent; color: #ffffff; border: none; border-radius: 0px; }
 
 QSlider:horizontal { min-height: 14px; }
+
+/* Brightness/Contrast: paint only the center of the groove and fill. Leave
+   their layout metrics alone so the shared knob and hit area don't shrink. */
+QSlider#brightnessSlider::groove:horizontal, QSlider#contrastSlider::groove:horizontal {
+    border-color: transparent;
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 transparent,
+        stop:0.28 transparent, stop:0.29 palette(mid), stop:0.71 palette(mid), stop:0.72 transparent, stop:1 transparent);
+}
+QSlider#brightnessSlider::sub-page:horizontal, QSlider#contrastSlider::sub-page:horizontal {
+    border-color: transparent;
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 transparent,
+        stop:0.28 transparent, stop:0.29 palette(highlight), stop:0.71 palette(highlight), stop:0.72 transparent, stop:1 transparent);
+}
 /* 2026-11-30 10:15 MST (.86, George: "I'd like to see those pretty percentage sliders taller."): the percentage sliders in
    dialogs (export Options Quality and the like) are 34 units tall, the same as the Layers panel's opacity bar (LayerBox.cpp).
    Dialogs only, so the top toolbar's Size and Opacity sliders keep their height. */
