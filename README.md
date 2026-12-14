@@ -2,7 +2,7 @@
 
 <img src="krita/data/splash/logo_splash.jpg" alt="Krimble Photo Editor Pro" width="100%">
 
-**A professional photo editor built for Android phones.**
+**Professional photo editor for Android**
 
 [![Website](https://img.shields.io/badge/Website-krimble.org-ff7a00?style=for-the-badge)](https://krimble.org)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-white?style=for-the-badge&logo=gnu&logoColor=black)](LICENSE)
