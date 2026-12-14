@@ -635,8 +635,8 @@ void ThemeManager::slotChangePalette()
         // line, the menu's own color made lighter; Chicago keeps its black line on white, Cat Grey its dark line on its light menus
         const bool krimbleDarkMenu = menuBack.isValid() && menuBack.lightness() < 128;
         if (krimbleDarkMenu && !krimbleBW && !krimbleBrim) menuEdge = menuBack.lighter(300);
-        // The Blue theme uses the approved darker, non-black outline for menus and their open titles.
-        if (theme == QStringLiteral("Blue")) menuEdge = QColor(0x1b, 0x21, 0x34);
+        // Mauve is the default theme; its saved theme ID is Blue-Gray, not Blue.
+        if (theme == QStringLiteral("Blue-Gray")) menuEdge = QColor(0x1b, 0x21, 0x34);
         if (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) menuEdge = QColor(0x28, 0x28, 0x28);
         qApp->setProperty("krimbleMenuEdge", menuEdge.isValid() ? menuEdge : QColor(0, 0, 0));
         // 2026-12-07 5:12 PM MST (1.0.91 list 4, his arrows at the top left corner of the open Image menu; "3. Right."): the menu's
