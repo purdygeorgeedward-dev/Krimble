@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="krita/data/splash/logo_splash.jpg" alt="Krimble — Your Creative Companion" width="100%">
+<img src="krita/data/splash/logo_splash.jpg" alt="Krimble Photo Editor Pro" width="100%">
 
-**A graphics editor built for Android phones.**
+**A professional photo editor built for Android phones.**
 
 [![Website](https://img.shields.io/badge/Website-krimble.org-ff7a00?style=for-the-badge)](https://krimble.org)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-white?style=for-the-badge&logo=gnu&logoColor=black)](LICENSE)
