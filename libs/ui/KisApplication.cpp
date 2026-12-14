@@ -720,6 +720,12 @@ bool KisApplication::start(const KisApplicationArguments &args)
 
     KisConfig cfg(false);
 
+#ifdef Q_OS_ANDROID
+    // Start each app launch with Basic brush smoothing. Leave the Tool
+    // Options choices available for the rest of this session.
+    cfg.setLineSmoothingType(cfg.lineSmoothingType(true));
+#endif
+
     // krimbleLoadBundledFonts();   // at every start until 2026-11-23; now on first use (krimbleEnsureBundledFonts)
 
     auto iconsInMenuMode = cfg.iconsInMenu();
