@@ -1,5 +1,9 @@
 # Krimble developer handoff
 
+## QuickAdjust uses the standard dialog style
+
+The Android title bar is black, the body follows the current theme, and the six adjustment rows no longer use individual outlines. Reset, Cancel and OK use the standard button row. Preview and Keep as layers sit together above it, with the same adjustment behavior. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/1a86717cb7bef55d909a981f4111511955c49e82). The Qt layout reproduction verified the black title, usable slider widths, and button signals at 296, 339 and 640 logical pixels. Retest the actual Android dialog in the next build.
+
 ## 2026-12-13 · Next Android brush check
 
 Build from the Basic smoothing commit or later. On Android, select a different smoothing mode, fully quit and relaunch Krimble, and confirm Brush → Tool Options shows Basic without changing your brush preset. Repeat a slow S-curve. Backgrounding and resuming is not a full launch. [Source commit](https://github.com/purdygeorgeedward-dev/Krimble/commit/9fe39833f18f55a382c1a0569ef4ca259ecc77ba). A focused C++ test passed for both Android and desktop startup policy; the full Android app has not been rebuilt or tested for this change.
