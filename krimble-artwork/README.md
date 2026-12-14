@@ -1,6 +1,6 @@
 # Krimble artwork (originals)
 
-Pictures made for Krimble, kept here at full size. The program uses smaller copies made from them. Only pictures that the program uses, or that George asked to keep, are here: the others were removed on 2026-10-25 (294th entry in `KRIMBLE_CHANGES.md`) and can still be found in the git history.
+Pictures made for Krimble, kept here at full size. The program uses smaller copies made from them. Only pictures that the program uses, or that were relevant, are here: the others were removed on 2026-10-25 (294th entry in `KRIMBLE_CHANGES.md`) and can still be found in the git history.
 
 ## Used by the program
 
