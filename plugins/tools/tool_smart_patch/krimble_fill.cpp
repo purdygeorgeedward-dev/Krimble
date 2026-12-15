@@ -8,6 +8,9 @@
 #include <KConfigGroup>
 #include <kis_paint_device.h>
 #include <kis_selection.h>
+#include <kis_image_config.h>
+#include <kis_memory_statistics_server.h>
+#include <QFile>
 #include <kis_pixel_selection.h>
 #include <KoColorSpace.h>
 #include <KoColorSpaceRegistry.h>
@@ -49,14 +52,44 @@ QString lastStatus()
     return s_lastStatus;
 }
 
-bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &bounds, int method, int patchRadius, int accuracy, KisSelectionSP selection)
+// Conservative working-set estimates include the pyramids, match arrays and seam buffers.
+// The budget is not a guarantee of physical RAM; keep a ceiling even on large devices.
+static qint64 pixelBudget(int method)
 {
+    const qint64 mib = 1024 * 1024;
+    const auto stats = KisMemoryStatisticsServer::instance()->fetchMemoryStatistics(KisImageSP());
+    const qint64 configured = qint64(KisImageConfig(true).tilesHardLimit()) * mib;
+    const qint64 headroom = qMax<qint64>(0, configured - stats.realMemorySize);
+    qint64 bytes = qMin(configured / 3, headroom / 2);
+#ifdef Q_OS_LINUX
+    QFile meminfo(QStringLiteral("/proc/meminfo"));
+    if (meminfo.open(QIODevice::ReadOnly)) {
+        while (!meminfo.atEnd()) {
+            const QByteArray line = meminfo.readLine();
+            if (line.startsWith("MemAvailable:")) {
+                bool ok = false;
+                const qint64 kb = line.mid(13).simplified().split(' ').value(0).toLongLong(&ok);
+                if (ok && kb > 0) bytes = qMin(bytes, kb * 1024 / 4);
+                break;
+            }
+        }
+    }
+#endif
+    const qint64 bytesPerPixel = method == Smooth ? 256 : 128;
+    return qBound<qint64>(0, bytes / bytesPerPixel, method == Smooth ? 4000000 : 8000000);
+}
+
+bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &bounds, int method, int patchRadius, int accuracy, KisSelectionSP selection, const std::function<bool(float)> &progress)
+try {
+    if (!imageDev || !maskDev) return say(QStringLiteral("no image or mask"));
+    if (progress && !progress(0.0f)) return say(QStringLiteral("cancelled"));
     if (method != Sharp && method != Smooth) return say(QStringLiteral("Classic method chosen"));
     QRect maskRect = maskDev->exactBounds() & bounds;
     if (selection) maskRect = maskRect.intersected(selection->projection()->exactBounds());
     if (maskRect.isEmpty()) return say(QStringLiteral("nothing selected"));
     const int holeShort = qMin(maskRect.width(), maskRect.height());
-    const qint64 budget = 3000000;
+    const qint64 budget = pixelBudget(method);
+    if (budget < 24 * 24) return say(QStringLiteral("not enough available memory"));
     // Accuracy controls the surrounding source search, just as in Classic.
     const int quality = qBound(0, accuracy, 100);
     int margin = qMax(64, int((1.0 + quality / 50.0) * holeShort) + 24);
@@ -93,6 +126,11 @@ bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &boun
     std::vector<uint8_t> filled(size_t(w) * h, 0);
     KrimbleInpaint::Options options;
     options.patchRadius = qBound(2, patchRadius, method == Sharp ? 5 : 8);
+    bool cancelled = false;
+    if (progress) options.progress = [&](float value) {
+        if (!progress(value * 0.95f)) cancelled = true;
+        return !cancelled;
+    };
     bool ok = false;
     try {
         ok = (method == Smooth)
@@ -102,6 +140,7 @@ bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &boun
         ok = false;
         return say(QStringLiteral("out of memory"));
     }
+    if (cancelled) return say(QStringLiteral("cancelled"));
     if (!ok) return say(QStringLiteral("engine could not fill"));
     size_t filledCount = 0;
     for (uint8_t v : filled) filledCount += v ? 1 : 0;
@@ -116,6 +155,8 @@ bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &boun
     const int pixelSize = imageDev->pixelSize();
     std::vector<quint8> mixed(size_t(pixelSize), 0);
     const KoMixColorsOp *mix = imageDev->colorSpace()->mixColorsOp();
+    // Last cancellation checkpoint before touching the original paint device.
+    if (progress && !progress(1.0f)) return say(QStringLiteral("cancelled"));
     for (int y = 0; y < h; ++y) {
         KisHLineIteratorSP dst = imageDev->createHLineIteratorNG(roi.x(), roi.y() + y, w);
         KisHLineConstIteratorSP src = result->createHLineConstIteratorNG(roi.x(), roi.y() + y, w);
@@ -142,6 +183,8 @@ bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &boun
         s_lastStatus = (method == Smooth) ? QStringLiteral("Smooth engine") : QStringLiteral("Sharp engine");
     }
     return true;
+} catch (const std::bad_alloc &) {
+    return say(QStringLiteral("out of memory"));
 }
 
 }
