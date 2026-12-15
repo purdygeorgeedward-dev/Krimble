@@ -52,8 +52,12 @@ KisToolSmartPatchOptionsWidget::KisToolSmartPatchOptionsWidget(KisCanvasResource
     methodBox->addItem(i18n("Smooth: blends (skin, sky)"), int(KrimbleFill::Smooth));
     methodBox->addItem(i18n("Classic: Krita's fill"), int(KrimbleFill::Classic));
     methodBox->setCurrentIndex(qMax(0, methodBox->findData(KrimbleFill::savedMethod())));
-    connect(methodBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [methodBox](int) {
-        KrimbleFill::saveMethod(methodBox->currentData().toInt());
+    m_d->ui->patchRadius->setMaximum(methodBox->currentData().toInt() == KrimbleFill::Sharp ? 5 : 8);
+    m_d->ui->accuracySlider->setRange(0, 100);
+    connect(methodBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, methodBox](int) {
+        const int method = methodBox->currentData().toInt();
+        m_d->ui->patchRadius->setMaximum(method == KrimbleFill::Sharp ? 5 : 8);
+        KrimbleFill::saveMethod(method);
     });
     if (QBoxLayout *box = qobject_cast<QBoxLayout*>(layout())) {
         box->insertWidget(0, methodBox);
