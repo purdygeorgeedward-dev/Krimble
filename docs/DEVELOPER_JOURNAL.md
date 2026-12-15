@@ -1,5 +1,13 @@
 # Krimble developer journal
 
+## 2026-12-14 10:20 PM MST · Build 1.0.100
+
+- 10:05 PM: pushed `961b1d17` "Build number 100" to master and fork-1.0.71; dispatched Android Build on master, label `1.0.100-beta` (run #113, 49468141935).
+- 10:20 PM: success. APK artifact 16846242958, AAB artifact 16847225793.
+- 10:21 PM: pushed `release-1.0.100` at `961b1d17`.
+- 10:22 PM: pushed `8e0ef2b6` (release notes, build log row 100, release index, AGENTS.md, KRIMBLE_CHANGES.md) to master and fork-1.0.71.
+- 10:23 PM: this journal entry and the handoff entry pushed to `docs/developer-handoff-2026-12-11`.
+
 ## 2026-12-13 11:36 PM MST · Build 1.0.99
 
 - 11:20 PM: pushed `6bbfbf5b` "Build number 99" to master and fork-1.0.71; dispatched Android Build on master, label `1.0.99-beta` (run #112, 49226210199).
