@@ -4,6 +4,7 @@
 #include <QRect>
 #include <QString>
 #include <kis_types.h>
+#include <functional>
 
 namespace KrimbleFill {
 
@@ -20,7 +21,7 @@ void saveMethod(int method);
 // (inside `bounds`). If selection is supplied, coverage is multiplied by its opacity.
 // Returns false if the custom method cannot fill; callers report the failure rather
 // than silently substituting Classic. Classic is selected explicitly.
-bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &bounds, int method, int patchRadius = 3, int accuracy = 50, KisSelectionSP selection = KisSelectionSP());
+bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &bounds, int method, int patchRadius = 3, int accuracy = 50, KisSelectionSP selection = KisSelectionSP(), const std::function<bool(float)> &progress = {});
 
 QString lastStatus();
 
