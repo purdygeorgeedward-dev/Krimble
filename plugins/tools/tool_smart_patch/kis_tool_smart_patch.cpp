@@ -47,7 +47,7 @@ public:
 
     KUndo2Command* paint() override {
         KisTransaction transaction(m_imageDev);
-        if (!KrimbleFill::fill(m_imageDev, m_maskDev, m_imageDev->defaultBounds()->bounds(), KrimbleFill::savedMethod())) {
+        if (!KrimbleFill::fill(m_imageDev, m_maskDev, m_imageDev->defaultBounds()->bounds(), KrimbleFill::savedMethod(), m_patchRadius, m_accuracy, m_selection)) {
             patchImage(m_imageDev, m_maskDev, m_patchRadius, m_accuracy, m_selection);
         }
         return transaction.endAndTake();
