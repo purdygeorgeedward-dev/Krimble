@@ -7,6 +7,8 @@
 #include <KSharedConfig>
 #include <KConfigGroup>
 #include <kis_paint_device.h>
+#include <kis_selection.h>
+#include <kis_pixel_selection.h>
 #include <KoColorSpace.h>
 #include <KoColorSpaceRegistry.h>
 #include <KoMixColorsOp.h>
@@ -47,14 +49,17 @@ QString lastStatus()
     return s_lastStatus;
 }
 
-bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &bounds, int method)
+bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &bounds, int method, int patchRadius, int accuracy, KisSelectionSP selection)
 {
     if (method != Sharp && method != Smooth) return say(QStringLiteral("Classic method chosen"));
-    const QRect maskRect = maskDev->exactBounds();
+    QRect maskRect = maskDev->exactBounds() & bounds;
+    if (selection) maskRect = maskRect.intersected(selection->projection()->exactBounds());
     if (maskRect.isEmpty()) return say(QStringLiteral("nothing selected"));
     const int holeShort = qMin(maskRect.width(), maskRect.height());
     const qint64 budget = 3000000;
-    int margin = qMax(64, 2 * holeShort + 24);
+    // Accuracy controls the surrounding source search, just as in Classic.
+    const int quality = qBound(0, accuracy, 100);
+    int margin = qMax(64, int((1.0 + quality / 50.0) * holeShort) + 24);
     QRect roi = maskRect.adjusted(-margin, -margin, margin, margin) & bounds;
     while (margin > 16 && qint64(roi.width()) * roi.height() > budget) {
         margin = margin * 3 / 4;
@@ -73,6 +78,13 @@ bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &boun
 
     std::vector<uint8_t> maskBytes(size_t(w) * h);
     maskDev->readBytes(maskBytes.data(), roi);                            // the selection is an 8-bit alpha device: one byte per pixel
+    if (selection) {
+        std::vector<uint8_t> selectionBytes(maskBytes.size());
+        selection->projection()->readBytes(selectionBytes.data(), roi);
+        for (size_t i = 0; i < maskBytes.size(); ++i) {
+            maskBytes[i] = uint8_t((unsigned(maskBytes[i]) * selectionBytes[i] + 127) / 255);
+        }
+    }
     std::vector<uint8_t> hole(size_t(w) * h);
     size_t holeCount = 0;
     for (size_t i = 0; i < hole.size(); ++i) { hole[i] = maskBytes[i] != 0 ? 1 : 0; holeCount += hole[i]; }
@@ -80,6 +92,7 @@ bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &boun
 
     std::vector<uint8_t> filled(size_t(w) * h, 0);
     KrimbleInpaint::Options options;
+    options.patchRadius = qBound(2, patchRadius, method == Sharp ? 5 : 8);
     bool ok = false;
     try {
         ok = (method == Smooth)
