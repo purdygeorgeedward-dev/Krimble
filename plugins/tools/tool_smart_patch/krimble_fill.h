@@ -17,8 +17,9 @@ int savedMethod();              // the method chosen in the Tool Options (Sharp 
 void saveMethod(int method);
 
 // Fills the pixels of imageDev that maskDev (an 8-bit soft alpha device) covers, with Sharp or Smooth, on the part of the picture around them
-// (inside `bounds`). Returns false when it cannot (nothing to fill, a hole too big for the memory, the picture too small, or method Classic): the caller
-// then uses Krita's fill.
+// (inside `bounds`). If selection is supplied, coverage is multiplied by its opacity.
+// Returns false if the custom method cannot fill; callers report the failure rather
+// than silently substituting Classic. Classic is selected explicitly.
 bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &bounds, int method, int patchRadius = 3, int accuracy = 50, KisSelectionSP selection = KisSelectionSP());
 
 QString lastStatus();
