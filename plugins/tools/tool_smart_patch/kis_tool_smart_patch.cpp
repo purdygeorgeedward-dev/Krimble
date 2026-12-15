@@ -42,20 +42,22 @@ QRect patchImage(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, int radius
 
 class KisToolSmartPatch::InpaintCommand : public KisTransactionBasedCommand {
 public:
-    InpaintCommand( KisPaintDeviceSP maskDev, KisPaintDeviceSP imageDev, int accuracy, int patchRadius, KisSelectionSP selection) :
-        m_maskDev(maskDev), m_imageDev(imageDev), m_accuracy(accuracy), m_patchRadius(patchRadius), m_selection(selection) {}
+    InpaintCommand( KisPaintDeviceSP maskDev, KisPaintDeviceSP imageDev, int accuracy, int patchRadius, int method, KisSelectionSP selection) :
+        m_maskDev(maskDev), m_imageDev(imageDev), m_accuracy(accuracy), m_patchRadius(patchRadius), m_method(method), m_selection(selection) {}
 
     KUndo2Command* paint() override {
         KisTransaction transaction(m_imageDev);
-        if (!KrimbleFill::fill(m_imageDev, m_maskDev, m_imageDev->defaultBounds()->bounds(), KrimbleFill::savedMethod(), m_patchRadius, m_accuracy, m_selection)) {
+        if (m_method == KrimbleFill::Classic) {
             patchImage(m_imageDev, m_maskDev, m_patchRadius, m_accuracy, m_selection);
+        } else {
+            KrimbleFill::fill(m_imageDev, m_maskDev, m_imageDev->defaultBounds()->bounds(), m_method, m_patchRadius, m_accuracy, m_selection);
         }
         return transaction.endAndTake();
     }
 
 private:
     KisPaintDeviceSP m_maskDev, m_imageDev;
-    int m_accuracy, m_patchRadius;
+    int m_accuracy, m_patchRadius, m_method;
     KisSelectionSP m_selection;
 };
 
@@ -177,15 +179,24 @@ void KisToolSmartPatch::endPrimaryAction(KoPointerEvent *event)
     KisProcessingApplicator applicator( image(), currentNode(), KisProcessingApplicator::NONE, KisImageSignalVector(),
                                         kundo2_i18n("Healing Brush"));
 
+    const int method = KrimbleFill::savedMethod();
     //actual inpaint operation. filling in areas masked by user
     applicator.applyCommand( new InpaintCommand( KisPainter::convertToAlphaAsAlpha(m_d->maskDev),
                                                  currentNode()->paintDevice(),
-                                                 accuracy, patchRadius,
+                                                 accuracy, patchRadius, method,
                                                  resources->activeSelection()),
                              KisStrokeJobData::BARRIER, KisStrokeJobData::EXCLUSIVE );
 
     applicator.end();
     image()->waitForDone();
+    if (method != KrimbleFill::Classic) {
+        const QString status = KrimbleFill::lastStatus();
+        if (!status.endsWith(QLatin1String("engine"))) {
+            static_cast<KisCanvas2*>(canvas())->viewManager()->showFloatingMessage(
+                i18n("Healing Brush: %1", status.isEmpty() ? i18n("could not fill") : status),
+                QIcon(), 3000, KisFloatingMessage::Medium, Qt::AlignCenter);
+        }
+    }
 
     m_d->maskDev->clear();
 }
