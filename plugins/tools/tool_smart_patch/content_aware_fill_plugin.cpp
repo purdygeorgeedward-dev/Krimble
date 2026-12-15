@@ -15,7 +15,13 @@
 #include <kis_pixel_selection.h>
 #include <kis_action.h>
 #include <kis_processing_applicator.h>
-#include <QCoreApplication>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QComboBox>
+#include <QSpinBox>
+#include <QFormLayout>
+#include <KSharedConfig>
+#include <KConfigGroup>
 #include <QIcon>
 #include <commands_new/kis_transaction_based_command.h>
 #include <kis_transaction.h>
@@ -42,80 +48,29 @@ QRect patchImage(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, int radius
 
 namespace {
 
-#if 0
-bool krimbleContentAwareFill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, KisImageSP image)
-{
-    const QRect maskRect = maskDev->exactBounds();
-    if (maskRect.isEmpty()) return false;
-    const int holeShort = qMin(maskRect.width(), maskRect.height());
-    const qint64 budget = 4000000;
-    int margin = qMax(64, 2 * holeShort + 24);
-    QRect roi = maskRect.adjusted(-margin, -margin, margin, margin) & image->bounds();
-    while (margin > 16 && qint64(roi.width()) * roi.height() > budget) {
-        margin = margin * 3 / 4;
-        roi = maskRect.adjusted(-margin, -margin, margin, margin) & image->bounds();
-    }
-    if (roi.width() < 24 || roi.height() < 24) return false;
-    if (qint64(roi.width()) * roi.height() > budget) return false;
-
-    const int w = roi.width(), h = roi.height();
-    const KoColorSpace *rgb8 = KoColorSpaceRegistry::instance()->rgb8();
-    QImage img = imageDev->convertToQImage(rgb8->profile(), roi.x(), roi.y(), w, h).convertToFormat(QImage::Format_ARGB32);
-    if (img.isNull()) return false;
-
-    std::vector<uint8_t> pixels(size_t(w) * h * 4);
-    for (int y = 0; y < h; ++y) std::memcpy(&pixels[size_t(y) * w * 4], img.constScanLine(y), size_t(w) * 4);
-
-    std::vector<uint8_t> maskBytes(size_t(w) * h);
-    maskDev->readBytes(maskBytes.data(), roi);                            // the selection is an 8-bit alpha device: one byte per pixel
-    std::vector<uint8_t> hole(size_t(w) * h);
-    size_t holeCount = 0;
-    for (size_t i = 0; i < hole.size(); ++i) { hole[i] = maskBytes[i] > 127 ? 1 : 0; holeCount += hole[i]; }
-    if (holeCount == 0) return false;
-
-    std::vector<uint8_t> filled(size_t(w) * h, 0);
-    KrimbleInpaint::Options options;
-    if (!KrimbleInpaint::inpaint(pixels.data(), hole.data(), w, h, 4, options, filled.data())) return false;
-
-    // the result, in the colour space of the layer, and only the replaced pixels copied
-    QImage out(w, h, QImage::Format_ARGB32);
-    for (int y = 0; y < h; ++y) std::memcpy(out.scanLine(y), &pixels[size_t(y) * w * 4], size_t(w) * 4);
-    KisPaintDeviceSP result = new KisPaintDevice(imageDev->colorSpace());
-    result->convertFromQImage(out, rgb8->profile(), roi.x(), roi.y());
-    const int pixelSize = imageDev->pixelSize();
-    for (int y = 0; y < h; ++y) {
-        KisHLineIteratorSP dst = imageDev->createHLineIteratorNG(roi.x(), roi.y() + y, w);
-        KisHLineConstIteratorSP src = result->createHLineConstIteratorNG(roi.x(), roi.y() + y, w);
-        int x = 0;
-        do {
-            if (filled[size_t(y) * w + x]) std::memcpy(dst->rawData(), src->rawDataConst(), size_t(pixelSize));
-            ++x;
-        } while (dst->nextPixel() && src->nextPixel());
-    }
-    return true;
-}
-#endif
 
 class ContentAwareFillCommand : public KisTransactionBasedCommand
 {
 public:
-    ContentAwareFillCommand(KisPaintDeviceSP maskDev, KisPaintDeviceSP imageDev, int accuracy, int patchRadius, KisSelectionSP selection, KisImageSP image)
-        : m_maskDev(maskDev), m_imageDev(imageDev), m_accuracy(accuracy), m_patchRadius(patchRadius), m_selection(selection), m_image(image)
+    ContentAwareFillCommand(KisPaintDeviceSP maskDev, KisPaintDeviceSP imageDev, int accuracy, int patchRadius, int method, KisSelectionSP selection, KisImageSP image)
+        : m_maskDev(maskDev), m_imageDev(imageDev), m_accuracy(accuracy), m_patchRadius(patchRadius), m_method(method), m_selection(selection), m_image(image)
     {
     }
 
     KUndo2Command *paint() override
     {
         KisTransaction transaction(m_imageDev);
-        if (!KrimbleFill::fill(m_imageDev, m_maskDev, m_image->bounds(), KrimbleFill::savedMethod())) {
+        if (m_method == KrimbleFill::Classic) {
             patchImage(m_imageDev, m_maskDev, m_patchRadius, m_accuracy, m_selection);
+        } else {
+            KrimbleFill::fill(m_imageDev, m_maskDev, m_image->bounds(), m_method, m_patchRadius, m_accuracy);
         }
         return transaction.endAndTake();
     }
 
 private:
     KisPaintDeviceSP m_maskDev, m_imageDev;
-    int m_accuracy, m_patchRadius;
+    int m_accuracy, m_patchRadius, m_method;
     KisSelectionSP m_selection;
     KisImageSP m_image;
 };
@@ -149,34 +104,66 @@ void ContentAwareFillPlugin::slotContentAwareFill()
         return;
     }
 
-    KisCursorOverrideLock cursorLock(Qt::WaitCursor);
+    KConfigGroup settings = KSharedConfig::openConfig()->group("KrimbleContentAwareFillDialog");
+    QDialog dialog(viewManager()->mainWindowAsQWidget());
+    dialog.setWindowTitle(i18n("Content-Aware Fill"));
+    QFormLayout *form = new QFormLayout(&dialog);
+    QComboBox *methodBox = new QComboBox(&dialog);
+    methodBox->addItem(i18n("Sharp: copies real pixels"), int(KrimbleFill::Sharp));
+    methodBox->addItem(i18n("Smooth: blends (skin, sky)"), int(KrimbleFill::Smooth));
+    methodBox->addItem(i18n("Classic: Krita's fill"), int(KrimbleFill::Classic));
+    methodBox->setCurrentIndex(qMax(0, methodBox->findData(settings.readEntry("method", int(KrimbleFill::Sharp)))));
+    QSpinBox *radiusBox = new QSpinBox(&dialog);
+    radiusBox->setRange(2, methodBox->currentData().toInt() == KrimbleFill::Sharp ? 5 : 8);
+    radiusBox->setValue(settings.readEntry("radius", 4));
+    radiusBox->setSuffix(i18n(" px"));
+    connect(methodBox, QOverload<int>::of(&QComboBox::currentIndexChanged), &dialog, [methodBox, radiusBox](int) {
+        radiusBox->setMaximum(methodBox->currentData().toInt() == KrimbleFill::Sharp ? 5 : 8);
+    });
+    QSpinBox *accuracyBox = new QSpinBox(&dialog);
+    accuracyBox->setRange(0, 100);
+    accuracyBox->setValue(settings.readEntry("accuracy", 50));
+    accuracyBox->setSuffix(i18n("%"));
+    accuracyBox->setToolTip(i18n("Higher accuracy searches a larger surrounding area when memory permits."));
+    form->addRow(i18n("Method:"), methodBox);
+    form->addRow(i18n("Patch radius:"), radiusBox);
+    form->addRow(i18n("Accuracy:"), accuracyBox);
+    QDialogButtonBox *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    form->addRow(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    if (dialog.exec() != QDialog::Accepted) return;
+    const int method = methodBox->currentData().toInt();
+    const int patchRadius = radiusBox->value();
+    const int accuracy = accuracyBox->value();
+    settings.writeEntry("method", method);
+    settings.writeEntry("radius", patchRadius);
+    settings.writeEntry("accuracy", accuracy);
+    settings.sync();
 
-    // if (!viewManager()->blockUntilOperationsFinished(image)) return;
+    if (viewManager()->image() != image || viewManager()->activeNode() != node) return;
+    selection = viewManager()->selection();
+    if (!selection) return;
+    KisCursorOverrideLock cursorLock(Qt::WaitCursor);
     if (!viewManager()->blockUntilOperationsFinished(image)) {
         viewManager()->showFloatingMessage(i18n("Content-Aware Fill: the picture is busy, try again"), QIcon());
         return;
     }
     viewManager()->showFloatingMessage(i18n("Content-Aware Fill: working..."), QIcon());
-    QCoreApplication::processEvents();
-
-    KisPaintDeviceSP maskDev = selection->pixelSelection();
-
-    const int patchRadius = 4; // matches the Healing Brush tool's own default
-    const int accuracy = 50;   // matches the Healing Brush tool's own default
+    KisPaintDeviceSP maskDev = selection->projection();
 
     KisProcessingApplicator applicator(image, node, KisProcessingApplicator::NONE,
                                         KisImageSignalVector(), kundo2_i18n("Content-Aware Fill"));
 
-    applicator.applyCommand(new ContentAwareFillCommand(maskDev, node->paintDevice(), accuracy, patchRadius, selection, image),
+    applicator.applyCommand(new ContentAwareFillCommand(maskDev, node->paintDevice(), accuracy, patchRadius, method, selection, image),
                              KisStrokeJobData::BARRIER, KisStrokeJobData::EXCLUSIVE);
 
     applicator.end();
     image->waitForDone();
-    {
+    if (method != KrimbleFill::Classic) {
         const QString status = KrimbleFill::lastStatus();
-        const bool engine = status.endsWith(QLatin1String("engine"));
-        if (!engine) {
-            viewManager()->showFloatingMessage(i18n("Content-Aware Fill: done with Krita's old fill (%1)", status.isEmpty() ? i18n("unknown") : status), QIcon());
+        if (!status.endsWith(QLatin1String("engine"))) {
+            viewManager()->showFloatingMessage(i18n("Content-Aware Fill: %1", status.isEmpty() ? i18n("could not fill") : status), QIcon());
         }
     }
 }
