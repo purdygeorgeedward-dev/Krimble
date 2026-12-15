@@ -443,8 +443,8 @@ inline void tryCandidate(Level &L, size_t i, int x, int y, int sx, int sy, int r
 }
 
 // one PatchMatch pass over the targets: propagation from the two neighbours already visited, then a random search of shrinking size
-// one PatchMatch pass over the rows [rowA, rowB) of the level; several bands run at the same time (a band reads the matches of the neighbouring band while they are being
-// changed: that is how PatchMatch is usually parallelised, a stale value only costs a missed chance)
+// Parallel passes own disjoint row bands. Propagation stays inside the band to avoid
+// unsynchronized reads of another worker's match coordinates and transform indices.
 void patchMatchPass(Level &L, int r, bool forward, int rowA, int rowB, std::mt19937 &rng)
 {
     const int y0 = forward ? rowA : rowB - 1, y1 = forward ? rowB : rowA - 1, ys = forward ? 1 : -1;
@@ -460,7 +460,7 @@ void patchMatchPass(Level &L, int r, bool forward, int rowA, int rowB, std::mt19
                 const size_t j = size_t(y) * L.w + px;
                 tryCandidate(L, i, x, y, L.nx[j] + xs, L.ny[j], r);
             }
-            if (py >= 0 && py < L.h && L.target[size_t(py) * L.w + x]) {
+            if (py >= rowA && py < rowB && L.target[size_t(py) * L.w + x]) {
                 const size_t j = size_t(py) * L.w + x;
                 tryCandidate(L, i, x, y, L.nx[j], L.ny[j] + ys, r);
             }
@@ -864,7 +864,7 @@ void pPass(PLevel &L, int r, bool forward, int ya, int yb, unsigned seed)
             if (!L.tgt[i]) continue;
             const int px = x - st, py = y - st;
             if (px >= 0 && px < w && L.tgt[size_t(y) * w + px]) { const size_t q = size_t(y) * w + px; pTry(L, i, x, y, L.nx[q] + st, L.ny[q], r); }
-            if (py >= 0 && py < L.h && L.tgt[size_t(py) * w + x]) { const size_t q = size_t(py) * w + x; pTry(L, i, x, y, L.nx[q], L.ny[q] + st, r); }
+            if (py >= ya && py < yb && L.tgt[size_t(py) * w + x]) { const size_t q = size_t(py) * w + x; pTry(L, i, x, y, L.nx[q], L.ny[q] + st, r); }
             for (int rad = maxR; rad >= 1; rad /= 2) {
                 const int sx = L.nx[i] + int(rng() % unsigned(2 * rad + 1)) - rad;
                 const int sy = L.ny[i] + int(rng() % unsigned(2 * rad + 1)) - rad;
@@ -1395,7 +1395,7 @@ void qPass(PLevel &L, const std::vector<QXf> &tab, int r, bool forward, int ya, 
                 const QXf &t = tab[L.xf[q]];
                 qTry(L, tab, i, x, y, int(std::lround(float(L.nx[q]) + t.a * st)), int(std::lround(float(L.ny[q]) + t.c * st)), L.xf[q], r);
             }
-            if (py >= 0 && py < L.h && L.tgt[size_t(py) * w + x]) {
+            if (py >= ya && py < yb && L.tgt[size_t(py) * w + x]) {
                 const size_t q = size_t(py) * w + x;
                 const QXf &t = tab[L.xf[q]];
                 qTry(L, tab, i, x, y, int(std::lround(float(L.nx[q]) + t.b * st)), int(std::lround(float(L.ny[q]) + t.d * st)), L.xf[q], r);
@@ -1929,7 +1929,7 @@ void rPass(RLevel &L, const std::vector<QXf> &tab, int r, bool forward, int ya, 
                 const QXf &t = tab[L.xf[q]];
                 rTry(L, tab, i, x, y, int(std::lround(float(L.nx[q]) + t.a * st)), int(std::lround(float(L.ny[q]) + t.c * st)), L.xf[q], r);
             }
-            if (py >= 0 && py < L.h && L.tgt[size_t(py) * w + x]) {
+            if (py >= ya && py < yb && L.tgt[size_t(py) * w + x]) {
                 const size_t q = size_t(py) * w + x;
                 const QXf &t = tab[L.xf[q]];
                 rTry(L, tab, i, x, y, int(std::lround(float(L.nx[q]) + t.b * st)), int(std::lround(float(L.ny[q]) + t.d * st)), L.xf[q], r);
@@ -2343,7 +2343,7 @@ bool inpaint(uint8_t *pixels, const uint8_t *holeIn, int w, int h, int channels,
     }
     int levels = 1;
     // while (levels < std::max(opt.maxLevels, 10) && (holeDim >> (levels - 1)) > 24 && (std::min(w, h) >> levels) >= 8 * (2 * r + 1)) ++levels;
-    while (levels < std::max(opt.maxLevels, 10) && (holeDim >> (levels - 1)) > 24 && (std::min(w, h) >> levels) >= 8 * (2 * r + 1)
+    while (levels < std::max(1, std::min(opt.maxLevels, 30)) && (holeDim >> (levels - 1)) > 24 && (std::min(w, h) >> levels) >= 8 * (2 * r + 1)
            && (thickness >> levels) >= 2 * (2 * r + 1)) ++levels;
     for (int i = 1; i < levels; ++i) pyr.push_back(rDown(pyr[size_t(i - 1)]));
 
