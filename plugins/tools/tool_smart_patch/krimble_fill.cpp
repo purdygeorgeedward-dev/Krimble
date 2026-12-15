@@ -9,6 +9,7 @@
 #include <kis_paint_device.h>
 #include <KoColorSpace.h>
 #include <KoColorSpaceRegistry.h>
+#include <KoMixColorsOp.h>
 #include <kis_iterator_ng.h>
 #include <QImage>
 #include <QMutex>
@@ -74,7 +75,7 @@ bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &boun
     maskDev->readBytes(maskBytes.data(), roi);                            // the selection is an 8-bit alpha device: one byte per pixel
     std::vector<uint8_t> hole(size_t(w) * h);
     size_t holeCount = 0;
-    for (size_t i = 0; i < hole.size(); ++i) { hole[i] = maskBytes[i] > 127 ? 1 : 0; holeCount += hole[i]; }
+    for (size_t i = 0; i < hole.size(); ++i) { hole[i] = maskBytes[i] != 0 ? 1 : 0; holeCount += hole[i]; }
     if (holeCount == 0) return say(QStringLiteral("nothing selected"));
 
     std::vector<uint8_t> filled(size_t(w) * h, 0);
@@ -95,16 +96,31 @@ bool fill(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, const QRect &boun
 
     // the result, in the colour space of the layer, and only the replaced pixels copied
     QImage out(w, h, QImage::Format_ARGB32);
+    if (out.isNull()) return say(QStringLiteral("out of memory"));
     for (int y = 0; y < h; ++y) std::memcpy(out.scanLine(y), &pixels[size_t(y) * w * 4], size_t(w) * 4);
     KisPaintDeviceSP result = new KisPaintDevice(imageDev->colorSpace());
     result->convertFromQImage(out, rgb8->profile(), roi.x(), roi.y());
     const int pixelSize = imageDev->pixelSize();
+    std::vector<quint8> mixed(size_t(pixelSize), 0);
+    const KoMixColorsOp *mix = imageDev->colorSpace()->mixColorsOp();
     for (int y = 0; y < h; ++y) {
         KisHLineIteratorSP dst = imageDev->createHLineIteratorNG(roi.x(), roi.y() + y, w);
         KisHLineConstIteratorSP src = result->createHLineConstIteratorNG(roi.x(), roi.y() + y, w);
         int x = 0;
         do {
-            if (filled[size_t(y) * w + x]) std::memcpy(dst->rawData(), src->rawDataConst(), size_t(pixelSize));
+            const size_t i = size_t(y) * w + x;
+            // The engine expands the working mask to find clean context, but the
+            // writeback must honor the user's original soft selection exactly.
+            if (filled[i] && maskBytes[i]) {
+                if (maskBytes[i] == 255) {
+                    std::memcpy(dst->rawData(), src->rawDataConst(), size_t(pixelSize));
+                } else {
+                    const quint8 *colors[] = {dst->rawData(), src->rawDataConst()};
+                    const qint16 weights[] = {qint16(255 - maskBytes[i]), qint16(maskBytes[i])};
+                    mix->mixColors(colors, weights, 2, mixed.data());
+                    std::memcpy(dst->rawData(), mixed.data(), size_t(pixelSize));
+                }
+            }
             ++x;
         } while (dst->nextPixel() && src->nextPixel());
     }
