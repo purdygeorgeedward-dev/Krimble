@@ -690,7 +690,10 @@ bool inpaintLegacy(uint8_t *pixels, const uint8_t *holeIn, int w, int h, int cha
         }
         splitLowHigh(L);
         L.guide = L.lp;                          // the smooth colour of the estimate: the detail is voted on top of it
-        if (L.sources.empty()) continue;
+        if (L.sources.empty()) {
+            if (lv == 0) return false;
+            continue;
+        }
         if (coarsest) {
             randomInit(L, r, rng);
         } else {
@@ -1204,12 +1207,11 @@ namespace {
 
 struct QXf { float a, b, c, d; float reach; float cost; };    // source offset = [a b; c d] * patch offset; reach: how far the patch reaches; cost: the penalty factor
 
-const std::vector<QXf> &qTable(int r)
+std::vector<QXf> qTable(int r)
 {
-    static std::vector<QXf> table;
-    static int tableR = -1;
-    if (tableR == r) return table;
-    table.clear();
+    // Each fill owns its transform table; simultaneous fills may use different radii.
+    std::vector<QXf> table;
+    table.reserve(50);
     const float rots[5] = {0.0f, -15.0f, 15.0f, -30.0f, 30.0f};
     const float scales[5] = {1.0f, 0.9f, 1.12f, 0.8f, 1.25f};
     for (int flip = 0; flip < 2; ++flip)
@@ -1224,7 +1226,6 @@ const std::vector<QXf> &qTable(int r)
                 t.cost = 1.0f + 0.10f * float((ri + 1) / 2) + 0.08f * float((si + 1) / 2) + 0.12f * float(flip);
                 table.push_back(t);
             }
-    tableR = r;
     return table;   // index 0 is the plain copy
 }
 
@@ -1612,7 +1613,7 @@ bool inpaintStandardV2(uint8_t *pixels, const uint8_t *holeIn, int w, int h, int
     if (!pixels || !holeIn || w < 8 || h < 8 || channels < 1 || channels > 4) return false;
     const int r = std::max(2, std::min(5, opt.patchRadius));
     const int T = opt.threads > 0 ? opt.threads : int(std::max(1u, std::thread::hardware_concurrency()));
-    const std::vector<QXf> &tab = qTable(r);
+    const std::vector<QXf> tab = qTable(r);
     unsigned seed = opt.seed;
 
     std::vector<PLevel> pyr(1);
@@ -2011,14 +2012,14 @@ void rVote(RLevel &L, const std::vector<QXf> &tab, int r, int threads)
 }
 
 // the final rebuild with the seam taken away (see qFinalSeamless), worked only inside the hole's box (and the ring around it)
-void rFinalSeamless(RLevel &L, const std::vector<QXf> &tab, int r, int threads)
+bool rFinalSeamless(RLevel &L, const std::vector<QXf> &tab, int r, int threads, const std::function<bool(float)> &progress)
 {
     const int c = L.c, w = L.w, h = L.h;
     int bx0 = w, by0 = h, bx1 = -1, by1 = -1;
     for (int y = 0; y < h; ++y)
         for (int x = 0; x < w; ++x)
             if (L.hole[size_t(y) * w + x]) { bx0 = std::min(bx0, x); bx1 = std::max(bx1, x); by0 = std::min(by0, y); by1 = std::max(by1, y); }
-    if (bx1 < 0) return;
+    if (bx1 < 0) return true;
     bx0 = std::max(0, bx0 - 1); by0 = std::max(0, by0 - 1); bx1 = std::min(w - 1, bx1 + 1); by1 = std::min(h - 1, by1 + 1);
     const int bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
     auto B = [&](int x, int y) { return size_t(y - by0) * bw + size_t(x - bx0); };   // index in the box
@@ -2070,6 +2071,7 @@ void rFinalSeamless(RLevel &L, const std::vector<QXf> &tab, int r, int threads)
     std::vector<uint8_t> known(fixedRing);
     bool changed = true;
     while (changed) {
+        if (progress && !progress(0.0f)) return false;
         changed = false;
         std::vector<size_t> wave;
         for (int y = by0; y <= by1; ++y)
@@ -2096,7 +2098,8 @@ void rFinalSeamless(RLevel &L, const std::vector<QXf> &tab, int r, int threads)
         for (int x = bx0; x <= bx1; ++x)
             if (L.hole[size_t(y) * w + x]) { redBlack[(x + y) & 1].push_back(int(B(x, y))); ++holeCount; }
     const int rounds = holeCount > 60000 ? 200 : 400;
-    for (int it = 0; it < rounds; ++it)
+    for (int it = 0; it < rounds; ++it) {
+        if (progress && !progress(float(it) / float(rounds))) return false;
         for (int colour = 0; colour < 2; ++colour) {
             const std::vector<int> &list = redBlack[colour];
             pParallel(int(list.size()), threads, [&](int a, int bEnd) {
@@ -2118,12 +2121,15 @@ void rFinalSeamless(RLevel &L, const std::vector<QXf> &tab, int r, int threads)
                 }
             });
         }
+    }
+    if (progress && !progress(1.0f)) return false;
     for (int y = by0; y <= by1; ++y)
         for (int x = bx0; x <= bx1; ++x) {
             const size_t p = size_t(y) * w + x, b = B(x, y);
             if (!L.hole[p] || !has[b]) continue;
             for (int k = 0; k < c; ++k) L.img[p * c + k] = rClamp(pred[b * c + k] + off[b * c + k]);
         }
+    return true;
 }
 
 RLevel rDown(const RLevel &F)
@@ -2283,7 +2289,7 @@ bool inpaint(uint8_t *pixels, const uint8_t *holeIn, int w, int h, int channels,
     if (w > 32767 || h > 32767) return inpaintStandardV2(pixels, holeIn, w, h, channels, opt, filledHole);   // the 16-bit match positions
     const int r = std::max(2, std::min(5, opt.patchRadius));
     const int T = opt.threads > 0 ? opt.threads : int(std::max(1u, std::thread::hardware_concurrency()));
-    const std::vector<QXf> &tab = qTable(r);
+    const std::vector<QXf> tab = qTable(r);
     unsigned seed = opt.seed;
 
     std::vector<RLevel> pyr(1);
@@ -2352,6 +2358,7 @@ bool inpaint(uint8_t *pixels, const uint8_t *holeIn, int w, int h, int channels,
         rBuild(L, r);
         rFreeRadius(L);
         if (L.sourceCount == 0) {
+            if (lv == 0) return false;
             if (lv == levels - 1) rPeel(L);
             continue;
         }
@@ -2400,9 +2407,14 @@ bool inpaint(uint8_t *pixels, const uint8_t *holeIn, int w, int h, int channels,
             if (lv == levels - 1) L.holeWeight = 0.15f + 0.6f * float(it) / float(emIters);
             if (lv == 0) rMatch(L, tab, r, 1, T, seed, false);
             else rMatch(L, tab, r, 2, T, seed, true);
-            if (opt.progress && !opt.progress(float(levels - 1 - lv) / float(levels) + (float(it + 1) / float(emIters)) / float(levels))) return false;
+            if (opt.progress && !opt.progress(0.9f * (float(levels - 1 - lv) / float(levels) + (float(it + 1) / float(emIters)) / float(levels)))) return false;
             const bool last = (lv == 0 && it == emIters - 1);
-            if (last) rFinalSeamless(L, tab, r, T);
+            if (last) {
+                const auto seamProgress = [&](float fraction) {
+                    return !opt.progress || opt.progress(0.9f + 0.1f * fraction);
+                };
+                if (!rFinalSeamless(L, tab, r, T, seamProgress)) return false;
+            }
             else { rVote(L, tab, r, T); rRemeasure(L, tab, r, T); }
         }
         if (lv > 0) { std::vector<int32_t>().swap(L.sat); std::vector<uint16_t>().swap(L.freeR); }   // not needed by the bigger size
