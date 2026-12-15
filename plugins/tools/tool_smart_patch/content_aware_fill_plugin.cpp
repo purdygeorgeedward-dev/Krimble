@@ -20,6 +20,14 @@
 #include <QComboBox>
 #include <QSpinBox>
 #include <QFormLayout>
+#include <QVBoxLayout>
+#include <QLabel>
+#include <QPushButton>
+#include <QProgressBar>
+#include <QTimer>
+#include <atomic>
+#include <memory>
+#include <chrono>
 #include <KSharedConfig>
 #include <KConfigGroup>
 #include <QIcon>
@@ -48,12 +56,67 @@ QRect patchImage(KisPaintDeviceSP imageDev, KisPaintDeviceSP maskDev, int radius
 
 namespace {
 
+struct FillProgress {
+    // 0 = computing, 1 = cancellation requested, 2 = applying (cannot cancel).
+    std::atomic<int> phase{0};
+    std::atomic<int> percent{0};
+    bool update(float fraction) {
+        if (fraction >= 1.0f) {
+            int expected = 0;
+            if (!phase.compare_exchange_strong(expected, 2)) return expected == 2;
+        } else if (phase.load() == 1) {
+            return false;
+        }
+        percent.store(qBound(0, int(fraction * 100), 100));
+        return true;
+    }
+};
+
+// Keep the editor modal until its processing stroke has actually completed.
+// Escape and the close button request cancellation rather than closing early.
+class FillProgressDialog : public QDialog {
+public:
+    FillProgressDialog(QWidget *parent, std::shared_ptr<FillProgress> progress)
+        : QDialog(parent), m_progress(std::move(progress))
+    {
+        setWindowTitle(i18n("Content-Aware Fill"));
+        setWindowModality(Qt::ApplicationModal);
+        auto *layout = new QVBoxLayout(this);
+        m_label = new QLabel(i18n("Reconstructing selected area..."), this);
+        m_bar = new QProgressBar(this);
+        m_bar->setRange(0, 100);
+        m_cancel = new QPushButton(i18n("Cancel"), this);
+        layout->addWidget(m_label);
+        layout->addWidget(m_bar);
+        layout->addWidget(m_cancel);
+        connect(m_cancel, &QPushButton::clicked, this, &FillProgressDialog::reject);
+    }
+    void refresh() {
+        m_bar->setValue(m_progress->percent.load());
+        if (m_progress->phase.load() == 2) {
+            m_label->setText(i18n("Applying result..."));
+            m_cancel->setEnabled(false);
+        }
+    }
+    void reject() override {
+        int expected = 0;
+        if (m_progress->phase.compare_exchange_strong(expected, 1)) {
+            m_label->setText(i18n("Cancelling..."));
+            m_cancel->setEnabled(false);
+        }
+    }
+private:
+    std::shared_ptr<FillProgress> m_progress;
+    QLabel *m_label;
+    QProgressBar *m_bar;
+    QPushButton *m_cancel;
+};
 
 class ContentAwareFillCommand : public KisTransactionBasedCommand
 {
 public:
-    ContentAwareFillCommand(KisPaintDeviceSP maskDev, KisPaintDeviceSP imageDev, int accuracy, int patchRadius, int method, KisSelectionSP selection, KisImageSP image)
-        : m_maskDev(maskDev), m_imageDev(imageDev), m_accuracy(accuracy), m_patchRadius(patchRadius), m_method(method), m_selection(selection), m_image(image)
+    ContentAwareFillCommand(KisPaintDeviceSP maskDev, KisPaintDeviceSP imageDev, int accuracy, int patchRadius, int method, KisSelectionSP selection, KisImageSP image, std::shared_ptr<FillProgress> progress)
+        : m_maskDev(maskDev), m_imageDev(imageDev), m_accuracy(accuracy), m_patchRadius(patchRadius), m_method(method), m_selection(selection), m_image(image), m_progress(std::move(progress))
     {
     }
 
@@ -63,7 +126,14 @@ public:
         if (m_method == KrimbleFill::Classic) {
             patchImage(m_imageDev, m_maskDev, m_patchRadius, m_accuracy, m_selection);
         } else {
-            KrimbleFill::fill(m_imageDev, m_maskDev, m_image->bounds(), m_method, m_patchRadius, m_accuracy);
+            const bool ok = KrimbleFill::fill(m_imageDev, m_maskDev, m_image->bounds(), m_method, m_patchRadius, m_accuracy, {},
+                [progress = m_progress](float fraction) { return progress->update(fraction); });
+            if (!ok) {
+                transaction.revert();
+                // Return a valid no-op command so redo cannot repeat a cancelled fill.
+                KisTransaction empty(m_imageDev);
+                return empty.endAndTake();
+            }
         }
         return transaction.endAndTake();
     }
@@ -73,6 +143,7 @@ private:
     int m_accuracy, m_patchRadius, m_method;
     KisSelectionSP m_selection;
     KisImageSP m_image;
+    std::shared_ptr<FillProgress> m_progress;
 };
 
 }
@@ -144,7 +215,6 @@ void ContentAwareFillPlugin::slotContentAwareFill()
     if (viewManager()->image() != image || viewManager()->activeNode() != node) return;
     selection = viewManager()->selection();
     if (!selection) return;
-    KisCursorOverrideLock cursorLock(Qt::WaitCursor);
     if (!viewManager()->blockUntilOperationsFinished(image)) {
         viewManager()->showFloatingMessage(i18n("Content-Aware Fill: the picture is busy, try again"), QIcon());
         return;
@@ -155,11 +225,29 @@ void ContentAwareFillPlugin::slotContentAwareFill()
     KisProcessingApplicator applicator(image, node, KisProcessingApplicator::NONE,
                                         KisImageSignalVector(), kundo2_i18n("Content-Aware Fill"));
 
-    applicator.applyCommand(new ContentAwareFillCommand(maskDev, node->paintDevice(), accuracy, patchRadius, method, selection, image),
+    auto progress = std::make_shared<FillProgress>();
+    auto completion = applicator.successfullyCompletedFuture();
+    applicator.applyCommand(new ContentAwareFillCommand(maskDev, node->paintDevice(), accuracy, patchRadius, method, selection, image, progress),
                              KisStrokeJobData::BARRIER, KisStrokeJobData::EXCLUSIVE);
 
     applicator.end();
-    image->waitForDone();
+    if (method == KrimbleFill::Classic) {
+        KisCursorOverrideLock cursorLock(Qt::WaitCursor);
+        image->waitForDone();
+    } else {
+        FillProgressDialog progressDialog(viewManager()->mainWindowAsQWidget(), progress);
+        QTimer timer;
+        connect(&timer, &QTimer::timeout, &progressDialog, [&] {
+            progressDialog.refresh();
+            if (completion.wait_for(std::chrono::milliseconds(0)) == std::future_status::ready) {
+                progressDialog.accept();
+            }
+        });
+        timer.start(80);
+        progressDialog.exec();
+        timer.stop();
+        image->waitForDone();
+    }
     if (method != KrimbleFill::Classic) {
         const QString status = KrimbleFill::lastStatus();
         if (!status.endsWith(QLatin1String("engine"))) {
