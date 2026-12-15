@@ -250,21 +250,10 @@ QString KisFilterStrategyRegistry::formattedDescriptions() const
 
 KisFilterStrategy *KisFilterStrategyRegistry::autoFilterStrategy(QSize originalSize, QSize desiredSize) const
 {
-    // Default to nearest neighbor scaling for tiny source images. (i.e: icons or small sprite sheets.)
-    const int pixelArtThreshold = 256;
-    if (originalSize.width() <= pixelArtThreshold ||
-        originalSize.height() <= pixelArtThreshold) {
+    // Image dimensions alone cannot distinguish pixel art from photographs.
+    // Keep nearest-neighbor available as an explicit choice, not a size heuristic.
+    if (originalSize == desiredSize) {
         return KisFilterStrategyRegistry::instance()->value("NearestNeighbor");
     }
-
-    const float xScaleFactor = (float)desiredSize.width() / originalSize.width();
-    const float yScaleFactor = (float)desiredSize.height() / originalSize.height();
-
-    if (xScaleFactor > 1.f || yScaleFactor > 1.f) { // Enlargement.
-        return KisFilterStrategyRegistry::instance()->value("Bicubic");
-    } else if (xScaleFactor < 1.f || yScaleFactor < 1.f) { // Reduction.
-        return KisFilterStrategyRegistry::instance()->value("Bicubic");
-    }
-
-    return KisFilterStrategyRegistry::instance()->value("NearestNeighbor");
+    return KisFilterStrategyRegistry::instance()->value("Bicubic");
 }
