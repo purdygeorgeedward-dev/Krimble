@@ -50,7 +50,11 @@ public:
         if (m_method == KrimbleFill::Classic) {
             patchImage(m_imageDev, m_maskDev, m_patchRadius, m_accuracy, m_selection);
         } else {
-            KrimbleFill::fill(m_imageDev, m_maskDev, m_imageDev->defaultBounds()->bounds(), m_method, m_patchRadius, m_accuracy, m_selection);
+            if (!KrimbleFill::fill(m_imageDev, m_maskDev, m_imageDev->defaultBounds()->bounds(), m_method, m_patchRadius, m_accuracy, m_selection)) {
+                transaction.revert();
+                KisTransaction empty(m_imageDev);
+                return empty.endAndTake();
+            }
         }
         return transaction.endAndTake();
     }
