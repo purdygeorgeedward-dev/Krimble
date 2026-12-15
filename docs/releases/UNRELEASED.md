@@ -1,6 +1,14 @@
 # Next Krimble Android build
 
-## After 1.0.99-beta
+Changes after 1.0.100-beta go below this line.
+
+## Already in 1.0.100-beta
+
+Build 1.0.100-beta (run #113, Dec 14, 2026, 10:20 PM MST; see [v1.0.100-beta.md](v1.0.100-beta.md)) included the changes below.
+
+<!-- ## After 1.0.99-beta -->
+
+### Darker menu outlines
 
 All current color themes use a darker outline on menus, submenus, and the sides of the open menu title. Default Mauve and Blue use `#1B2134`; the other themes use a darker edge suited to their menu fill. Black and White keeps its existing frame. The selection highlight and shadows are unchanged. [Source change](https://github.com/purdygeorgeedward-dev/Krimble/commit/7e776110a7e591516c24a4bba448ed56b3077e0d). Verified the source on master; the change has not been built or tested on Android.
 

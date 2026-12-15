@@ -7,6 +7,10 @@ Newest first. Builds 45 to 54 were test builds and were never released.
 
 ## Latest build
 
+[Krimble 1.0.100 beta](v1.0.100-beta.md) finished building at 10:20 p.m. MST on December 14, 2026 (run #113). It includes the new splash images, darker menu outlines and Android panel drag-to-tab docking. Tag and GitHub release not made yet.
+
+## Previous build
+
 [Krimble 1.0.99 beta](v1.0.99-beta.md) finished building at 11:36 p.m. MST on December 13, 2026 (run #112). It includes the Basic smoothing brush fix and the phone eligibility fix. Tag and GitHub release not made yet.
 
 ## Latest pre-release

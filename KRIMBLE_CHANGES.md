@@ -9243,3 +9243,8 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 ## Dec 13, 2026, 10:37 PM MST: brush dots solved by Basic smoothing
 - His words: "I fixed the brush problem with ChatGPT Dot earlier. It just needed a different smoothing setting. Basic."
 - Fixed by 9fe39833 (KisApplication.cpp, Android): each app launch resets brush smoothing to Basic (KisConfig::lineSmoothingType default 1); Tool Options can still change it for the session. Not in build 98. The KRIMBLE-STROKE log lines (0ee72649) stay in until he says otherwise.
+
+## Dec 14, 2026, 10:20 PM MST: build 1.0.100 passed
+- His words: "Build it." (10:02 PM). 10:05 PM: pushed 961b1d17 "Build number 100" to master and fork-1.0.71; dispatched Android Build on master, label 1.0.100-beta (run #113, 49468141935).
+- 10:20 PM: success (15 min). APK artifact 16846242958 (krimble-apk, 142 MB). AAB artifact 16847225793 (krimble-aab, 253 MB zipped). Both expire Dec 28.
+- 10:21 PM: pushed release-1.0.100 at 961b1d17. RELEASE_NOTES_1.0.100-beta.md and docs/releases/v1.0.100-beta.md written; build log row 100; release index; AGENTS.md. KRIMBLE-STROKE log lines (0ee72649) still in. Next build number 101.
