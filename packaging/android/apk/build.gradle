@@ -304,7 +304,7 @@ android {
     // def krimbleBuildNumber = 97   // 2026-12-11 10:23 PM MST (his words: "Well, let's build it."; 1.0.96 built, so the next number is 97)
     // def krimbleBuildNumber = 98   // 2026-12-13 5:45 PM MST (his words: "Yes. Build."; 1.0.97 built, so the next number is 98)
     // def krimbleBuildNumber = 99   // 2026-12-13 11:16 PM MST (his words: "Build it from current source."; 1.0.98 built, so the next number is 99)
-    def krimbleBuildNumber = 100   // 2026-12-14 10:02 PM MST (his words: "Build it."; 1.0.99 built, so the next number is 100)
+    def krimbleBuildNumber = 101   // 2026-12-16: review build from the panel layout fix branch.
     // (counter-file reading, replaced by the hand-set number above)
     // def krimbleBuildNumber = 0
     // try {
