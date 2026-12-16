@@ -32,7 +32,9 @@
 #include <QWheelEvent>
 #include <QPointer>
 #include <QTimer>
+#include <QFontMetrics>
 #include <QFrame>
+#include <QScrollArea>
 #include <QCheckBox>
 #include <QVBoxLayout>
 #include <QPixmap>
@@ -365,11 +367,26 @@ LayerBox::LayerBox()
         opacityBar->setMinimumHeight(34);
         new KrimbleLongPressOpen(blend);
         {
-            QHBoxLayout *topRow = new QHBoxLayout;
+            // Let the viewport shrink, not the row inside it.
+            QWidget *topControls = new QWidget;
+            QHBoxLayout *topRow = new QHBoxLayout(topControls);
+            topRow->setSizeConstraint(QLayout::SetFixedSize);
             topRow->setContentsMargins(0, 0, 0, 0);
             topRow->setSpacing(6);
             krimbleSearch->hide();
-            topRow->addStretch(1);
+            const auto labelButton = [](QToolButton *button, const QString &label) {
+                button->setText(label);
+                button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+                button->setIconSize(QSize(14, 14));
+                QFont labelFont = button->font();
+                labelFont.setPixelSize(12);
+                button->setFont(labelFont);
+                button->setStyleSheet(QStringLiteral("QToolButton { padding: 0px 2px; border: none; }"));
+                button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+                button->setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
+                button->setMinimumWidth(30);
+                button->setFixedHeight(qMax(32, button->fontMetrics().height() + 18));
+            };
             blend->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
             blend->setFixedWidth(110);
             // Krimble 2026-11-23: a bold "Type:" label left of the blend drop-down, about 15% bigger than its text
@@ -393,9 +410,8 @@ LayerBox::LayerBox()
                     QToolButton *krimbleSelectAll = new QToolButton(mainWidget);
                     krimbleSelectAll->setIcon(KisIconUtils::loadIcon("select-all"));
                     krimbleSelectAll->setToolTip(i18n("Select all layers (tap again to deselect)"));
-                    krimbleSelectAll->setIconSize(QSize(26, 26));
+                    labelButton(krimbleSelectAll, i18nc("Layers select-all button", "All"));
                     krimbleSelectAll->setAutoRaise(true);   // 2026-11-29 (George: "Those new icon buttons are still ugly. Take off the outlines.")
-                    krimbleSelectAll->setFixedSize(34, 34);
                     connect(krimbleSelectAll, &QToolButton::clicked, this, [this]() {
                         if (!m_canvas || !m_nodeManager || !m_image) return;
                         const KisNodeList all = KisLayerUtils::findNodesWithProps(m_image->root(), KoProperties(), true);
@@ -446,9 +462,8 @@ LayerBox::LayerBox()
                         krimbleResetBlend->setIcon(resetIcon);
                     }
                     krimbleResetBlend->setToolTip(i18n("Reset selected layer(s) to 100% opacity and Normal"));
-                    krimbleResetBlend->setIconSize(QSize(26, 26));
+                    labelButton(krimbleResetBlend, i18nc("Layers reset button", "Reset"));
                     krimbleResetBlend->setAutoRaise(true);   // 2026-11-29 (George: "Those new icon buttons are still ugly. Take off the outlines.")
-                    krimbleResetBlend->setFixedSize(34, 34);
                     connect(krimbleResetBlend, &QToolButton::clicked, this, [this]() {
                         if (!m_canvas || !m_nodeManager) return;
                         KisNodeList nodes = m_nodeManager->selectedNodes();
@@ -468,14 +483,23 @@ LayerBox::LayerBox()
                 topRow->addWidget(krimbleTypeLabel);
             }
             topRow->addWidget(blend);
+            labelButton(m_wdgLayerBox->bnLayerFilters, i18nc("Layers filter button", "Filter"));
             topRow->addWidget(m_wdgLayerBox->bnLayerFilters);
-            header->addLayout(topRow, 0, 0, 1, 2);
+            QScrollArea *topViewport = new QScrollArea;
+            topViewport->setFrameShape(QFrame::NoFrame);
+            topViewport->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+            topViewport->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+            topViewport->setWidgetResizable(false);
+            topViewport->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+            topViewport->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+            topViewport->setFocusPolicy(Qt::NoFocus);
+            topViewport->setWidget(topControls);
+            header->addWidget(topViewport, 0, 0, 1, 2);
         }
         header->addWidget(opacityBar, 1, 0, 1, 2);
         m_wdgLayerBox->hbox1->insertWidget(m_wdgLayerBox->hbox1->count() - 1,
                                            m_wdgLayerBox->configureLayerDockerToolbar);
         header->setColumnStretch(0, 1);
-        m_wdgLayerBox->bnLayerFilters->setFixedSize(34, 34);
         m_wdgLayerBox->configureLayerDockerToolbar->setFixedSize(34, 34);
         {
             QWidget *krimbleHeaderHolder = new QWidget(mainWidget);

@@ -296,7 +296,7 @@ QList<int> KisColorFilterCombo::selectedColors() const
     return colors;
 }
 
-void KisColorFilterCombo::paintColorPie(QStylePainter &painter, const QPalette& palette, const QList<int> &selectedColors, const QRect &rect, const int &baseSize)
+void KisColorFilterCombo::paintColorPie(QPainter &painter, const QPalette& palette, const QList<int> &selectedColors, const QRect &rect, const int &baseSize)
 {
     KisNodeViewColorScheme scm;
     const QPen oldPen = painter.pen();

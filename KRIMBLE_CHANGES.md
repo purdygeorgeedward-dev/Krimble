@@ -9248,3 +9248,11 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - His words: "Build it." (10:02 PM). 10:05 PM: pushed 961b1d17 "Build number 100" to master and fork-1.0.71; dispatched Android Build on master, label 1.0.100-beta (run #113, 49468141935).
 - 10:20 PM: success (15 min). APK artifact 16846242958 (krimble-apk, 142 MB). AAB artifact 16847225793 (krimble-aab, 253 MB zipped). Both expire Dec 28.
 - 10:21 PM: pushed release-1.0.100 at 961b1d17. RELEASE_NOTES_1.0.100-beta.md and docs/releases/v1.0.100-beta.md written; build log row 100; release index; AGENTS.md. KRIMBLE-STROKE log lines (0ee72649) still in. Next build number 101.
+
+## Dec 16, 2026, 2:03–2:04 PM MST — Layers header, Filter menu and rotation (draft)
+
+- George: “The little buttons at the top of the layers panel are a little too big and need text labels.” The top row shows All, Reset and Filter under smaller icons, without changing their actions. Active color filters paint inside the icon, not over the label.
+- “They're supposed to stay in line and maintain their space and slide off the right side, not bunch up together.” The Layers header control row keeps its own width inside a clipping viewport. The Opacity row and bottom layer buttons are unchanged.
+- “It's leaving a giant space up front.” The Filter menu no longer forces an early column break at its separator. The existing action order and menus are unchanged.
+- “The tool options would jump on top.” Rotation preserves the formerly active tab in each dock group when the panel is still open and tabbed after restoring the layout.
+- Offscreen Qt widget checks only. No full Android build, phone test, commit, or push.

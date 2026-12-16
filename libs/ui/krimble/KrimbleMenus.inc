@@ -131,6 +131,10 @@ static void krimbleBreakColumnsAtSeparators(QMenu *menu)
 {
     if (!menu) return;
     krimbleUndoColumnBreaks(menu);
+    // Filter has only a few commands before its long category list. Moving its break
+    // back to a separator leaves almost the entire first column blank. Let Qt fill
+    // each column in order, keeping the original separators and command grouping.
+    if (menu->objectName() == QLatin1String("Filter")) return;
     const int qtColumns = krimbleMenuColumnCount(menu);
     if (qtColumns < 2) return;
     krimbleBreakColumnsAtSeparatorsInner(menu);
