@@ -157,13 +157,13 @@ xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0  http://www.kde.org
         <text>Transform</text>
 
         <Action name="layersize">
-            <text>Scale</text>
+            <text>Layer Size...</text>
         </Action>
         <Action name="rotatelayer">
-            <text>Rotate</text>
+            <text>Rotate Layer...</text>
         </Action>
         <Action name="shearlayer">
-            <text>Skew</text>
+            <text>Shear Layer...</text>
         </Action>
         <Action name="KisToolTransformPerspective">
             <text>Perspective</text>
@@ -175,13 +175,13 @@ xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0  http://www.kde.org
                       <Separator/>
 
         <Action name="rotateLayer180">
-            <text>Rotate 180°</text>
+            <text>Rotate Layer 180°</text>
         </Action>
         <Action name="rotateLayerCW90">
-            <text>Rotate 90° Clockwise</text>
+            <text>Rotate Layer 90° CW</text>
         </Action>
         <Action name="rotateLayerCCW90">
-            <text>Rotate 90° Counter Clockwise</text>
+            <text>Rotate Layer 90° CCW</text>
         </Action>
 
                     <Separator/>
