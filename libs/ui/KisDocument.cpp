@@ -1536,8 +1536,6 @@ void KisDocument::slotAutoSaveImpl(std::unique_ptr<KisDocument> &&optionalCloned
     if (!d->modified || !d->modifiedAfterAutosave) return;
     const QString autoSaveFileName = generateAutoSaveFileName(localFilePath());
 
-    Q_EMIT statusBarMessage(i18n("Autosaving... %1", autoSaveFileName), successMessageTimeout);
-
     KisUsageLogger::log(QString("Autosaving: %1").arg(autoSaveFileName));
 
     const bool hadClonedDocument = bool(optionalClonedDocument);
@@ -1549,8 +1547,6 @@ void KisDocument::slotAutoSaveImpl(std::unique_ptr<KisDocument> &&optionalCloned
                                              KritaUtils::ExportFileJob(autoSaveFileName, nativeFormatMimeType(), KritaUtils::SaveIsExporting | KritaUtils::SaveInAutosaveMode),
                                              0,
                                              std::move(optionalClonedDocument));
-    } else {
-        Q_EMIT statusBarMessage(i18n("Autosaving postponed: document is busy..."), errorMessageTimeout);
     }
 
     if (result != KritaUtils::BackgroudSavingStartResult::Success && !hadClonedDocument && d->autoSaveFailureCount >= 3) {
@@ -1685,12 +1681,10 @@ void KisDocument::slotPerformIdleRoutines()
 
 void KisDocument::slotCompleteAutoSaving(const KritaUtils::ExportFileJob &job, KisImportExportErrorCode status, const QString &errorMessage, const QString &warningMessage)
 {
-    Q_UNUSED(job);
     Q_UNUSED(warningMessage);
 
-    const QString fileName = QFileInfo(job.filePath).fileName();
-
     if (!status.isOk()) {
+        const QString fileName = QFileInfo(job.filePath).fileName();
         setEmergencyAutoSaveInterval();
         Q_EMIT statusBarMessage(i18nc("%1 --- failing file name, %2 --- error message",
                                     "Error during autosaving %1: %2",
@@ -1706,8 +1700,6 @@ void KisDocument::slotCompleteAutoSaving(const KritaUtils::ExportFileJob &job, K
         } else {
             setNormalAutoSaveInterval();
         }
-
-        Q_EMIT statusBarMessage(i18n("Finished autosaving %1", fileName), successMessageTimeout);
     }
 }
 
@@ -1721,7 +1713,8 @@ KisImportExportErrorCode KisDocument::startExportInBackground(const QString &act
     d->savingImage = d->image;
 
     KisMainWindow *window = KisPart::instance()->currentMainwindow();
-    if (window) {
+    // Autosaves use the same exporter without registering visible progress.
+    if (window && !d->isAutosaving) {
         if (window->viewManager()) {
             d->savingUpdater = window->viewManager()->createThreadedUpdater(actionName);
             d->importExportManager->setUpdater(d->savingUpdater);
