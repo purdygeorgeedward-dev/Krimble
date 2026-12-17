@@ -198,7 +198,7 @@ void KisLayerManager::updateGUI()
     } else if (isGroupLayer) {
         mergeLayerText = i18nc("@action:inmenu", "Merge Group");
     } else {
-        mergeLayerText = i18nc("@action:inmenu", "Merge with Layer Below");
+        mergeLayerText = i18nc("@action:inmenu", "Merge Down");
     }
     m_imageMergeLayer->setText(mergeLayerText);
 

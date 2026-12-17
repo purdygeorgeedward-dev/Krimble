@@ -94,6 +94,7 @@ void KisFilterManager::setup(KisKActionCollection * ac, KisActionManager *action
 
     // Setup reapply action
     d->reapplyAction = d->actionManager->createAction("filter_apply_again");
+    d->reapplyAction->setText(i18nc("@action:inmenu", "Last Filter"));
     d->reapplyAction->setActivationFlags(KisAction::ACTIVE_DEVICE);
     d->reapplyAction->setEnabled(false);
 
@@ -356,7 +357,7 @@ void KisFilterManager::finish()
 
     d->lastConfiguration = d->currentlyAppliedConfiguration;
     d->reapplyAction->setEnabled(true);
-    d->reapplyAction->setText(i18n("Apply Filter Again: %1", filter->name()));
+    d->reapplyAction->setText(i18nc("@action:inmenu", "Last Filter: %1", filter->name()));
 
     d->idleBarrierCookie.clear();
     d->currentlyAppliedConfiguration.clear();

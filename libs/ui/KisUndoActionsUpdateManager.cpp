@@ -36,16 +36,19 @@ void KisUndoActionsUpdateManager::setCurrentDocument(KisDocument *document)
 
         m_undoAction->setEnabled(stack->canUndo());
         m_redoAction->setEnabled(stack->canRedo());
+    } else {
+        slotUndoTextChanged(QString());
+        slotRedoTextChanged(QString());
     }
 }
 
 void KisUndoActionsUpdateManager::slotUndoTextChanged(const QString &text)
 {
-    m_undoAction->setText(i18n("Undo %1", text));
+    m_undoAction->setText(text.isEmpty() ? i18n("Undo") : i18n("Undo %1", text));
 }
 
 void KisUndoActionsUpdateManager::slotRedoTextChanged(const QString &text)
 {
-    m_redoAction->setText(i18n("Redo %1", text));
+    m_redoAction->setText(text.isEmpty() ? i18n("Redo") : i18n("Redo %1", text));
 }
 
