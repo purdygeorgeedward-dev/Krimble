@@ -801,6 +801,7 @@ void KoToolBoxDocker::resizeEvent(QResizeEvent *event)
     }
 
     auto krimbleFitToolArea = [this]() {
+        if (m_locked) return;
         if (!m_scrollArea || !m_toolBox || !m_toolBox->layout()) return;
         if (!m_toolBox->layout()->hasHeightForWidth()) {
             if (!isFloating()) {
@@ -839,9 +840,43 @@ void KoToolBoxDocker::resizeEvent(QResizeEvent *event)
     QTimer::singleShot(1500, this, krimbleFitToolArea);
 }
 
+static QRect krimbleToolboxSeparatorRect(const QRect &box, Qt::DockWidgetArea area, int extent)
+{
+    switch (area) {
+    case Qt::LeftDockWidgetArea: return QRect(box.right() + 1, box.top(), extent, box.height());
+    case Qt::RightDockWidgetArea: return QRect(box.left() - extent, box.top(), extent, box.height());
+    case Qt::TopDockWidgetArea: return QRect(box.left(), box.bottom() + 1, box.width(), extent);
+    case Qt::BottomDockWidgetArea: return QRect(box.left(), box.top() - extent, box.width(), extent);
+    default: return QRect();
+    }
+}
+
 bool KoToolBoxDocker::eventFilter(QObject *watched, QEvent *event)
 {
-    if (event->type() == QEvent::Resize && m_viewManager && watched == m_viewManager->mainWindowAsQWidget()) {
+    const bool mainWindowEvent = m_viewManager && watched == m_viewManager->mainWindowAsQWidget();
+    if (mainWindowEvent && m_locked && !isFloating() && isVisible()) {
+        // Qt's own separator is still present after the wider touch handle is hidden.
+        // Consume the press there before QMainWindow can start a resize.
+        if (event->type() == QEvent::MouseButtonPress || event->type() == QEvent::MouseButtonDblClick) {
+            auto *mouse = static_cast<QMouseEvent *>(event);
+            auto *mainWindow = qobject_cast<QMainWindow *>(watched);
+            if (mainWindow && mouse->button() == Qt::LeftButton) {
+                const int extent = mainWindow->style()->pixelMetric(QStyle::PM_DockWidgetSeparatorExtent, nullptr, mainWindow);
+                m_blockedSeparatorDrag = krimbleToolboxSeparatorRect(
+                    geometry(), mainWindow->dockWidgetArea(this), extent).contains(mouse->pos());
+                if (m_blockedSeparatorDrag) {
+                    event->accept();
+                    return true;
+                }
+            }
+        } else if (m_blockedSeparatorDrag &&
+                   (event->type() == QEvent::MouseMove || event->type() == QEvent::MouseButtonRelease)) {
+            if (event->type() == QEvent::MouseButtonRelease) m_blockedSeparatorDrag = false;
+            event->accept();
+            return true;
+        }
+    }
+    if (event->type() == QEvent::Resize && mainWindowEvent) {
         m_windowResizing = true;
         if (m_snapTimer) m_snapTimer->stop();
         if (m_restoreTimer) m_restoreTimer->start();
@@ -874,6 +909,8 @@ void KoToolBoxDocker::krimbleSetLocked(bool locked)
 {
     if (locked == m_locked) return;
     m_locked = locked;
+    m_blockedSeparatorDrag = false;
+    setProperty("krimbleToolboxLocked", locked);
     if (locked) {
         m_unlockedFeatures = features();
         m_unlockedMin = minimumSize();
@@ -882,6 +919,8 @@ void KoToolBoxDocker::krimbleSetLocked(bool locked)
         // setFixedSize(size());
         setFixedSize(width(), qMax(height(), minimumSizeHint().height()));   // 2026-11-30 (.86, "No cutoffs."): a locked box is never shorter than its tools
         if (m_snapTimer) m_snapTimer->stop();
+        if (m_restoreTimer) m_restoreTimer->stop();
+        m_windowResizing = false;
         if (m_screenTimer) m_screenTimer->stop();
         ++m_edgeDockToken;
     } else {
@@ -1184,6 +1223,7 @@ void KoToolBoxDocker::krimbleLogState(const char *where) const
 
 void KoToolBoxDocker::applyColumns()
 {
+    if (m_locked) return;
     krimbleLogState("applyColumns (start)");
     if (m_krimbleGadgets) {
         const QBoxLayout::Direction direction = m_columns == 1 ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight;
@@ -1252,6 +1292,7 @@ void KoToolBoxDocker::applyColumns()
             setMinimumWidth(target);
             setMaximumWidth(target);
             QTimer::singleShot(250, this, [this]() {
+                if (m_locked) return;
                 setMinimumWidth(0);
                 setMaximumWidth(QWIDGETSIZE_MAX);
             });
@@ -1277,6 +1318,7 @@ void KoToolBoxDocker::applyColumns()
             setMinimumHeight(target);
             setMaximumHeight(target);
             QTimer::singleShot(250, this, [this]() {
+                if (m_locked) return;
                 setMinimumHeight(0);
                 setMaximumHeight(QWIDGETSIZE_MAX);
             });
@@ -1401,6 +1443,7 @@ void KoToolBoxDocker::setToolBoxOrientation(Qt::Orientation orientation)
 
 void KoToolBoxDocker::krimbleFitFloatingShape()
 {
+    if (m_locked) return;
     if (!isFloating() || !isVisible() || !m_toolBox || !m_scrollArea || !widget() || !widget()->layout()) return;
     if (m_scrollArea->orientation() != Qt::Horizontal) {
         setMaximumHeight(QWIDGETSIZE_MAX);

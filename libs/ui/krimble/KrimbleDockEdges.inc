@@ -92,6 +92,11 @@ public:
             hide();
             return;
         }
+        if (m_dock->property("krimbleToolboxLocked").toBool()) {
+            m_reason = QStringLiteral("hidden: toolbox locked");
+            hide();
+            return;
+        }
         if (krimbleSelectionToolActive()) {
             m_reason = QStringLiteral("hidden: crop or selection tool active");
             hide();
@@ -132,7 +137,9 @@ public:
     bool eventFilter(QObject *watched, QEvent *event) override
     {
         if (watched == m_dock && (event->type() == QEvent::Resize || event->type() == QEvent::Show
-                                  || event->type() == QEvent::Move || event->type() == QEvent::ParentChange)) {
+                                  || event->type() == QEvent::Move || event->type() == QEvent::ParentChange
+                                  || (event->type() == QEvent::DynamicPropertyChange
+                                      && static_cast<QDynamicPropertyChangeEvent *>(event)->propertyName() == "krimbleToolboxLocked"))) {
             reposition();
         }
         return false;
@@ -203,6 +210,10 @@ protected:
     }
     void mousePressEvent(QMouseEvent *e) override
     {
+        if (m_dock->property("krimbleToolboxLocked").toBool()) {
+            e->accept();
+            return;
+        }
         m_startX = e->globalPos().x();
         m_startWidth = m_dock->width();
         e->accept();
@@ -210,6 +221,10 @@ protected:
     void mouseMoveEvent(QMouseEvent *e) override
     {
         if (!(e->buttons() & Qt::LeftButton)) return;
+        if (m_dock->property("krimbleToolboxLocked").toBool()) {
+            e->accept();
+            return;
+        }
         const int dx = e->globalPos().x() - m_startX;
         const bool leftArea = m_win->dockWidgetArea(m_dock) == Qt::LeftDockWidgetArea;
         const int width = qMax(40, leftArea ? m_startWidth + dx : m_startWidth - dx);

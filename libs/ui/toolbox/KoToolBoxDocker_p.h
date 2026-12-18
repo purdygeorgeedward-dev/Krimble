@@ -113,6 +113,7 @@ private:
     void krimbleSetLocked(bool locked);
     void krimbleFloatAtLeftEdge();   // 2026-11-29: the toolbox starts as a box against the left edge (George: "B")
     bool m_locked {false};
+    bool m_blockedSeparatorDrag {false};
     QAction *m_lockAction {nullptr};
     QDockWidget::DockWidgetFeatures m_unlockedFeatures;
     QSize m_unlockedMin;
