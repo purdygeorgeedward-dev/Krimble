@@ -10,6 +10,58 @@
 #include "kis_signals_blocker.h"
 #include <KConfigGroup>
 #include <KSharedConfig>
+#include <QPainter>
+#include <QPainterPath>
+
+class KisRectangleCornerPreview : public QWidget
+{
+public:
+    explicit KisRectangleCornerPreview(QWidget *parent) : QWidget(parent)
+    {
+        setFixedHeight(42);
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+    }
+
+    void setRadii(qreal rx, qreal ry)
+    {
+        m_rx = rx;
+        m_ry = ry;
+        update();
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        const QRectF sample = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
+        painter.setPen(palette().mid().color());
+        painter.setBrush(palette().base());
+        painter.drawRoundedRect(sample, 4, 4);
+
+        const QRectF area = sample.adjusted(8, 5, -8, -5);
+        if (area.isEmpty()) return;
+        const qreal scale = qMin(area.width() / qMax<qreal>(42, m_rx + 10),
+                                 area.height() / qMax<qreal>(42, m_ry + 10));
+        const qreal x = area.left();
+        const qreal y = area.top();
+        QPainterPath corner;
+        corner.moveTo(area.right(), y);
+        if (m_rx > 0 && m_ry > 0) {
+            corner.arcTo(QRectF(x, y, 2 * m_rx * scale, 2 * m_ry * scale), 90, 90);
+        } else {
+            corner.lineTo(x, y);
+        }
+        corner.lineTo(x, area.bottom());
+        painter.setPen(QPen(palette().text().color(), 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawPath(corner);
+    }
+
+private:
+    qreal m_rx {0};
+    qreal m_ry {0};
+};
 
 KisRectangleConstraintWidget::KisRectangleConstraintWidget(QWidget *parent, KisToolRectangleBase *tool, bool showRoundCornersGUI)
     : QWidget(parent)
@@ -17,6 +69,12 @@ KisRectangleConstraintWidget::KisRectangleConstraintWidget(QWidget *parent, KisT
     m_tool = tool;
 
     setupUi(this);
+
+    if (showRoundCornersGUI) {
+        m_cornerPreview = new KisRectangleCornerPreview(this);
+        m_cornerPreview->setAccessibleName(tr("Corner curve preview"));
+        verticalLayout_2->addWidget(m_cornerPreview);
+    }
 
     connect(lockWidthButton, SIGNAL(toggled(bool)), this, SLOT(inputsChanged()));
     connect(lockHeightButton, SIGNAL(toggled(bool)), this, SLOT(inputsChanged()));
@@ -84,11 +142,23 @@ void KisRectangleConstraintWidget::inputsChanged()
     lockWidthButton->setIcon(lockWidthButton->isChecked() ? lockedIcon : unlockedIcon);
     lockHeightButton->setIcon(lockHeightButton->isChecked() ? lockedIcon : unlockedIcon);
     lockRatioButton->setIcon(lockRatioButton->isChecked() ? lockedIcon : unlockedIcon);
+    updateCornerPreview();
+}
+
+void KisRectangleConstraintWidget::updateCornerPreview()
+{
+    if (!m_cornerPreview) return;
+    qreal rx = intRoundCornersX->value();
+    qreal ry = intRoundCornersY->value();
+    if (intWidth->value() > 0) rx = qMin(rx, intWidth->value() / 2.0);
+    if (intHeight->value() > 0) ry = qMin(ry, intHeight->value() / 2.0);
+    m_cornerPreview->setRadii(rx, ry);
 }
 
 void KisRectangleConstraintWidget::slotRoundCornersChanged()
 {
     m_tool->roundCornersChanged(intRoundCornersX->value(), intRoundCornersY->value());
+    updateCornerPreview();
 
     KConfigGroup cfg = KSharedConfig::openConfig()->group(m_tool->toolId());
     cfg.writeEntry("roundCornersX", intRoundCornersX->value());
@@ -132,4 +202,5 @@ void KisRectangleConstraintWidget::rectangleChanged(const QRectF &rect)
     intWidth->blockSignals(false);
     intHeight->blockSignals(false);
     doubleRatio->blockSignals(false);
+    updateCornerPreview();
 }

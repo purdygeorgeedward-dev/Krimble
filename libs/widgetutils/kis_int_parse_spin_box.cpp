@@ -18,6 +18,11 @@ KisIntParseSpinBox::KisIntParseSpinBox(QWidget *parent) :
 KisIntParseSpinBox::~KisIntParseSpinBox()
 {}
 
+void KisIntParseSpinBox::setStepperOnly()
+{
+    d->setStepperOnly();
+}
+
 void KisIntParseSpinBox::stepBy(int steps)
 {
     d->stepBy(steps);

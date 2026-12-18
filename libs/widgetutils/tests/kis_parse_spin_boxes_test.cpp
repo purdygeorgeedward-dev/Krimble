@@ -10,7 +10,9 @@
 #include "kis_double_parse_spin_box.h"
 #include "kis_int_parse_spin_box.h"
 
+#include <QLineEdit>
 #include <QString>
+#include <QStyleOptionSpinBox>
 #include <simpletest.h>
 
 const QStringList KisParseSpinBoxesTest::doubleExprs = {"1",
@@ -348,6 +350,55 @@ void KisParseSpinBoxesTest::testIntParseWithPrefix()
 
     }
 
+}
+
+void KisParseSpinBoxesTest::testStepperOnly()
+{
+    class Stepper : public KisIntParseSpinBox
+    {
+    public:
+        QPoint arrowCenter(QStyle::SubControl control) const
+        {
+            QStyleOptionSpinBox option;
+            initStyleOption(&option);
+            return style()->subControlRect(QStyle::CC_SpinBox, &option, control, this).center();
+        }
+    };
+
+    Stepper stepper;
+    stepper.setPrefix(QStringLiteral("Round X: "));
+    stepper.setSuffix(QStringLiteral(" px"));
+    stepper.setRange(0, 30);
+    stepper.setValue(18);
+    stepper.setStepperOnly();
+    stepper.resize(180, 40);
+    stepper.show();
+
+    auto *editor = stepper.findChild<QLineEdit *>();
+    QVERIFY(editor);
+    QVERIFY(editor->isReadOnly());
+    QVERIFY(editor->textMargins().left() >= 6);
+    QVERIFY(!stepper.isReadOnly());
+    QVERIFY(!editor->testAttribute(Qt::WA_InputMethodEnabled));
+    QVERIFY(!stepper.testAttribute(Qt::WA_InputMethodEnabled));
+
+    QTest::mouseClick(&stepper, Qt::LeftButton, Qt::NoModifier, stepper.arrowCenter(QStyle::SC_SpinBoxUp));
+    QCOMPARE(stepper.value(), 19);
+    QVERIFY(editor->selectedText().isEmpty());
+    QTest::mouseClick(&stepper, Qt::LeftButton, Qt::NoModifier, stepper.arrowCenter(QStyle::SC_SpinBoxDown));
+    QCOMPARE(stepper.value(), 18);
+    QVERIFY(editor->selectedText().isEmpty());
+    QTest::keyClicks(&stepper, QStringLiteral("25"));
+    QCOMPARE(stepper.value(), 18);
+
+    KisIntParseSpinBox regular;
+    auto *regularEditor = regular.findChild<QLineEdit *>();
+    QVERIFY(regularEditor);
+#ifdef Q_OS_ANDROID
+    QVERIFY(regularEditor->isReadOnly());
+#else
+    QVERIFY(!regularEditor->isReadOnly());
+#endif
 }
 
 SIMPLE_TEST_MAIN(KisParseSpinBoxesTest)

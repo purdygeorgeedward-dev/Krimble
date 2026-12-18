@@ -10,6 +10,7 @@
 
 class KisToolRectangleBase;
 class KisAspectRatioLocker;
+class KisRectangleCornerPreview;
 
 class KRITAUI_EXPORT KisRectangleConstraintWidget : public QWidget, public Ui::WdgRectangleConstraints
 {
@@ -37,6 +38,10 @@ protected:
   KisToolRectangleBase* m_tool;
   Ui_WdgRectangleConstraints *m_widget;
   KisAspectRatioLocker *m_cornersAspectLocker;
+  KisRectangleCornerPreview *m_cornerPreview {nullptr};
+
+private:
+  void updateCornerPreview();
 };
 
 #endif

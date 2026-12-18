@@ -59,8 +59,30 @@ public:
         m_warningAnimation.setEndValue(1.0);
         m_warningAnimation.setEasingCurve(QEasingCurve(QEasingCurve::InOutCubic));
         connect(&m_warningAnimation, &QVariantAnimation::valueChanged, m_lineEdit, QOverload<>::of(&QLineEdit::update));
+#ifdef Q_OS_ANDROID
+        setStepperOnly();
+#endif
     }
     
+    void setStepperOnly()
+    {
+        if (m_stepperOnly) {
+            return;
+        }
+        m_stepperOnly = true;
+        const QMargins margins = m_lineEdit->textMargins();
+        m_lineEdit->setTextMargins(margins.left() + 6, margins.top(), margins.right(), margins.bottom());
+        // Set read-only on the editor, not the spinbox: the latter disables stepping.
+        m_lineEdit->setReadOnly(true);
+        m_lineEdit->deselect();
+        m_lineEdit->setFocusPolicy(Qt::NoFocus);
+        m_lineEdit->setAttribute(Qt::WA_TransparentForMouseEvents);
+        m_lineEdit->setAttribute(Qt::WA_InputMethodEnabled, false);
+        m_q->setAttribute(Qt::WA_InputMethodEnabled, false);
+        m_lineEdit->setContextMenuPolicy(Qt::PreventContextMenu);
+        m_q->setContextMenuPolicy(Qt::PreventContextMenu);
+    }
+
     void stepBy(int steps)
     {
         if (steps == 0) {
@@ -69,7 +91,9 @@ public:
         // Use the reimplementation os setValue in this function so that we can
         // clear the expression
         setValue(m_q->value() + static_cast<ValueType>(steps) * m_q->singleStep(), true);
-        m_q->selectAll();
+        if (!m_stepperOnly) {
+            m_q->selectAll();
+        }
     }
 
     void setValue(ValueType value, bool overwriteExpression = false)
@@ -182,6 +206,10 @@ public:
     {
         // If there's no selection just do nothing
         if (m_lineEdit->selectedText().isEmpty()) {
+            return;
+        }
+        if (m_stepperOnly) {
+            m_lineEdit->deselect();
             return;
         }
         const int suffixStart = m_q->text().length() - m_q->suffix().length();
@@ -474,6 +502,7 @@ private:
 
     SpinBoxType *m_q;
     QLineEdit *m_lineEdit;
+    bool m_stepperOnly{false};
     mutable QString m_lastExpressionParsed;
     mutable bool m_isLastValid{true};
     mutable bool m_isWarningActive{false};

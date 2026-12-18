@@ -27,6 +27,7 @@ private Q_SLOTS:
     void testIntParseProblem();
     void testIntParseWithSuffix();
     void testIntParseWithPrefix();
+    void testStepperOnly();
 
 private:
 

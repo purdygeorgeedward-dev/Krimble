@@ -29,6 +29,9 @@ public:
     KisIntParseSpinBox(QWidget *parent = 0);
     ~KisIntParseSpinBox() override;
 
+    /** Keep the step buttons, but make the value a non-editable readout. */
+    void setStepperOnly();
+
     /**
      * @brief This is a reimplementation of @ref QSpinBox::stepBy that
      * uses @ref setValue

@@ -64,6 +64,10 @@ public:
         m_q->installEventFilter(this);
 
         m_lineEdit->setReadOnly(true);
+#ifdef Q_OS_ANDROID
+        // Unlike arrow-only steppers, the slider receives drag gestures on its readout.
+        m_lineEdit->setAttribute(Qt::WA_TransparentForMouseEvents, false);
+#endif
         m_lineEdit->setAlignment(Qt::AlignCenter);
         m_lineEdit->setAutoFillBackground(false);
         m_lineEdit->setCursor(KisCursor::splitHCursor());
@@ -85,9 +89,18 @@ public:
         connect(&m_rangeToggleHoverAnimation, &QVariantAnimation::valueChanged, m_widgetRangeToggle, QOverload<>::of(&QLineEdit::update));
     }
 
+    static constexpr bool allowsDirectEntry()
+    {
+#ifdef Q_OS_ANDROID
+        return false;
+#else
+        return true;
+#endif
+    }
+
     void startEditing()
     {
-        if (isEditModeActive()) {
+        if (!allowsDirectEntry() || isEditModeActive()) {
             return;
         }
         // Store the current value
@@ -506,7 +519,8 @@ public:
             // in edit mode. Since entering edit mode selects all text, the new
             // event will replace the text by the new key text
             default:
-                if (!isEditModeActive() && e->key() >= Qt::Key_0 && e->key() <= Qt::Key_9) {
+                if (allowsDirectEntry() && !isEditModeActive()
+                    && e->key() >= Qt::Key_0 && e->key() <= Qt::Key_9) {
                     startEditing();
                     qApp->postEvent(m_q, new QKeyEvent(QEvent::KeyPress, e->key(), e->modifiers(), e->text(), e->isAutoRepeat()));
                     return true;
@@ -765,7 +779,7 @@ public:
                 const QPoint currentValuePosition = pointForValue(m_q->value());
                 m_relativeDraggingOffset = currentValuePosition.x() - e->x();
                 m_useRelativeDragging = (e->modifiers() & Qt::ShiftModifier);
-                if (edit) {
+                if (edit && allowsDirectEntry()) {
                     QTimer::singleShot(0, &m_startEditingSignalProxy, SLOT(start()));
                 } else {
                     lineEditMouseMoveEvent(e);
@@ -784,7 +798,7 @@ public:
         if (!isEditModeActive()) {
             // Releasing the right mouse button makes the lineedit enter
             // the edition mode if we are not editing
-            if (e->button() == Qt::RightButton) {
+            if (e->button() == Qt::RightButton && allowsDirectEntry()) {
                 // If we call startEditing() right from the eventFilter(),
                 // then the mouse release event will be somehow be passed
                 // to Qt further and generate ContextEvent on Windows.
