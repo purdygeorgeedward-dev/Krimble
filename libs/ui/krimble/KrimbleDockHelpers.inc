@@ -133,19 +133,13 @@ static bool krimbleTabIntoSide(QMainWindow *win, QDockWidget *dock, Qt::DockWidg
 
 static void krimbleAttachDockWhereItIs(QMainWindow *win, QDockWidget *dock, const QPoint &center)
 {
-    const QRect windowRect = win->geometry();
-    if (windowRect.width() <= 0 || windowRect.height() <= 0) {
-        dock->setFloating(false);
-        return;
-    }
     // Set while this runs, so the "docked again" handler in createDockWidget() does not
     // start a second placement.
     dock->setProperty("krimbleAttaching", true);
 
-    // Left or right: the side of the main window the panel is nearest to. (Panels are
-    // not put above or below the canvas.)
-    const qreal fx = qreal(center.x() - windowRect.left()) / windowRect.width();
-    const Qt::DockWidgetArea area = (fx < 0.5) ? Qt::LeftDockWidgetArea : Qt::RightDockWidgetArea;
+    // Attach Panel sends regular panels to the right, even if they are floating
+    // over the left half of the canvas. The toolbox has its own attach path.
+    const Qt::DockWidgetArea area = Qt::RightDockWidgetArea;
 
     QDockWidget *nearest = nullptr;
     int distance = 0;
