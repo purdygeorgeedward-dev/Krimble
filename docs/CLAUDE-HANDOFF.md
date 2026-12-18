@@ -20,3 +20,6 @@ Desktop/mobile-path checks covered the readout behavior and shape swatch, right 
 
 ## 18 December 2026, 1:25 PM MST: Layers panel minimum layout (master)
 On Android the Layers panel contents sit in a frameless no-scroll-bar frame (LayerBox.cpp, objectName krimbleLayersArea) so they keep their full minimum layout and run off the right edge as one piece when the panel is narrow; the bottom buttons stay one row (the reflow filter is off). George: "The pieces of the layers menu should never overlap." This conflicts with the Layers top-row change on the `.101` layout branch. Verify on the Galaxy: narrow the docked Layers panel and check nothing overlaps or regroups.
+
+## 18 December 2026, 1:24 PM MST: Layers top-row labels (master)
+On Android the Layers top-row select-all, reset and filter buttons are 14 px icons with "All", "Reset", "Filter" under them (LayerBox.cpp, lambda krimbleLabelButton), taken from the `.101` review build. George: "I had also asked for smaller icons on the top buttons and text labels." The `.101` top-row layout changes were not taken. Panel minimum content width is now 311. Verify on the Galaxy that the labels show whole.

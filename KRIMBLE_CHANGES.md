@@ -9257,3 +9257,9 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - The part cut off on the right can't be scrolled to; widening the panel shows it.
 - Overlaps with the separate .101 layout review branch (fix/krimble-panel-layout), which also changes the Layers top row; that branch would conflict with this. The .102 candidate does not touch LayerBox.cpp.
 - Not built. Pushed to master and fork-1.0.71 with [skip ci].
+
+## Dec 18, 2026, 1:24 PM MST: Layers top-row buttons get small icons with text labels (Android)
+- His words (1:21 PM, in the Layers thread): "I had also asked for smaller icons on the top buttons and text labels." Asked whether to bring the .101 review build's top row into master on top of the minimum-layout fix with a before/after picture first; he said "Yes".
+- Change (LayerBox.cpp, Android only): select-all, reset and the filter button show a 14 px icon with "All", "Reset" and "Filter" under it (text under icon, 12 px text, no border). They keep their natural width (no set minimum width, so the layout can't squeeze "Reset" to "R...t"); the filter button's 32 minimum from the form is cleared. Old sizes (26 px icons, 34x34 buttons) commented out. Only the labelled buttons were taken from .101; its other top-row layout changes were not, since the whole panel now sits in the fixed minimum layout.
+- Preview (Preview Tool, Mauve, QT_SCALE_FACTOR=2): docs/krimble-refs/previews/pt-layers-top-labels-mauve-before-after.png. Content minimum width 311 (was 298).
+- Not built. Pushed to master and fork-1.0.71 with [skip ci] (ba5221c code and picture; log entries in the next commit).
