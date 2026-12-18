@@ -4,7 +4,7 @@ Snapshot: 18 December 2026
 ## Review source and scope
 [Repository](https://github.com/purdygeorgeedward-dev/krimble). Android-focused Krita fork. Latest narrow review branch `fix/krimble-number-stepper` at `6e0973c8cb4f61c06286a5f75bb5813795f7abbe`. Separate branch `fix/krimble-menu-and-autosave` at `f1d2fbda159fe687f64155c07d47a81d25` covers menu names/save feedback; earlier layout work is also separate. Don't merge independent branches as a side effect of a build. Determine exact ancestry and CI version before treating any fix as included.
 
-The independent layout review already assigns `.101`. The newer number-stepper tree is the `.102` candidate; see [its release notes](https://github.com/purdygeorgeedward-dev/Krimble/blob/0c419270d866e837b5554da73218707b63949edb/docs/releases/v1.0.102-beta.md). Do not assume that `.102` combines all review branches.
+The independent layout review already assigns `.101`. The newer number-stepper tree is the `.102` candidate; see [its CI run](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/50302162617) and [its release notes](https://github.com/purdygeorgeedward-dev/Krimble/blob/0c419270d866e837b5554da73218707b63949edb/docs/releases/v1.0.102-beta.md). Do not assume that `.102` combines all review branches.
 
 ## Completed in review
 - On Android numeric slider and stepper values are readouts, not editable text fields. Pressing arrows or adjusting a slider must not bring up selection/copy UI or a keyboard. Left inset added; desktop numeric entry unchanged. Rounded-rectangle corner radius gets a live shape swatch, including asymmetric corners. This is distinct from the Zoom overlay on the canvas; its relocation was discussed, not approved.
