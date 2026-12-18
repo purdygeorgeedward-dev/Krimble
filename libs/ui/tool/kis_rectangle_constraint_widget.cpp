@@ -109,21 +109,28 @@ KisRectangleConstraintWidget::KisRectangleConstraintWidget(QWidget *parent, KisT
     }
 }
 
+// On Android the lock buttons are explicit: a step in a numeric readout does not lock the shape.
 void KisRectangleConstraintWidget::inputWidthChanged()
 {
+#ifndef Q_OS_ANDROID
     lockWidthButton->setChecked(true);
+#endif
     inputsChanged();
 }
 
 void KisRectangleConstraintWidget::inputHeightChanged()
 {
+#ifndef Q_OS_ANDROID
     lockHeightButton->setChecked(true);
+#endif
     inputsChanged();
 }
 
 void KisRectangleConstraintWidget::inputRatioChanged()
 {
+#ifndef Q_OS_ANDROID
     lockRatioButton->setChecked(true);
+#endif
     inputsChanged();
 }
 
