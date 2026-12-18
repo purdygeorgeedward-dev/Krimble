@@ -17,3 +17,6 @@ The independent layout review already assigns `.101`. The newer number-stepper t
 
 ## Acceptance
 Desktop/mobile-path checks covered the readout behavior and shape swatch, right docking, lock paths and toolbox handle. Verify on the Galaxy: tap each stepper arrow, drag the numeric slider, test a changing corner swatch, drag an unconstrained rectangle, attach a floating panel, and drag the toolbox edge both locked and unlocked. Don't report a phone pass from desktop Qt checks. Preserve George's existing layout and avoid spontaneous UI edits.
+
+## 18 December 2026, 1:25 PM MST: Layers panel minimum layout (master)
+On Android the Layers panel contents sit in a frameless no-scroll-bar frame (LayerBox.cpp, objectName krimbleLayersArea) so they keep their full minimum layout and run off the right edge as one piece when the panel is narrow; the bottom buttons stay one row (the reflow filter is off). George: "The pieces of the layers menu should never overlap." This conflicts with the Layers top-row change on the `.101` layout branch. Verify on the Galaxy: narrow the docked Layers panel and check nothing overlaps or regroups.

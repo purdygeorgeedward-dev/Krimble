@@ -903,3 +903,4 @@ George: "Destroy all Krita themes. Nothing called Krita stays in themes." Delete
 **2026-11-26, 18:40 (MST).** Branch cyber-theme: 912th, corner grip on image windows (tested in desktop Qt). ded3def.
 **2026-11-26, 18:58 (MST).** Branch cyber-theme: 913th, Intel One Mono fonts (8 styles, OFL 1.1) and About notice. 5b3e718.
 
+**2026-12-18, 13:25 (MST).** master and fork-1.0.71: Layers panel keeps one fixed minimum layout on Android; the cut-off part runs off the right edge, bottom buttons always one row (LayerBox.cpp). Preview docs/krimble-refs/previews/pt-layers-min-layout-mauve-before-after.png. Not built.

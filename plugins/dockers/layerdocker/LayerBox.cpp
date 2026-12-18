@@ -33,6 +33,7 @@
 #include <QPointer>
 #include <QTimer>
 #include <QFrame>
+#include <QScrollArea>
 #include <QCheckBox>
 #include <QVBoxLayout>
 #include <QPixmap>
@@ -273,7 +274,29 @@ LayerBox::LayerBox()
     KisConfig cfg(false);
 
     QWidget* mainWidget = new QWidget(this);
+#ifdef Q_OS_ANDROID
+    // Krimble 2026-12-18 1:11-1:12 PM MST (George: "The pieces of the layers menu should never overlap." "There should be a
+    // rendered minimum area of the app that slides off together to the right. They shouldn't reassemble in clusters as the panel
+    // is resized." "I okay it all."): the panel's contents keep one fixed minimum layout at full size. A panel narrower than
+    // that shows the left part of it; the rest runs off the right edge as one piece instead of squeezing or overlapping.
+    // (krimbleRemoveMinimumWidths in KrimbleMenus.inc sets the dock content's minimum width to 1; that is now this frame,
+    // so the layout inside keeps its own minimum.)
+    // setWidget(mainWidget);
+    {
+        QScrollArea *krimbleLayersArea = new QScrollArea(this);
+        krimbleLayersArea->setObjectName(QStringLiteral("krimbleLayersArea"));
+        krimbleLayersArea->setFrameShape(QFrame::NoFrame);
+        krimbleLayersArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        krimbleLayersArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        krimbleLayersArea->setWidgetResizable(true);   // wider than the minimum: the contents grow with the panel, as before
+        krimbleLayersArea->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+        krimbleLayersArea->setFocusPolicy(Qt::NoFocus);
+        krimbleLayersArea->setWidget(mainWidget);
+        setWidget(krimbleLayersArea);
+    }
+#else
     setWidget(mainWidget);
+#endif
 
     m_wdgLayerBox->setupUi(mainWidget);
 
@@ -320,12 +343,16 @@ LayerBox::LayerBox()
                 buttonRow->removeWidget(layerButtons[i]);
                 layerButtons[i]->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
                 layerButtons[i]->setMinimumHeight(34);
-                buttonGrid->addWidget(layerButtons[i], i / 3, i % 3);
+                // buttonGrid->addWidget(layerButtons[i], i / 3, i % 3);
+                // Krimble 2026-12-18 (George: "They shouldn't reassemble in clusters as the panel is resized."): one row, normal size,
+                // at every panel width; a narrow panel lets the row run off the right edge with the rest of the panel.
+                buttonGrid->addWidget(layerButtons[i], 0, i);
             }
             buttonRow->insertLayout(0, buttonGrid, 1);
-            QList<QToolButton*> buttonList;
-            for (int i = 0; i < 6; ++i) buttonList.append(layerButtons[i]);
-            new KrimbleLayerButtonsFilter(this, buttonGrid, buttonList);
+            // The resize filter that switched between one row, smaller icons and two rows of three is off (same message).
+            // QList<QToolButton*> buttonList;
+            // for (int i = 0; i < 6; ++i) buttonList.append(layerButtons[i]);
+            // new KrimbleLayerButtonsFilter(this, buttonGrid, buttonList);
         }
     }
 #endif
