@@ -35,7 +35,7 @@ Q_SIGNALS:
     void selectedColorsChanged();
 
 public:
-    static void paintColorPie(QStylePainter &painter, const QPalette& palette, const QList<int> &selectedColors, const QRect &rect, const int &baseSize);
+    static void paintColorPie(QPainter &painter, const QPalette& palette, const QList<int> &selectedColors, const QRect &rect, const int &baseSize);
 
 private:
     void paintEvent(QPaintEvent *event) override;

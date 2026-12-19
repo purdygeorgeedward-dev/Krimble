@@ -36,7 +36,7 @@ on:
         # default: "1.0.67-beta"   # KRIMBLE 2026-11-08: strict renumbering: this label is always 1.0.<krimbleBuildNumber>-beta (build.gradle); the build stops if they differ   # Krimble 2026-11-17: build 67 is built
         # default: "1.0.68-beta"   # KRIMBLE 2026-11-08: strict renumbering: this label is always 1.0.<krimbleBuildNumber>-beta (build.gradle); the build stops if they differ   # Krimble 2026-11-19: build 68 is built
         # default: "1.0.69-beta"   # KRIMBLE 2026-11-08: strict renumbering: this label is always 1.0.<krimbleBuildNumber>-beta (build.gradle); the build stops if they differ   # Krimble 2026-11-20: build 69 is built
-        default: "1.0.95-beta"   # KRIMBLE 2026-11-08: strict renumbering: this label is always 1.0.<krimbleBuildNumber>-beta (build.gradle); the build stops if they differ
+        default: "1.0.103-beta"   # KRIMBLE 2026-11-08: strict renumbering: this label is always 1.0.<krimbleBuildNumber>-beta (build.gradle); the build stops if they differ
 
 # concurrency:
 #   group: krimble-android
@@ -82,7 +82,7 @@ jobs:
         # run: python3 tools/ci/check_build_number.py "${{ inputs.beta || '1.0.67-beta' }}"   # Krimble 2026-11-17: build 67 is built
         # run: python3 tools/ci/check_build_number.py "${{ inputs.beta || '1.0.68-beta' }}"   # Krimble 2026-11-19: build 68 is built
         # run: python3 tools/ci/check_build_number.py "${{ inputs.beta || '1.0.69-beta' }}"   # Krimble 2026-11-20: build 69 is built
-        run: python3 tools/ci/check_build_number.py "${{ inputs.beta || '1.0.95-beta' }}"
+        run: python3 tools/ci/check_build_number.py "${{ inputs.beta || '1.0.103-beta' }}"
 
       # Krimble 2026-11-13: George: "I'm concerned about his decisions get made and then later ignored." The decisions in KRIMBLE_DECISIONS.md that a program can check (the names of the releases,
       # the words and paths the rules forbid) are checked on every run. A warning only: the step is shown as failed and its lines are in the run's summary, but the build goes on.
@@ -220,7 +220,9 @@ jobs:
       - name: Verify signature and name the APK
         run: |
           APK=$(ls "$HOME"/kwd/krita/_packaging/*.apk | head -n 1)
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --verbose "$APK" | head -n 8
+          APK_SIGNER=$(printf '%s\n' "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          test -x "$APK_SIGNER"
+          "$APK_SIGNER" verify --verbose --print-certs "$APK"
           # KRIMBLE 2026-11-11 (build 56): was 1.0.55-beta: NAME="Krimble-${{ inputs.beta || '1.0.55-beta' }}-$(TZ=America/Denver date +%b%d-%H%M).apk"
           # KRIMBLE 2026-11-13: George: the 59 APK says .56 inside: the fallback label of the file name was still 1.0.56-beta (a run started by a push has no input): NAME="Krimble-${{ inputs.beta || '1.0.56-beta' }}-$(TZ=America/Denver date +%b%d-%H%M).apk"
           # NAME="Krimble-${{ inputs.beta || '1.0.59-beta' }}-$(TZ=America/Denver date +%b%d-%H%M).apk"   # KRIMBLE 2026-11-15 (build 60): was 59
@@ -233,7 +235,7 @@ jobs:
           # NAME="Krimble-${{ inputs.beta || '1.0.67-beta' }}-$(TZ=America/Denver date +%b%d-%H%M).apk"   # Krimble 2026-11-17: build 67 is built
           # NAME="Krimble-${{ inputs.beta || '1.0.68-beta' }}-$(TZ=America/Denver date +%b%d-%H%M).apk"   # Krimble 2026-11-19: build 68 is built
           # NAME="Krimble-${{ inputs.beta || '1.0.69-beta' }}-$(TZ=America/Denver date +%b%d-%H%M).apk"   # Krimble 2026-11-20: build 69 is built
-          NAME="Krimble-${{ inputs.beta || '1.0.95-beta' }}-$(TZ=America/Denver date +%b%d-%H%M).apk"
+          NAME="Krimble-${{ inputs.beta || '1.0.103-beta' }}-$(TZ=America/Denver date +%b%d-%H%M).apk"
           mkdir -p out && cp "$APK" "out/$NAME"
           ls -l out
 
@@ -262,7 +264,7 @@ jobs:
           AAB=$(ls "$HOME"/kwd/krita/_packaging/*.aab | head -n 1)
           "$JAVA_HOME/bin/jarsigner" -verify "$AAB" | tail -n 2
           "$JAVA_HOME/bin/keytool" -printcert -jarfile "$AAB" | head -n 6
-          NAME="Krimble-${{ inputs.beta || '1.0.95-beta' }}-$(TZ=America/Denver date +%b%d-%H%M).aab"
+          NAME="Krimble-${{ inputs.beta || '1.0.103-beta' }}-$(TZ=America/Denver date +%b%d-%H%M).aab"
           mkdir -p out-aab && cp "$AAB" "out-aab/$NAME"
           ls -l out-aab
 

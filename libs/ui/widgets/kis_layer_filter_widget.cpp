@@ -16,6 +16,7 @@
 #include <QButtonGroup>
 #include <QPushButton>
 #include <QMenu>
+#include <QPixmap>
 #include <QScreen>
 #include <QStylePainter>
 #include <QGraphicsDropShadowEffect>
@@ -239,30 +240,34 @@ void KisLayerFilterWidgetToolButton::paintEvent(QPaintEvent *paintEvent)
         QStyleOptionToolButton opt;
         initStyleOption(&opt);
         opt.icon = m_textFilter ? KisIconUtils::loadIcon("format-text-bold") : icon();
-        paint.drawComplexControl(QStyle::CC_ToolButton, opt);
-        const QSize halfIconSize = this->iconSize() / 2;
-        const QSize halfButtonSize = this->size() / 2;
-        const QRect editRect = kisGrowRect(QRect(QPoint(halfButtonSize.width() - halfIconSize.width(), halfButtonSize.height() - halfIconSize.height()),this->iconSize()), -1);
-        const int size = qMin(editRect.width(), editRect.height());
-
-        if( validColorFilter )
-        {
-            KisColorFilterCombo::paintColorPie(paint, opt.palette, m_selectedColors, editRect, size );
-            if (m_textFilter) {
-                if (!opt.icon.isNull()) {
-                    QRadialGradient radGradient = QRadialGradient(editRect.center(), size);
-                    QColor shadowTransparent = palette().shadow().color();
-                    shadowTransparent.setAlpha(96);
-                    radGradient.setColorAt(0.0f, shadowTransparent);
-                    shadowTransparent.setAlpha(0);
-                    radGradient.setColorAt(1.0f, shadowTransparent);
-                    paint.setBrush(radGradient);
-                    paint.setPen(Qt::NoPen);
-                    paint.drawEllipse(editRect.center(), size, size);
-                    opt.icon.paint(&paint, editRect);
+        if (validColorFilter) {
+            // Let the style position the status indicator in the icon slot, not over the label.
+            const qreal dpr = devicePixelRatioF();
+            QPixmap indicator(opt.iconSize * dpr);
+            indicator.setDevicePixelRatio(dpr);
+            indicator.fill(Qt::transparent);
+            const QRect iconRect = QRect(QPoint(), opt.iconSize).adjusted(1, 1, -1, -1);
+            const int size = qMin(iconRect.width(), iconRect.height());
+            {
+                QPainter iconPainter(&indicator);
+                iconPainter.setRenderHint(QPainter::Antialiasing);
+                KisColorFilterCombo::paintColorPie(iconPainter, opt.palette, m_selectedColors, iconRect, size);
+                if (m_textFilter && !opt.icon.isNull()) {
+                    QRadialGradient gradient(iconRect.center(), size / 2.0);
+                    QColor shadow = palette().shadow().color();
+                    shadow.setAlpha(96);
+                    gradient.setColorAt(0.0, shadow);
+                    shadow.setAlpha(0);
+                    gradient.setColorAt(1.0, shadow);
+                    iconPainter.setBrush(gradient);
+                    iconPainter.setPen(Qt::NoPen);
+                    iconPainter.drawEllipse(iconRect);
+                    opt.icon.paint(&iconPainter, iconRect);
                 }
             }
+            opt.icon = QIcon(indicator);
         }
+        paint.drawComplexControl(QStyle::CC_ToolButton, opt);
     }
 }
 

@@ -304,7 +304,7 @@ android {
     // def krimbleBuildNumber = 97   // 2026-12-11 10:23 PM MST (his words: "Well, let's build it."; 1.0.96 built, so the next number is 97)
     // def krimbleBuildNumber = 98   // 2026-12-13 5:45 PM MST (his words: "Yes. Build."; 1.0.97 built, so the next number is 98)
     // def krimbleBuildNumber = 99   // 2026-12-13 11:16 PM MST (his words: "Build it from current source."; 1.0.98 built, so the next number is 99)
-    def krimbleBuildNumber = 102   // Isolated Android UI review build; 101 remains assigned to panel-layout review.
+    def krimbleBuildNumber = 103   // Android testing: 102 fixes plus menu, autosave, and layout reviews.
     // (counter-file reading, replaced by the hand-set number above)
     // def krimbleBuildNumber = 0
     // try {

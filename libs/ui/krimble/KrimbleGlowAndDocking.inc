@@ -683,7 +683,13 @@ static void krimbleApplyXmlGuiLabels(KisMainWindow *win)
             if (name.isEmpty() || text.isNull() || text.text().trimmed().isEmpty()) {
                 continue;
             }
-            if (name == QLatin1String("settings_toggle_right_panels")
+            // These actions own state-dependent labels. A menu refresh must not
+            // replace the active layer, edit history, or filter caption with XML defaults.
+            if (name == QLatin1String("merge_layer")
+                    || name == QLatin1String("edit_undo")
+                    || name == QLatin1String("edit_redo")
+                    || name == QLatin1String("filter_apply_again")
+                    || name == QLatin1String("settings_toggle_right_panels")
                     || name == QLatin1String("settings_attach_panel_menu")
                     || name == QLatin1String("settings_detach_panel_menu")) {
                 continue;

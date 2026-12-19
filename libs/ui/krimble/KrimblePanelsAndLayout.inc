@@ -346,8 +346,24 @@ static void krimbleToolBoxToLeft(QMainWindow *win)
     toolBox->show();
 }
 
-static void krimbleRestoreSavedLayout(QMainWindow *win)
+// In a Qt dock tab group, inactive docks may still report isVisible(); only the
+// front dock has a visible region. Snapshot it before orientation state is restored.
+static QList<QPointer<QDockWidget>> krimbleFrontDockTabs(QMainWindow *win)
 {
+    QList<QPointer<QDockWidget>> front;
+    Q_FOREACH (QDockWidget *dock, win->findChildren<QDockWidget *>(QString(), Qt::FindDirectChildrenOnly)) {
+        if (dock->isFloating() || !dock->toggleViewAction()->isChecked()
+            || win->tabifiedDockWidgets(dock).isEmpty() || dock->visibleRegion().isEmpty()) {
+            continue;
+        }
+        front.append(QPointer<QDockWidget>(dock));
+    }
+    return front;
+}
+
+static void krimbleRestoreSavedLayout(QMainWindow *win, bool preserveFrontTabs = false)
+{
+    const auto frontTabs = preserveFrontTabs ? krimbleFrontDockTabs(win) : QList<QPointer<QDockWidget>>{};
     KConfigGroup g = KSharedConfig::openConfig()->group("KrimbleLayouts");
     const QByteArray saved = g.readEntry(krimbleIsLandscape(win) ? "landscape" : "portrait", QByteArray());
     if (!saved.isEmpty()) {
@@ -355,6 +371,12 @@ static void krimbleRestoreSavedLayout(QMainWindow *win)
     }
     krimbleTabStackedSides(win);   // Dec 11, 2026, 6:01 PM MST: a stacked layout opens as tabs on mobile
     krimbleToolBoxToLeft(win);     // Dec 11, 2026, 6:10 PM MST: the toolbox opens on the left
+    for (const QPointer<QDockWidget> &dock : frontTabs) {
+        if (dock && !dock->isFloating() && dock->toggleViewAction()->isChecked()
+            && !win->tabifiedDockWidgets(dock.data()).isEmpty()) {
+            dock->raise();
+        }
+    }
 }
 
 static void krimbleResetLayout(QMainWindow *win)
@@ -672,7 +694,9 @@ public:
                 // window's shape can flip for a moment when the app comes back from the file picker. Now only a real turn of the screen counts.
                 if (screenIsLandscape() != m_screenLandscape && qApp->applicationState() == Qt::ApplicationActive) {
                     m_screenLandscape = screenIsLandscape();
-                    QTimer::singleShot(500, win, [win]() { krimbleRestoreSavedLayout(win); });
+                    QTimer::singleShot(500, win, [win]() {
+                        krimbleRestoreSavedLayout(win, /*preserveFrontTabs=*/true);
+                    });
                 } else {
                     qWarning() << "Krimble: window shape changed without the screen being turned; the saved layout is not put back";
                 }
