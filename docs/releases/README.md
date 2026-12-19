@@ -1,25 +1,23 @@
 # Krimble release history
 
-Copy of every GitHub release's notes, word for word, kept as a backup.
-Newest first. Builds 45 to 54 were test builds and were never released.
+Dated build notes and copies of earlier GitHub release descriptions. Historical builds 45–54 were test builds using the same in-app label, not separate release candidates.
 
-[Next Android build notes](UNRELEASED.md)
+[Next Android build notes](UNRELEASED.md) · [Detailed December 18 reconciliation](../dev-log/2026-12-18-release-reconciliation.md)
 
-## Latest build
+## Verified Android builds
 
-[Krimble 1.0.100 beta](v1.0.100-beta.md) finished building at 10:20 p.m. MST on December 14, 2026 (run #113). It includes the new splash images, darker menu outlines and Android panel drag-to-tab docking. Tag and GitHub release not made yet.
+The time and commit describe the build, not the date it was posted on GitHub. Use the exact commit for a tag. .101 was built later from `master`; .102 is a separate review branch.
 
-## Previous build
+| Beta | CI finished (El Paso, MST) | Exact source | Notes and binaries |
+|---|---|---|---|
+| .101 | Dec 18, 6:22 p.m. | [`92ef9907`](https://github.com/purdygeorgeedward-dev/Krimble/commit/92ef99074468b4149918850e923c0c728be55abb) | [Release notes](v1.0.101-beta.md) · [CI run](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/50422869072) · [APK ZIP](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/50422869072/artifacts/17283445907) · [AAB ZIP](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/50422869072/artifacts/17283143368) |
+| .102 | Dec 18, 6:32 a.m. | [`0c419270`](https://github.com/purdygeorgeedward-dev/Krimble/commit/0c419270d866e837b5554da73218707b63949edb) | [Release notes](https://github.com/purdygeorgeedward-dev/Krimble/blob/0c419270d866e837b5554da73218707b63949edb/docs/releases/v1.0.102-beta.md) · [CI run](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/50302162617) · [APK ZIP](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/50302162617/artifacts/17229873511) · [AAB ZIP](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/50302162617/artifacts/17230802062) |
+| .100 | Dec 14, 10:20 p.m. | [`961b1d17`](https://github.com/purdygeorgeedward-dev/Krimble/commit/961b1d175021f18d2e92a97edd352ce4a0e96ce6) | [Release notes](v1.0.100-beta.md) · [CI run](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/49468141935) · [APK ZIP](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/49468141935/artifacts/16846242958) · [AAB ZIP](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/49468141935/artifacts/16847225793) |
+| .99 | Dec 13, 11:36 p.m. | [`6bbfbf5b`](https://github.com/purdygeorgeedward-dev/Krimble/commit/6bbfbf5b866f0eb162570dbd5c89b8b979718e19) | [Release notes](v1.0.99-beta.md) · [CI run](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/49226210199) · [APK ZIP](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/49226210199/artifacts/16724600286) · [AAB ZIP](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/49226210199/artifacts/16724241289) |
 
-[Krimble 1.0.99 beta](v1.0.99-beta.md) finished building at 11:36 p.m. MST on December 13, 2026 (run #112). It includes the Basic smoothing brush fix and the phone eligibility fix. Tag and GitHub release not made yet.
+## GitHub publication
 
-## Latest pre-release
-
-[Krimble 1.0.98 beta](v1.0.98-beta.md) finished building at 6:01 p.m. MST on December 13 and is [published on GitHub](https://github.com/purdygeorgeedward-dev/Krimble/releases/tag/v1.0.98-beta) with no uploaded binaries.
-
-## Verified builds without a GitHub release
-
-[1.0.97 beta](v1.0.97-beta.md) and [1.0.96 beta](v1.0.96-beta.md) both passed Android CI and have matching release branches. Neither has a public GitHub release. The 45–54 gap is historical: those test builds shared the same version label and are not separate release candidates.
+[Live Releases](https://github.com/purdygeorgeedward-dev/Krimble/releases) is the current publication record. At the December 18 audit, [.98](https://github.com/purdygeorgeedward-dev/Krimble/releases/tag/v1.0.98-beta), [.97](https://github.com/purdygeorgeedward-dev/Krimble/releases/tag/v1.0.97-beta), and [.96](https://github.com/purdygeorgeedward-dev/Krimble/releases/tag/v1.0.96-beta) were posted as source-only prereleases with no uploaded binaries. .99 through .102 had passed CI, with no matching published entry at the time of the audit. See the log for old artifacts and for the distinction between CI, publication and handset checks.
 
 ## Published releases
 
