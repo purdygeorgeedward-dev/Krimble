@@ -402,7 +402,9 @@ LayerBox::LayerBox()
             const auto krimbleLabelButton = [](QToolButton *button, const QString &label) {
                 button->setText(label);
                 button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-                button->setIconSize(QSize(14, 14));
+                // button->setIconSize(QSize(14, 14));
+                // 1:26 PM MST (George: "Those icons are too small. The previous icons were only a little too big."): 22 px, between 14 and the old 26
+                button->setIconSize(QSize(22, 22));
                 QFont labelFont = button->font();
                 labelFont.setPixelSize(12);
                 button->setFont(labelFont);
@@ -411,7 +413,8 @@ LayerBox::LayerBox()
                 button->setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
                 // button->setMinimumWidth(30);
                 button->setMinimumWidth(0);   // clears the form's 32 on the filter button, so it too keeps its full labelled size
-                button->setFixedHeight(qMax(32, button->fontMetrics().height() + 18));
+                // button->setFixedHeight(qMax(32, button->fontMetrics().height() + 18));
+                button->setFixedHeight(qMax(32, button->iconSize().height() + button->fontMetrics().height() + 6));
                 // No set minimum width: with the Fixed policy the layout keeps each button at its full size, so a label is never
                 // cut ("Buttons don't resize."; a minimum of 30 let a narrow panel cut "Reset" to "R...t").
             };

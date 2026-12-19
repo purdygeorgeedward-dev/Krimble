@@ -9263,3 +9263,9 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - Change (LayerBox.cpp, Android only): select-all, reset and the filter button show a 14 px icon with "All", "Reset" and "Filter" under it (text under icon, 12 px text, no border). They keep their natural width (no set minimum width, so the layout can't squeeze "Reset" to "R...t"); the filter button's 32 minimum from the form is cleared. Old sizes (26 px icons, 34x34 buttons) commented out. Only the labelled buttons were taken from .101; its other top-row layout changes were not, since the whole panel now sits in the fixed minimum layout.
 - Preview (Preview Tool, Mauve, QT_SCALE_FACTOR=2): docs/krimble-refs/previews/pt-layers-top-labels-mauve-before-after.png. Content minimum width 311 (was 298).
 - Not built. Pushed to master and fork-1.0.71 with [skip ci] (ba5221c code and picture; log entries in the next commit).
+
+## Dec 18, 2026, 5:48 PM MST: Layers top-row icons 22 px (Android)
+- His words (1:26 PM): "Those icons are too small. The previous icons were only a little too big." Shown a 22 px preview; 5:48 PM: "Yes".
+- Change (LayerBox.cpp, krimbleLabelButton): icon 14 -> 22 px (between 14 and the old 26); button height = icon + text + 6 (old formula commented out). Labels stay under the icons.
+- Preview (Preview Tool, Mauve, QT_SCALE_FACTOR=2): docs/krimble-refs/previews/pt-layers-top-icons22-mauve.png. Content minimum 312 x 198 (was 311 x 189).
+- Not built. Pushed to master and fork-1.0.71 with [skip ci].
