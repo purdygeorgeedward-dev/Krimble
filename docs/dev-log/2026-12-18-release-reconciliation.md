@@ -35,3 +35,7 @@ This was dispatched on master later the same day. The .100-to-.101 code change i
 - Historical builds 45–54 shared the same 1.0.45-beta version label; don't synthesize new release tags for that gap. A failed or cancelled job is not a released build.
 
 For future updates, record the exact build commit, dispatch and completion time, CI result, output links, device evidence, published tag and actual assets. If a branch moves after building, do not tag its new tip as the old build.
+
+## December 18, 2026 (MST) · Release publication audit
+
+Published .99, .100, .101 and .102 prerelease pages; their notes link the matching signed CI artifacts. Post-publication verification found the newly created tags point at the master documentation head, not their respective build commits. Use the immutable source commits and Actions runs above until tag repair. No release installers were attached.
