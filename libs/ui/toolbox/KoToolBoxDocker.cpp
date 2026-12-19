@@ -68,6 +68,24 @@
 #include <kis_image.h>
 #include <kis_icon_utils.h>
 
+namespace {
+constexpr int krimbleColorWellSize = 28;
+
+#ifdef Q_OS_ANDROID
+// Keep the intended size unless a narrow column needs more room for
+// the theme's padding and frame. A transient wide viewport cannot enlarge it.
+constexpr int krimbleFitColorWell(int available, bool boxed)
+{
+    const int room = available - (boxed ? 18 : 8);
+    return room < 1 ? 1 : (room < krimbleColorWellSize ? room : krimbleColorWellSize);
+}
+
+static_assert(krimbleFitColorWell(72, false) == 28, "Do not enlarge at startup.");
+static_assert(krimbleFitColorWell(32, true) == 14, "Reserve space for boxed themes.");
+static_assert(krimbleFitColorWell(0, true) == 1, "Handle an empty initial allocation.");
+#endif
+}
+
 class KrimbleUndoButton : public QToolButton
 {
 public:
@@ -541,7 +559,7 @@ void KoToolBoxDocker::setViewManager(KisViewManager *viewManager)
             KisDisplayColorConverter::dumbConverterInstance()->displayRendererInterface();
         m_dualColorButton = new KoDualColorButton(viewManager->canvasResourceProvider(), displayRenderer,
                                                     viewManager->mainWindowAsQWidget(), viewManager->mainWindowAsQWidget());
-        m_dualColorButton->setFixedSize(28, 28);
+        m_dualColorButton->setFixedSize(krimbleColorWellSize, krimbleColorWellSize);
         m_dualColorButton->setProperty("krimblePsWells", true);   // 2026-12-01 (George: "Yes. Color wells like this."): the reference layout (KoDualColorButton.cpp)
         QWidget *trailingBox = new QWidget(m_toolBox);
         QVBoxLayout *trailingLayout = new QVBoxLayout(trailingBox);
@@ -675,6 +693,9 @@ void KoToolBoxDocker::setViewManager(KisViewManager *viewManager)
                 });
             }
         }
+#ifdef Q_OS_ANDROID
+        trailingBox->installEventFilter(this);
+#endif
         m_toolBox->toolBoxLayout()->setTrailingWidget(trailingBox);
 
         QTimer::singleShot(0, this, [this, viewManager]() {
@@ -772,6 +793,7 @@ void KoToolBoxDocker::resizeEvent(QResizeEvent *event)
             setToolBoxOrientation(width() > height() ? Qt::Horizontal : Qt::Vertical);
         }
     }
+#ifndef Q_OS_ANDROID
     if (m_dualColorButton && m_scrollArea) {
         // const int wellSize = qBound(28, m_scrollArea->viewport()->width() - 8, 72);
         // 2026-12-01 (George, old Mac ref): in Black and White the wells sit inside a box with a 1 line border and 4 of padding
@@ -786,6 +808,7 @@ void KoToolBoxDocker::resizeEvent(QResizeEvent *event)
             if (m_toolBox && m_toolBox->layout()) m_toolBox->layout()->invalidate();
         }
     }
+#endif
     if (m_edgeRight && m_edgeBottom && isFloating()) {
         const int e = 10;
         m_edgeRight->setGeometry(width() - e, 0, e, height() - e);
@@ -853,6 +876,21 @@ static QRect krimbleToolboxSeparatorRect(const QRect &box, Qt::DockWidgetArea ar
 
 bool KoToolBoxDocker::eventFilter(QObject *watched, QEvent *event)
 {
+#ifdef Q_OS_ANDROID
+    if (m_dualColorButton && m_dualColorButton->parentWidget()) {
+        QWidget *trailingBox = m_dualColorButton->parentWidget()->parentWidget();
+        if (watched == trailingBox &&
+            (event->type() == QEvent::Show || event->type() == QEvent::Resize || event->type() == QEvent::StyleChange)) {
+            const bool vertical = m_toolBox->toolBoxLayout()->hasHeightForWidth();
+            const bool boxed = KrimbleBW::on() || qApp->property("krimbleBrimstoneTheme").toBool();
+            const int size = vertical ? krimbleFitColorWell(trailingBox->width(), boxed) : krimbleColorWellSize;
+            if (m_dualColorButton->size() != QSize(size, size)) {
+                m_dualColorButton->setFixedSize(size, size);
+                m_toolBox->toolBoxLayout()->invalidate();
+            }
+        }
+    }
+#endif
     const bool mainWindowEvent = m_viewManager && watched == m_viewManager->mainWindowAsQWidget();
     if (mainWindowEvent && m_locked && !isFloating() && isVisible()) {
         // Qt's own separator is still present after the wider touch handle is hidden.
@@ -1257,6 +1295,7 @@ void KoToolBoxDocker::applyColumns()
         const int columnsWidth = m_columns * iconWidth();
         const int target = isFloating() ? columnsWidth + chrome : m_columns * iconWidth() + chromeWidth();
         if (isFloating()) {
+#ifndef Q_OS_ANDROID
             if (m_dualColorButton) {
                 const bool krimbleBoxedWells = KrimbleBW::on() || qApp->property("krimbleBrimstoneTheme").toBool();
                 const int wellSize = qBound(28, columnsWidth - (krimbleBoxedWells ? 18 : 8), 72);
@@ -1267,6 +1306,7 @@ void KoToolBoxDocker::applyColumns()
                     box->updateGeometry();
                 }
             }
+#endif
             m_toolBox->layout()->invalidate();
             int targetHeight = height();
             if (!m_locked && widget() && widget()->layout()) {
