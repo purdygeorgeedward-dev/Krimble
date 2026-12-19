@@ -32,7 +32,6 @@
 #include <QWheelEvent>
 #include <QPointer>
 #include <QTimer>
-#include <QFontMetrics>
 #include <QFrame>
 #include <QScrollArea>
 #include <QCheckBox>
@@ -275,7 +274,29 @@ LayerBox::LayerBox()
     KisConfig cfg(false);
 
     QWidget* mainWidget = new QWidget(this);
+#ifdef Q_OS_ANDROID
+    // Krimble 2026-12-18 1:11-1:12 PM MST (George: "The pieces of the layers menu should never overlap." "There should be a
+    // rendered minimum area of the app that slides off together to the right. They shouldn't reassemble in clusters as the panel
+    // is resized." "I okay it all."): the panel's contents keep one fixed minimum layout at full size. A panel narrower than
+    // that shows the left part of it; the rest runs off the right edge as one piece instead of squeezing or overlapping.
+    // (krimbleRemoveMinimumWidths in KrimbleMenus.inc sets the dock content's minimum width to 1; that is now this frame,
+    // so the layout inside keeps its own minimum.)
+    // setWidget(mainWidget);
+    {
+        QScrollArea *krimbleLayersArea = new QScrollArea(this);
+        krimbleLayersArea->setObjectName(QStringLiteral("krimbleLayersArea"));
+        krimbleLayersArea->setFrameShape(QFrame::NoFrame);
+        krimbleLayersArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        krimbleLayersArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        krimbleLayersArea->setWidgetResizable(true);   // wider than the minimum: the contents grow with the panel, as before
+        krimbleLayersArea->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+        krimbleLayersArea->setFocusPolicy(Qt::NoFocus);
+        krimbleLayersArea->setWidget(mainWidget);
+        setWidget(krimbleLayersArea);
+    }
+#else
     setWidget(mainWidget);
+#endif
 
     m_wdgLayerBox->setupUi(mainWidget);
 
@@ -322,12 +343,16 @@ LayerBox::LayerBox()
                 buttonRow->removeWidget(layerButtons[i]);
                 layerButtons[i]->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
                 layerButtons[i]->setMinimumHeight(34);
-                buttonGrid->addWidget(layerButtons[i], i / 3, i % 3);
+                // buttonGrid->addWidget(layerButtons[i], i / 3, i % 3);
+                // Krimble 2026-12-18 (George: "They shouldn't reassemble in clusters as the panel is resized."): one row, normal size,
+                // at every panel width; a narrow panel lets the row run off the right edge with the rest of the panel.
+                buttonGrid->addWidget(layerButtons[i], 0, i);
             }
             buttonRow->insertLayout(0, buttonGrid, 1);
-            QList<QToolButton*> buttonList;
-            for (int i = 0; i < 6; ++i) buttonList.append(layerButtons[i]);
-            new KrimbleLayerButtonsFilter(this, buttonGrid, buttonList);
+            // The resize filter that switched between one row, smaller icons and two rows of three is off (same message).
+            // QList<QToolButton*> buttonList;
+            // for (int i = 0; i < 6; ++i) buttonList.append(layerButtons[i]);
+            // new KrimbleLayerButtonsFilter(this, buttonGrid, buttonList);
         }
     }
 #endif
@@ -367,25 +392,31 @@ LayerBox::LayerBox()
         opacityBar->setMinimumHeight(34);
         new KrimbleLongPressOpen(blend);
         {
-            // Let the viewport shrink, not the row inside it.
-            QWidget *topControls = new QWidget;
-            QHBoxLayout *topRow = new QHBoxLayout(topControls);
-            topRow->setSizeConstraint(QLayout::SetFixedSize);
+            QHBoxLayout *topRow = new QHBoxLayout;
             topRow->setContentsMargins(0, 0, 0, 0);
             topRow->setSpacing(6);
             krimbleSearch->hide();
-            const auto labelButton = [](QToolButton *button, const QString &label) {
+            topRow->addStretch(1);
+            // Krimble 2026-12-18 1:21 PM MST (George: "I had also asked for smaller icons on the top buttons and text labels." "Yes"):
+            // the .101 review build's top-row buttons, brought into master: 14 px icons with a short label under each.
+            const auto krimbleLabelButton = [](QToolButton *button, const QString &label) {
                 button->setText(label);
                 button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-                button->setIconSize(QSize(14, 14));
+                // button->setIconSize(QSize(14, 14));
+                // 1:26 PM MST (George: "Those icons are too small. The previous icons were only a little too big."): 22 px, between 14 and the old 26
+                button->setIconSize(QSize(22, 22));
                 QFont labelFont = button->font();
                 labelFont.setPixelSize(12);
                 button->setFont(labelFont);
                 button->setStyleSheet(QStringLiteral("QToolButton { padding: 0px 2px; border: none; }"));
                 button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
                 button->setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
-                button->setMinimumWidth(30);
-                button->setFixedHeight(qMax(32, button->fontMetrics().height() + 18));
+                // button->setMinimumWidth(30);
+                button->setMinimumWidth(0);   // clears the form's 32 on the filter button, so it too keeps its full labelled size
+                // button->setFixedHeight(qMax(32, button->fontMetrics().height() + 18));
+                button->setFixedHeight(qMax(32, button->iconSize().height() + button->fontMetrics().height() + 6));
+                // No set minimum width: with the Fixed policy the layout keeps each button at its full size, so a label is never
+                // cut ("Buttons don't resize."; a minimum of 30 let a narrow panel cut "Reset" to "R...t").
             };
             blend->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
             blend->setFixedWidth(110);
@@ -410,8 +441,10 @@ LayerBox::LayerBox()
                     QToolButton *krimbleSelectAll = new QToolButton(mainWidget);
                     krimbleSelectAll->setIcon(KisIconUtils::loadIcon("select-all"));
                     krimbleSelectAll->setToolTip(i18n("Select all layers (tap again to deselect)"));
-                    labelButton(krimbleSelectAll, i18nc("Layers select-all button", "All"));
+                    // krimbleSelectAll->setIconSize(QSize(26, 26));
+                    krimbleLabelButton(krimbleSelectAll, i18nc("Layers select-all button", "All"));
                     krimbleSelectAll->setAutoRaise(true);   // 2026-11-29 (George: "Those new icon buttons are still ugly. Take off the outlines.")
+                    // krimbleSelectAll->setFixedSize(34, 34);
                     connect(krimbleSelectAll, &QToolButton::clicked, this, [this]() {
                         if (!m_canvas || !m_nodeManager || !m_image) return;
                         const KisNodeList all = KisLayerUtils::findNodesWithProps(m_image->root(), KoProperties(), true);
@@ -462,8 +495,10 @@ LayerBox::LayerBox()
                         krimbleResetBlend->setIcon(resetIcon);
                     }
                     krimbleResetBlend->setToolTip(i18n("Reset selected layer(s) to 100% opacity and Normal"));
-                    labelButton(krimbleResetBlend, i18nc("Layers reset button", "Reset"));
+                    // krimbleResetBlend->setIconSize(QSize(26, 26));
+                    krimbleLabelButton(krimbleResetBlend, i18nc("Layers reset button", "Reset"));
                     krimbleResetBlend->setAutoRaise(true);   // 2026-11-29 (George: "Those new icon buttons are still ugly. Take off the outlines.")
+                    // krimbleResetBlend->setFixedSize(34, 34);
                     connect(krimbleResetBlend, &QToolButton::clicked, this, [this]() {
                         if (!m_canvas || !m_nodeManager) return;
                         KisNodeList nodes = m_nodeManager->selectedNodes();
@@ -483,23 +518,15 @@ LayerBox::LayerBox()
                 topRow->addWidget(krimbleTypeLabel);
             }
             topRow->addWidget(blend);
-            labelButton(m_wdgLayerBox->bnLayerFilters, i18nc("Layers filter button", "Filter"));
+            krimbleLabelButton(m_wdgLayerBox->bnLayerFilters, i18nc("Layers filter button", "Filter"));
             topRow->addWidget(m_wdgLayerBox->bnLayerFilters);
-            QScrollArea *topViewport = new QScrollArea;
-            topViewport->setFrameShape(QFrame::NoFrame);
-            topViewport->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-            topViewport->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-            topViewport->setWidgetResizable(false);
-            topViewport->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-            topViewport->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
-            topViewport->setFocusPolicy(Qt::NoFocus);
-            topViewport->setWidget(topControls);
-            header->addWidget(topViewport, 0, 0, 1, 2);
+            header->addLayout(topRow, 0, 0, 1, 2);
         }
         header->addWidget(opacityBar, 1, 0, 1, 2);
         m_wdgLayerBox->hbox1->insertWidget(m_wdgLayerBox->hbox1->count() - 1,
                                            m_wdgLayerBox->configureLayerDockerToolbar);
         header->setColumnStretch(0, 1);
+        // m_wdgLayerBox->bnLayerFilters->setFixedSize(34, 34);   // 2026-12-18: sized by its label (above)
         m_wdgLayerBox->configureLayerDockerToolbar->setFixedSize(34, 34);
         {
             QWidget *krimbleHeaderHolder = new QWidget(mainWidget);
