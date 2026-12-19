@@ -9,3 +9,7 @@ December 19, 2026. This is a source review based on the .104 build source, not p
 - Start-up docking choice, icon artwork, and other popup menus are unchanged.
 
 Source checks confirmed the common tile geometry and scoped popup rule. Android checks pending: switch from Mauve to Light Modern, then Dark Modern, tap different tools, and verify the tiles match; then switch to Cat Grey and check the black tile and toolbox context popup.
+
+## Dock tab bevel
+
+Active dock tabs get a light top/left bevel and a shadow on the right. The lower edge is the panel's fill so it still reads as one open panel. Inactive dock tabs get the darker equivalent and a shadow along the bottom to keep them visually separate. Both states use equal border widths. Dialog and document tabs are unchanged. Source checks verified selector scope and matching borders; visual verification still requires a tabbed dock on Android.
