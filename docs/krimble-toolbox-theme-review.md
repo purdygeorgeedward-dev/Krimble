@@ -1,0 +1,11 @@
+# Krimble Android toolbox theme review
+
+**Rule #1: Questions are not instructions.**
+
+December 19, 2026. This is a source review based on the .104 build source, not part of the .104 APK.
+
+- **Light Modern:** match the enlarged rounded Dark Modern toolbox tile, including its #A9A9A9 fill. Refresh toolbox cell sizes after the theme changes so that entering either Modern theme from a smaller-cell theme does not require restarting the app.
+- **Cat Grey:** black active tool tile, keeping Cat Grey's pale tool artwork. Match the toolbox context popup to the other Cat Grey menus (light grey surface, dark text and the theme's normal highlight). The popup was bypassing the shared menu renderer because its parent is a dock widget; only the marked toolbox popup opts back into it, only in Cat Grey.
+- Start-up docking choice, icon artwork, and other popup menus are unchanged.
+
+Source checks confirmed the common tile geometry and scoped popup rule. Android checks pending: switch from Mauve to Light Modern, then Dark Modern, tap different tools, and verify the tiles match; then switch to Cat Grey and check the black tile and toolbox context popup.

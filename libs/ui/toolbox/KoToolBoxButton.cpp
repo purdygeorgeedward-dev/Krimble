@@ -515,11 +515,9 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
     const bool krimbleModern = qApp->property("krimbleModernTheme").toBool();
     const bool krimbleCharcoal = qApp->property("krimbleCharcoalTheme").toBool();
     if (isChecked() && krimbleCharcoal) {
-        // Charcoal theme: the selected tool sits on a darker square
+        // Cat Grey: pure black selection; the existing light chiseled icon stays on top.
         QPainter painter(this);
-        // painter.fillRect(rect(), QColor(40, 40, 40));
-        // Krimble 2026-11-29 (George, ref 1000445791.png: "Match the shadow box style for charcoal theme."): a pressed-in box
-        KrimbleCharcoal::paintSunkenBox(painter, QRectF(rect()));
+        painter.fillRect(rect(), Qt::black);
     } else if (isChecked() && krimbleModern) {
         // Modern theme: the selected tool sits on a light gray rounded tile
         QPainter painter(this);
@@ -540,7 +538,8 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         const qreal round = qMin(tile.width(), tile.height()) * 5.0 / 30.0;
         // painter.setBrush(qApp->property("krimbleModernLightTheme").toBool() ? QColor(200, 200, 200) : QColor(176, 176, 176));
         // 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct."): Dark Modern tile #A9A9A9; Light Modern unchanged
-        painter.setBrush(qApp->property("krimbleDarkModernTheme").toBool() ? QColor(0xa9, 0xa9, 0xa9) : (qApp->property("krimbleModernLightTheme").toBool() ? QColor(200, 200, 200) : QColor(176, 176, 176)));
+        // Light Modern and Dark Modern use the same high-contrast tile and geometry.
+        painter.setBrush(QColor(0xa9, 0xa9, 0xa9));
         painter.drawRoundedRect(tile, round, round);
     } else if (isChecked() && !krimbleBrim) {
         QPainter painter(this);

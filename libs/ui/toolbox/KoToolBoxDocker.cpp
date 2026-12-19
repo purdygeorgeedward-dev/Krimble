@@ -1525,6 +1525,7 @@ void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
 {
     if (!m_contextMenu) {
         m_contextMenu = new QMenu(this);
+        m_contextMenu->setProperty("krimbleToolboxContextMenu", true);
 
         // Krimble 2026-11-28 (George: "A lock on the toolbar so it won't move or re-size or change columns or anything.")
         m_lockAction = m_contextMenu->addAction(i18n("Lock Toolbox"));
