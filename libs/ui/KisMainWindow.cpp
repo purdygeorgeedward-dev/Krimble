@@ -98,6 +98,7 @@
 #include <QMouseEvent>
 // #include <QSizeGrip>  // no longer used, see KisFloatingDockSizeGrip
 #include <QPainter>
+#include <QFont>
 #include <QFontMetrics>
 #include <QAbstractButton>
 #include <cmath>
@@ -604,7 +605,32 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     connect(KoToolManager::instance(), SIGNAL(toolOptionWidgetsChanged(KoCanvasController*,QList<QPointer<QWidget> >)), this, SLOT(newOptionWidgets(KoCanvasController*,QList<QPointer<QWidget> >)));
 
     Q_FOREACH (QString title, dockwidgetActions.keys()) {
-        d->dockWidgetMenu->addAction(dockwidgetActions[title]);
+        QAction *toggleAction = dockwidgetActions[title];
+        const bool isToolbox = toolbox && toggleAction == toolbox->toggleViewAction();
+        const bool isToolOptions = d->toolOptionsDocker && toggleAction == d->toolOptionsDocker->toggleViewAction();
+        if (!isToolbox && !isToolOptions && title != i18n("Layers") && title != i18n("Color Lab")) {
+            d->dockWidgetMenu->addAction(toggleAction);
+            continue;
+        }
+
+        // Keep the dock's real toggle action and title intact; only this menu entry
+        // gets the upper-case label and Toolbox emphasis.
+        QAction *entry = new QAction(title.toUpper(), d->dockWidgetMenu->menu());
+        QFont font = toggleAction->font();
+        font.setBold(isToolbox);
+        entry->setFont(font);
+        auto syncToggle = [entry, toggleAction]() {
+            entry->setIcon(toggleAction->icon());
+            entry->setCheckable(toggleAction->isCheckable());
+            entry->setChecked(toggleAction->isChecked());
+            entry->setEnabled(toggleAction->isEnabled());
+            entry->setVisible(toggleAction->isVisible());
+        };
+        syncToggle();
+        connect(toggleAction, &QAction::changed, entry, syncToggle);
+        connect(entry, &QAction::triggered, toggleAction, &QAction::trigger);
+        connect(toggleAction, &QObject::destroyed, entry, &QObject::deleteLater);
+        d->dockWidgetMenu->addAction(entry);
     }
 
     // Panels menu (in the menu bar): every panel command (they used to be in the Window menu), a divider, then the list of panels.
