@@ -221,15 +221,21 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     // format and quality
     m_formatCombo = new QComboBox(form);
     m_formatCombo->addItems(QStringList() << i18n("JPG") << i18n("PNG") << i18n("WebP, lossless") << i18n("WebP, lossy"));
-    m_formatCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_formatCombo->setSizeAdjustPolicy(QComboBox::AdjustToContentsOnFirstShow);
+    m_formatCombo->setSizePolicy(QSizePolicy::Maximum, m_formatCombo->sizePolicy().verticalPolicy());
     m_formatCombo->setMinimumContentsLength(8);
     m_qualitySlider = new QSlider(Qt::Horizontal, form);
     m_qualitySlider->setRange(1, 100);
     m_qualityValue = new QLabel(form);
     m_qualityValue->setMinimumWidth(m_qualityValue->fontMetrics().horizontalAdvance(QStringLiteral("100 %")) + 4);
     m_qualityLabel = new QLabel(i18n("Quality"), form);
-    formLayout->addWidget(new QLabel(i18n("Format"), form));
-    formLayout->addWidget(m_formatCombo);
+    QHBoxLayout *formatRow = new QHBoxLayout();
+    QLabel *formatLabel = new QLabel(i18n("Format:"), form);
+    formatLabel->setBuddy(m_formatCombo);
+    formatRow->addWidget(formatLabel);
+    formatRow->addWidget(m_formatCombo);
+    formatRow->addStretch(1);
+    formLayout->addLayout(formatRow);
     formLayout->addWidget(m_qualityLabel);
     QHBoxLayout *qualityRow = new QHBoxLayout();
     qualityRow->addWidget(m_qualitySlider, 1);
