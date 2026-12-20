@@ -345,41 +345,31 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
     fontLabel->setBuddy(m_fontBox);
     sizeLabel->setBuddy(m_sizeBox);
     colorLabel->setBuddy(m_colorButton);
-    if (compact) {
-        grid->setProperty("krimbleKeepRows", true);
-        // Font can elide its display; the full name remains in the picker.
-        // Three labeled groups share a row rather than consuming three control rows.
-        m_dropperButton->setFixedWidth(36);
-        const int h = qMax(40, m_colorButton->minimumHeight());
-        m_fontBox->setMinimumHeight(h);
-        m_sizeBox->setMinimumHeight(h);
-        m_colorButton->setMinimumHeight(h);
-        m_dropperButton->setMinimumHeight(h);
-        grid->addWidget(fontLabel, 0, 0, 1, 2);
-        grid->addWidget(sizeLabel, 0, 2);
-        grid->addWidget(colorLabel, 0, 3, 1, 2);
-        grid->addWidget(m_fontBox, 1, 0);
-        grid->addWidget(m_starButton, 1, 1);
-        grid->addWidget(m_sizeBox, 1, 2);
-        grid->addWidget(m_colorButton, 1, 3);
-        grid->addWidget(m_dropperButton, 1, 4);
-        grid->setColumnStretch(0, 2);
-        grid->setColumnStretch(3, 1);
-    } else {
-        grid->addWidget(fontLabel, 0, 0);
-        grid->addWidget(m_fontBox, 0, 1, 1, 3);
-        grid->addWidget(m_starButton, 0, 4);
-        grid->addWidget(sizeLabel, 1, 0);
-        grid->addWidget(m_sizeBox, 1, 1, 1, 4);
-        grid->addWidget(colorLabel, 2, 0);
-        grid->addWidget(m_colorButton, 2, 1, 1, 3);
-        grid->addWidget(m_dropperButton, 2, 4);
-    }
+    grid->setProperty("krimbleKeepRows", true);
+    m_fontBox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    m_fontBox->setMinimumWidth(48);
+    m_dropperButton->setFixedWidth(36);
+    grid->addWidget(fontLabel, 0, 0, 1, 3);
+    grid->addWidget(m_fontBox, 1, 0, 1, 2);
+    grid->addWidget(m_starButton, 1, 2);
+    grid->addWidget(sizeLabel, 2, 0);
+    grid->addWidget(colorLabel, 2, 1, 1, 2);
+    grid->addWidget(m_sizeBox, 3, 0);
+    grid->addWidget(m_colorButton, 3, 1);
+    grid->addWidget(m_dropperButton, 3, 2);
+    grid->setColumnStretch(1, 1);
     cl->addLayout(grid);
 
+    QVBoxLayout *left = new QVBoxLayout();
+    left->setSpacing(5);
+    QLabel *textLabel = new QLabel(i18n("Text"), textPage);
+    textLabel->setBuddy(m_edit);
+    left->addWidget(textLabel);
+    left->addWidget(m_edit, 1);
+    left->addWidget(separator(textPage));
+    QHBoxLayout *styles = new QHBoxLayout();
     // B I U S Aa
     {
-        QHBoxLayout *styles = new QHBoxLayout();
         styles->setSpacing(compact ? 4 : 6);
         if (compact) styles->setProperty("krimbleKeepRows", true);
         m_boldButton = toggleButton(QStringLiteral("B"), i18n("Bold"), textPage, compact);
@@ -411,9 +401,7 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         styles->addWidget(m_strikeButton);
         styles->addWidget(m_caseButton);
         if (compact) styles->addStretch(1);
-        cl->addLayout(styles);
     }
-    cl->addWidget(separator(textPage));
 
     // Alignment
     {
@@ -429,13 +417,15 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
             button->setIconSize(QSize(int(fontMetrics().height() * 1.5), int(fontMetrics().height() * 1.5)));
             button->setToolTip(alignTips.at(i));
             button->setAccessibleName(alignTips.at(i));
-            button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-            button->setMinimumHeight(int(button->fontMetrics().height() * 2.2));
+            button->setFixedSize(38, 40);
             m_alignGroup->addButton(button, i);
-            aligns->addWidget(button, 1);
+            aligns->addWidget(button);
         }
-        cl->addLayout(aligns);
+        aligns->addStretch(1);
+        left->addLayout(aligns);
     }
+    left->addWidget(new QLabel(i18n("Text Format"), textPage));
+    left->addLayout(styles);
     cl->addWidget(separator(textPage));
 
     // Spacing: letters, lines; Kerning at the cursor
@@ -489,52 +479,28 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
     m_preview = new KrimblePreviewWidget(textPage);
     m_preview->setFixedHeight(m_preview->fontMetrics().height() * 4);
 
-    if (compact) {
-        // The editor stays visible while the formatting controls and preview scroll.
-        cl->addWidget(separator(controls));
-        cl->addWidget(m_preview);
-        cl->addStretch(1);
-        QScrollArea *controlsArea = new QScrollArea(textPage);
-        controlsArea->setObjectName(QStringLiteral("krimbleTextControls"));
-        controlsArea->setWidgetResizable(true);
-        controlsArea->setFrameShape(QFrame::NoFrame);
-        controlsArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        useCompactTextScrollBar(controlsArea);
-        controlsArea->setWidget(controls);
-        if (landscape) {
-            QHBoxLayout *columns = new QHBoxLayout();
-            columns->setProperty("krimbleKeepRows", true);
-            columns->addWidget(m_edit, 1);
-            columns->addWidget(controlsArea, 1);
-            tp->addLayout(columns, 1);
-        } else {
-            tp->addWidget(m_edit, 2);
-            tp->addWidget(controlsArea, 3);
-        }
-        m_tabs->addTab(textPage, i18n("Text"));
-    } else if (!landscape) {
-        tp->addWidget(m_edit);
+    cl->addStretch(1);
+    const QScreen *screen = QGuiApplication::primaryScreen();
+    const bool roomForColumns = !screen || screen->availableGeometry().width() >= 500;
+    if (roomForColumns) {
+        QHBoxLayout *columns = new QHBoxLayout();
+        columns->setProperty("krimbleKeepRows", true);
+        columns->setSpacing(8);
+        columns->addLayout(left, 1);
+        QFrame *divider = new QFrame(textPage);
+        divider->setFrameShape(QFrame::VLine);
+        columns->addWidget(divider);
+        columns->addWidget(controls, 1);
+        tp->addLayout(columns);
+    } else {
+        tp->addLayout(left);
         tp->addWidget(separator(textPage));
         tp->addWidget(controls);
-        tp->addWidget(separator(textPage));
-        tp->addWidget(m_preview);
-        tp->addStretch(1);
-        addPage(textPage, i18n("Text"));
-    } else {
-        QHBoxLayout *columns = new QHBoxLayout();
-        QVBoxLayout *left = new QVBoxLayout();
-        left->addWidget(m_edit, 1);
-        left->addWidget(m_preview);
-        QScrollArea *controlsArea = new QScrollArea(textPage);
-        controlsArea->setWidgetResizable(true);
-        controlsArea->setFrameShape(QFrame::NoFrame);
-        controlsArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        controlsArea->setWidget(controls);
-        columns->addLayout(left, 1);
-        columns->addWidget(controlsArea, 1);
-        tp->addLayout(columns, 1);
-        m_tabs->addTab(textPage, i18n("Text"));   // not in a scroll area of its own: the right column scrolls
     }
+    tp->addWidget(separator(textPage));
+    tp->addWidget(m_preview);
+    tp->addStretch(1);
+    addPage(textPage, i18n("Text"));
     m_textPage = textPage;
 
     // ---- the Font tab: a long list of the fonts, searched, with the favorites ----
@@ -894,7 +860,9 @@ void KrimbleTextDialog::updatePreview()
     previewFont.setUnderline(m_underlineButton->isChecked());
     previewFont.setStrikeOut(m_strikeButton->isChecked());
     const QColor color = m_color;
-    const QColor background = color.lightness() > 190 ? QColor("#333344") : QColor("#ffffff");
+    const bool darkChecker = color.lightness() > 190;
+    const QColor checkerLight = darkChecker ? QColor(69, 69, 76) : QColor(250, 250, 250);
+    const QColor checkerDark = darkChecker ? QColor(47, 47, 53) : QColor(223, 223, 229);
     const QString sample = m_edit->toPlainText();
     const QString shown = sample.isEmpty() ? i18n("Sample text") : sample;
     const qreal dpi = preview->logicalDpiX();
@@ -907,11 +875,17 @@ void KrimbleTextDialog::updatePreview()
     const QStringList lines = shown.split(QLatin1Char('\n'));
     const int alignNow = qMax(0, m_alignGroup->checkedId());
     const QVector<qreal> kern = m_kern;
-    preview->setFixedHeight(qMax(m_edit->fontMetrics().height() * 3, int(lineStep * lines.size() + fm.descent() + 14)));
+    preview->setFixedHeight(qMax(m_edit->fontMetrics().height() * 6, int(lineStep * lines.size() + fm.descent() + 14)));
     const qreal trackPx = m_trackBox->value() * toPx;
     const int linePercent = m_lineBox->value();
     preview->painter = [=](QPainter &p, int width, int height) {
-        p.fillRect(0, 0, width, height, background);
+        p.fillRect(0, 0, width, height, checkerLight);
+        const int tile = 8;
+        for (int y = 0; y < height; y += tile) {
+            for (int x = ((y / tile) % 2) * tile; x < width; x += 2 * tile) {
+                p.fillRect(x, y, tile, tile, checkerDark);
+            }
+        }
         const qreal available = qMax(40, width - 8);
         // one pass measures the widest line, the second draws; a line wider than the preview makes the whole picture smaller, so that nothing is cut off
         auto run = [&](qreal factor, bool draw) -> qreal {
