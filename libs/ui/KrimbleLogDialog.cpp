@@ -83,6 +83,7 @@ KrimbleLogDialog::KrimbleLogDialog(QWidget *parent, const QString &logPath, cons
     root->addWidget(m_text, 1);
 
     QPushButton *copyButton = new QPushButton(i18n("Copy"), this);
+    copyButton->setProperty("krimbleKeepOutline", true);
     QPushButton *closeButton = new QPushButton(i18n("Close"), this);
     QHBoxLayout *row = new QHBoxLayout();
     row->addStretch(1);

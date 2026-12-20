@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Text Tool | Android screenshot: formatting and action strips stacked, including outlined single-letter toggles and the favorite star. Font, Size, and Color consumed three rows. | Dedicated compact layout, borderless glyphs, sticky editor, slim scrollbar, and a single footer. Earlier change on this branch history. |
 | Batch Process (script view) | Qt preview: the short Help action inherited the large pill outline. | Short plain actions use an unframed face; active/keyboard states remain visible. |
-| Krimble Log | Qt preview: the short Copy action inherited the outline, including when Qt assigned it automatic default focus. | The compact style stays borderless even when a plain short action becomes auto-default. |
+| Krimble Log | Qt preview: Copy was included in the borderless sweep. | The owner requested its outline back. Copy now opts out of the shared borderless style. |
 
 Reviewed 88 distinct source files spanning shared chrome, main dialog implementations, and a sample of custom dialogs. The three entries above are the dialog problems reproduced, not an exhaustive list of runtime regressions. Standard confirmation button boxes, dedicated color swatches, and toolbox-specific controls keep their existing treatment. The separate stroke overlay has an intentional narrow-width fallback and is not a dialog.
 
@@ -22,3 +22,7 @@ Reviewed 88 distinct source files spanning shared chrome, main dialog implementa
 Compiled and exercised the production `KrimbleButtonStyle` and dialog row helper in Qt 5. Checked short and long captions, glyphs, mnemonics, active/focus states, confirmation exceptions, and retained arrow rendering. Checked full-width rows, compact wrapping, a paired Cancel/OK group, narrow single-column fallback, and mixed rows. Rendered the real Text Tool, Batch Process and Krimble Log offscreen; Text Tool before is the submitted Android screenshot. Android device, theme/locale extremes and plugin-specific dialogs still need an in-app walkthrough. No APK produced by this change.
 
 The standalone check in `tools/textdlg-bench/shared-ui-smoke.cpp` can be compiled with Qt 5 Widgets and the include directories `libs/ui/krimble` and `libs/widgets`, then run with `QT_QPA_PLATFORM=offscreen`.
+
+## Copy button follow-up
+
+Restored the theme's normal outline on **Copy** in Krimble Log only, using the existing per-button style opt-out. The Copy action and the shared small-button rule are unchanged. Source routing checked; no Android build run.
