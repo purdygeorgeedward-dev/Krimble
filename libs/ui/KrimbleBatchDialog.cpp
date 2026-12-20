@@ -14,7 +14,6 @@
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QFrame>
-#include <QGridLayout>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QInputDialog>
@@ -68,10 +67,10 @@ public:
 
     QSize sizeHint() const override
     {
-        return QSize(qMax(76, fontMetrics().horizontalAdvance(text()) + 12), fontMetrics().height() + 50);
+        return QSize(76, 2 * fontMetrics().height() + 47);
     }
 
-    QSize minimumSizeHint() const override { return QSize(70, sizeHint().height()); }
+    QSize minimumSizeHint() const override { return QSize(64, sizeHint().height()); }
 
 protected:
     bool hitButton(const QPoint &position) const override { return rect().contains(position); }
@@ -97,8 +96,8 @@ protected:
 
         p.setPen(ink);
         p.setBrush(Qt::NoBrush);
-        const QRect labelRect(4, 3, width() - 8, fontMetrics().height());
-        p.drawText(labelRect, Qt::AlignCenter, fontMetrics().elidedText(text(), Qt::ElideRight, labelRect.width()));
+        const QRect labelRect(3, 3, width() - 6, 2 * fontMetrics().height());
+        p.drawText(labelRect, Qt::AlignHCenter | Qt::AlignBottom | Qt::TextWordWrap, text());
 
         const qreal x = width() / 2.0;
         const qreal y = labelRect.bottom() + 4.0;
@@ -193,28 +192,33 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     // resize
     m_resizeModes = new QButtonGroup(this);
     m_resizeModes->setExclusive(true);
-    QGridLayout *resizeDiagrams = new QGridLayout();
+    QHBoxLayout *resizeDiagrams = new QHBoxLayout();
     resizeDiagrams->setSpacing(4);
-    auto addResizeMode = [&](KrimbleBatch::ResizeMode mode, const QString &label, int row, int column) {
+    auto addResizeMode = [&](KrimbleBatch::ResizeMode mode, const QString &label) {
         auto *choice = new BatchResizeChoice(label, mode, form);
         m_resizeModes->addButton(choice, mode);
-        resizeDiagrams->addWidget(choice, row, column, Qt::AlignHCenter);
+        resizeDiagrams->addWidget(choice);
     };
-    addResizeMode(ResizeNone, i18n("Keep the size"), 0, 0);
-    addResizeMode(ResizeLongestSide, i18n("Longest side"), 0, 1);
-    addResizeMode(ResizeWidth, i18n("Width"), 1, 0);
-    addResizeMode(ResizeHeight, i18n("Height"), 1, 1);
+    addResizeMode(ResizeNone, i18n("Keep the size"));
+    addResizeMode(ResizeLongestSide, i18n("Longest side"));
+    addResizeMode(ResizeWidth, i18n("Width"));
+    addResizeMode(ResizeHeight, i18n("Height"));
+    resizeDiagrams->addStretch(1);
     m_resizeModes->button(ResizeNone)->setChecked(true);
     m_sizeBox = new QSpinBox(form);
     m_sizeBox->setRange(16, 16000);
     m_sizeBox->setSingleStep(10);
     m_sizeBox->setSuffix(i18n(" px"));
     m_noEnlarge = new QCheckBox(i18n("Don't enlarge small pictures"), form);
-    formLayout->addWidget(new QLabel(i18n("Size"), form));
     QHBoxLayout *sizeRow = new QHBoxLayout();
-    sizeRow->addLayout(resizeDiagrams);
-    sizeRow->addWidget(m_sizeBox, 1, Qt::AlignTop);
+    QLabel *sizeLabel = new QLabel(i18n("Size:"), form);
+    sizeLabel->setBuddy(m_sizeBox);
+    m_sizeBox->setSizePolicy(QSizePolicy::Maximum, m_sizeBox->sizePolicy().verticalPolicy());
+    sizeRow->addWidget(sizeLabel);
+    sizeRow->addWidget(m_sizeBox);
+    sizeRow->addStretch(1);
     formLayout->addLayout(sizeRow);
+    formLayout->addLayout(resizeDiagrams);
     formLayout->addWidget(m_noEnlarge);
 
     // format and quality
@@ -264,6 +268,7 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     m_scriptEdit->setMinimumHeight(m_scriptEdit->fontMetrics().height() * 7);
     m_scriptError = new QLabel(form);
     m_scriptError->setWordWrap(true);
+    m_scriptError->hide();
     m_scriptError->setStyleSheet(QStringLiteral("color: #ff9a9a;"));
     m_scriptFromSettings = new QPushButton(i18n("Generate Script"), form);
     m_scriptFromSettings->setToolTip(i18n("Replace the script with one generated from the current recipe settings."));
@@ -392,8 +397,9 @@ void KrimbleBatchDialog::checkScript()
 {
     QString error;
     KrimbleBatch::Program program;
-    if (!m_useScript->isChecked() || KrimbleBatch::parseScript(m_scriptEdit->toPlainText(), &program, &error)) m_scriptError->clear();
-    else m_scriptError->setText(error);
+    const bool valid = !m_useScript->isChecked() || KrimbleBatch::parseScript(m_scriptEdit->toPlainText(), &program, &error);
+    m_scriptError->setText(valid ? QString() : error);
+    m_scriptError->setVisible(!valid);
 }
 
 bool KrimbleBatchDialog::buildProgram(KrimbleBatch::Program *program, QString *error) const
