@@ -370,8 +370,9 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
     QHBoxLayout *styles = new QHBoxLayout();
     // B I U S Aa
     {
-        styles->setSpacing(compact ? 4 : 6);
-        if (compact) styles->setProperty("krimbleKeepRows", true);
+        styles->setContentsMargins(0, 0, 0, 0);
+        styles->setSpacing(0);
+        styles->setProperty("krimbleKeepRows", true);
         m_boldButton = toggleButton(QStringLiteral("B"), i18n("Bold"), textPage, compact);
         QFont f = m_boldButton->font(); f.setBold(true); m_boldButton->setFont(f);
         m_italicButton = toggleButton(QStringLiteral("I"), i18n("Italic"), textPage, compact);
@@ -400,13 +401,18 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         styles->addWidget(m_underlineButton);
         styles->addWidget(m_strikeButton);
         styles->addWidget(m_caseButton);
-        if (compact) styles->addStretch(1);
+        for (QToolButton *button : {m_boldButton, m_italicButton, m_underlineButton, m_strikeButton, m_caseButton}) {
+            button->setFixedSize(38, 40);
+        }
+        styles->addStretch(1);
     }
 
     // Alignment
     {
         QHBoxLayout *aligns = new QHBoxLayout();
-        aligns->setSpacing(4);
+        aligns->setContentsMargins(0, 0, 0, 0);
+        aligns->setSpacing(0);
+        aligns->setProperty("krimbleKeepRows", true);
         m_alignGroup = new QButtonGroup(this);
         const QStringList alignTips = {i18n("Align left"), i18n("Align center"), i18n("Align right"), i18n("Justify")};
         const QColor pen = palette().color(QPalette::ButtonText);
