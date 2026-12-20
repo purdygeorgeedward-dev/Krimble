@@ -87,16 +87,16 @@ QList<Recipe> builtInRecipes()
 {
     // the WebP ones first (George works with WebP a lot), then the ones that were there before (Batch Process, 2026-10-12)
     QList<Recipe> list;
-    list << make(QStringLiteral("WebP, lossless (keeps transparency)"), ResizeNone, 0, FormatWebPLossless, 100, QStringLiteral("webp"))
-         << make(QStringLiteral("WebP, quality 90 (keeps transparency)"), ResizeNone, 0, FormatWebPLossy, 90, QStringLiteral("webp"))
+    list << make(QStringLiteral("WebP, lossless (keeps transparency)"), ResizeNone, 0, FormatWebPLossless, 100, QString())
+         << make(QStringLiteral("WebP, quality 90 (keeps transparency)"), ResizeNone, 0, FormatWebPLossy, 90, QString())
          << make(QStringLiteral("WebP for the web: longest side 1920 px, quality 85"), ResizeLongestSide, 1920, FormatWebPLossy, 85, QStringLiteral("web"))
          << make(QStringLiteral("WebP thumbnail: longest side 256 px"), ResizeLongestSide, 256, FormatWebPLossy, 85, QStringLiteral("thumb"))
          << make(QStringLiteral("HD 1080p: longest side 1920 px (JPG)"), ResizeLongestSide, 1920, FormatJpg, 90, QStringLiteral("hd"))
          << make(QStringLiteral("Social: longest side 1080 px (JPG)"), ResizeLongestSide, 1080, FormatJpg, 90, QStringLiteral("social"))
          << make(QStringLiteral("Messages: longest side 1280 px (JPG 80%)"), ResizeLongestSide, 1280, FormatJpg, 80, QStringLiteral("msg"))
          << make(QStringLiteral("Thumbnail: longest side 256 px (PNG)"), ResizeLongestSide, 256, FormatPng, 100, QStringLiteral("thumb"))
-         << make(QStringLiteral("Convert to JPG (same size)"), ResizeNone, 0, FormatJpg, 92, QStringLiteral("jpg"))
-         << make(QStringLiteral("Convert to PNG (same size)"), ResizeNone, 0, FormatPng, 100, QStringLiteral("png"));
+         << make(QStringLiteral("Convert to JPG (same size)"), ResizeNone, 0, FormatJpg, 92, QString())
+         << make(QStringLiteral("Convert to PNG (same size)"), ResizeNone, 0, FormatPng, 100, QString());
     return list;
 }
 
