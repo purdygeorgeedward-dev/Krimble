@@ -248,8 +248,9 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     formLayout->addWidget(new QLabel(i18n("Add to the end of the name"), form));
     formLayout->addWidget(m_suffixEdit);
 
-    m_hint = new QLabel(form);
+    m_hint = new QLabel(i18n("WebP export is unavailable in this build."), form);
     m_hint->setWordWrap(true);
+    m_hint->setVisible(!webpAvailable());
     formLayout->addWidget(m_hint);
 
     QFrame *line2 = new QFrame(form);
@@ -423,15 +424,6 @@ void KrimbleBatchDialog::updateFieldStates()
     const Recipe r = currentRecipe();
     m_qualityBox->setEnabled(r.usesQuality() && !scripted);
     m_qualityLabel->setEnabled(r.usesQuality() && !scripted);
-    QString hint;
-    if (r.format == FormatJpg) hint = i18n("JPG has no transparency: transparent parts become white.");
-    else if (r.format == FormatPng) hint = i18n("PNG keeps transparency. The file is not made smaller by quality.");
-    else if (r.format == FormatWebPLossless) hint = i18n("WebP, lossless: keeps transparency and every pixel; the file is usually smaller than a PNG.");
-    else hint = i18n("WebP, lossy: keeps transparency; a smaller file than lossless, with a little loss of detail.");
-    if (!webpAvailable() && (r.format == FormatWebPLossless || r.format == FormatWebPLossy)) hint += QLatin1Char(' ') + i18n("This version of Krimble cannot write WebP: choose another format.");
-    hint += QLatin1Char('\n') + i18n("Example: photo.png becomes %1", outputName(QStringLiteral("photo.png"), r));
-    hint += QLatin1Char('\n') + i18n("An animated GIF or WebP stays animated when it is saved as WebP; as JPG or PNG only its first frame is saved. To save every frame as its own picture, use a script with the line: frames");
-    m_hint->setText(hint);
     m_deleteRecipeButton->setEnabled(m_recipeCombo->currentIndex() >= 0 && m_recipeCombo->currentIndex() < m_recipes.size() && !m_recipes.at(m_recipeCombo->currentIndex()).builtIn);
 }
 
