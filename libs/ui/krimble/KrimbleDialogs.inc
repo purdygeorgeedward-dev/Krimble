@@ -75,6 +75,7 @@ private:
 
 #ifdef Q_OS_ANDROID
 #include "KrimbleWindowTitleBar.h"
+#include "KrimbleDialogButtonRows.h"
 
 static void krimbleRestackGrid(QGridLayout *grid)
 {
@@ -210,6 +211,14 @@ static void krimbleNarrowDialogLayouts(QDialog *dialog)
     if (krimbleDialogMinWidth(dialog) > available) {
         Q_FOREACH (QHBoxLayout *row, dialog->findChildren<QHBoxLayout*>()) {
             if (!stackLabelsAndRows || krimbleKeepsRows(row)) continue;
+            int rowWidth = available - 12; // dialog frame and mobile edge breathing room
+            for (QObject *p = row->parent(); p && p != dialog; p = p->parent()) {
+                if (const auto *outer = qobject_cast<const QLayout *>(p)) {
+                    const auto margins = outer->contentsMargins();
+                    rowWidth -= margins.left() + margins.right();
+                }
+            }
+            if (KrimbleDialogButtonRows::fit(row, rowWidth)) continue;
             if (row->count() >= 3) row->setDirection(QBoxLayout::TopToBottom);
         }
     }

@@ -12,6 +12,8 @@
 #include <QPushButton>
 #include <QToolButton>
 #include <QDialog>
+#include <QDialogButtonBox>
+#include <QTextBoundaryFinder>
 #include <QApplication>
 #include <QMdiArea>
 #include <QMenuBar>
@@ -123,6 +125,67 @@ public:
         if (const QStyleOptionToolButton *t = qstyleoption_cast<const QStyleOptionToolButton *>(o))
             return !t->icon.isNull() && (t->toolButtonStyle == Qt::ToolButtonIconOnly || t->text.isEmpty());
         return false;
+    }
+
+    static bool krimbleShortButtonText(QString text)
+    {
+        text = text.trimmed();
+        // A mnemonic ampersand is not printed; a doubled ampersand is one glyph.
+        QString label;
+        label.reserve(text.size());
+        for (int i = 0; i < text.size(); ++i) {
+            if (text.at(i) == QLatin1Char('&')) {
+                if (i + 1 < text.size() && text.at(i + 1) == QLatin1Char('&')) ++i;
+                else continue;
+            }
+            label.append(text.at(i));
+        }
+        if (label.isEmpty()) return false;
+        QTextBoundaryFinder clusters(QTextBoundaryFinder::Grapheme, label);
+        int count = 0;
+        while (clusters.toNextBoundary() >= 0) {
+            if (++count > 4) return false;
+        }
+        return count > 0;
+    }
+
+    static bool krimbleBorderlessSmallButton(const QWidget *w, const QStyleOption *o)
+    {
+        if (!w || !o || w->property("krimbleKeepOutline").toBool()) return false;
+        const auto *push = qobject_cast<const QPushButton *>(w);
+        const auto *tool = qobject_cast<const QToolButton *>(w);
+        if ((!push && !tool) || w->inherits("KoToolBoxButton") || w->inherits("KisColorButton")
+            || w->inherits("KoColorPopupButton") || w->inherits("KoDualColorButton")) return false;
+        for (const QWidget *p = w->parentWidget(); p; p = p->parentWidget()) {
+            if (p->inherits("KoToolBox") || p->inherits("KisColorSelectorNgDock")
+                || qobject_cast<const QDialogButtonBox *>(p)) return false;
+        }
+        // A plain button may become Qt's auto-default just by taking focus;
+        // don't let that bring back a frame on a small action like Copy.
+        if (push && push->menu()) return false;
+        if (krimbleIconOnly(o)) return true;
+        if (tool && tool->arrowType() != Qt::NoArrow && tool->text().isEmpty()) return true;
+        return krimbleShortButtonText(push ? push->text() : tool->text());
+    }
+
+    static bool krimbleSmallButtonActive(const QStyleOption *o)
+    {
+        return (o->state & State_Enabled) && (o->state & (State_On | State_Sunken));
+    }
+
+    static void krimblePaintSmallButton(QPainter *p, const QStyleOption *o)
+    {
+        if (!(o->state & State_Enabled)) return;
+        const bool active = krimbleSmallButtonActive(o);
+        if (!active && !(o->state & (State_MouseOver | State_HasFocus))) return;
+        QColor fill = o->palette.color(QPalette::Highlight);
+        if (!active) fill.setAlpha((o->state & State_HasFocus) ? 85 : 45);
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        p->setPen(Qt::NoPen);
+        p->setBrush(fill);
+        p->drawRoundedRect(QRectF(o->rect).adjusted(2, 2, -2, -2), 4, 4);
+        p->restore();
     }
 
     static void krimblePaintPill(QPainter *p, const QRectF &rect, bool selected, bool enabled, qreal dpr)
@@ -384,7 +447,14 @@ public:
             }
             return;
         }
-        // 2026-11-30 10:55 MST (.86, George: "No oval. Just the icon."): an icon-only button draws no outline until it is pressed or on
+        if (krimbleBorderlessSmallButton(widget, option)) {
+            if (element == PE_FrameFocusRect || element == PE_FrameDefaultButton || element == PE_FrameButtonTool) return;
+            if (element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel) {
+                krimblePaintSmallButton(painter, option);
+                return;
+            }
+        }
+        // Longer/custom controls continue to use the existing theme treatment.
         if ((element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel || element == PE_FrameButtonTool)
                 && krimbleHandles(widget) && krimbleIconOnly(option) && !(option->state & (State_Sunken | State_On))) {
             return;
@@ -771,6 +841,18 @@ public:
                 return;
             }
         }
+        if (control == CC_ToolButton && krimbleBorderlessSmallButton(widget, option) && !krimbleMenuTool(widget)) {
+            if (const auto *tb = qstyleoption_cast<const QStyleOptionToolButton *>(option)) {
+                krimblePaintSmallButton(painter, tb);
+                QStyleOptionToolButton label(*tb);
+                if (krimbleSmallButtonActive(tb)) {
+                    label.palette.setColor(QPalette::ButtonText, tb->palette.color(QPalette::HighlightedText));
+                }
+                label.state &= ~(State_Sunken | State_On | State_Raised | State_MouseOver | State_HasFocus);
+                drawControl(CE_ToolButtonLabel, &label, painter, widget);
+                return;
+            }
+        }
         if (control == CC_ToolButton && krimbleHandles(widget)) {
             if (const QStyleOptionToolButton *tb = qstyleoption_cast<const QStyleOptionToolButton *>(option)) {
                 QStyleOptionToolButton copy(*tb);
@@ -889,6 +971,14 @@ public:
             if (menu) krimblePaintMenuDividers(menu, painter);
             return;
         }
+        if (element == CE_PushButtonLabel && krimbleBorderlessSmallButton(widget, option) && krimbleSmallButtonActive(option)) {
+            if (const auto *button = qstyleoption_cast<const QStyleOptionButton *>(option)) {
+                QStyleOptionButton label(*button);
+                label.palette.setColor(QPalette::ButtonText, button->palette.color(QPalette::HighlightedText));
+                QProxyStyle::drawControl(element, &label, painter, widget);
+                return;
+            }
+        }
         if (element == CE_PushButtonLabel && krimbleBW() && krimbleHandles(widget) && (option->state & (State_Sunken | State_On))) {
             if (const QStyleOptionButton *b = qstyleoption_cast<const QStyleOptionButton *>(option)) {
                 QStyleOptionButton copy(*b);
@@ -916,6 +1006,7 @@ public:
             }
         }
         if ((type == CT_PushButton || type == CT_ToolButton) && krimbleHandles(widget)) {
+            if (krimbleBorderlessSmallButton(widget, option)) return s.expandedTo(QSize(36, 36));
             const int h = qMax(s.height(), 36);
             s.setHeight(h);
             s.setWidth(qMax(s.width() + h / 2, h + h / 2));

@@ -613,6 +613,7 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         QPushButton *cancel = new QPushButton(i18n("Cancel"), this);
         QPushButton *ok = new QPushButton(i18n("OK"), this);
         ok->setDefault(true);
+        ok->setProperty("krimbleKeepOutline", true);
         ok->setStyleSheet(QStringLiteral("QPushButton { background: %1; color: %2; font-weight: bold; }")
                               .arg(palette().color(QPalette::Highlight).name(), palette().color(QPalette::HighlightedText).name()));
         const int h = compact ? qMax(36, int(fontMetrics().height() * 1.7)) : int(fontMetrics().height() * 2.3);
