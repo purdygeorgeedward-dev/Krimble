@@ -183,8 +183,9 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     m_cancelButton->setEnabled(false);
     m_closeButton = new QPushButton(i18n("Close"), this);
     QHBoxLayout *buttonRow = new QHBoxLayout();
-    buttonRow->addWidget(m_startButton);
+    buttonRow->setSpacing(6);
     buttonRow->addStretch(1);
+    buttonRow->addWidget(m_startButton);
     buttonRow->addWidget(m_cancelButton);
     buttonRow->addWidget(m_closeButton);
     root->addWidget(m_bar);
