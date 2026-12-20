@@ -80,9 +80,10 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     QHBoxLayout *recipeRow = new QHBoxLayout();
     m_saveRecipeButton = new QPushButton(i18n("Save recipe..."), form);
     m_deleteRecipeButton = new QPushButton(i18n("Delete"), form);
+    recipeRow->setSpacing(6);
+    recipeRow->addStretch(1);
     recipeRow->addWidget(m_saveRecipeButton);
     recipeRow->addWidget(m_deleteRecipeButton);
-    recipeRow->addStretch(1);
     QHBoxLayout *recipeSelectorRow = new QHBoxLayout();
     QLabel *recipeLabel = new QLabel(i18n("Recipe:"), form);
     recipeLabel->setBuddy(m_recipeCombo);
