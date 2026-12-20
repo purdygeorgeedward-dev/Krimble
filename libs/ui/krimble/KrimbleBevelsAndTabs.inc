@@ -1,5 +1,11 @@
 
 #ifdef Q_OS_ANDROID
+static bool krimbleHideToolboxLeftHighlight(const QDockWidget *dock, const QMainWindow *window)
+{
+    return dock && window && dock->objectName() == QLatin1String("ToolBox")
+        && !dock->isFloating() && window->dockWidgetArea(dock) == Qt::LeftDockWidgetArea;
+}
+
 class KrimbleBevelOverlay : public QWidget
 {
 public:
@@ -9,6 +15,16 @@ public:
         setAttribute(Qt::WA_NoSystemBackground);
         setObjectName(QStringLiteral("krimbleBevelOverlay"));
         target->installEventFilter(this);
+        if (auto *dock = qobject_cast<QDockWidget *>(target)) {
+            if (dock->objectName() == QLatin1String("ToolBox")) {
+                const auto repaintEdges = [this, dock]() {
+                    dock->update();
+                    update();
+                };
+                connect(dock, &QDockWidget::dockLocationChanged, this, repaintEdges);
+                connect(dock, &QDockWidget::topLevelChanged, this, repaintEdges);
+            }
+        }
         reposition();
     }
     void reposition()
@@ -52,6 +68,7 @@ protected:
         // No second top bevel under a north-facing panel tab group.
         QDockWidget *tabbedDock = qobject_cast<QDockWidget *>(m_target.data());
         QMainWindow *dockWindow = tabbedDock ? qobject_cast<QMainWindow *>(tabbedDock->parentWidget()) : nullptr;
+        const bool hideLeftHighlight = krimbleHideToolboxLeftHighlight(tabbedDock, dockWindow);
         const bool topIsTabbed = dockWindow && !tabbedDock->isFloating()
             && !dockWindow->tabifiedDockWidgets(tabbedDock).isEmpty()
             && dockWindow->tabPosition(dockWindow->dockWidgetArea(tabbedDock)) == QTabWidget::North;
@@ -83,7 +100,7 @@ protected:
                 if (!topIsTabbed) ps.fillRect(QRect(0, 0, W, t), top);
             }
             ps.fillRect(QRect(0, H - t, W, t), outline);
-            ps.fillRect(QRect(0, 0, t, H), outline);
+            if (!hideLeftHighlight) ps.fillRect(QRect(0, 0, t, H), outline);
             ps.fillRect(QRect(W - t, 0, t, H), outline);
             // 2026-12-06 9:26 PM MST (.90 list 2 in every theme; "Can you fix the other issues you cited?"): the toolbox's right edge
             // gets the divider's dark line here too: black, two screen pixels
@@ -91,7 +108,7 @@ protected:
             if (qApp->property("krimblePsEdgeBevel").toBool() && qobject_cast<QDockWidget*>(m_target.data())) {
                 const QColor krimbleLift = m_target->palette().color(QPalette::Window).lighter(118);
                 if (!topIsTabbed) ps.fillRect(QRect(t, t, W - 2 * t, t), krimbleLift);
-                ps.fillRect(QRect(t, t, t, H - 2 * t), krimbleLift);
+                if (!hideLeftHighlight) ps.fillRect(QRect(t, t, t, H - 2 * t), krimbleLift);
             }
             return;
         }
@@ -223,8 +240,12 @@ protected:
         }
         { QPolygonF poly; poly << QPointF(0, h) << QPointF(w, h) << QPointF(w - ts, h - ts) << QPointF(t, h - ts); p.drawPolygon(poly); }
         p.setClipping(false);
-        p.setBrush(leftTone);
-        { QPolygonF poly; poly << QPointF(0, 0) << QPointF(t, t) << QPointF(t, h - ts) << QPointF(0, h); p.drawPolygon(poly); }
+        if (!hideLeftHighlight) {
+            p.setBrush(leftTone);
+            QPolygonF poly;
+            poly << QPointF(0, 0) << QPointF(t, t) << QPointF(t, h - ts) << QPointF(0, h);
+            p.drawPolygon(poly);
+        }
         // p.setBrush(rightTone);
         if (krimbleToolBoxTarget && !recessed) {
             QLinearGradient shade(QPointF(w - ts, 0), QPointF(w, 0));

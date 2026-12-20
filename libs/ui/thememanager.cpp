@@ -512,13 +512,19 @@ void ThemeManager::slotChangePalette()
             if (fill.hasMatch()) dockFace = QColor(fill.captured(1));
         }
         const QColor dockInactive = dockFace.darker(135);
+        // Dock tabs use a raised top/left and shaded right edge. Keep both states
+        // the same thickness so selecting a tab doesn't move its label or neighbors.
+        // The active tab's bottom edge is its own fill, open to the panel below.
         krimbleSheet += QStringLiteral(
             "\nQMainWindow > QTabBar { background: %1; border-bottom: none; }\n"
-            "QMainWindow > QTabBar::tab { border: none; margin-top: 0px; margin-bottom: 0px; }\n"
-            "QMainWindow > QTabBar::tab:selected { background: %2; border: none; border-top: 1px solid %4; }\n"
-            "QMainWindow > QTabBar::tab:!selected { background: %3; border: none; border-top: 1px solid %5; }\n")
+            "QMainWindow > QTabBar::tab { border: 1px solid transparent; margin-top: 0px; margin-bottom: 0px; }\n"
+            "QMainWindow > QTabBar::tab:selected { background: %2; border-top-color: %4; border-left-color: %4; "
+            "border-right-color: %6; border-bottom-color: %2; }\n"
+            "QMainWindow > QTabBar::tab:!selected { background: %3; border-top-color: %5; border-left-color: %5; "
+            "border-right-color: %7; border-bottom-color: %7; }\n")
             .arg(dockFace.darker(118).name(), dockFace.name(), dockInactive.name(),
-                 dockFace.lighter(130).name(), dockInactive.lighter(115).name());
+                 dockFace.lighter(140).name(), dockInactive.lighter(115).name(),
+                 dockFace.darker(165).name(), dockInactive.darker(165).name());
         if (theme == QStringLiteral("Painted")) {
             // Krimble 2026-11-30 05:46 MST (George, start-screen shot: "Arrows point to menu bar which has nothing to separate it
             // from the gradient below. It needs a shadow line in painted theme." "Both."): a dark shadow line under the menu bar,

@@ -47,8 +47,7 @@
 // Krimble 2026-11-30 12:25 MST (.86, George: "Note the enlarged lighter rounded box selection in the toolbox in the new Ps UI while
 // the old one was smaller and darker." "But I think we have a smaller than needed selection box for modern currently."): in Dark and
 // Light Modern each tool cell is 2.1 times the symbol, so the selected tile (KoToolBoxButton.cpp) can be 1.75 times the symbol, as in
-// George's screenshot of the new toolbox (cell 36, tile 30, symbol 17 pixels). Every other theme keeps BUTTON_MARGIN. Read once,
-// when the size is set (a theme change shows after the next start).
+// George's screenshot of the new toolbox (cell 36, tile 30, symbol 17 pixels). Every other theme keeps BUTTON_MARGIN.
 static int krimbleButtonMargin(int iconSize)
 {
     const bool spectrum = qApp->property("krimbleModernTheme").toBool() && !qApp->property("krimbleCharcoalTheme").toBool();
@@ -142,6 +141,7 @@ public:
     QList<KrimbleGroup> groups;
     bool floating {false};
     int iconSize {0};
+    int appliedCellSize {0};
     QMap<QAction*,int> contextIconSizes;
     QAction *defaultIconSizeAction {0};
 #ifdef Q_OS_ANDROID
@@ -208,10 +208,12 @@ void KoToolBox::applyIconSize()
         button->setIconSize(QSize(d->iconSize, d->iconSize));
     }
 
-    Q_FOREACH (Section *section, d->sections.values())  {
-        // section->setButtonSize(QSize(d->iconSize + BUTTON_MARGIN,  d->iconSize + BUTTON_MARGIN));
-        section->setButtonSize(QSize(d->iconSize + krimbleButtonMargin(d->iconSize), d->iconSize + krimbleButtonMargin(d->iconSize)));   // 2026-11-30: Modern cells
+    d->appliedCellSize = d->iconSize + krimbleButtonMargin(d->iconSize);
+    Q_FOREACH (Section *section, d->sections.values()) {
+        section->setButtonSize(QSize(d->appliedCellSize, d->appliedCellSize));
     }
+    d->layout->invalidate();
+    updateGeometry();
 }
 
 
@@ -550,6 +552,15 @@ void KoToolBox::paintEvent(QPaintEvent *)
 void KoToolBox::changeEvent(QEvent *event)
 {
     QWidget::changeEvent(event);
+    if (event->type() == QEvent::StyleChange || event->type() == QEvent::PaletteChange) {
+        // The theme manager publishes its toolbox flags after applying the palette.
+        // Refresh geometry after the switch settles, and only if the cell size changed.
+        QTimer::singleShot(0, this, [this]() {
+            const int wanted = d->iconSize + krimbleButtonMargin(d->iconSize);
+            if (d->appliedCellSize != wanted) applyIconSize();
+            Q_FOREACH (QToolButton *button, d->buttons) button->update();
+        });
+    }
     if (event->type() == QEvent::PaletteChange) {
         Q_FOREACH (QToolButton *button, d->buttons) {
             KoToolBoxButton* toolBoxButton = qobject_cast<KoToolBoxButton*>(button);

@@ -361,6 +361,10 @@ public:
     {
         const QMenu *menu = qobject_cast<const QMenu *>(w);
         if (!menu || !qApp->property("krimbleMenuBack").value<QColor>().isValid()) return false;
+        // Cat Grey's toolbox popup should use its normal light menu with dark ink.
+        // Other dock menus retain their existing rendering.
+        if (qApp->property("krimbleCharcoalTheme").toBool()
+                && menu->property("krimbleToolboxContextMenu").toBool()) return true;
         return !(menu->parentWidget() && menu->parentWidget()->inherits("QDockWidget"));
     }
     static void krimblePaintMenuDividers(const QMenu *menu, QPainter *painter)
