@@ -788,7 +788,7 @@ void KrimbleTextDialog::fillFontList()
         QListWidgetItem *item = new QListWidgetItem((favs.contains(family) ? QStringLiteral("\u2605 ") : QString()) + family, m_fontList);
         item->setData(Qt::UserRole, family);
         QFont f(family);
-        f.setPointSizeF(m_fontList->font().pointSizeF() * 1.625);
+        f.setPointSizeF(m_fontList->font().pointSizeF() * 2.6);
         item->setFont(f);
         if (family == m_fontBox->currentText()) m_fontList->setCurrentItem(item);
     }
