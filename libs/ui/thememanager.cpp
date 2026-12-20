@@ -484,9 +484,10 @@ void ThemeManager::slotChangePalette()
     // if (krimbleCharcoal) krimbleSheet += krimbleCharcoalStyleSheet();
     if (krimbleCharcoal) krimbleSheet += krimbleCharcoalStyleSheet();   // 2026-11-29: back
     if (theme == QStringLiteral("Blue-Gray")) {
-        // Mauve uses the same base fill for the menu bar and general toolbars.
-        // Restore a darker band only for toolbars docked directly below the menu bar.
-        krimbleSheet += QStringLiteral("\nQMainWindow > QToolBar:top { background: #2c3554; }\n");
+        // Set the Recent Files page background, not the window or the toolbar.
+        // The more specific selector wins over the generic transparent scroll content.
+        krimbleSheet += QStringLiteral(
+            "\nQScrollArea > QWidget#qt_scrollarea_viewport > QWidget#KisWelcomePage { background: #232438; }\n");
         krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
     } else if (theme == QStringLiteral("Warm Gray")) {
         krimbleSheet = krimbleGraySheet(krimbleSheet);
