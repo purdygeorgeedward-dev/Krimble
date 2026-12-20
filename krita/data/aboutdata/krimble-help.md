@@ -14,6 +14,16 @@ Krimble is a graphics editor for Android phones and tablets, made from Krita and
 - **Take Photo...** captures a picture using the device camera. **Share...** sends a JPEG or PNG copy through Android's share chooser. **A. I. Image gen** opens the configured image generator in your browser; it does not edit the document.
 - **Close** closes this document; **Close All** closes the open documents; **Exit** quits Krimble. Save or inspect any unsaved-work prompt before confirming.
 
+## HLG Import
+
+This dialog opens for an HDR image encoded with Hybrid Log-Gamma (HLG), such as an HLG HEIF or AVIF file.
+
+- **Apply HLG OOTF** converts scene light values to values intended for a display. Turn it off if your HDR workflow will apply that conversion later; Krimble still decodes the HLG image.
+- **Gamma** shapes the contrast curve used in that conversion. Krimble defaults to **1.2**.
+- **Brightness** is the assumed peak brightness of the target display, in nits (cd/m²). Krimble defaults to **1,000 nits**. It does not change your screen brightness.
+
+If you do not have a specific HDR workflow, leave the checkbox on and keep the defaults.
+
 ## Edit menu
 
 ![A selection limits edits to part of the active layer](qrc:/krimble-help/edit.png)
