@@ -243,6 +243,9 @@
 #include <KisUndoActionsUpdateManager.h>
 #include "KisWelcomePageWidget.h"
 #include "KisRecentDocumentsModelWrapper.h"
+#ifdef Q_OS_ANDROID
+#include "krimble/KrimbleOpenRecentDialog.h"
+#endif
 #include <KritaVersionWrapper.h>
 #include "KisCanvasWindow.h"
 #include "kis_action.h"
@@ -2475,7 +2478,15 @@ void KisMainWindow::slotImportFile()
 
 void KisMainWindow::slotFileOpen(bool isImporting)
 {
-    QStringList urls = showOpenFileDialog(isImporting);
+    QStringList urls;
+#ifdef Q_OS_ANDROID
+    if (!isImporting) {
+        const auto choice = KrimbleOpenRecent::choose(this, KisRecentDocumentsModelWrapper::instance()->model());
+        if (choice.type == KrimbleOpenRecent::Choice::Cancel) return;
+        if (choice.type == KrimbleOpenRecent::Choice::Recent) urls.append(choice.path);
+    }
+#endif
+    if (urls.isEmpty()) urls = showOpenFileDialog(isImporting);
 
     if (urls.isEmpty())
         return;

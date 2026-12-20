@@ -130,6 +130,16 @@ KisWelcomePageWidget::KisWelcomePageWidget(QWidget *parent)
 {
     setupUi(this);
 
+#ifdef Q_OS_ANDROID
+    // Keep the start surface and drop/paste hooks, but hide the dashboard.
+    auto *dashboard = new QWidget(this);
+    dashboard->setLayout(layout());
+    dashboard->hide();
+    setAttribute(Qt::WA_StyledBackground, true);
+    setAcceptDrops(true);
+    return;
+#endif
+
     // URLs that go to web browser...
     devBuildIcon->setIcon(KisIconUtils::loadIcon("warning"));
     devBuildLabel->setVisible(false);
@@ -251,6 +261,11 @@ void KisWelcomePageWidget::setMainWindow(KisMainWindow* mainWin)
 {
     if (mainWin) {
         m_mainWindow = mainWin;
+        KisAction *pasteAction = mainWin->viewManager()->actionManager()->actionByName("edit_paste");
+        connect(pasteAction, SIGNAL(triggered()), this, SLOT(slotPaste()));
+#ifdef Q_OS_ANDROID
+        return; // The dashboard is hidden; the File menu owns recent-file access.
+#endif
 
         // set the shortcut links from actions (only if a shortcut exists)
         KisActionManager *actionManager = mainWin->viewManager()->actionManager();
@@ -262,9 +277,6 @@ void KisWelcomePageWidget::setMainWindow(KisMainWindow* mainWin)
         connect(newFileLink, SIGNAL(clicked(bool)), this, SLOT(slotNewFileClicked()));
         connect(openFileLink, SIGNAL(clicked(bool)), this, SLOT(slotOpenFileClicked()));
         connect(clearRecentFilesLink, SIGNAL(clicked(bool)), mainWin, SLOT(clearRecentFiles()));
-
-        KisAction *pasteAction = mainWin->viewManager()->actionManager()->actionByName("edit_paste");
-        connect(pasteAction, SIGNAL(triggered()), this, SLOT(slotPaste()));
 
         slotUpdateThemeColors();
 
@@ -297,6 +309,10 @@ void KisWelcomePageWidget::showDropAreaIndicator(bool show)
 
 void KisWelcomePageWidget::slotUpdateThemeColors()
 {
+#ifdef Q_OS_ANDROID
+    // The blank start surface uses the application theme directly.
+    return;
+#endif
     textColor = qApp->palette().color(QPalette::Text);
     backgroundColor = qApp->palette().color(QPalette::Window);
 
