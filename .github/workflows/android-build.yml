@@ -10,6 +10,7 @@ on:
   push:
     branches: [master, 'dot/krimble-build-105']
     paths: ['.github/workflows/android-build.yml']
+    # .105 retry: rebuild after the Qt 5 Toolbox compile fix.
   workflow_dispatch:
     inputs:
       beta:

@@ -1,6 +1,6 @@
 
 #ifdef Q_OS_ANDROID
-static bool krimbleHideToolboxLeftHighlight(const QDockWidget *dock, const QMainWindow *window)
+static bool krimbleHideToolboxLeftHighlight(QDockWidget *dock, const QMainWindow *window)
 {
     return dock && window && dock->objectName() == QLatin1String("ToolBox")
         && !dock->isFloating() && window->dockWidgetArea(dock) == Qt::LeftDockWidgetArea;
