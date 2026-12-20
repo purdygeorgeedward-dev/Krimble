@@ -20,7 +20,6 @@ class QLineEdit;
 class QPlainTextEdit;
 class QProgressBar;
 class QPushButton;
-class QSlider;
 class QSpinBox;
 
 class KrimbleBatchDialog : public QDialog
@@ -57,8 +56,7 @@ private:
     QSpinBox *m_sizeBox = nullptr;
     QCheckBox *m_noEnlarge = nullptr;
     QComboBox *m_formatCombo = nullptr;
-    QSlider *m_qualitySlider = nullptr;
-    QLabel *m_qualityValue = nullptr;
+    QSpinBox *m_qualityBox = nullptr;
     QLabel *m_qualityLabel = nullptr;
     QLineEdit *m_suffixEdit = nullptr;
     QLabel *m_hint = nullptr;

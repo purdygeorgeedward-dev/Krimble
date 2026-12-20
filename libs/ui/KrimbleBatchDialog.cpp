@@ -33,7 +33,6 @@
 #include <QScreen>
 #include <QScrollArea>
 #include <QSizePolicy>
-#include <QSlider>
 #include <QSpinBox>
 #include <QStandardItemModel>
 #include <QStandardPaths>
@@ -224,11 +223,12 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     m_formatCombo->setSizeAdjustPolicy(QComboBox::AdjustToContentsOnFirstShow);
     m_formatCombo->setSizePolicy(QSizePolicy::Maximum, m_formatCombo->sizePolicy().verticalPolicy());
     m_formatCombo->setMinimumContentsLength(8);
-    m_qualitySlider = new QSlider(Qt::Horizontal, form);
-    m_qualitySlider->setRange(1, 100);
-    m_qualityValue = new QLabel(form);
-    m_qualityValue->setMinimumWidth(m_qualityValue->fontMetrics().horizontalAdvance(QStringLiteral("100 %")) + 4);
-    m_qualityLabel = new QLabel(i18n("Quality"), form);
+    m_qualityBox = new QSpinBox(form);
+    m_qualityBox->setRange(1, 100);
+    m_qualityBox->setSuffix(QStringLiteral(" %"));
+    m_qualityBox->setSizePolicy(QSizePolicy::Maximum, m_qualityBox->sizePolicy().verticalPolicy());
+    m_qualityLabel = new QLabel(i18n("Quality:"), form);
+    m_qualityLabel->setBuddy(m_qualityBox);
     QHBoxLayout *formatRow = new QHBoxLayout();
     QLabel *formatLabel = new QLabel(i18n("Format:"), form);
     formatLabel->setBuddy(m_formatCombo);
@@ -236,10 +236,10 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     formatRow->addWidget(m_formatCombo);
     formatRow->addStretch(1);
     formLayout->addLayout(formatRow);
-    formLayout->addWidget(m_qualityLabel);
     QHBoxLayout *qualityRow = new QHBoxLayout();
-    qualityRow->addWidget(m_qualitySlider, 1);
-    qualityRow->addWidget(m_qualityValue);
+    qualityRow->addWidget(m_qualityLabel);
+    qualityRow->addWidget(m_qualityBox);
+    qualityRow->addStretch(1);
     formLayout->addLayout(qualityRow);
 
     // the name
@@ -324,7 +324,6 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     connect(m_resizeModes, QOverload<QAbstractButton *, bool>::of(&QButtonGroup::buttonToggled),
             this, [this](QAbstractButton *, bool checked) { if (checked) updateFieldStates(); });
     connect(m_formatCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() { updateFieldStates(); });
-    connect(m_qualitySlider, &QSlider::valueChanged, this, [this](int v) { m_qualityValue->setText(QStringLiteral("%1 %").arg(v)); });
     connect(m_useScript, &QCheckBox::toggled, this, [this]() { updateFieldStates(); checkScript(); });
     connect(m_scriptEdit, &QPlainTextEdit::textChanged, this, [this]() { checkScript(); });
     connect(m_scriptFromSettings, &QPushButton::clicked, this, [this]() {
@@ -371,8 +370,7 @@ void KrimbleBatchDialog::loadRecipeIntoFields(const KrimbleBatch::Recipe &recipe
     m_sizeBox->setValue(recipe.size > 0 ? recipe.size : 1920);
     m_noEnlarge->setChecked(recipe.noEnlarge);
     m_formatCombo->setCurrentIndex(recipe.format);
-    m_qualitySlider->setValue(recipe.quality);
-    m_qualityValue->setText(QStringLiteral("%1 %").arg(recipe.quality));
+    m_qualityBox->setValue(recipe.quality);
     m_suffixEdit->setText(recipe.suffix);
     m_scriptEdit->setPlainText(recipe.script.isEmpty() ? KrimbleBatch::scriptFromRecipe(recipe) : recipe.script);
     m_useScript->setChecked(!recipe.script.isEmpty());
@@ -423,9 +421,8 @@ void KrimbleBatchDialog::updateFieldStates()
     m_scriptEdit->setEnabled(scripted);
     m_scriptFromSettings->setEnabled(scripted);
     const Recipe r = currentRecipe();
-    m_qualitySlider->setEnabled(r.usesQuality() && !scripted);
+    m_qualityBox->setEnabled(r.usesQuality() && !scripted);
     m_qualityLabel->setEnabled(r.usesQuality() && !scripted);
-    m_qualityValue->setEnabled(r.usesQuality() && !scripted);
     QString hint;
     if (r.format == FormatJpg) hint = i18n("JPG has no transparency: transparent parts become white.");
     else if (r.format == FormatPng) hint = i18n("PNG keeps transparency. The file is not made smaller by quality.");
@@ -445,7 +442,7 @@ KrimbleBatch::Recipe KrimbleBatchDialog::currentRecipe() const
     r.size = m_sizeBox->value();
     r.noEnlarge = m_noEnlarge->isChecked();
     r.format = m_formatCombo->currentIndex();
-    r.quality = m_qualitySlider->value();
+    r.quality = m_qualityBox->value();
     r.suffix = m_suffixEdit->text().trimmed();
     if (m_useScript->isChecked()) r.script = m_scriptEdit->toPlainText();
     const int index = m_recipeCombo->currentIndex();
