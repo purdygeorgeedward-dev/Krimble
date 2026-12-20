@@ -21,6 +21,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QFontDatabase>
+#include <QFontMetrics>
 #include <QPointer>
 #include <QProgressBar>
 #include <QPushButton>
@@ -31,6 +32,25 @@
 #include <QStandardItemModel>
 #include <QStandardPaths>
 #include <QVBoxLayout>
+
+namespace
+{
+class BatchStartButton final : public QPushButton
+{
+public:
+    using QPushButton::QPushButton;
+
+    QSize sizeHint() const override
+    {
+        QSize result = QPushButton::sizeHint();
+        const int labelWidth = fontMetrics().size(Qt::TextShowMnemonic, text()).width();
+        result.setWidth(qMax(44, labelWidth + 24));
+        return result;
+    }
+
+    QSize minimumSizeHint() const override { return sizeHint(); }
+};
+}
 
 KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveFunction save, const QString &whereText)
     : QDialog(parent)
@@ -151,7 +171,7 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     root->addWidget(area, 1);
 
     // the run
-    m_startButton = new QPushButton(i18n("Start Batch…"), this);
+    m_startButton = new BatchStartButton(i18n("Start Batch…"), this);
     m_startButton->setToolTip(i18n("Choose pictures to process. The batch starts after you confirm the selection."));
     m_bar = new QProgressBar(this);
     m_bar->setRange(0, 100);
@@ -166,7 +186,7 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     buttonRow->addStretch(1);
     buttonRow->addWidget(m_cancelButton);
     buttonRow->addWidget(m_closeButton);
-    root->addWidget(m_startButton);
+    root->addWidget(m_startButton, 0, Qt::AlignHCenter);
     root->addWidget(m_bar);
     root->addWidget(m_status);
     root->addLayout(buttonRow);
