@@ -483,8 +483,14 @@ void ThemeManager::slotChangePalette()
     if (krimbleModern) krimbleSheet += krimbleModernLight ? krimbleModernLightStyleSheet() : krimbleModernStyleSheet();   // 2026-11-29: Dark or Light Modern
     // if (krimbleCharcoal) krimbleSheet += krimbleCharcoalStyleSheet();
     if (krimbleCharcoal) krimbleSheet += krimbleCharcoalStyleSheet();   // 2026-11-29: back
-    if (theme == QStringLiteral("Blue-Gray")) krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
-    else if (theme == QStringLiteral("Warm Gray")) krimbleSheet = krimbleGraySheet(krimbleSheet);
+    if (theme == QStringLiteral("Blue-Gray")) {
+        // Mauve uses the same base fill for the menu bar and general toolbars.
+        // Restore a darker band only for toolbars docked directly below the menu bar.
+        krimbleSheet += QStringLiteral("\nQMainWindow > QToolBar:top { background: #2c3554; }\n");
+        krimbleSheet = krimbleRecolorSheet(krimbleSheet, 236, 33);
+    } else if (theme == QStringLiteral("Warm Gray")) {
+        krimbleSheet = krimbleGraySheet(krimbleSheet);
+    }
     // 2026-11-29 00:05 (build 83 list 16, 21, 29; George: "We had a whole session about tabs and you threw it away"):
     // the panel tabs of build 80 (thememanager.cpp, v1.0.80-beta), brought back. Theme names without "Krimble"
     // (picklist 45); Krimble Light and Cyber are not in this branch.
