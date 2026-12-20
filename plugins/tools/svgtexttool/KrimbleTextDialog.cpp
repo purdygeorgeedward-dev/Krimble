@@ -346,14 +346,23 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
     m_fontBox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
     m_fontBox->setMinimumWidth(48);
     m_dropperButton->setFixedWidth(36);
-    grid->addWidget(m_fontBox, 0, 0, 1, 3);
-    grid->addWidget(m_sizeBox, 1, 0);
-    grid->addWidget(m_colorButton, 1, 1);
-    grid->addWidget(m_dropperButton, 1, 2);
-    grid->setColumnStretch(1, 1);
+    grid->addWidget(m_fontBox, 0, 0);
+    grid->addWidget(m_sizeBox, 0, 1);
+    grid->addWidget(m_colorButton, 0, 2);
+    grid->addWidget(m_dropperButton, 0, 3);
+    grid->setColumnStretch(0, 1);
     cl->addLayout(grid);
     cl->addWidget(separator(textPage));
 
+    auto *formatRow = new QHBoxLayout();
+    formatRow->setContentsMargins(0, 0, 0, 0);
+    formatRow->setSpacing(0);
+    formatRow->setProperty("krimbleKeepRows", true);
+    const auto compactGlyph = [](QToolButton *button) {
+        button->setMinimumSize(27, 40);
+        button->setMaximumSize(38, 40);
+        button->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+    };
     QHBoxLayout *styles = new QHBoxLayout();
     // B I U S Aa
     {
@@ -389,9 +398,8 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         styles->addWidget(m_strikeButton);
         styles->addWidget(m_caseButton);
         for (QToolButton *button : {m_boldButton, m_italicButton, m_underlineButton, m_strikeButton, m_caseButton}) {
-            button->setFixedSize(38, 40);
+            compactGlyph(button);
         }
-        styles->addStretch(1);
     }
 
     // Alignment
@@ -410,22 +418,23 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
             button->setIconSize(QSize(int(fontMetrics().height() * 1.5), int(fontMetrics().height() * 1.5)));
             button->setToolTip(alignTips.at(i));
             button->setAccessibleName(alignTips.at(i));
-            button->setFixedSize(38, 40);
+            compactGlyph(button);
             m_alignGroup->addButton(button, i);
             aligns->addWidget(button);
         }
-        aligns->addStretch(1);
-        cl->addLayout(aligns);
+        formatRow->addLayout(aligns);
     }
-    cl->addWidget(separator(textPage));
-    cl->addLayout(styles);
+    formatRow->addSpacing(6);
+    formatRow->addLayout(styles);
+    formatRow->addStretch(1);
+    cl->addLayout(formatRow);
     cl->addWidget(separator(textPage));
 
     // Spacing: letters, lines; Kerning at the cursor
     {
-        QGridLayout *spacing = new QGridLayout();
-        spacing->setHorizontalSpacing(6);
-        spacing->setVerticalSpacing(6);
+        auto *spacing = new QHBoxLayout();
+        spacing->setSpacing(3);
+        spacing->setProperty("krimbleKeepRows", true);
         m_trackBox = new QDoubleSpinBox(textPage);
         m_trackBox->setRange(-50.0, 200.0);
         m_trackBox->setDecimals(1);
@@ -447,21 +456,31 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         auto *letterLabel = new QLabel(i18n("Letter"), textPage);
         letterLabel->setBuddy(m_trackBox);
         m_trackBox->setAccessibleName(i18n("Letter Spacing"));
-        spacing->addWidget(letterLabel, 0, 0, 1, 2);
-        spacing->addWidget(m_trackBox, 0, 2, 1, 2);
+        spacing->addWidget(letterLabel);
+        m_trackBox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+        m_trackBox->setMinimumWidth(53);
+        spacing->addWidget(m_trackBox, 1);
         auto *lineLabel = new QLabel(i18n("Line"), textPage);
         lineLabel->setBuddy(m_lineBox);
         m_lineBox->setAccessibleName(i18n("Line Spacing"));
-        spacing->addWidget(lineLabel, 1, 0, 1, 2);
-        spacing->addWidget(m_lineBox, 1, 2, 1, 2);
+        spacing->addWidget(lineLabel);
+        m_lineBox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+        m_lineBox->setMinimumWidth(46);
+        spacing->addWidget(m_lineBox, 1);
         auto *kerningLabel = new QLabel(i18n("Kerning"), textPage);
         kerningLabel->setBuddy(m_kernBox);
         m_kernBox->setAccessibleName(i18n("Kerning at Cursor"));
-        spacing->addWidget(kerningLabel, 2, 0, 1, 2);
-        spacing->addWidget(m_kernBox, 2, 2, 1, 2);
-        spacing->addWidget(tighter, 3, 0, 1, 2);
-        spacing->addWidget(looser, 3, 2, 1, 2);
+        spacing->addWidget(kerningLabel);
+        m_kernBox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+        m_kernBox->setMinimumWidth(53);
+        spacing->addWidget(m_kernBox, 1);
         cl->addLayout(spacing);
+        auto *nudgeRow = new QHBoxLayout();
+        nudgeRow->setProperty("krimbleKeepRows", true);
+        nudgeRow->addWidget(tighter);
+        nudgeRow->addWidget(looser);
+        nudgeRow->addStretch(1);
+        cl->addLayout(nudgeRow);
         connect(tighter, &QPushButton::clicked, this, [this]() { nudgeKern(-1.0); m_edit->setFocus(); });
         connect(looser, &QPushButton::clicked, this, [this]() { nudgeKern(1.0); m_edit->setFocus(); });
     }
