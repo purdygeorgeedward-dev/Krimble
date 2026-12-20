@@ -27,6 +27,7 @@
 #include <QPushButton>
 #include <QScreen>
 #include <QScrollArea>
+#include <QSizePolicy>
 #include <QSlider>
 #include <QSpinBox>
 #include <QStandardItemModel>
@@ -73,7 +74,8 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     formLayout->setSpacing(6);
 
     m_recipeCombo = new QComboBox(form);
-    m_recipeCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_recipeCombo->setSizeAdjustPolicy(QComboBox::AdjustToContentsOnFirstShow);
+    m_recipeCombo->setSizePolicy(QSizePolicy::Maximum, m_recipeCombo->sizePolicy().verticalPolicy());
     m_recipeCombo->setMinimumContentsLength(8);
     QHBoxLayout *recipeRow = new QHBoxLayout();
     m_saveRecipeButton = new QPushButton(i18n("Save recipe..."), form);
@@ -81,8 +83,13 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     recipeRow->addWidget(m_saveRecipeButton);
     recipeRow->addWidget(m_deleteRecipeButton);
     recipeRow->addStretch(1);
-    formLayout->addWidget(new QLabel(i18n("Recipe"), form));
-    formLayout->addWidget(m_recipeCombo);
+    QHBoxLayout *recipeSelectorRow = new QHBoxLayout();
+    QLabel *recipeLabel = new QLabel(i18n("Recipe:"), form);
+    recipeLabel->setBuddy(m_recipeCombo);
+    recipeSelectorRow->addWidget(recipeLabel);
+    recipeSelectorRow->addWidget(m_recipeCombo);
+    recipeSelectorRow->addStretch(1);
+    formLayout->addLayout(recipeSelectorRow);
     formLayout->addLayout(recipeRow);
 
     QFrame *line1 = new QFrame(form);
