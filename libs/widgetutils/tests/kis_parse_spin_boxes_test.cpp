@@ -9,6 +9,10 @@
 #include "kis_num_parser.h"
 #include "kis_double_parse_spin_box.h"
 #include "kis_int_parse_spin_box.h"
+#include "kis_slider_spin_box.h"
+
+#include <QApplication>
+#include <QMouseEvent>
 
 #include <QLineEdit>
 #include <QString>
@@ -394,10 +398,57 @@ void KisParseSpinBoxesTest::testStepperOnly()
     KisIntParseSpinBox regular;
     auto *regularEditor = regular.findChild<QLineEdit *>();
     QVERIFY(regularEditor);
-#ifdef Q_OS_ANDROID
-    QVERIFY(regularEditor->isReadOnly());
-#else
     QVERIFY(!regularEditor->isReadOnly());
+}
+
+void KisParseSpinBoxesTest::testAndroidNumericEntry()
+{
+#ifndef Q_OS_ANDROID
+    QSKIP("Android numeric tap and drag behavior");
+#else
+    KisDoubleParseSpinBox number;
+    number.setRange(-100, 100);
+    number.resize(220, 40);
+    number.show();
+    auto *field = number.findChild<QLineEdit *>();
+    QVERIFY(field);
+    QVERIFY(!field->isReadOnly());
+    QCOMPARE(field->contextMenuPolicy(), Qt::PreventContextMenu);
+    QTest::mouseClick(field, Qt::LeftButton);
+    field->clear();
+    QTest::keyClicks(field, QStringLiteral("12.5"));
+    QTest::keyClick(field, Qt::Key_Return);
+    QCOMPARE(number.value(), 12.5);
+
+    KisSliderSpinBox slider;
+    slider.setRange(0, 100);
+    slider.setValue(20);
+    slider.resize(240, 40);
+    slider.show();
+    auto *editor = slider.findChild<QLineEdit *>();
+    QVERIFY(editor);
+    QVERIFY(editor->isReadOnly());
+    QCOMPARE(editor->contextMenuPolicy(), Qt::PreventContextMenu);
+    const auto center = editor->rect().center();
+    const QPoint dragEnd(editor->width() * 3 / 4, center.y());
+    QVERIFY((dragEnd - center).manhattanLength() >= QApplication::startDragDistance());
+    QTest::mousePress(editor, Qt::LeftButton, Qt::NoModifier, center);
+    QCOMPARE(slider.value(), 20);
+    QMouseEvent move(QEvent::MouseMove, QPointF(dragEnd), Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(editor, &move);
+    QTest::mouseRelease(editor, Qt::LeftButton, Qt::NoModifier, dragEnd);
+    QVERIFY(editor->isReadOnly());
+    QVERIFY(slider.value() > 20);
+    const int draggedValue = slider.value();
+
+    QTest::mouseClick(editor, Qt::LeftButton, Qt::NoModifier, center);
+    QTRY_VERIFY(!editor->isReadOnly());
+    QCOMPARE(slider.value(), draggedValue);
+    QVERIFY(editor->selectedText().isEmpty());
+    editor->clear();
+    QTest::keyClicks(editor, QStringLiteral("37"));
+    QTest::keyClick(editor, Qt::Key_Return);
+    QCOMPARE(slider.value(), 37);
 #endif
 }
 

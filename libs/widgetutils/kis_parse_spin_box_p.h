@@ -60,7 +60,9 @@ public:
         m_warningAnimation.setEasingCurve(QEasingCurve(QEasingCurve::InOutCubic));
         connect(&m_warningAnimation, &QVariantAnimation::valueChanged, m_lineEdit, QOverload<>::of(&QLineEdit::update));
 #ifdef Q_OS_ANDROID
-        setStepperOnly();
+        // Suppress the widget context menu, not focus or input-method access.
+        m_lineEdit->setContextMenuPolicy(Qt::PreventContextMenu);
+        m_q->setContextMenuPolicy(Qt::PreventContextMenu);
 #endif
     }
     
@@ -484,7 +486,13 @@ public:
         } else if (o == m_lineEdit) {
             switch (e->type()) {
                 case QEvent::Paint: return lineEditPaintEvent(static_cast<QPaintEvent*>(e));
-                case QEvent::MouseButtonDblClick: return lineEditMouseDoubleClickEvent(static_cast<QMouseEvent*>(e));
+                case QEvent::MouseButtonDblClick:
+#ifdef Q_OS_ANDROID
+                    // Do not select the whole number and invoke Android's text toolbar.
+                    return true;
+#else
+                    return lineEditMouseDoubleClickEvent(static_cast<QMouseEvent*>(e));
+#endif
                 default: break;
             }
         }

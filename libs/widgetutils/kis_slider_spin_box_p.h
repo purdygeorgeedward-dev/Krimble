@@ -18,6 +18,9 @@
 #include <QLinearGradient>
 #include <QEvent>
 #include <QInputMethodQueryEvent>
+#ifdef Q_OS_ANDROID
+#include <QInputMethod>
+#endif
 #include <QApplication>
 #include <QMouseEvent>
 #include <QTimer>
@@ -59,14 +62,14 @@ public:
     KisSliderSpinBoxPrivate(SpinBoxType *q)
         : m_q(q)
         , m_lineEdit(m_q->lineEdit())
-        , m_startEditingSignalProxy(std::bind(&KisSliderSpinBoxPrivate::startEditing, this))
+        , m_startEditingSignalProxy([this] { startEditing(); })
     {
         m_q->installEventFilter(this);
 
         m_lineEdit->setReadOnly(true);
 #ifdef Q_OS_ANDROID
-        // Unlike arrow-only steppers, the slider receives drag gestures on its readout.
-        m_lineEdit->setAttribute(Qt::WA_TransparentForMouseEvents, false);
+        m_lineEdit->setContextMenuPolicy(Qt::PreventContextMenu);
+        m_q->setContextMenuPolicy(Qt::PreventContextMenu);
 #endif
         m_lineEdit->setAlignment(Qt::AlignCenter);
         m_lineEdit->setAutoFillBackground(false);
@@ -89,26 +92,27 @@ public:
         connect(&m_rangeToggleHoverAnimation, &QVariantAnimation::valueChanged, m_widgetRangeToggle, QOverload<>::of(&QLineEdit::update));
     }
 
-    static constexpr bool allowsDirectEntry()
+    void startEditing(bool fromTap = false)
     {
-#ifdef Q_OS_ANDROID
-        return false;
-#else
-        return true;
-#endif
-    }
-
-    void startEditing()
-    {
-        if (!allowsDirectEntry() || isEditModeActive()) {
+        if (isEditModeActive() || !m_q->isEnabled() || m_q->isReadOnly()) {
             return;
         }
-        // Store the current value
         m_valueBeforeEditing = m_q->value();
         m_lineEdit->setReadOnly(false);
-        m_q->selectAll();
         m_lineEdit->setFocus(Qt::OtherFocusReason);
+        if (fromTap) {
+            // A selection on entry can trigger Android's native Cut/Paste toolbar.
+            m_lineEdit->deselect();
+        } else {
+            m_q->selectAll();
+        }
         m_lineEdit->setCursor(KisCursor::ibeamCursor());
+#ifdef Q_OS_ANDROID
+        if (fromTap) {
+            QGuiApplication::inputMethod()->update(Qt::ImEnabled);
+            QGuiApplication::inputMethod()->show();
+        }
+#endif
     }
 
     void endEditing(ValueUpdateMode updateMode = ValueUpdateMode_UseLastValidValue)
@@ -519,7 +523,7 @@ public:
             // in edit mode. Since entering edit mode selects all text, the new
             // event will replace the text by the new key text
             default:
-                if (allowsDirectEntry() && !isEditModeActive()
+                if (!isEditModeActive()
                     && e->key() >= Qt::Key_0 && e->key() <= Qt::Key_9) {
                     startEditing();
                     qApp->postEvent(m_q, new QKeyEvent(QEvent::KeyPress, e->key(), e->modifiers(), e->text(), e->isAutoRepeat()));
@@ -770,7 +774,13 @@ public:
 
     bool lineEditMousePressEvent(QMouseEvent *e, bool edit)
     {
-        if (!m_q->isEnabled()) {
+#ifdef Q_OS_ANDROID
+        if (edit) {
+            // Consume the double-click selection gesture, including while editing.
+            return true;
+        }
+#endif
+        if (!m_q->isEnabled() || m_q->isReadOnly()) {
             return false;
         }
         if (!isEditModeActive()) {
@@ -779,11 +789,16 @@ public:
                 const QPoint currentValuePosition = pointForValue(m_q->value());
                 m_relativeDraggingOffset = currentValuePosition.x() - e->x();
                 m_useRelativeDragging = (e->modifiers() & Qt::ShiftModifier);
-                if (edit && allowsDirectEntry()) {
+#ifdef Q_OS_ANDROID
+                // Wait for a tap release or drag movement before changing the value.
+                m_tapPending = true;
+#else
+                if (edit) {
                     QTimer::singleShot(0, &m_startEditingSignalProxy, SLOT(start()));
                 } else {
                     lineEditMouseMoveEvent(e);
                 }
+#endif
             }
             return true;
         }
@@ -798,7 +813,26 @@ public:
         if (!isEditModeActive()) {
             // Releasing the right mouse button makes the lineedit enter
             // the edition mode if we are not editing
-            if (e->button() == Qt::RightButton && allowsDirectEntry()) {
+#ifdef Q_OS_ANDROID
+            if (e->button() == Qt::LeftButton && !m_isDragging) {
+                const bool tap = m_tapPending && m_lineEdit->rect().contains(e->pos())
+                    && (e->pos() - m_lastMousePressPosition).manhattanLength() < QApplication::startDragDistance();
+                m_tapPending = false;
+                if (tap) {
+                    QTimer::singleShot(0, this, [this] {
+                        if (m_lineEdit->isVisible()) {
+                            startEditing(true);
+                        }
+                    });
+                }
+                return true;
+            }
+            m_tapPending = false;
+            if (e->button() == Qt::RightButton) {
+                return true;
+            }
+#endif
+            if (e->button() == Qt::RightButton) {
                 // If we call startEditing() right from the eventFilter(),
                 // then the mouse release event will be somehow be passed
                 // to Qt further and generate ContextEvent on Windows.
@@ -833,6 +867,14 @@ public:
         }
         if (!isEditModeActive()) {
             if (e->buttons() & Qt::LeftButton) {
+#ifdef Q_OS_ANDROID
+                if (!m_isDragging) {
+                    if (!m_tapPending || (e->pos() - m_lastMousePressPosition).manhattanLength() < QApplication::startDragDistance()) {
+                        return true;
+                    }
+                    m_tapPending = false;
+                }
+#endif
                 m_isDragging = true;
                 // At this point we are dragging so record the position and set
                 // the value
@@ -940,6 +982,13 @@ public:
                 case QEvent::MouseButtonDblClick : return lineEditMousePressEvent(static_cast<QMouseEvent*>(e), true);
                 case QEvent::MouseButtonRelease : return lineEditMouseReleaseEvent(static_cast<QMouseEvent*>(e));
                 case QEvent::MouseMove : return lineEditMouseMoveEvent(static_cast<QMouseEvent*>(e));
+#ifdef Q_OS_ANDROID
+                case QEvent::UngrabMouse:
+                case QEvent::Hide:
+                    m_tapPending = false;
+                    m_isDragging = false;
+                    break;
+#endif
                 default: break;
             }
         } else if (o == m_widgetRangeToggle) {
@@ -978,6 +1027,9 @@ private:
     ValueType m_fastSliderStep {static_cast<ValueType>(5)};
     mutable ValueType m_valueBeforeEditing {static_cast<ValueType>(0)};
     bool m_isDragging {false};
+#ifdef Q_OS_ANDROID
+    bool m_tapPending {false};
+#endif
     bool m_useRelativeDragging {false};
     int m_relativeDraggingOffset {0};
     QPoint m_lastMousePressPosition;

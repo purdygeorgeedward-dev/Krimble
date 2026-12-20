@@ -28,6 +28,7 @@ private Q_SLOTS:
     void testIntParseWithSuffix();
     void testIntParseWithPrefix();
     void testStepperOnly();
+    void testAndroidNumericEntry();
 
 private:
 
