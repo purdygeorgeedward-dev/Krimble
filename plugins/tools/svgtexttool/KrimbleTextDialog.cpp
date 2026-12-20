@@ -449,10 +449,6 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         m_kernBox->setDecimals(1);
         m_kernBox->setSingleStep(0.5);
         m_kernBox->setSuffix(i18n(" pt"));
-        QPushButton *tighter = new QPushButton(i18n("\u25C0 Tighter"), textPage);
-        QPushButton *looser = new QPushButton(i18n("Looser \u25B6"), textPage);
-        tighter->setMinimumHeight(int(tighter->fontMetrics().height() * 2.0));
-        looser->setMinimumHeight(int(looser->fontMetrics().height() * 2.0));
         auto *letterLabel = new QLabel(i18n("Letter"), textPage);
         letterLabel->setBuddy(m_trackBox);
         m_trackBox->setAccessibleName(i18n("Letter Spacing"));
@@ -475,14 +471,6 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         m_kernBox->setMinimumWidth(53);
         spacing->addWidget(m_kernBox, 1);
         cl->addLayout(spacing);
-        auto *nudgeRow = new QHBoxLayout();
-        nudgeRow->setProperty("krimbleKeepRows", true);
-        nudgeRow->addWidget(tighter);
-        nudgeRow->addWidget(looser);
-        nudgeRow->addStretch(1);
-        cl->addLayout(nudgeRow);
-        connect(tighter, &QPushButton::clicked, this, [this]() { nudgeKern(-1.0); m_edit->setFocus(); });
-        connect(looser, &QPushButton::clicked, this, [this]() { nudgeKern(1.0); m_edit->setFocus(); });
     }
 
     // the preview
