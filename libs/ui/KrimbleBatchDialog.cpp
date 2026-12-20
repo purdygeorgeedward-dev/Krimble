@@ -5,6 +5,7 @@
 
 #include <klocalizedstring.h>
 
+#include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCoreApplication>
@@ -13,18 +14,22 @@
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QFrame>
+#include <QGridLayout>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QPainter>
+#include <QPainterPath>
 #include <QPlainTextEdit>
 #include <QFontDatabase>
 #include <QFontMetrics>
 #include <QPointer>
 #include <QProgressBar>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QScreen>
 #include <QScrollArea>
 #include <QSizePolicy>
@@ -50,6 +55,94 @@ public:
     }
 
     QSize minimumSizeHint() const override { return sizeHint(); }
+};
+
+class BatchResizeChoice final : public QRadioButton
+{
+public:
+    BatchResizeChoice(const QString &label, KrimbleBatch::ResizeMode mode, QWidget *parent)
+        : QRadioButton(label, parent), m_mode(mode)
+    {
+        setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
+        setToolTip(label);
+    }
+
+    QSize sizeHint() const override
+    {
+        return QSize(qMax(76, fontMetrics().horizontalAdvance(text()) + 12), fontMetrics().height() + 50);
+    }
+
+    QSize minimumSizeHint() const override { return QSize(70, sizeHint().height()); }
+
+protected:
+    bool hitButton(const QPoint &position) const override { return rect().contains(position); }
+
+    void paintEvent(QPaintEvent *) override
+    {
+        using namespace KrimbleBatch;
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        const QRectF bounds = QRectF(rect()).adjusted(1, 1, -1, -1);
+        const QColor ink = palette().color(QPalette::WindowText);
+        const QColor accent = palette().color(QPalette::Window).lightness() < 128
+            ? QColor(157, 225, 255) : QColor(0, 92, 146);
+
+        if (isChecked() || hasFocus()) {
+            const QColor edge = isEnabled() ? accent : ink;
+            QColor fill = edge;
+            fill.setAlpha(isChecked() ? 34 : 0);
+            p.setPen(QPen(edge, 1, hasFocus() && !isChecked() ? Qt::DashLine : Qt::SolidLine));
+            p.setBrush(fill);
+            p.drawRoundedRect(bounds, 4, 4);
+        }
+
+        p.setPen(ink);
+        p.setBrush(Qt::NoBrush);
+        const QRect labelRect(4, 3, width() - 8, fontMetrics().height());
+        p.drawText(labelRect, Qt::AlignCenter, fontMetrics().elidedText(text(), Qt::ElideRight, labelRect.width()));
+
+        const qreal x = width() / 2.0;
+        const qreal y = labelRect.bottom() + 4.0;
+        auto arrow = [&](const QPointF &a, const QPointF &b, bool vertical) {
+            p.setPen(QPen(isEnabled() ? accent : ink, 1.3, Qt::SolidLine, Qt::RoundCap));
+            const QPointF along = vertical ? QPointF(3, 0) : QPointF(0, 3);
+            const QPointF inset = vertical ? QPointF(0, 4) : QPointF(4, 0);
+            p.drawLine(a, b);
+            p.drawLine(a, a + inset + along);
+            p.drawLine(a, a + inset - along);
+            p.drawLine(b, b - inset + along);
+            p.drawLine(b, b - inset - along);
+        };
+        auto picture = [&](const QRectF &r) {
+            p.setPen(QPen(ink, 1));
+            p.drawRoundedRect(r, 2, 2);
+            p.drawEllipse(QPointF(r.left() + r.width() * .23, r.top() + r.height() * .25), 1.3, 1.3);
+            QPainterPath hills;
+            hills.moveTo(r.left() + r.width() * .13, r.top() + r.height() * .81);
+            hills.lineTo(r.left() + r.width() * .37, r.top() + r.height() * .50);
+            hills.lineTo(r.left() + r.width() * .56, r.top() + r.height() * .68);
+            hills.lineTo(r.left() + r.width() * .72, r.top() + r.height() * .43);
+            hills.lineTo(r.left() + r.width() * .88, r.top() + r.height() * .81);
+            p.drawPath(hills);
+        };
+
+        if (m_mode == ResizeLongestSide) {
+            picture(QRectF(x - 30, y + 4, 28, 20));
+            picture(QRectF(x + 5, y, 17, 28));
+            arrow(QPointF(x - 29, y + 30), QPointF(x - 3, y + 30), false);
+            arrow(QPointF(x + 28, y + 1), QPointF(x + 28, y + 27), true);
+        } else {
+            picture(QRectF(x - 23, y, 46, 28));
+            if (m_mode == ResizeWidth) {
+                arrow(QPointF(x - 22, y + 35), QPointF(x + 22, y + 35), false);
+            } else if (m_mode == ResizeHeight) {
+                arrow(QPointF(x + 29, y + 1), QPointF(x + 29, y + 27), true);
+            }
+        }
+    }
+
+private:
+    KrimbleBatch::ResizeMode m_mode;
 };
 }
 
@@ -99,10 +192,20 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     formLayout->addWidget(line1);
 
     // resize
-    m_resizeCombo = new QComboBox(form);
-    m_resizeCombo->addItems(QStringList() << i18n("Keep the size") << i18n("Longest side") << i18n("Width") << i18n("Height"));
-    m_resizeCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    m_resizeCombo->setMinimumContentsLength(8);
+    m_resizeModes = new QButtonGroup(this);
+    m_resizeModes->setExclusive(true);
+    QGridLayout *resizeDiagrams = new QGridLayout();
+    resizeDiagrams->setSpacing(4);
+    auto addResizeMode = [&](KrimbleBatch::ResizeMode mode, const QString &label, int row, int column) {
+        auto *choice = new BatchResizeChoice(label, mode, form);
+        m_resizeModes->addButton(choice, mode);
+        resizeDiagrams->addWidget(choice, row, column, Qt::AlignHCenter);
+    };
+    addResizeMode(ResizeNone, i18n("Keep the size"), 0, 0);
+    addResizeMode(ResizeLongestSide, i18n("Longest side"), 0, 1);
+    addResizeMode(ResizeWidth, i18n("Width"), 1, 0);
+    addResizeMode(ResizeHeight, i18n("Height"), 1, 1);
+    m_resizeModes->button(ResizeNone)->setChecked(true);
     m_sizeBox = new QSpinBox(form);
     m_sizeBox->setRange(16, 16000);
     m_sizeBox->setSingleStep(10);
@@ -110,8 +213,8 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     m_noEnlarge = new QCheckBox(i18n("Don't enlarge small pictures"), form);
     formLayout->addWidget(new QLabel(i18n("Size"), form));
     QHBoxLayout *sizeRow = new QHBoxLayout();
-    sizeRow->addWidget(m_resizeCombo, 1);
-    sizeRow->addWidget(m_sizeBox, 1);
+    sizeRow->addLayout(resizeDiagrams);
+    sizeRow->addWidget(m_sizeBox, 1, Qt::AlignTop);
     formLayout->addLayout(sizeRow);
     formLayout->addWidget(m_noEnlarge);
 
@@ -212,7 +315,8 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     connect(m_recipeCombo, QOverload<int>::of(&QComboBox::activated), this, [this](int index) {
         if (index >= 0 && index < m_recipes.size()) loadRecipeIntoFields(m_recipes.at(index));
     });
-    connect(m_resizeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() { updateFieldStates(); });
+    connect(m_resizeModes, QOverload<QAbstractButton *, bool>::of(&QButtonGroup::buttonToggled),
+            this, [this](QAbstractButton *, bool checked) { if (checked) updateFieldStates(); });
     connect(m_formatCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() { updateFieldStates(); });
     connect(m_qualitySlider, &QSlider::valueChanged, this, [this](int v) { m_qualityValue->setText(QStringLiteral("%1 %").arg(v)); });
     connect(m_useScript, &QCheckBox::toggled, this, [this]() { updateFieldStates(); checkScript(); });
@@ -256,7 +360,8 @@ void KrimbleBatchDialog::fillRecipeCombo(const QString &select)
 
 void KrimbleBatchDialog::loadRecipeIntoFields(const KrimbleBatch::Recipe &recipe)
 {
-    m_resizeCombo->setCurrentIndex(recipe.resize);
+    QAbstractButton *resizeChoice = m_resizeModes->button(recipe.resize);
+    (resizeChoice ? resizeChoice : m_resizeModes->button(KrimbleBatch::ResizeNone))->setChecked(true);
     m_sizeBox->setValue(recipe.size > 0 ? recipe.size : 1920);
     m_noEnlarge->setChecked(recipe.noEnlarge);
     m_formatCombo->setCurrentIndex(recipe.format);
@@ -303,8 +408,8 @@ void KrimbleBatchDialog::updateFieldStates()
 {
     using namespace KrimbleBatch;
     const bool scripted = m_useScript->isChecked();
-    const bool resizes = m_resizeCombo->currentIndex() != ResizeNone;
-    m_resizeCombo->setEnabled(!scripted);
+    const bool resizes = m_resizeModes->checkedId() != ResizeNone;
+    for (QAbstractButton *choice : m_resizeModes->buttons()) choice->setEnabled(!scripted);
     m_formatCombo->setEnabled(!scripted);
     m_suffixEdit->setEnabled(!scripted);
     m_sizeBox->setEnabled(resizes && !scripted);
@@ -330,7 +435,7 @@ void KrimbleBatchDialog::updateFieldStates()
 KrimbleBatch::Recipe KrimbleBatchDialog::currentRecipe() const
 {
     KrimbleBatch::Recipe r;
-    r.resize = m_resizeCombo->currentIndex();
+    r.resize = m_resizeModes->checkedId();
     r.size = m_sizeBox->value();
     r.noEnlarge = m_noEnlarge->isChecked();
     r.format = m_formatCombo->currentIndex();

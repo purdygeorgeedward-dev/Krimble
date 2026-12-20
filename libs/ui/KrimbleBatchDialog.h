@@ -12,6 +12,7 @@
 #include <QSharedPointer>
 #include <functional>
 
+class QButtonGroup;
 class QCheckBox;
 class QComboBox;
 class QLabel;
@@ -52,7 +53,7 @@ private:
     QSharedPointer<bool> m_cancelRequested;
 
     QComboBox *m_recipeCombo = nullptr;
-    QComboBox *m_resizeCombo = nullptr;
+    QButtonGroup *m_resizeModes = nullptr;
     QSpinBox *m_sizeBox = nullptr;
     QCheckBox *m_noEnlarge = nullptr;
     QComboBox *m_formatCombo = nullptr;
