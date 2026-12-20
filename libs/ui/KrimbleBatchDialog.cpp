@@ -66,14 +66,11 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     root->setContentsMargins(8, 8, 8, 8);
     root->setSpacing(6);
 
-    QLabel *intro = new QLabel(i18n("Pick a recipe (or change its settings), then the pictures. Results go to %1; the originals are not changed.", m_where), this);
-    intro->setWordWrap(true);
-    // the recipe and its settings (and the first line): in a scroll area, so that it fits a phone held sideways
+    // Keep the recipe and settings scrollable in landscape.
     QWidget *form = new QWidget();
     QVBoxLayout *formLayout = new QVBoxLayout(form);
     formLayout->setContentsMargins(0, 0, 0, 0);
     formLayout->setSpacing(6);
-    formLayout->addWidget(intro);
 
     m_recipeCombo = new QComboBox(form);
     m_recipeCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
