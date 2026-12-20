@@ -30,6 +30,8 @@
 #include <QResizeEvent>
 #include <QScreen>
 #include <QScrollArea>
+#include <QScrollBar>
+#include <QScroller>
 #include <QSettings>
 #include <QSpinBox>
 #include <QTabWidget>
@@ -119,14 +121,64 @@ QFrame *separator(QWidget *parent)
     return line;
 }
 
-QToolButton *toggleButton(const QString &text, QWidget *parent)
+// The phone toolbar uses glyphs instead of the application's dialog pills.
+class KrimbleTextGlyphButton final : public QToolButton
 {
-    QToolButton *button = new QToolButton(parent);
+public:
+    explicit KrimbleTextGlyphButton(QWidget *parent) : QToolButton(parent)
+    {
+        setFixedSize(38, 40);
+        setFocusPolicy(Qt::StrongFocus);
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        const QPalette::ColorGroup group = isEnabled() ? QPalette::Active : QPalette::Disabled;
+        const bool filled = isEnabled() && (isChecked() || isDown());
+        if (filled || hasFocus()) {
+            p.setPen(Qt::NoPen);
+            p.setBrush(palette().color(group, filled ? QPalette::Highlight : QPalette::AlternateBase));
+            p.drawRoundedRect(rect().adjusted(2, 2, -2, -2), 4, 4);
+        }
+        const QColor ink = palette().color(group, filled ? QPalette::HighlightedText : QPalette::ButtonText);
+        p.setPen(ink);
+        p.setFont(font());
+        const QRect label = menu() ? rect().adjusted(0, 0, -9, 0) : rect();
+        p.drawText(label, Qt::AlignCenter, text());
+        if (menu()) {
+            const QPoint tip(width() - 7, height() / 2 + 2);
+            p.drawLine(tip + QPoint(-3, -3), tip);
+            p.drawLine(tip, tip + QPoint(3, -3));
+        }
+    }
+};
+
+void useCompactTextScrollBar(QScrollArea *area)
+{
+    area->verticalScrollBar()->setStyleSheet(QStringLiteral(
+        "QScrollBar:vertical { width: 11px; margin: 0px; border: none; background: transparent; }"
+        "QScrollBar::handle:vertical { min-height: 28px; margin: 0px 2px; border: none; border-radius: 3px; background: palette(mid); }"
+        "QScrollBar::handle:vertical:pressed { background: palette(highlight); }"
+        "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; border: none; }"
+        "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }"));
+    QScroller::grabGesture(area->viewport(), QScroller::TouchGesture);
+}
+
+QToolButton *toggleButton(const QString &text, const QString &name, QWidget *parent, bool compact)
+{
+    QToolButton *button = compact ? new KrimbleTextGlyphButton(parent) : new QToolButton(parent);
     button->setText(text);
+    button->setToolTip(name);
+    button->setAccessibleName(name);
     button->setCheckable(true);
     button->setToolButtonStyle(Qt::ToolButtonTextOnly);
-    button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    button->setMinimumHeight(int(button->fontMetrics().height() * 2.0));
+    if (!compact) {
+        button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        button->setMinimumHeight(int(button->fontMetrics().height() * 2.0));
+    }
     return button;
 }
 
@@ -160,6 +212,11 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
     if (QScreen *screen = QGuiApplication::primaryScreen()) landscape = screen->availableGeometry().width() > screen->availableGeometry().height();
     if (qEnvironmentVariableIsSet("KRIMBLE_TEXTDLG_ORIENTATION")) landscape = qgetenv("KRIMBLE_TEXTDLG_ORIENTATION") == "landscape";   // for the bench
     m_landscape = landscape;
+#ifdef Q_OS_ANDROID
+    const bool compact = true;
+#else
+    const bool compact = qEnvironmentVariableIsSet("KRIMBLE_TEXTDLG_COMPACT"); // offscreen textdlg-bench
+#endif
     QVBoxLayout *root = new QVBoxLayout(this);
     root->setContentsMargins(6, 6, 6, 6);
     root->setSpacing(6);
@@ -203,11 +260,12 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
     m_tabs = new QTabWidget(this);
     root->addWidget(m_tabs, 1);
     // every page of the tabs scrolls, so that the window also fits a phone held sideways (about 340 px high)
-    auto addPage = [this](QWidget *page, const QString &title) {
+    auto addPage = [this, compact](QWidget *page, const QString &title) {
         QScrollArea *area = new QScrollArea(m_tabs);
         area->setWidgetResizable(true);
         area->setFrameShape(QFrame::NoFrame);
         area->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        if (compact) useCompactTextScrollBar(area);
         area->setWidget(page);
         m_tabs->addTab(area, title);
     };
@@ -222,19 +280,12 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
     m_edit->setPlainText(text);
     // (1.0.42: the typing box was given the color emoji fonts as extra families, and the space between words came out with the wide space of one of them: "Jezzy     english".
     // The box now uses the font as it is; the system's own fallback draws an emoji.)
-    m_edit->setMinimumHeight(m_edit->fontMetrics().height() * 4);
-    // tp->addWidget(m_edit);
-    // tp->addWidget(separator(textPage));
-    // (the words, the controls and the preview are put in the page after they are made, below)
+    m_edit->setObjectName(QStringLiteral("krimbleTextEditor"));
+    m_edit->setMinimumHeight(m_edit->fontMetrics().height() * (compact ? 3 : 4));
     QWidget *controls = new QWidget(textPage);
     QVBoxLayout *cl = new QVBoxLayout(controls);
     cl->setContentsMargins(0, 0, 0, 0);
     cl->setSpacing(5);
-
-    QGridLayout *grid = new QGridLayout();
-    grid->setHorizontalSpacing(6);
-    grid->setVerticalSpacing(6);
-    int row = 0;
 
     // Font + favorite star
     m_fontBox = new QComboBox(textPage);
@@ -257,25 +308,25 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         }
     }
     m_fontBox->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);   // not as wide as the longest family name
-    m_fontBox->setMinimumContentsLength(10);
-    m_starButton = new QToolButton(textPage);
-    m_starButton->setText(QStringLiteral("\u2605"));
-    m_starButton->setCheckable(true);
-    m_starButton->setToolTip(i18n("Favorite font"));
-    m_starButton->setMinimumHeight(int(m_starButton->fontMetrics().height() * 2.0));
-    grid->addWidget(new QLabel(i18n("Font"), textPage), row, 0);
-    grid->addWidget(m_fontBox, row, 1, 1, 3);
-    grid->addWidget(m_starButton, row, 4);
-    ++row;
+    m_fontBox->setObjectName(QStringLiteral("krimbleTextFont"));
+    m_fontBox->setMinimumContentsLength(compact ? 3 : 10);
+    if (compact) {
+        m_fontBox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+        m_fontBox->setMinimumWidth(48);
+    }
+    m_starButton = toggleButton(QStringLiteral("\u2605"), i18n("Favorite font"), textPage, compact);
 
     // Size, Color (swatch, recent colors in its menu), eyedropper (the foreground color)
     m_sizeBox = new QDoubleSpinBox(textPage);
+    m_sizeBox->setObjectName(QStringLiteral("krimbleTextSize"));
     m_sizeBox->setRange(4.0, 600.0);
     m_sizeBox->setDecimals(1);
     m_sizeBox->setSuffix(i18n(" pt"));
     m_colorButton = new QToolButton(textPage);
+    m_colorButton->setObjectName(QStringLiteral("krimbleTextColor"));
+    m_colorButton->setAccessibleName(i18n("Text color"));
     m_colorButton->setPopupMode(QToolButton::MenuButtonPopup);
-    m_colorButton->setIconSize(QSize(int(fontMetrics().height() * 2.6), int(fontMetrics().height() * 1.2)));
+    m_colorButton->setIconSize(QSize(int(fontMetrics().height() * (compact ? 1.15 : 2.6)), int(fontMetrics().height() * 1.2)));
     m_colorButton->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     m_colorButton->setMinimumHeight(int(m_colorButton->fontMetrics().height() * 2.0));
     m_colorButton->setMenu(new QMenu(m_colorButton));
@@ -285,38 +336,68 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
     m_dropperButton->setToolTip(i18n("Use the foreground color"));
     m_dropperButton->setEnabled(m_foreground.isValid());
     m_dropperButton->setMinimumHeight(int(m_dropperButton->fontMetrics().height() * 2.0));
-    // grid->addWidget(new QLabel(i18n("Size"), textPage), row, 0);
-    // grid->addWidget(m_sizeBox, row, 1);
-    // grid->addWidget(new QLabel(i18n("Color"), textPage), row, 2);
-    // grid->addWidget(m_colorButton, row, 3);
-    // grid->addWidget(m_dropperButton, row, 4);
-    // On the phone (about 340 px wide) Size and Color in one row made the window wider than the screen; they are two rows (George's picture has them in one).
-    grid->addWidget(new QLabel(i18n("Size"), textPage), row, 0);
-    grid->addWidget(m_sizeBox, row, 1, 1, 4);
-    ++row;
-    grid->addWidget(new QLabel(i18n("Color"), textPage), row, 0);
-    grid->addWidget(m_colorButton, row, 1, 1, 3);
-    grid->addWidget(m_dropperButton, row, 4);
-    ++row;
+    QGridLayout *grid = new QGridLayout();
+    grid->setHorizontalSpacing(compact ? 4 : 6);
+    grid->setVerticalSpacing(compact ? 2 : 6);
+    QLabel *fontLabel = new QLabel(i18n("Font"), textPage);
+    QLabel *sizeLabel = new QLabel(i18n("Size"), textPage);
+    QLabel *colorLabel = new QLabel(i18n("Color"), textPage);
+    fontLabel->setBuddy(m_fontBox);
+    sizeLabel->setBuddy(m_sizeBox);
+    colorLabel->setBuddy(m_colorButton);
+    if (compact) {
+        grid->setProperty("krimbleKeepRows", true);
+        // Font can elide its display; the full name remains in the picker.
+        // Three labeled groups share a row rather than consuming three control rows.
+        m_dropperButton->setFixedWidth(36);
+        const int h = qMax(40, m_colorButton->minimumHeight());
+        m_fontBox->setMinimumHeight(h);
+        m_sizeBox->setMinimumHeight(h);
+        m_colorButton->setMinimumHeight(h);
+        m_dropperButton->setMinimumHeight(h);
+        grid->addWidget(fontLabel, 0, 0, 1, 2);
+        grid->addWidget(sizeLabel, 0, 2);
+        grid->addWidget(colorLabel, 0, 3, 1, 2);
+        grid->addWidget(m_fontBox, 1, 0);
+        grid->addWidget(m_starButton, 1, 1);
+        grid->addWidget(m_sizeBox, 1, 2);
+        grid->addWidget(m_colorButton, 1, 3);
+        grid->addWidget(m_dropperButton, 1, 4);
+        grid->setColumnStretch(0, 2);
+        grid->setColumnStretch(3, 1);
+    } else {
+        grid->addWidget(fontLabel, 0, 0);
+        grid->addWidget(m_fontBox, 0, 1, 1, 3);
+        grid->addWidget(m_starButton, 0, 4);
+        grid->addWidget(sizeLabel, 1, 0);
+        grid->addWidget(m_sizeBox, 1, 1, 1, 4);
+        grid->addWidget(colorLabel, 2, 0);
+        grid->addWidget(m_colorButton, 2, 1, 1, 3);
+        grid->addWidget(m_dropperButton, 2, 4);
+    }
     cl->addLayout(grid);
 
     // B I U S Aa
     {
         QHBoxLayout *styles = new QHBoxLayout();
-        styles->setSpacing(6);
-        m_boldButton = toggleButton(QStringLiteral("B"), textPage);
+        styles->setSpacing(compact ? 4 : 6);
+        if (compact) styles->setProperty("krimbleKeepRows", true);
+        m_boldButton = toggleButton(QStringLiteral("B"), i18n("Bold"), textPage, compact);
         QFont f = m_boldButton->font(); f.setBold(true); m_boldButton->setFont(f);
-        m_italicButton = toggleButton(QStringLiteral("I"), textPage);
+        m_italicButton = toggleButton(QStringLiteral("I"), i18n("Italic"), textPage, compact);
         f = m_italicButton->font(); f.setItalic(true); m_italicButton->setFont(f);
-        m_underlineButton = toggleButton(QStringLiteral("U"), textPage);
+        m_underlineButton = toggleButton(QStringLiteral("U"), i18n("Underline"), textPage, compact);
         f = m_underlineButton->font(); f.setUnderline(true); m_underlineButton->setFont(f);
-        m_strikeButton = toggleButton(QStringLiteral("S"), textPage);
+        m_strikeButton = toggleButton(QStringLiteral("S"), i18n("Strikethrough"), textPage, compact);
         f = m_strikeButton->font(); f.setStrikeOut(true); m_strikeButton->setFont(f);
-        m_caseButton = new QToolButton(textPage);
+        m_caseButton = compact ? new KrimbleTextGlyphButton(textPage) : new QToolButton(textPage);
         m_caseButton->setText(QStringLiteral("Aa"));
+        m_caseButton->setAccessibleName(i18n("Change case"));
         m_caseButton->setPopupMode(QToolButton::InstantPopup);
-        m_caseButton->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-        m_caseButton->setMinimumHeight(int(m_caseButton->fontMetrics().height() * 2.0));
+        if (!compact) {
+            m_caseButton->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+            m_caseButton->setMinimumHeight(int(m_caseButton->fontMetrics().height() * 2.0));
+        }
         QMenu *caseMenu = new QMenu(m_caseButton);
         const QStringList caseNames = {i18n("UPPERCASE"), i18n("lowercase"), i18n("Title Case"), i18n("Sentence case")};
         for (int i = 0; i < caseNames.size(); ++i) {
@@ -329,6 +410,7 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         styles->addWidget(m_underlineButton);
         styles->addWidget(m_strikeButton);
         styles->addWidget(m_caseButton);
+        if (compact) styles->addStretch(1);
         cl->addLayout(styles);
     }
     cl->addWidget(separator(textPage));
@@ -398,7 +480,30 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
     m_preview = new KrimblePreviewWidget(textPage);
     m_preview->setFixedHeight(m_preview->fontMetrics().height() * 4);
 
-    if (!landscape) {
+    if (compact) {
+        // The editor stays visible while the formatting controls and preview scroll.
+        cl->addWidget(separator(controls));
+        cl->addWidget(m_preview);
+        cl->addStretch(1);
+        QScrollArea *controlsArea = new QScrollArea(textPage);
+        controlsArea->setObjectName(QStringLiteral("krimbleTextControls"));
+        controlsArea->setWidgetResizable(true);
+        controlsArea->setFrameShape(QFrame::NoFrame);
+        controlsArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        useCompactTextScrollBar(controlsArea);
+        controlsArea->setWidget(controls);
+        if (landscape) {
+            QHBoxLayout *columns = new QHBoxLayout();
+            columns->setProperty("krimbleKeepRows", true);
+            columns->addWidget(m_edit, 1);
+            columns->addWidget(controlsArea, 1);
+            tp->addLayout(columns, 1);
+        } else {
+            tp->addWidget(m_edit, 2);
+            tp->addWidget(controlsArea, 3);
+        }
+        m_tabs->addTab(textPage, i18n("Text"));
+    } else if (!landscape) {
         tp->addWidget(m_edit);
         tp->addWidget(separator(textPage));
         tp->addWidget(controls);
@@ -503,13 +608,14 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
     // ---- the buttons at the bottom ----
     {
         QHBoxLayout *buttons = new QHBoxLayout();
-        QPushButton *reset = new QPushButton(QStringLiteral("\u21BA  ") + i18n("Reset"), this);
+        if (compact) buttons->setProperty("krimbleKeepRows", true);
+        QPushButton *reset = new QPushButton(i18n("Reset"), this);
         QPushButton *cancel = new QPushButton(i18n("Cancel"), this);
         QPushButton *ok = new QPushButton(i18n("OK"), this);
         ok->setDefault(true);
         ok->setStyleSheet(QStringLiteral("QPushButton { background: %1; color: %2; font-weight: bold; }")
                               .arg(palette().color(QPalette::Highlight).name(), palette().color(QPalette::HighlightedText).name()));
-        const int h = int(fontMetrics().height() * 2.3);
+        const int h = compact ? qMax(36, int(fontMetrics().height() * 1.7)) : int(fontMetrics().height() * 2.3);
         reset->setMinimumHeight(h);
         cancel->setMinimumHeight(h);
         ok->setMinimumHeight(h);
@@ -574,8 +680,9 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         // the height the Text tab wants (the scroll area itself asks for less), but never more than the screen has
         const QSize areaHint = m_tabs->currentWidget()->sizeHint();
         const int wanted = sizeHint().height() - areaHint.height() + m_textPage->sizeHint().height() + 6;
-        resize(int(screen->availableGeometry().width() * 0.96), m_landscape ? int(screen->availableGeometry().height() * 0.94)
-                                                                          : qMin(wanted, int(screen->availableGeometry().height() * 0.94)));
+        const int heightLimit = int(screen->availableGeometry().height() * 0.94);
+        resize(int(screen->availableGeometry().width() * 0.96),
+               compact || m_landscape ? heightLimit : qMin(wanted, heightLimit));
     }
     m_edit->setFocus();
 }
