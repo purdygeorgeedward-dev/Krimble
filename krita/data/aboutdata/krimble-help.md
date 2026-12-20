@@ -131,6 +131,109 @@ If you do not have a specific HDR workflow, leave the checkbox on and keep the d
 
 The standard Android menu bar does **not** have **Tools > Scripts**. If a desktop or development build adds **Tools**, its contents come from enabled plugins; a resource database explorer is a troubleshooting tool, not an artwork command. The separate legacy SVG text editor can have its own **File**, **Edit**, **View** and **Settings** menus for saving text, finding or replacing text, zooming the editor and configuring it. These are not the main-image menus. For Krimble's built-in batch scripting, use **Image > Batch Process... > Use a script instead**.
 
+## Opening and recovering files
+
+- **New Image / Create New Document:** Set width and height in pixels for screen work. For print, enter the physical size and resolution together. Choose whether the background belongs to a paint layer, a fill layer, or the canvas. Canvas color is not a painted layer.
+- **Open / Recent Files:** Choose a recent document or **Browse** for a file. The recent list is a shortcut, not a second copy. Android's file picker controls which folders and providers the app can access.
+- **Recover Autosave:** Open the recovered copy to inspect what survived. Where the dialog offers **Discard autosave, open the main file**, that choice opens the last saved original and discards recovery data. Save a recovered document under a new name if you want to keep both.
+- **Save changes / Revert / Replace file:** Save before closing if you want to keep the changes. **Discard** or **Revert** can lose unsaved work. A replacement warning refers to the destination file; pick a different name to keep both versions.
+- **File Info:** Edit document information such as title and author; it doesn’t adjust image pixels. Check author and metadata settings before sharing a copy.
+- **Choose a paste source:** **Download from the remote source** preserves the source file’s metadata and color profile but requests it over the network. **Use local file** opens the provided local copy. **Paste the attached bitmap** uses the pixels already on the clipboard and may ask for a profile. Use **Remember** only if you want the same choice in future.
+- **Missing Color Profile:** The colors have no profile attached. **As Web (sRGB)** is the usual choice for web images. **As on Monitor** interprets the data using your display profile. This is choosing how to interpret existing numbers, not converting between two known profiles.
+
+## Import dialogs
+
+- **PDF Import Options:** Choose all pages, the first page, or a page selection. Resolution determines how many pixels are generated from each page. Higher values retain finer detail but make larger documents. PDF content is imported as image data, not editable PDF text. For a protected PDF, enter the document password in the separate prompt.
+- **PNG Import / Convert image color space on import:** Choose how to interpret or convert the file’s colors when Krimble cannot do so automatically. Use the embedded profile when it is available instead of guessing a different one. See **HLG Import** for the separate HDR conversion.
+- **Heightmap Import Options:** Raw height data does not necessarily describe its own dimensions. Set width and height to match the source data; a wrong pair may produce a scrambled image or fail the size check.
+- **Import Image Sequence:** Add the files, choose sort order, then set the first frame and the spacing between frames with **Start at** and **Step**. Numbered source files can preserve gaps with **Add hold frames automatically**. Check the order before importing.
+- **Video Animation Import:** Pick the clip, import into a new or existing document, and set **Start at** and **Duration** to limit the segment. **FPS** and **Skip Interval** control frame sampling; **Width** and **Height** control the size of imported images. Importing fewer or smaller frames uses less memory. This dialog may need FFmpeg.
+- **Open a linked resource:** A file picker selects a palette, profile, external layer source, reference image, or assistant; it does not make the linked source part of the KRA unless the resource’s own workflow embeds it.
+
+## Export dialogs
+
+- **Export As / Export Options:** Pick the destination and format. Export a copy rather than flattening your working KRA. Use the preview or the exported file to check transparency, color and framing.
+- **JPEG:** Quality and chroma subsampling trade detail for file size. JPEG cannot store transparency; **Transparent pixel fill color** determines what replaces it. **Progressive** changes how the file displays while loading. Embed the color profile or convert to sRGB where the recipient needs predictable color.
+- **PNG:** Compression changes file size and save time, not the pixels. **Store alpha channel** keeps transparency. Indexed PNG limits the available colors when possible. The HDR option uses Rec. 2020 PQ; use standard output when the destination cannot display HDR.
+- **WebP:** Choose **Lossless encoding** to preserve pixels, or use **Quality** for lossy output. **Save as animated WebP** keeps the frame sequence when the document supports animation. Profile and metadata controls determine what extra information the export carries.
+- **TIFF:** Decide whether to flatten the image, store transparency, and save the ICC profile. Choose the compression supported by the receiving app. Export a separate KRA if you need to retain all Krimble layer behavior.
+- **HEIF / AVIF / JPEG XL:** Available controls vary by format and build. Select lossless encoding when exact pixel values matter. Choose a flattened image unless the receiving app supports the animation or layer representation you select. For HDR output, verify the destination supports the chosen HDR encoding.
+- **Share:** Exports a copy through Android’s share picker; it does not replace your document.
+- **Export Layers / SVG / split-alpha:** Choose what to create before committing. Exporting layers writes separate output files; SVG is for vector shapes. Splitting alpha writes transparency separately or moves it into a mask, depending on the command.
+
+## Size, geometry, and selection dialogs
+
+- **Scale To New Size / Image Size:** Changes pixel dimensions by resampling the image. Enable the aspect-ratio link to avoid stretching. The resampling method controls how new pixels are calculated. **Resolution** is print density; check the pixel dimensions when you change it.
+- **Canvas Size:** Changes the frame without scaling the artwork. Choose the anchor to decide which edge gains or loses room. If present, the extension color fills newly added space. Exporting the result may omit artwork outside the canvas.
+- **Layer Size / Scale Selection:** Use Layer Size to resample the selected layer or layers. Scale Selection changes the selection boundary, not the image underneath.
+- **Rotate / Shear / Offset:** Rotate sets a direction and angle. Shear slants along X or Y. Offset shifts the image or layer and wraps pixels that cross an edge. These are edits, unlike rotating or mirroring the view.
+- **Auto Crop:** Trims to detected content bounds. Compare the result before overwriting the original; intentional outer space can be removed.
+- **Hex Size / Hex Lines / Hex Pattern / Star:** Hex Size and Hex Lines adjust the on-screen guide. Hex Pattern and Star create artwork instead of editing the guide. See **Hex maps and stars** for placement and shape controls.
+- **Color Range:** Pick the target color or tone range. **Fuzziness** controls how broadly related colors are included. **Invert** selects the opposite result; **Add to current selection** combines rather than replaces.
+- **Grow / Shrink / Border / Feather:** Distance controls how far a boundary moves or how wide the effect is. Grow adds area; Shrink removes it; Border keeps a band; Feather changes edge softness. These alter the selection, not the paint.
+- **Stroke Selection:** Use **Current Brush** for the selected brush behavior or **Solid line** for a uniform line. Set the color source and width. The stroke is applied to the current editable layer.
+- **Split Image:** Choose the number of cuts or use guides. A prefix and file type apply when saving the tiles. **Split Layer** is different: it separates the current layer by color and can create layers or local selection masks. **Fuzziness** groups nearby colors.
+- **Clones Array:** Choose repeating rows and columns with their spacing or rotation. Clones remain linked to their original source.
+
+## Layers, color, and filter dialogs
+
+- **Layer Properties:** Name the layer and set its opacity, blending mode and color label. Profile and dimensions describe this layer, not the whole document.
+- **Change Clone Source:** Pick the layer that the clone should follow. The clone displays changes to that source; it is not an independent pixel copy.
+- **File Layer Properties:** Pick the linked file and scaling behavior. **No Scaling** preserves its pixel size, **Scale to Image Size** fits the document, and **Adapt to Image Resolution** matches print density. Keep the KRA and source in the same relative locations if you move them.
+- **Layer Styles:** Enable and adjust effects such as shadows, glow, stroke or bevel. Effects are properties of the layer rather than brush strokes. Keep a layered KRA to retain editability.
+- **Adjustment Layer / Fill Layer / Filter Mask:** Choose the effect or generator and its settings. An adjustment layer affects the rendered stack below it; a fill layer generates content; a filter mask applies an editable effect to its parent. A direct filter applies to the editable pixels instead.
+- **Filter Gallery / Filter settings:** Select an effect, adjust its controls and use **Preview** if available. Confirm to apply it. **Last Filter Prompt** reopens the controls; **Last Filter** repeats without showing them.
+- **Colorspace Conversion:** Choose target model, depth and profile. Rendering intent controls the treatment of colors the target cannot reproduce; black-point compensation adapts the darkest tones where supported. Changing a profile assignment and converting are different operations. Keep the original when converting for delivery.
+- **Image Properties / Softproofing:** Inspect dimensions, resolution, background, profile and stored proofing settings. Proofing previews a destination such as a printer; it does not make a new exported file. Use color-space conversion when you actually need different image values.
+- **Separate Image / Wavelet Decompose:** Separate extracts color channels. Wavelet Decompose creates editable detail bands; more scales separate more detail sizes but add layers and memory use.
+- **Edit Metadata / Merge metadata:** Review which information to keep when combining layers. Editing metadata does not change image pixels.
+- **Custom CMYK:** The options apply to the custom CMYK workflow. Choose the destination profile for the intended print process; keep an editable master before converting.
+
+## Preset, pattern, gradient, and palette dialogs
+
+- **Save Brush Preset / Save New Brush Preset:** Save the current brush settings to the selected preset or give a new preset a name. The five thumbnail buttons change only the preview icon: reuse the existing thumbnail, capture the scratchpad, load an image file, choose an icon from the library, or clear the thumbnail. **Save** commits the preset.
+- **Preset Icon Library:** Choose an image for the preset preview. Picking an icon does not change how the brush paints.
+- **Custom / Clipboard Brush:** Create a brush tip from artwork or clipboard pixels. Inspect the tip preview and spacing before saving the preset that uses it.
+- **Custom Pattern:** Select the current layer or whole image, then preview the tile. **Update** refreshes it; **Use as Pattern** selects the result for use now; **Add to Predefined Patterns** saves it as a resource. If the image exceeds the pattern limit, Krimble scales the pattern down rather than resizing the source image.
+- **Save SeExpr Preset:** Save the generator preset under a name. Reuse a thumbnail, load an image, render the script into the preview, or clear it. The thumbnail does not replace the script.
+- **Gradient Editors / Edit Stop / Edit Handle:** Stops set colors and positions; a segment handle controls the blend within one interval. Editing the gradient changes the resource or active gradient, not pixels you painted earlier.
+- **Palette Editor / New Color Swatch / New Swatch Group:** Add or edit palette entries and organize them into groups. Export a swatch palette to share it. Removing a group can remove contained swatches depending on the option you choose, so read the confirmation.
+- **Manage Resources / Manage Resource Libraries:** Resources are brushes, presets, palettes and patterns. A bundle is a package containing several resources. Import a resource to make it available; enable or disable a bundle to change what appears in choosers. Back up resources you created before deleting them.
+- **Create Bundle / Embed Tags / Select Resource Type:** Choose the resources and save location for a bundle. Tags help organize resources; they do not change the art. Choose the kind of resource only when Krimble cannot identify an import automatically.
+- **Brush HUD / Color Selector Settings:** The Brush HUD configures the quick controls shown while painting. Color Selector Settings changes how the selector is arranged. Neither changes the color profile or pixel values of the open image.
+
+## Animation, storyboard, and recording dialogs
+
+- **Render Animation / Video Export Options:** Set the first and last frame, output location and whether to write images or video. For image sequences, name the frames and set the starting number. For video, choose a supported codec and check size and frame rate. Use the companion HDR metadata dialog only for a compatible export workflow.
+- **Insert Keyframe / Onion Skin Options:** Insert Keyframe changes timeline content at the chosen frame. Onion-skin controls change the neighboring-frame overlay only; they do not paint the overlay into the frames.
+- **Export Storyboard:** Choose page size, orientation and arrangement. Check that the panels and notes fit before exporting.
+- **Export Timelapse / Edit Recording Profile:** Choose the recording, destination and video settings. Input FPS affects playback of captured frames; Video FPS controls the output. A custom profile changes encoder arguments, so use a built-in profile unless you need specific settings.
+- **Clean up Recordings:** Review the selected recordings and the reported space they use before deleting them. This acts on captures, not the KRA; exported timelapses are separate files.
+
+## Workspace, input, and troubleshooting dialogs
+
+- **Preferences / Reset Preferences / Interface Scale:** Preferences affects the app, not the document. Interface Scale changes controls, not image zoom. Resetting preferences may clear customized settings; save your work and note settings you want to restore before confirming.
+- **Configure Shortcuts / Input Profiles:** Keyboard bindings and canvas input gestures are different lists. Reassign one without changing the other. Export a shortcut scheme or copy an input profile before replacing custom bindings.
+- **Advanced Tablet Setting / Tablet Tester:** Advanced settings change how tablet coordinates are mapped; the tester shows incoming pen events. Options depend on the operating system and are not necessarily present on Android.
+- **Configure Toolbars / Icon Text:** These edit user-configurable toolbars and command labels. They do not change the main Toolbox, which has its own Icon Size and layout menu.
+- **Save Window Layout / Sessions / Workspace:** A window layout remembers the arrangement. A workspace configures panels and controls. A session can reopen a set of documents. None saves unsaved edits inside those documents.
+- **Language / Author Profile:** Language changes interface text. Author Profile determines which authorship information can be attached to documents; review it before export.
+- **Enter a number:** Enter the value for the control that opened it. Its label or units determine what the value means. Dismiss the entry to keep the previous value.
+- **About / Krimble Log / Report Bug:** About gives the version. Log and diagnostic dialogs show runtime information, not proof of a particular cause. Review file paths or other private details before sharing logs.
+- **Progress / Failed import / Script error:** Read the operation and the first reported error. Canceling an operation may leave already-written output in place. Check the destination before retrying. For batch scripts, see **Krimble Script** for command syntax and how to read a line error.
+- **Optional extensions:** Comic project, desktop scripting, resource database and other plugin dialogs appear only when their extensions are installed. Their standard file and save prompts use the same rules above. A dialog from an Android file provider, system permission sheet, or independently installed plugin can have controls that the Krimble Help does not own.
+
+## Less common and optional dialogs
+
+- **Quick Adjust / Upscale:** Quick Adjust previews a set of color and tone changes. Use **Reset** to compare defaults or **Keep as layers** to retain adjustable results. Upscale previews the resulting pixel size; choose 2×, 3× or 4× and use sharpening only if it helps the enlarged result.
+- **Where is...? / Cheat Sheet:** These are navigation aids. **Where is...?** helps find commands; **Cheat Sheet** lists shortcuts and gestures. Neither edits the current image.
+- **Cumulative Undo:** Adjusts how nearby edits group together in undo history. A larger grouping window can make one Undo step roll back more actions. This does not save a separate version of the image.
+- **Glyph Palette / old Text Editor:** The glyph palette inserts characters supported by the chosen font. **Find Text** searches within editable text; **Find and Replace all** can affect more than one occurrence. Use the main **Type tool** chapter for Krimble’s normal text dialog.
+- **Brush Editor:** Changes how the active brush paints and previews the stroke. Save a preset to keep those settings. The preset-saving dialog’s thumbnail tools do not replace these settings.
+- **Create Template / Import Workspace:** A template is a reusable starting document; a workspace is an interface arrangement. Importing a workspace does not import another user's artwork or resource collection.
+- **Supporter Bundles / donation and subscription dialogs:** These manage optional resource packs or service access. Downloaded resources appear only after installation or activation. They are separate from opening, editing and saving your own documents.
+- **Plugin dialogs:** G’MIC, if installed, has its own filter browser and help. On a build with the comic project tools, **Comic Project Setup** chooses the project folders and basic metadata; **Comic Metadata** edits publication information; **Add/Create Template** manages starter pages; **Resize all Pages** affects multiple files, so keep a backup; **Export Settings** chooses delivery outputs without replacing working pages. Desktop Python **Scripter** runs code with the application’s access; only run scripts you trust and save working documents first. **Workflow Buttons settings** configures shortcuts to actions rather than changing the built-in menu. **Photobash Images** browses images to bring into the project. **Resources Cache Database Explorer** is diagnostic, not a brush editor.
+
 ## Moving around
 
 - The **Hand** tool is the tool Krimble starts with: drag a finger to move the picture. Pick another tool from the toolbox when you want to draw, select or edit.
@@ -214,9 +317,9 @@ Select the part you want to remove (with any selection tool), then choose **Edit
 **Image > Batch Process...** changes many pictures at once, and never changes the originals: the results are new files in **Pictures/Krimble/Batch** (or the folder a script names).
 
 1. Pick a **recipe** from the list. The built-in recipes include WebP ones (lossless; quality 90; for the web; thumbnail) and JPG and PNG ones.
-2. Change the settings if you like: **Size** (keep it, or set the longest side, the width or the height), **Format** (JPG, PNG, WebP lossless, WebP lossy), **Quality**, and a bit of **text to add to the end of the name** (`photo.png` becomes `photo-web.webp`).
+2. Pick a **Size** diagram: keep the size, set the longest edge, set width, or set height. Enter pixels for the chosen edge. **Format** sets the file type and extension. **Quality** is an editable percentage for formats that use it. The name field is optional: `photo.png` becomes `photo.webp` when blank, or `photo-tag.webp` if you enter `tag`. Built-in WebP, JPG and PNG conversion recipes leave the name field blank; recipes such as Thumbnail can still provide a descriptive tag.
 3. **Save recipe...** keeps your settings under a name (marked with a star in the list); **Delete** removes one of yours.
-4. **Choose Pictures and Start...**, pick the pictures, and wait for "Done". **Cancel** stops after the picture it is working on.
+4. **Start...**, pick the pictures, and wait for "Done". **Cancel** stops after the picture it is working on.
 
 WebP is read and written **with its transparency**. An animated **GIF** or **WebP** stays an animation when it is saved as WebP (as JPG or PNG, only its first frame is saved). For more, such as saving every frame as its own picture, use a script.
 
