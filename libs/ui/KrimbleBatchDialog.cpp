@@ -130,7 +130,8 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     m_scriptError = new QLabel(form);
     m_scriptError->setWordWrap(true);
     m_scriptError->setStyleSheet(QStringLiteral("color: #ff9a9a;"));
-    m_scriptFromSettings = new QPushButton(i18n("Settings as script"), form);
+    m_scriptFromSettings = new QPushButton(i18n("Generate Script"), form);
+    m_scriptFromSettings->setToolTip(i18n("Replace the script with one generated from the current recipe settings."));
     m_scriptHelpButton = new QPushButton(i18n("Help"), form);
     QHBoxLayout *scriptButtons = new QHBoxLayout();
     scriptButtons->addWidget(m_scriptFromSettings);
@@ -150,7 +151,8 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     root->addWidget(area, 1);
 
     // the run
-    m_startButton = new QPushButton(i18n("Choose Pictures and Start..."), this);
+    m_startButton = new QPushButton(i18n("Start Batch…"), this);
+    m_startButton->setToolTip(i18n("Choose pictures to process. The batch starts after you confirm the selection."));
     m_bar = new QProgressBar(this);
     m_bar->setRange(0, 100);
     m_bar->setValue(0);
