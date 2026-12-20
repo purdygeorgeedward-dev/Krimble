@@ -26,3 +26,7 @@ QT_QPA_PLATFORM=offscreen ./krimble-text-smoke portrait 360 680
 QT_QPA_PLATFORM=offscreen ./krimble-text-smoke portrait 360 410
 QT_QPA_PLATFORM=offscreen ./krimble-text-smoke landscape 690 340
 ```
+
+## Label refinement
+
+Removed the visible Alignment heading; the four alignment icons keep tooltips and screen-reader names. The spacing section now labels its fields Letter, Line, and Kerning, with the full names available to screen readers. Rechecked all four Qt bench layouts. No Android APK built.

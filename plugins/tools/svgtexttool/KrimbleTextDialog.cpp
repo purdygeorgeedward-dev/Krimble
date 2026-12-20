@@ -419,9 +419,8 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
     {
         QHBoxLayout *aligns = new QHBoxLayout();
         aligns->setSpacing(4);
-        aligns->addWidget(new QLabel(i18n("Alignment"), textPage));
         m_alignGroup = new QButtonGroup(this);
-        const QStringList alignTips = {i18n("Left"), i18n("Center"), i18n("Right"), i18n("Justify")};
+        const QStringList alignTips = {i18n("Align left"), i18n("Align center"), i18n("Align right"), i18n("Justify")};
         const QColor pen = palette().color(QPalette::ButtonText);
         for (int i = 0; i < 4; ++i) {
             QToolButton *button = new QToolButton(textPage);
@@ -429,6 +428,7 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
             button->setIcon(alignIcon(i, pen));
             button->setIconSize(QSize(int(fontMetrics().height() * 1.5), int(fontMetrics().height() * 1.5)));
             button->setToolTip(alignTips.at(i));
+            button->setAccessibleName(alignTips.at(i));
             button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             button->setMinimumHeight(int(button->fontMetrics().height() * 2.2));
             m_alignGroup->addButton(button, i);
@@ -463,11 +463,20 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         looser->setMinimumHeight(int(looser->fontMetrics().height() * 2.0));
         QLabel *spacingTitle = new QLabel(i18n("Spacing"), textPage);
         spacing->addWidget(spacingTitle, 0, 0, 1, 4);
-        spacing->addWidget(new QLabel(i18n("Letter Spacing"), textPage), 1, 0, 1, 2);
+        auto *letterLabel = new QLabel(i18n("Letter"), textPage);
+        letterLabel->setBuddy(m_trackBox);
+        m_trackBox->setAccessibleName(i18n("Letter Spacing"));
+        spacing->addWidget(letterLabel, 1, 0, 1, 2);
         spacing->addWidget(m_trackBox, 1, 2, 1, 2);
-        spacing->addWidget(new QLabel(i18n("Line Spacing"), textPage), 2, 0, 1, 2);
+        auto *lineLabel = new QLabel(i18n("Line"), textPage);
+        lineLabel->setBuddy(m_lineBox);
+        m_lineBox->setAccessibleName(i18n("Line Spacing"));
+        spacing->addWidget(lineLabel, 2, 0, 1, 2);
         spacing->addWidget(m_lineBox, 2, 2, 1, 2);
-        spacing->addWidget(new QLabel(i18n("Kerning at Cursor"), textPage), 3, 0, 1, 2);
+        auto *kerningLabel = new QLabel(i18n("Kerning"), textPage);
+        kerningLabel->setBuddy(m_kernBox);
+        m_kernBox->setAccessibleName(i18n("Kerning at Cursor"));
+        spacing->addWidget(kerningLabel, 3, 0, 1, 2);
         spacing->addWidget(m_kernBox, 3, 2, 1, 2);
         spacing->addWidget(tighter, 4, 0, 1, 2);
         spacing->addWidget(looser, 4, 2, 1, 2);

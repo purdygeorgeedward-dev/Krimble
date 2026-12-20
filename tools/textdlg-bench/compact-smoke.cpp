@@ -9,6 +9,7 @@
 #include <QStyleFactory>
 #include <QToolButton>
 #include <QLayout>
+#include <QLabel>
 #include <cassert>
 #include <cstdio>
 int main(int argc, char **argv) {
@@ -49,6 +50,25 @@ int main(int argc, char **argv) {
         assert(button->y()==formatY && button->width()==38); ++formats;
     }
     assert(bold && formats==5);
+    const QStringList alignmentNames{"Align left", "Align center", "Align right", "Justify"};
+    int alignmentCount = 0, alignmentY = -1;
+    for (const auto *button : dlg.findChildren<QToolButton*>()) {
+        if (!alignmentNames.contains(button->accessibleName())) continue;
+        if (alignmentY < 0) alignmentY = button->y();
+        assert(button->y() == alignmentY && !button->icon().isNull());
+        ++alignmentCount;
+    }
+    assert(alignmentCount == 4);
+    QStringList shortSpacingLabels;
+    for (const auto *label : dlg.findChildren<QLabel*>()) {
+        assert(label->text() != "Alignment");
+        if (QStringList{"Letter", "Line", "Kerning"}.contains(label->text())) {
+            assert(label->buddy());
+            shortSpacingLabels.append(label->text());
+        }
+    }
+    shortSpacingLabels.sort();
+    assert((shortSpacingLabels == QStringList{"Kerning", "Letter", "Line"}));
     const QImage off = bold->grab().toImage();
     bold->click(); app.processEvents(); assert(dlg.style().bold);
     const QImage on = bold->grab().toImage();
