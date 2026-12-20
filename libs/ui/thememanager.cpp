@@ -636,6 +636,9 @@ void ThemeManager::slotChangePalette()
                 menuEdge = QColor(0x1b, 0x21, 0x34);
             } else if (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) {
                 menuEdge = QColor(0x28, 0x28, 0x28);
+            } else if (krimbleModern && !krimbleModernLight && fill == QColor(Qt::black)) {
+                // A pure-black menu needs a visible edge on dark panels.
+                if (!menuEdge.isValid() || menuEdge == QColor(Qt::black)) menuEdge = QColor(0x3f, 0x3f, 0x3f);
             } else if (fill.lightness() < 128 || !menuEdge.isValid() || menuEdge == QColor(Qt::black)
                        || menuEdge.lightness() >= fill.lightness()) {
                 menuEdge = fill.darker(130);

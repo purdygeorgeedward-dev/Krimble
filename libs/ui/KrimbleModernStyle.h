@@ -21,7 +21,9 @@ QDialog, QDockWidget > QWidget, QToolBar, QTabWidget::pane { background: #2c2c2c
 QMenuBar { background: #4d4d4d; border: none; }
 QMenuBar::item { background: transparent; color: #d6d6d6; }
 QMenuBar::item:selected, QMenuBar::item:pressed { background: #5e5e5e; }
-QMenu { background: #2c2c2c; border: 1px solid #3f3f3f; border-radius: 8px; }
+QMenu { background: #000000; border: 1px solid #3f3f3f; border-radius: 8px; }
+/* Dock-owned popup menus are intentionally left to Qt by KrimbleButtonStyle. */
+QDockWidget > QMenu { background: #000000; color: #d6d6d6; border: 1px solid #3f3f3f; border-radius: 8px; }
 QMenu::item { background: transparent; color: #d6d6d6; }
 QMenu::item:selected { background: #1473e6; color: #ffffff; }
 QMenu::item:disabled { color: #7a7a7a; }
