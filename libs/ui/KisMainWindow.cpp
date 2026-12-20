@@ -135,7 +135,6 @@
 #include "dialogs/KisDlgCreateNewDocument.h"
 #include "kis_selection_manager.h"
 #include "kis_icon_utils.h"
-#include <krecentfilesaction.h>
 #include "krita_utils.h"
 #include <ktoggleaction.h>
 #include <ktoolbar.h>
@@ -438,7 +437,6 @@ public:
 
     KisKHelpMenu *helpMenu  {nullptr};
 
-    KRecentFilesAction *recentFiles {nullptr};
     KisResourceModel *workspacemodel {nullptr};
 
     QScopedPointer<KisUndoActionsUpdateManager> undoActionsUpdateManager;
@@ -1042,8 +1040,6 @@ KisMainWindow::KisMainWindow(QUuid uuid)
 
     // the welcome screen needs to grab actions...so make sure this line goes after the createAction() so they exist
     d->welcomePage->setMainWindow(this);
-
-    d->recentFiles->setRecentFilesModel(&KisRecentDocumentsModelWrapper::instance()->model());
 
     subWindowActivated();
     updateWindowMenu();
@@ -2504,15 +2500,7 @@ void KisMainWindow::slotImportFile()
 
 void KisMainWindow::slotFileOpen(bool isImporting)
 {
-    QStringList urls;
-#ifdef Q_OS_ANDROID
-    if (!isImporting) {
-        const auto choice = KrimbleOpenRecent::choose(this, KisRecentDocumentsModelWrapper::instance()->model());
-        if (choice.type == KrimbleOpenRecent::Choice::Cancel) return;
-        if (choice.type == KrimbleOpenRecent::Choice::Recent) urls.append(choice.path);
-    }
-#endif
-    if (urls.isEmpty()) urls = showOpenFileDialog(isImporting);
+    const QStringList urls = showOpenFileDialog(isImporting);
 
     if (urls.isEmpty())
         return;
@@ -4212,7 +4200,14 @@ void KisMainWindow::createActions()
     actionManager->createStandardAction(KStandardAction::ConfigureToolbars, this, SLOT(slotConfigureToolbars()));
     d->fullScreenMode = actionManager->createStandardAction(KStandardAction::FullScreen, this, SLOT(viewFullscreen(bool)));
 
-    d->recentFiles = KStandardAction::openRecent(this, SLOT(slotFileOpenRecent(QUrl)), actionCollection());
+    auto *recentFiles = new QAction(KisIconUtils::loadIcon("document-open-recent"), i18n("Recent Files"), this);
+    actionCollection()->addAction(QStringLiteral("file_open_recent"), recentFiles);
+    connect(recentFiles, &QAction::triggered, this, [this]() {
+        const auto choice = KrimbleOpenRecent::choose(this, KisRecentDocumentsModelWrapper::instance()->model());
+        if (choice.type == KrimbleOpenRecent::Choice::Recent) {
+            if (!openDocument(choice.path, None)) warnKrita << "Loading" << choice.path << "failed";
+        }
+    });
 
     d->saveAction = actionManager->createStandardAction(KStandardAction::Save, this, SLOT(slotFileSave()));
     d->saveAction->setActivationFlags(KisAction::IMAGE_IS_WRITABLE);

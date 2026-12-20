@@ -27,7 +27,6 @@ int main(int argc,char **argv){
     recent->show();news->show();app.processEvents();
     assert(!recent->isVisible() && !news->isVisible());
     QStandardItemModel history;
-    assert(choose(&win,history).type==Choice::Browse);
     addHistory(history,"Local file",QUrl::fromLocalFile("/test/local.kra"),"/test/local.kra");
     addHistory(history,"Provider file",QUrl("content://provider/document/some%20file.kra"),QString());
     addHistory(history,"Missing path",QUrl(),QString());
@@ -36,19 +35,14 @@ int main(int argc,char **argv){
         assert(m && m->objectName()=="krimbleOpenRecent");return m;
     };
     QTimer::singleShot(0,&win,[&]{
-        auto *d=dialog();auto *box=d->findChild<QDialogButtonBox*>();assert(box && !box->button(QDialogButtonBox::Open)->isEnabled());
-        auto *browse=d->findChild<QPushButton*>("krimbleOpenBrowse");assert(browse);browse->click();
-    });
-    assert(choose(&win,history).type==Choice::Browse);
-    QTimer::singleShot(0,&win,[&]{
         dialog()->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Cancel)->click();
     });
     assert(choose(&win,history).type==Choice::Cancel);
     for (int idx=0;idx<2;++idx) {
         QTimer::singleShot(0,&win,[&]{
-            auto *d=dialog();auto *list=d->findChild<QListWidget*>("krimbleOpenRecentList");
-            assert(list && list->count()==2);
-            list->setCurrentRow(idx);
+            auto *d=dialog();auto *list=d->findChild<QListView*>("krimbleOpenRecentList");
+            assert(list && list->viewMode()==QListView::IconMode && list->model()->rowCount()==2);
+            list->setCurrentIndex(list->model()->index(idx,0));
             auto *open=d->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Open);
             assert(open->isEnabled());open->click();
         });
@@ -56,5 +50,5 @@ int main(int argc,char **argv){
         assert(result.type==Choice::Recent);
         assert(result.path==(idx==0 ? "/test/local.kra" : "content://provider/document/some%20file.kra"));
     }
-    puts("Blank dashboard, empty history, Browse, Cancel, local path, and Android provider URI checks passed.");
+    puts("Blank dashboard, gallery layout, Cancel, local path, and Android provider URI checks passed.");
 }
