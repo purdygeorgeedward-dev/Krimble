@@ -207,7 +207,7 @@ KrimbleTextDialog::KrimbleTextDialog(QWidget *parent, const QString &text, const
 void KrimbleTextDialog::build(const QString &text, bool editing)
 {
     setWindowTitle(editing ? i18n("Edit Text") : i18n("Text Tool"));
-    // a phone held sideways is only about 340 px high: the Text tab is then in two columns (the words and the preview on the left, the controls on the right)
+    // Orientation still controls the height limit, not the Text tab layout.
     bool landscape = false;
     if (QScreen *screen = QGuiApplication::primaryScreen()) landscape = screen->availableGeometry().width() > screen->availableGeometry().height();
     if (qEnvironmentVariableIsSet("KRIMBLE_TEXTDLG_ORIENTATION")) landscape = qgetenv("KRIMBLE_TEXTDLG_ORIENTATION") == "landscape";   // for the bench
@@ -314,7 +314,6 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         m_fontBox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
         m_fontBox->setMinimumWidth(48);
     }
-    m_starButton = toggleButton(QStringLiteral("\u2605"), i18n("Favorite font"), textPage, compact);
 
     // Size, Color (swatch, recent colors in its menu), eyedropper (the foreground color)
     m_sizeBox = new QDoubleSpinBox(textPage);
@@ -339,34 +338,22 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
     QGridLayout *grid = new QGridLayout();
     grid->setHorizontalSpacing(compact ? 4 : 6);
     grid->setVerticalSpacing(compact ? 2 : 6);
-    QLabel *fontLabel = new QLabel(i18n("Font"), textPage);
-    QLabel *sizeLabel = new QLabel(i18n("Size"), textPage);
-    QLabel *colorLabel = new QLabel(i18n("Color"), textPage);
-    fontLabel->setBuddy(m_fontBox);
-    sizeLabel->setBuddy(m_sizeBox);
-    colorLabel->setBuddy(m_colorButton);
+    m_edit->setAccessibleName(i18n("Text"));
+    m_fontBox->setAccessibleName(i18n("Font"));
+    m_sizeBox->setAccessibleName(i18n("Size"));
+    m_dropperButton->setAccessibleName(i18n("Use the foreground color"));
     grid->setProperty("krimbleKeepRows", true);
     m_fontBox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
     m_fontBox->setMinimumWidth(48);
     m_dropperButton->setFixedWidth(36);
-    grid->addWidget(fontLabel, 0, 0, 1, 3);
-    grid->addWidget(m_fontBox, 1, 0, 1, 2);
-    grid->addWidget(m_starButton, 1, 2);
-    grid->addWidget(sizeLabel, 2, 0);
-    grid->addWidget(colorLabel, 2, 1, 1, 2);
-    grid->addWidget(m_sizeBox, 3, 0);
-    grid->addWidget(m_colorButton, 3, 1);
-    grid->addWidget(m_dropperButton, 3, 2);
+    grid->addWidget(m_fontBox, 0, 0, 1, 3);
+    grid->addWidget(m_sizeBox, 1, 0);
+    grid->addWidget(m_colorButton, 1, 1);
+    grid->addWidget(m_dropperButton, 1, 2);
     grid->setColumnStretch(1, 1);
     cl->addLayout(grid);
+    cl->addWidget(separator(textPage));
 
-    QVBoxLayout *left = new QVBoxLayout();
-    left->setSpacing(5);
-    QLabel *textLabel = new QLabel(i18n("Text"), textPage);
-    textLabel->setBuddy(m_edit);
-    left->addWidget(textLabel);
-    left->addWidget(m_edit, 1);
-    left->addWidget(separator(textPage));
     QHBoxLayout *styles = new QHBoxLayout();
     // B I U S Aa
     {
@@ -428,10 +415,10 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
             aligns->addWidget(button);
         }
         aligns->addStretch(1);
-        left->addLayout(aligns);
+        cl->addLayout(aligns);
     }
-    left->addWidget(new QLabel(i18n("Text Format"), textPage));
-    left->addLayout(styles);
+    cl->addWidget(separator(textPage));
+    cl->addLayout(styles);
     cl->addWidget(separator(textPage));
 
     // Spacing: letters, lines; Kerning at the cursor
@@ -457,25 +444,23 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         QPushButton *looser = new QPushButton(i18n("Looser \u25B6"), textPage);
         tighter->setMinimumHeight(int(tighter->fontMetrics().height() * 2.0));
         looser->setMinimumHeight(int(looser->fontMetrics().height() * 2.0));
-        QLabel *spacingTitle = new QLabel(i18n("Spacing"), textPage);
-        spacing->addWidget(spacingTitle, 0, 0, 1, 4);
         auto *letterLabel = new QLabel(i18n("Letter"), textPage);
         letterLabel->setBuddy(m_trackBox);
         m_trackBox->setAccessibleName(i18n("Letter Spacing"));
-        spacing->addWidget(letterLabel, 1, 0, 1, 2);
-        spacing->addWidget(m_trackBox, 1, 2, 1, 2);
+        spacing->addWidget(letterLabel, 0, 0, 1, 2);
+        spacing->addWidget(m_trackBox, 0, 2, 1, 2);
         auto *lineLabel = new QLabel(i18n("Line"), textPage);
         lineLabel->setBuddy(m_lineBox);
         m_lineBox->setAccessibleName(i18n("Line Spacing"));
-        spacing->addWidget(lineLabel, 2, 0, 1, 2);
-        spacing->addWidget(m_lineBox, 2, 2, 1, 2);
+        spacing->addWidget(lineLabel, 1, 0, 1, 2);
+        spacing->addWidget(m_lineBox, 1, 2, 1, 2);
         auto *kerningLabel = new QLabel(i18n("Kerning"), textPage);
         kerningLabel->setBuddy(m_kernBox);
         m_kernBox->setAccessibleName(i18n("Kerning at Cursor"));
-        spacing->addWidget(kerningLabel, 3, 0, 1, 2);
-        spacing->addWidget(m_kernBox, 3, 2, 1, 2);
-        spacing->addWidget(tighter, 4, 0, 1, 2);
-        spacing->addWidget(looser, 4, 2, 1, 2);
+        spacing->addWidget(kerningLabel, 2, 0, 1, 2);
+        spacing->addWidget(m_kernBox, 2, 2, 1, 2);
+        spacing->addWidget(tighter, 3, 0, 1, 2);
+        spacing->addWidget(looser, 3, 2, 1, 2);
         cl->addLayout(spacing);
         connect(tighter, &QPushButton::clicked, this, [this]() { nudgeKern(-1.0); m_edit->setFocus(); });
         connect(looser, &QPushButton::clicked, this, [this]() { nudgeKern(1.0); m_edit->setFocus(); });
@@ -485,24 +470,9 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
     m_preview = new KrimblePreviewWidget(textPage);
     m_preview->setFixedHeight(m_preview->fontMetrics().height() * 4);
 
-    cl->addStretch(1);
-    const QScreen *screen = QGuiApplication::primaryScreen();
-    const bool roomForColumns = !screen || screen->availableGeometry().width() >= 500;
-    if (roomForColumns) {
-        QHBoxLayout *columns = new QHBoxLayout();
-        columns->setProperty("krimbleKeepRows", true);
-        columns->setSpacing(8);
-        columns->addLayout(left, 1);
-        QFrame *divider = new QFrame(textPage);
-        divider->setFrameShape(QFrame::VLine);
-        columns->addWidget(divider);
-        columns->addWidget(controls, 1);
-        tp->addLayout(columns);
-    } else {
-        tp->addLayout(left);
-        tp->addWidget(separator(textPage));
-        tp->addWidget(controls);
-    }
+    tp->addWidget(m_edit);
+    tp->addWidget(separator(textPage));
+    tp->addWidget(controls);
     tp->addWidget(separator(textPage));
     tp->addWidget(m_preview);
     tp->addStretch(1);
@@ -520,7 +490,13 @@ void KrimbleTextDialog::build(const QString &text, bool editing)
         m_favoritesOnly = new QCheckBox(i18n("Favorites only"), page);
         m_fontList = new QListWidget(page);
         m_fontList->setMinimumHeight(m_fontList->fontMetrics().height() * 10);
-        lay->addWidget(m_fontSearch);
+        auto *fontSearchRow = new QHBoxLayout();
+        fontSearchRow->setProperty("krimbleKeepRows", true);
+        m_starButton = toggleButton(QStringLiteral("\u2605"), i18n("Favorite font"), page, compact);
+        m_starButton->setFixedSize(38, 40);
+        fontSearchRow->addWidget(m_fontSearch, 1);
+        fontSearchRow->addWidget(m_starButton);
+        lay->addLayout(fontSearchRow);
         lay->addWidget(m_favoritesOnly);
         lay->addWidget(m_fontList, 1);
         addPage(page, i18n("Font"));
