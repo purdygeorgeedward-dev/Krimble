@@ -12,6 +12,14 @@
 #include "KoToolBoxButton_p.h"
 #include "KrimbleToolboxIcons.h"
 #include "KrimbleToolFlyout.h"
+#ifdef Q_OS_ANDROID
+#include "KrimbleBrushResizeOverlay.h"
+#include <brushengine/kis_paintop_preset.h>
+#include <kis_canvas2.h>
+#include <kis_canvas_resource_provider.h>
+#include <kis_coordinates_converter.h>
+#include <kis_image_config.h>
+#endif
 #include "kis_assert.h"
 
 #include <QButtonGroup>
@@ -315,16 +323,36 @@ void KoToolBox::addButton(KoToolAction *toolAction)
             const QPointer<KisPaintopBox> paintOpBox = d->viewManager->paintOpBox();
             if (!paintOpBox) return;
             auto *flyout = new KrimbleToolFlyout({}, nullptr, this);
-            const bool pinchResizes = qApp->property("krimblePinchBrushSize").toBool();
+            const QPointer<KisViewManager> view = d->viewManager;
             flyout->addRow(KisIconUtils::loadIcon("view-refresh"), i18n("Reset Brush"), button->iconSize(),
                            button->height(), false, [paintOpBox, button]() {
                 button->click();
                 if (paintOpBox) paintOpBox->resetBrushToDefault();
             });
             flyout->addRow(button->icon(), i18n("Pinch to Resize Brush"), button->iconSize(), button->height(),
-                           pinchResizes, [button, pinchResizes]() {
-                qApp->setProperty("krimblePinchBrushSize", !pinchResizes);
-                if (!pinchResizes) button->click();
+                           false, [button, view]() {
+                button->click();
+                if (!view) return;
+                KisCanvas2 *canvas = view->canvasBase();
+                KisCanvasResourceProvider *resources = view->canvasResourceProvider();
+                QWidget *canvasWidget = canvas ? canvas->canvasWidget() : nullptr;
+                if (!canvasWidget || !canvas->coordinatesConverter() || !resources
+                    || !resources->currentPreset() || resources->size() <= 0.0) return;
+                const auto preset = resources->currentPreset();
+                const QTransform imageTransform = canvas->coordinatesConverter()->imageToWidgetTransform();
+                const qreal screenScale = QLineF(imageTransform.map(QPointF()), imageTransform.map(QPointF(1, 0))).length();
+                const QPointer<KisCanvasResourceProvider> provider(resources);
+                const auto stillCurrent = [provider, preset]() {
+                    return provider && provider->currentPreset() == preset;
+                };
+                auto *overlay = new KrimbleBrushResizeOverlay(
+                    canvasWidget, resources->size(), KisImageConfig(true).maxBrushSize(), screenScale,
+                    stillCurrent, [provider, stillCurrent](qreal size) {
+                        if (stillCurrent()) provider->setSize(size);
+                    });
+                overlay->show();
+                overlay->raise();
+                overlay->setFocus(Qt::OtherFocusReason);
             });
             flyout->showBeside(button);
         });
