@@ -171,7 +171,7 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     root->addWidget(area, 1);
 
     // the run
-    m_startButton = new BatchStartButton(i18n("Start Batch…"), this);
+    m_startButton = new BatchStartButton(i18n("Start..."), this);
     m_startButton->setToolTip(i18n("Choose pictures to process. The batch starts after you confirm the selection."));
     m_bar = new QProgressBar(this);
     m_bar->setRange(0, 100);
@@ -183,10 +183,10 @@ KrimbleBatchDialog::KrimbleBatchDialog(QWidget *parent, PickFunction pick, SaveF
     m_cancelButton->setEnabled(false);
     m_closeButton = new QPushButton(i18n("Close"), this);
     QHBoxLayout *buttonRow = new QHBoxLayout();
+    buttonRow->addWidget(m_startButton);
     buttonRow->addStretch(1);
     buttonRow->addWidget(m_cancelButton);
     buttonRow->addWidget(m_closeButton);
-    root->addWidget(m_startButton, 0, Qt::AlignHCenter);
     root->addWidget(m_bar);
     root->addWidget(m_status);
     root->addLayout(buttonRow);
