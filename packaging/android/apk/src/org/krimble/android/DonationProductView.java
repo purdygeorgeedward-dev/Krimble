@@ -2,12 +2,9 @@
 package org.krimble.android;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
-import android.net.Uri;
 import android.text.Html;
-import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -16,12 +13,8 @@ import android.widget.TextView;
 
 import org.krimble.R;
 
-import java.util.List;
-import java.util.Locale;
 
 public class DonationProductView {
-    private static final String TAG = "krita.DonationProduct";
-
     View mView;
 
     public DonationProductView(Activity activity, Drawable leftImageDrawable,
@@ -57,31 +50,6 @@ public class DonationProductView {
 
     public View getView() {
         return mView;
-    }
-
-    public static List<DonationProductView> getFallbackProducts(Activity activity) {
-        String lang = Locale.getDefault().toLanguageTag();
-        return List.of(
-                new DonationProductView(
-                        activity,
-                        null,
-                        activity.getDrawable(R.drawable.product_donation),
-                        activity.getString(R.string.product_donations_description),
-                        activity.getString(R.string.product_donations_button),
-                        openLinkOnClick(activity, "https://www.buymeacoffee.com/GeorgeEdwardPurdy")));
-    }
-
-    private static View.OnClickListener openLinkOnClick(Activity activity, String link) {
-        Uri uri = Uri.parse(link);
-        return (View view) -> {
-            try {
-                Log.d(TAG, "Opening link " + link);
-                Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-                activity.startActivity(intent);
-            } catch (Exception e) {
-                Log.e(TAG, "Exception opening link " + link, e);
-            }
-        };
     }
 
     private static Drawable makeSmoothDrawable(Drawable drawable) {

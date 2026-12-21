@@ -1105,6 +1105,18 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     }
 
     // KDE' libs 4''s help contents action is broken outside kde, for some reason... We can handle it just as easily ourselves
+#ifdef Q_OS_ANDROID
+    auto *privacyPolicyAction = new QAction(i18n("Privacy Policy"), this);
+    actionCollection()->addAction(QStringLiteral("krimble_privacy_policy"), privacyPolicyAction);
+    connect(privacyPolicyAction, &QAction::triggered, this, [this]() {
+        QFile policy(QStringLiteral(":/krimble-privacy.md"));
+        const QString markdown = policy.open(QIODevice::ReadOnly) ? QString::fromUtf8(policy.readAll()) : QString();
+        auto *dialog = new KrimbleHelpDialog(this, markdown);
+        dialog->setWindowTitle(i18n("Privacy Policy"));
+        dialog->show();
+    });
+#endif
+
     QAction *helpAction = actionCollection()->action("help_contents");
     helpAction->disconnect();
     helpAction->setText(i18n("Krimble Help"));
@@ -4334,14 +4346,8 @@ void KisMainWindow::createActions()
 
 #ifdef Q_OS_ANDROID
     d->showDonationManagementDialog = actionManager->createAction("manage_donations");
-    // connect(d->showDonationManagementDialog,
-    //         &QAction::triggered,
-    //         this,
-    //         &KisMainWindow::slotShowDonationManagementDialog);
-    // Krimble 2026-11-23: Help > Support Krimble... opens the Buy Me a Coffee page (George: "Help - support Krimble should go to the Buy me a Coffee page.")
-    connect(d->showDonationManagementDialog, &QAction::triggered, this, []() {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("https://www.buymeacoffee.com/GeorgeEdwardPurdy")));
-    });
+    connect(d->showDonationManagementDialog, &QAction::triggered,
+            this, &KisMainWindow::slotShowDonationManagementDialog);
 
     KisAndroidDonations *androidDonations = KisAndroidDonations::instance();
     if (androidDonations) {

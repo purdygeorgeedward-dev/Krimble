@@ -217,13 +217,6 @@ public class DonationDialog {
             }
         }
 
-        // If no products are available (e.g. because the user doesn't have a phone with Google
-        // services on it or this is a Krita Next build), we show donation options instead.
-        if (products.isEmpty()) {
-            Log.d(TAG, "No products, adding fallback");
-            products.addAll(DonationProductView.getFallbackProducts(mActivity));
-        }
-
         LinearLayout productList = mView.findViewById(R.id.productList);
         productList.removeAllViews();
         for (int i = 0, count = products.size(); i < count; ++i) {

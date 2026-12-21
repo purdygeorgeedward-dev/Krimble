@@ -375,8 +375,13 @@ void KisWelcomePageWidget::slotUpdateThemeColors()
     manualLink->setText(QString("<a style=\"color: " + blendedColor.name() + " \" href=\"https://krimble.org\">")
                         .append(i18n("User Manual")).append("</a>"));
 
+#ifdef Q_OS_ANDROID
+    supportKritaLink->hide();
+    supportKritaIcon->hide();
+#else
     supportKritaLink->setText(QString("<a style=\"color: " + blendedColor.name() + " \" href=\"https://www.buymeacoffee.com/GeorgeEdwardPurdy\">")
                               .append(i18n("Support Krimble")).append("</a>"));
+#endif
 
     kritaWebsiteLink->setText(QString("<a style=\"color: " + blendedColor.name() + " \" href=\"https://krimble.org\">")
                               .append(i18n("Krimble Website")).append("</a>"));

@@ -7,6 +7,7 @@
     <qresource>
         <file>credits.txt</file>
         <file>krimble-help.md</file>
+        <file>krimble-privacy.md</file>
         <file>developers.txt</file>
         <file>LICENSE</file>
         <file>libraries.txt</file>
