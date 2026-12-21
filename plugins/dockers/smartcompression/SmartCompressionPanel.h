@@ -13,6 +13,7 @@
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QEvent>
 #include <QScrollArea>
 #include <QFrame>
 #include <QGridLayout>
@@ -25,6 +26,7 @@
 #include <QResizeEvent>
 #include <QSlider>
 #include <QSpinBox>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -119,8 +121,9 @@ public:
         // the chosen Protection row is marked with a soft blue field (as in the mockup)
         setStyleSheet(QStringLiteral("QRadioButton:checked { background: rgba(11, 135, 221, 70); border: 1px solid #0b87dd; border-radius: 6px; }"));
         QVBoxLayout *root = new QVBoxLayout(this);
-        root->setContentsMargins(0, 0, 0, 6);
-        root->setSpacing(compact ? 4 : 8);
+        root->setContentsMargins(0, 0, 0, compact ? 4 : 6);
+        root->setSpacing(compact ? 3 : 8);
+        if (compact) root->setAlignment(Qt::AlignTop);
 
         // the header: the wand and the logo on a black band
         QWidget *band = new QWidget(this);
@@ -144,12 +147,14 @@ public:
         bandLayout->addWidget(logo);
         bandLayout->addStretch(1);
         band->setMinimumHeight(compact ? 32 : 48);
+        if (compact) m_compactHeader = band;
         root->addWidget(band);
 
         QWidget *body = new QWidget(this);
         QVBoxLayout *bodyLayout = new QVBoxLayout(body);
-        bodyLayout->setContentsMargins(8, 0, 8, 0);
-        bodyLayout->setSpacing(compact ? 4 : 8);
+        bodyLayout->setContentsMargins(compact ? 6 : 8, 0, compact ? 6 : 8, 0);
+        bodyLayout->setSpacing(compact ? 3 : 8);
+        if (compact) bodyLayout->setAlignment(Qt::AlignTop);
         if (compact) {
             auto *scroller = new QScrollArea(this);
             scroller->setFrameShape(QFrame::NoFrame);
@@ -158,7 +163,10 @@ public:
             scroller->setSizeAdjustPolicy(QAbstractScrollArea::AdjustIgnored);
             scroller->setMinimumSize(0, 0);
             scroller->setWidget(body);
-            root->addWidget(scroller, 1);
+            m_compactBody = body;
+            m_compactScroller = scroller;
+            body->installEventFilter(this);
+            root->addWidget(scroller);
         } else {
             root->addWidget(body);
         }
@@ -304,8 +312,10 @@ public:
         m_percent->setAlignment(Qt::AlignCenter);
         m_percent->setStyleSheet(QStringLiteral("color: #6be28a; font-weight: bold;"));
         previewGrid->addWidget(m_originalPicture, 0, 0);
-        if (compact) previewGrid->addWidget(m_percent, 2, 0, 1, 3);
-        else previewGrid->addWidget(m_percent, 0, 1);
+        if (compact) {
+            previewGrid->addWidget(m_percent, 2, 0, 1, 3);
+            m_percent->hide();
+        } else previewGrid->addWidget(m_percent, 0, 1);
         previewGrid->addWidget(m_compressedPicture, 0, 2);
         previewGrid->addWidget(m_originalCaption, 1, 0, compact ? Qt::Alignment() : Qt::AlignHCenter);
         previewGrid->addWidget(m_compressedCaption, 1, 2, compact ? Qt::Alignment() : Qt::AlignHCenter);
@@ -325,10 +335,14 @@ public:
             footer->addStretch();
             footer->addWidget(save);
             root->addLayout(footer);
+            m_compactFooter = footer;
+            syncCompactHeight();
         } else {
             bodyLayout->addWidget(save);
-            root->addStretch(1);
         }
+        // If a docked window allocates excess height, leave it below the footer
+        // rather than spreading it between the controls and the action.
+        root->addStretch(1);
         connect(save, &QPushButton::clicked, this, &SmartCompressionPanel::saveRequested);
 
         for (QSlider *slider : {m_quality, m_level, m_sensitivity}) connect(slider, &QSlider::valueChanged, this, &SmartCompressionPanel::settingsChanged);
@@ -338,8 +352,12 @@ public:
 
     QSize sizeHint() const override
     {
-        if (m_compact) return QSize(320, 385);
-        return QWidget::sizeHint();
+        if (!m_compact || !m_compactBody || !m_compactFooter || !m_compactHeader)
+            return QWidget::sizeHint();
+        const QMargins margins = layout()->contentsMargins();
+        const int chrome = qMax(m_compactHeader->minimumHeight(), m_compactHeader->sizeHint().height())
+            + m_compactFooter->sizeHint().height() + 2 * layout()->spacing() + margins.top() + margins.bottom();
+        return QSize(320, qMax(0, m_compactBody->sizeHint().height()) + chrome);
     }
 
     int quality() const { return m_quality->value(); }
@@ -370,7 +388,9 @@ public:
         m_compressedPicture->setPixmap(compressed);
         m_originalCaption->setText(tr("Original") + QStringLiteral("  ") + sizeText(originalBytes));
         m_compressedCaption->setText(tr("Compressed") + QStringLiteral("  ") + sizeText(compressedBytes));
-        if (originalBytes > 0 && compressedBytes >= 0) {
+        const bool showDelta = originalBytes > 0 && compressedBytes >= 0;
+        if (m_compact) m_percent->setVisible(showDelta);
+        if (showDelta) {
             const int percent = qRound(100.0 * (1.0 - double(compressedBytes) / double(originalBytes)));
             m_percent->setText(QStringLiteral("\u2013") + QString::number(qAbs(percent)) + (m_compact ? QStringLiteral("% ") : QStringLiteral("%\n")) + (percent >= 0 ? tr("Smaller") : tr("Larger")));
         } else {
@@ -393,8 +413,27 @@ Q_SIGNALS:
     void toolRequested(const QString &toolId);
     void actionRequested(const QString &actionName);
     void saveRequested();
+    void compactPreferredHeightChanged();
+
+protected:
+    bool eventFilter(QObject *target, QEvent *event) override
+    {
+        if (target == m_compactBody && (event->type() == QEvent::LayoutRequest || event->type() == QEvent::StyleChange))
+            QTimer::singleShot(0, this, [this]() { syncCompactHeight(); });
+        return QWidget::eventFilter(target, event);
+    }
 
 private:
+    void syncCompactHeight()
+    {
+        if (!m_compactBody || !m_compactScroller) return;
+        const int desired = qMax(0, m_compactBody->sizeHint().height());
+        if (m_compactScroller->maximumHeight() == desired) return;
+        m_compactScroller->setMaximumHeight(desired);
+        updateGeometry();
+        Q_EMIT compactPreferredHeightChanged();
+    }
+
     static QFrame *divider(QWidget *parent)
     {
         QFrame *line = new QFrame(parent);
@@ -440,6 +479,10 @@ private:
     }
 
     const bool m_compact;
+    QWidget *m_compactHeader {nullptr};
+    QWidget *m_compactBody {nullptr};
+    QScrollArea *m_compactScroller {nullptr};
+    QHBoxLayout *m_compactFooter {nullptr};
     QComboBox *m_protectChoice {nullptr};
     QPushButton *m_whole {nullptr};
     QPushButton *m_regions {nullptr};

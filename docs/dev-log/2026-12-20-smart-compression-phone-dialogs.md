@@ -26,3 +26,9 @@ Coverage: 281 Qt Designer forms and 175 non-test dialog source files, against ex
 Prioritized candidates for live confirmation: Manage Resources and Resource Libraries, Filter Gallery and Filter Layer/Mask, Layer Styles, Animation Import and Render, optional RAW Import. TIFF/JPEG XL are lower priority: the generic export dialog already scrolls settings separately from OK/Cancel.
 
 The shared Android fitter caps desired size then expands it to the minimum size hint; a hard root minimum can undo the cap, and a largely width-triggered reflow misses height-only overflow. Prefer dialog-specific reflow and a scrollable body with reachable, non-stretched actions. No other dialogs changed. Brightness/Contrast's Cancel label and QuickAdjust responsiveness are separate reported issues.
+
+## Follow-up · Remove the remaining empty area (Dot)
+
+Replaced the fixed 385-unit compact height with the current settings content plus the header and Save JPEG footer. The body no longer stretches to consume surplus height. The footer stays directly under the settings and stays visible on short screens while the settings scroll. The empty savings label no longer takes a row. The floating panel recalculates when its content changes (including Regions and preview details), and widescreen/desktop layout is unchanged.
+
+Compiled and ran the production Qt 5 panel across 12 width/height combinations (300–393 wide, 200–600 tall) and toggled Regions with a size preview. Verified tight footer spacing, button visibility, scrolling at short heights, no horizontal cutoff in the tested cases, no extra content height when tall, and unchanged desktop layout. No Android build.

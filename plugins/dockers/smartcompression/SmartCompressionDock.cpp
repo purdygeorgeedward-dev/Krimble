@@ -82,6 +82,9 @@ SmartCompressionDock::SmartCompressionDock()
     connect(this, &QDockWidget::topLevelChanged, this, [this, fitPhone](bool floating) {
         if (floating) QTimer::singleShot(0, this, fitPhone);
     });
+    connect(m_panel, &SmartCompressionPanel::compactPreferredHeightChanged, this, [this, fitPhone]() {
+        if (isFloating() && isVisible()) QTimer::singleShot(0, this, fitPhone);
+    });
 #endif
 
     KConfigGroup group = KSharedConfig::openConfig()->group("KrimbleSmartCompression");
