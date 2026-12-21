@@ -87,6 +87,10 @@ private Q_SLOTS:
 private:
     int iconWidth() const;
     int chromeWidth() const;
+#ifdef Q_OS_ANDROID
+    int androidColorWellSpan() const;
+    void syncAndroidColorWell();
+#endif
 
 private:
     KoToolBox *m_toolBox;

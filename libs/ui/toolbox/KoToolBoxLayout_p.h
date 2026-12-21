@@ -387,6 +387,15 @@ public:
         }
     }
 
+#ifdef Q_OS_ANDROID
+    void setAndroidColumnLimit(int columns)
+    {
+        if (m_androidColumnLimit == columns) return;
+        m_androidColumnLimit = columns;
+        invalidate();
+    }
+#endif
+
     bool isCompact()
     {
         return m_compact;
@@ -427,7 +436,13 @@ private:
         :
             Section::SeparatorLeft;
 
-        const int maxColumns = qMax(1, (maxWidth / iconWidth));
+        int maxColumns = qMax(1, (maxWidth / iconWidth));
+#ifdef Q_OS_ANDROID
+        // Extra room for the color wells must not add a new column of tools.
+        if (isVertical && m_androidColumnLimit > 0) {
+            maxColumns = qMin(maxColumns, m_androidColumnLimit);
+        }
+#endif
 
         int y = 0;
         int offset = 0;
@@ -542,6 +557,9 @@ private:
     Qt::Orientation m_orientation;
     bool m_compact;
     QWidget *m_trailing {nullptr};
+#ifdef Q_OS_ANDROID
+    int m_androidColumnLimit {0};
+#endif
 };
 
 #endif

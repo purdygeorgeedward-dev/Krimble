@@ -72,17 +72,22 @@ namespace {
 constexpr int krimbleColorWellSize = 28;
 
 #ifdef Q_OS_ANDROID
-// Keep the intended size unless a narrow column needs more room for
-// the theme's padding and frame. A transient wide viewport cannot enlarge it.
-constexpr int krimbleFitColorWell(int available, bool boxed)
+constexpr int krimbleFullColorWellSize = 2 * krimbleColorWellSize;
+
+constexpr int krimbleWellSpan(bool boxed)
 {
-    const int room = available - (boxed ? 18 : 8);
-    return room < 1 ? 1 : (room < krimbleColorWellSize ? room : krimbleColorWellSize);
+    return krimbleFullColorWellSize + (boxed ? 18 : 8);
 }
 
-static_assert(krimbleFitColorWell(72, false) == 28, "Do not enlarge at startup.");
-static_assert(krimbleFitColorWell(32, true) == 14, "Reserve space for boxed themes.");
-static_assert(krimbleFitColorWell(0, true) == 1, "Handle an empty initial allocation.");
+constexpr int krimbleToolSpan(int icons, int requestedColumns, int wells)
+{
+    return requestedColumns * icons < wells ? wells : requestedColumns * icons;
+}
+
+static_assert(krimbleWellSpan(false) == 64 && krimbleWellSpan(true) == 74,
+              "Reserve space for the full-size color wells and the theme.");
+static_assert(krimbleToolSpan(24, 1, 74) == 74 && krimbleToolSpan(24, 4, 74) == 96,
+              "Only add width when the configured columns do not provide enough room.");
 #endif
 }
 
@@ -693,10 +698,11 @@ void KoToolBoxDocker::setViewManager(KisViewManager *viewManager)
                 });
             }
         }
+        m_toolBox->toolBoxLayout()->setTrailingWidget(trailingBox);
 #ifdef Q_OS_ANDROID
+        syncAndroidColorWell();
         trailingBox->installEventFilter(this);
 #endif
-        m_toolBox->toolBoxLayout()->setTrailingWidget(trailingBox);
 
         QTimer::singleShot(0, this, [this, viewManager]() {
             QAction *undoAction = viewManager->actionCollection()->action("edit_undo");
@@ -877,18 +883,9 @@ static QRect krimbleToolboxSeparatorRect(const QRect &box, Qt::DockWidgetArea ar
 bool KoToolBoxDocker::eventFilter(QObject *watched, QEvent *event)
 {
 #ifdef Q_OS_ANDROID
-    if (m_dualColorButton && m_dualColorButton->parentWidget()) {
-        QWidget *trailingBox = m_dualColorButton->parentWidget()->parentWidget();
-        if (watched == trailingBox &&
-            (event->type() == QEvent::Show || event->type() == QEvent::Resize || event->type() == QEvent::StyleChange)) {
-            const bool vertical = m_toolBox->toolBoxLayout()->hasHeightForWidth();
-            const bool boxed = KrimbleBW::on() || qApp->property("krimbleBrimstoneTheme").toBool();
-            const int size = vertical ? krimbleFitColorWell(trailingBox->width(), boxed) : krimbleColorWellSize;
-            if (m_dualColorButton->size() != QSize(size, size)) {
-                m_dualColorButton->setFixedSize(size, size);
-                m_toolBox->toolBoxLayout()->invalidate();
-            }
-        }
+    if (event->type() == QEvent::StyleChange && m_dualColorButton && m_dualColorButton->parentWidget()
+        && watched == m_dualColorButton->parentWidget()->parentWidget()) {
+        QTimer::singleShot(0, this, [this]() { syncAndroidColorWell(); applyColumns(); });
     }
 #endif
     const bool mainWindowEvent = m_viewManager && watched == m_viewManager->mainWindowAsQWidget();
@@ -1009,13 +1006,23 @@ void KoToolBoxDocker::floatingEdgeDrag(const QSize &startSize, const QPoint &del
         // whole icon columns only (1 to 4): the icons plus everything around them
         const int icons = iconWidth();
         const int around = chromeWidth();
-        const int columns = qBound(1, qRound(qreal(startSize.width() - around + delta.x()) / icons), 40);
+        const int viewportTarget = startSize.width() - around + delta.x();
+        int columns = qBound(1, qRound(qreal(viewportTarget) / icons), 40);
+#ifdef Q_OS_ANDROID
+        const int wells = androidColorWellSpan();
+        if (wells && viewportTarget <= wells) columns = qMin(columns, m_columns);
+        w = krimbleToolSpan(icons, columns, wells) + around;
+#else
         w = columns * icons + around;
+#endif
         if (columns != m_columns) {
             m_columns = columns;
             KConfigGroup cfg(KSharedConfig::openConfig(), "krimble");
             cfg.writeEntry("ToolBoxColumns", m_columns);
             cfg.sync();
+#ifdef Q_OS_ANDROID
+            syncAndroidColorWell();
+#endif
         }
     }
     if (changeHeight) {
@@ -1031,6 +1038,31 @@ int KoToolBoxDocker::iconWidth() const
     // the toolbox's smallest width is one icon
     return qMax(1, m_toolBox->minimumSizeHint().width());
 }
+
+#ifdef Q_OS_ANDROID
+int KoToolBoxDocker::androidColorWellSpan() const
+{
+    if (!m_dualColorButton || m_scrollArea->orientation() != Qt::Vertical) return 0;
+    const bool boxed = KrimbleBW::on() || qApp->property("krimbleBrimstoneTheme").toBool();
+    return krimbleWellSpan(boxed);
+}
+
+void KoToolBoxDocker::syncAndroidColorWell()
+{
+    const int span = androidColorWellSpan();
+    m_toolBox->toolBoxLayout()->setAndroidColumnLimit(span ? m_columns : 0);
+    m_scrollArea->setMinimumWidth(span ? span + 2 * m_scrollArea->frameWidth() : 0);
+    if (!m_dualColorButton) return;
+    const int size = span ? krimbleFullColorWellSize : krimbleColorWellSize;
+    if (m_dualColorButton->size() == QSize(size, size)) return;
+    m_dualColorButton->setFixedSize(size, size);
+    for (QWidget *box = m_dualColorButton->parentWidget(); box && box != m_toolBox; box = box->parentWidget()) {
+        if (box->layout()) box->layout()->invalidate();
+        box->updateGeometry();
+    }
+    m_toolBox->toolBoxLayout()->invalidate();
+}
+#endif
 
 int KoToolBoxDocker::chromeWidth() const
 {
@@ -1057,7 +1089,11 @@ QSize KoToolBoxDocker::sizeHint() const
 {
     QSize hint = QDockWidget::sizeHint();
     if (m_toolBox && m_toolBox->layout() && m_toolBox->layout()->hasHeightForWidth()) {
-        hint.setWidth(qMax(60, m_columns * iconWidth() + chromeWidth()));
+        int span = m_columns * iconWidth();
+#ifdef Q_OS_ANDROID
+        span = qMax(span, androidColorWellSpan());
+#endif
+        hint.setWidth(qMax(60, span + chromeWidth()));
     }
     return hint;
 }
@@ -1215,7 +1251,10 @@ void KoToolBoxDocker::fitHeightToContents(bool setWidthToo)
     if (!isFloating() || !isVisible() || !m_toolBox || !m_toolBox->layout() || !m_toolBox->layout()->hasHeightForWidth()) return;
     if (m_locked) return;
     if (!widget() || !widget()->layout()) return;
-    const int columnsWidth = qMax(1, m_columns) * iconWidth();
+    int columnsWidth = qMax(1, m_columns) * iconWidth();
+#ifdef Q_OS_ANDROID
+    columnsWidth = qMax(columnsWidth, androidColorWellSpan());
+#endif
     const int toolsHeight = m_toolBox->layout()->heightForWidth(setWidthToo ? columnsWidth : m_scrollArea->viewport()->width());
     if (toolsHeight <= 0) return;
     const QMargins margins = widget()->layout()->contentsMargins();
@@ -1270,6 +1309,9 @@ void KoToolBoxDocker::applyColumns()
             if (m_toolBox && m_toolBox->layout()) m_toolBox->layout()->invalidate();
         }
     }
+#ifdef Q_OS_ANDROID
+    syncAndroidColorWell();
+#endif
     QMainWindow *mainWindow = qobject_cast<QMainWindow*>(parentWidget());
     if (!mainWindow || !isVisible() || !m_toolBox || !m_toolBox->layout()) return;
     const bool columns = m_toolBox->layout()->hasHeightForWidth();   // true: vertical layout (columns); false: rows
@@ -1292,8 +1334,11 @@ void KoToolBoxDocker::applyColumns()
         if (QScrollBar *bar = m_scrollArea->verticalScrollBar()) {
             if (bar->isVisible()) chrome = qMax(0, chrome - bar->width());
         }
-        const int columnsWidth = m_columns * iconWidth();
-        const int target = isFloating() ? columnsWidth + chrome : m_columns * iconWidth() + chromeWidth();
+        int columnsWidth = m_columns * iconWidth();
+#ifdef Q_OS_ANDROID
+        columnsWidth = qMax(columnsWidth, androidColorWellSpan());
+#endif
+        const int target = columnsWidth + (isFloating() ? chrome : chromeWidth());
         if (isFloating()) {
 #ifndef Q_OS_ANDROID
             if (m_dualColorButton) {
@@ -1392,7 +1437,12 @@ void KoToolBoxDocker::snapToColumns()
     const Qt::DockWidgetArea area = krimbleSnapMw ? krimbleSnapMw->dockWidgetArea(this) : m_dockArea;
     if (area != Qt::LeftDockWidgetArea && area != Qt::RightDockWidgetArea) return;
 
-    const int columns = qBound(1, qRound(qreal(m_scrollArea->viewport()->width()) / iconWidth()), 40);
+    const int span = m_scrollArea->viewport()->width();
+    int columns = qBound(1, qRound(qreal(span) / iconWidth()), 40);
+#ifdef Q_OS_ANDROID
+    const int wells = androidColorWellSpan();
+    if (wells && span <= wells) columns = qMin(columns, m_columns);
+#endif
     if (m_userDragged && columns != m_columns) {
         m_columns = columns;
         KConfigGroup cfg(KSharedConfig::openConfig(), "krimble");
@@ -1476,6 +1526,9 @@ void KoToolBoxDocker::setToolBoxOrientation(Qt::Orientation orientation)
         setFeatures(features() & ~QDockWidget::DockWidgetVerticalTitleBar);
         m_scrollArea->setOrientation(Qt::Vertical);
     }
+#ifdef Q_OS_ANDROID
+    syncAndroidColorWell();
+#endif
     if (isFloating()) {
         QTimer::singleShot(200, this, [this]() { krimbleFitFloatingShape(); });
     }
