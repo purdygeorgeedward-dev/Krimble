@@ -10,6 +10,9 @@
 #include <QImage>
 #include <QPainter>
 #include <QPixmap>
+#ifdef Q_OS_ANDROID
+#include <QScreen>
+#endif
 #include <QtMath>
 #include <vector>
 
@@ -58,6 +61,28 @@ SmartCompressionDock::SmartCompressionDock()
     }
     m_panel = new SmartCompressionPanel(icons, this);
     setWidget(m_panel);
+
+#ifdef Q_OS_ANDROID
+    // A previously saved desktop-like geometry must not put the footer off-screen.
+    auto fitPhone = [this]() {
+        if (!isFloating() || !isVisible() || !screen()) return;
+        const QRect available = screen()->availableGeometry().adjusted(4, 4, -4, -4);
+        if (available.isEmpty()) return;
+        const int titleHeight = qMax(0, height() - m_panel->height());
+        const QSize target = QSize(320, m_panel->sizeHint().height() + titleHeight).boundedTo(available.size());
+        resize(target);
+        const QRect box = frameGeometry();
+        const int x = qBound(available.left(), box.left(), qMax(available.left(), available.right() - box.width() + 1));
+        const int y = qBound(available.top(), box.top(), qMax(available.top(), available.bottom() - box.height() + 1));
+        move(pos() + QPoint(x, y) - box.topLeft());
+    };
+    connect(this, &QDockWidget::visibilityChanged, this, [this, fitPhone](bool visible) {
+        if (visible) QTimer::singleShot(0, this, fitPhone);
+    });
+    connect(this, &QDockWidget::topLevelChanged, this, [this, fitPhone](bool floating) {
+        if (floating) QTimer::singleShot(0, this, fitPhone);
+    });
+#endif
 
     KConfigGroup group = KSharedConfig::openConfig()->group("KrimbleSmartCompression");
     m_panel->setQuality(group.readEntry("quality", 85));
