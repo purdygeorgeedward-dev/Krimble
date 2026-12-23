@@ -122,8 +122,13 @@ jobs:
 
       - name: Fetch dependencies (step 1)
         run: |
-          git clone https://invent.kde.org/packaging/krita-deps-management.git -b master --depth=1
-          git clone https://invent.kde.org/packaging/krita-ci-utilities.git krita-deps-management/ci-utilities --depth=1
+          # Fall back to KDE's official read-only GitHub mirrors when the upstream Git server is unavailable.
+          git clone https://invent.kde.org/packaging/krita-deps-management.git -b master --depth=1 || \
+            git clone https://github.com/KDE/krita-deps-management.git -b master --depth=1
+          git clone https://invent.kde.org/packaging/krita-ci-utilities.git krita-deps-management/ci-utilities --depth=1 || \
+            git clone https://github.com/KDE/krita-ci-utilities.git -b master krita-deps-management/ci-utilities --depth=1
+          git -C krita-deps-management rev-parse HEAD
+          git -C krita-deps-management/ci-utilities rev-parse HEAD
           python3 -m venv venv --upgrade-deps
           . venv/bin/activate
           pip install -r krita-deps-management/requirements.txt
