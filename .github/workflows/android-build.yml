@@ -1,6 +1,7 @@
 # Krimble Android build on GitHub Actions (replaces the Oracle server).
 # Mirrors build-tools/ci-scripts/android.yml and BUILD_ANDROID.md steps 1-3.
 # Runs manually or when this workflow file is updated.
+# RC1 retry: compile with the DonationProductView logging declarations restored.
 # A full build exceeds the 6-hour job limit, so the native build is stopped
 # at 5h, ccache is saved, and the run is marked failed. Run it again and it
 # resumes from the ccache until the build finishes.
