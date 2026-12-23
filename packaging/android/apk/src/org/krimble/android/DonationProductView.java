@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.text.Html;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -15,6 +16,7 @@ import org.krimble.R;
 
 
 public class DonationProductView {
+    private static final String TAG = "DonationProductView";
     View mView;
 
     public DonationProductView(Activity activity, Drawable leftImageDrawable,
