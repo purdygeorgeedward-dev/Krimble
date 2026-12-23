@@ -304,7 +304,7 @@ android {
     // def krimbleBuildNumber = 97   // 2026-12-11 10:23 PM MST (his words: "Well, let's build it."; 1.0.96 built, so the next number is 97)
     // def krimbleBuildNumber = 98   // 2026-12-13 5:45 PM MST (his words: "Yes. Build."; 1.0.97 built, so the next number is 98)
     // def krimbleBuildNumber = 99   // 2026-12-13 11:16 PM MST (his words: "Build it from current source."; 1.0.98 built, so the next number is 99)
-    def krimbleBuildNumber = 106   // Cumulative Android owner build.
+    def krimbleBuildNumber = 107   // 1.0 Play closed-test release candidate.
     // (counter-file reading, replaced by the hand-set number above)
     // def krimbleBuildNumber = 0
     // try {
@@ -346,7 +346,7 @@ android {
         // versionName "1.0.0-beta2"
         // versionName "1.0.29-beta"
         // versionName krimbleBuildNumber > 0 ? "1.0.${krimbleBuildNumber}-beta" : "1.0.29-beta"
-        versionName "1.0.${krimbleBuildNumber}-beta"
+        versionName "1.0.0"
         def unstableSuffix = System.getenv('KRITA_UNSTABLE_PACKAGE_SUFFIX')
         archivesBaseName = System.getenv('KRITA_BUILD_APPBUNDLE') ? "krimble-$versionName$unstableSuffix" : "krimble-$abi-$versionName$unstableSuffix"
     }

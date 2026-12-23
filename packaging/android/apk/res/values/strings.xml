@@ -49,4 +49,8 @@
 	<string name="ok">OK</string>
 	<string name="interface_scale_default">Interface scale: %d%% (default)</string>
 	<string name="interface_scale">Interface scale: %d%%</string>
+	<string name="krimble_review_entry">Enter review access code</string>
+	<string name="krimble_review_unlock">Unlock</string>
+	<string name="krimble_review_invalid">Invalid review access code</string>
+	<string name="krimble_review_save_failed">Could not save review access. Please try again.</string>
 </resources>
