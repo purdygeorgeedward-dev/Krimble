@@ -9270,5 +9270,5 @@ Tool Options: add four logical pixels of top content margin under the title bar 
 Tool Options: increase right title-bar inset by four logical units so the close X sits away from the edge; other panels unchanged.
 
 
-## 2026-12-24, 6:18 MST — KDE's Android packages saved in a release
-George: "Go ahead." (to Dot's outline: a public dependency release, separate from app versions). The 61 libraries and nasm that the Android build downloads from KDE are now in the release `deps-android-arm64-v8a-2026-12-24`, with checksums, source references and license texts. The app build does not use them yet; Dot makes that change. No app code changed, no build started. Notes: docs/dev-log/2026-12-24-kde-dependency-packages.md.
+## 2026-12-24, 6:18 MST — KDE's Android packages prepared for a release (not created yet)
+George: "Go ahead." (to Dot's outline: a public dependency release, separate from app versions). The 61 libraries and nasm that the Android build downloads from KDE are packed with checksums, source references and license texts for a release `deps-android-arm64-v8a-2026-12-24`. The release does not exist yet: Claude's session is not allowed to create releases (HTTP 403). The app build does not use the packages yet; Dot makes that change. No app code changed, no build started. Notes: docs/dev-log/2026-12-24-kde-dependency-packages.md.

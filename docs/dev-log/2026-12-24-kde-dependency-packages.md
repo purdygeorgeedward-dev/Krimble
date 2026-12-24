@@ -6,8 +6,10 @@ His words:
 - 5:58 AM: "We are going to compile and cache the exact Android libraries Krimble needs, so future builds don't depend on KDE's package server."
 - 6:12 AM, passing on Dot's message (a public, clearly labeled dependency release, separate from app versions, with checksums, source references and license notices; Claude uploads, Dot switches the app build): "Go ahead."
 
-## The release
-Tag `deps-android-arm64-v8a-2026-12-24`: https://github.com/purdygeorgeedward-dev/Krimble/releases/tag/deps-android-arm64-v8a-2026-12-24
+## The release: NOT CREATED YET
+6:19 AM MST: GitHub access in Claude's session does not allow creating releases (HTTP 403, "not permitted for this session type"). The files are finished and checked, but exist only in Claude's workspace, which is temporary.
+
+Planned tag: `deps-android-arm64-v8a-2026-12-24`. Planned files:
 
 | File | What it is |
 |---|---|
@@ -32,4 +34,4 @@ Tag `deps-android-arm64-v8a-2026-12-24`: https://github.com/purdygeorgeedward-de
 - `tools/ci/check_release_names.py` expects every tag to be `v1.0.N-beta`, so it will show a warning for this one. It does not stop a build.
 
 ## Still open
-- Compiling the libraries ourselves. Qt's source is also on KDE's server, so it has to be copied first. The release holds source references, not the sources.
+- Compiling the libraries ourselves. Qt's source is also on KDE's server, so it has to be copied first. The planned release holds source references, not the sources.
