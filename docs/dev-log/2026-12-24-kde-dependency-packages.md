@@ -6,7 +6,7 @@ His words:
 - 5:58 AM: "We are going to compile and cache the exact Android libraries Krimble needs, so future builds don't depend on KDE's package server."
 - 6:12 AM, passing on Dot's message (a public, clearly labeled dependency release, separate from app versions, with checksums, source references and license notices; Claude uploads, Dot switches the app build): "Go ahead."
 
-## The release: NOT CREATED YET
+## Initial release preparation (historical)
 6:19 AM MST: GitHub access in Claude's session does not allow creating releases (HTTP 403, "not permitted for this session type"). The files are finished and checked.
 
 6:26 AM MST, "Try" (asked whether to push them to a temporary branch): pushed to `temp/deps-android-arm64-v8a-2026-12-24`, commit `5ea684e`. The big file is in three parts. The branch's README has the steps to join them, check them and create the release. Downloaded again from GitHub, joined and checked: all checksums match. Delete the branch once the release exists.
@@ -37,3 +37,10 @@ Planned tag: `deps-android-arm64-v8a-2026-12-24`. Planned files:
 
 ## Still open
 - Compiling the libraries ourselves. Qt's source is also on KDE's server, so it has to be copied first. The planned release holds source references, not the sources.
+
+
+## 2026-12-24 — Verified dependency release and cache-only Android build
+
+- Published the separate [Android arm64-v8a dependency prerelease](https://github.com/purdygeorgeedward-dev/Krimble/releases/tag/deps-android-arm64-v8a-2026-12-24), not an application release. Seven uploaded files match the original checksums. The compressed archive is 223,311,623 bytes; 61 libraries and nasm are preserved unmodified, with metadata and license/source references.
+- Android workflow now fetches the pinned release archive and two Git bundles, checks their hard-coded SHA-256 digests, extracts and validates all 124 inner files, checks the 62-package count, and uses the exact pinned KDE recipe and utility commits. The package registry skips remote initialization explicitly in local-only mode. Missing packages fail rather than falling back to KDE. NDK r27, build number, app/signing/packaging steps remain unchanged.
+- Local bootstrap test using a fixture that serves the exact verified release bytes passed shell/YAML checks, all inner hashes, both Git revision checks and offline resolution of all 62 packages (missing dependency returned no match). No Krimble build started; next authorized Android CI run verifies the full build. The independent source-compiler pipeline is a separate follow-up.

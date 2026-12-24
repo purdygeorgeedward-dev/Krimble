@@ -9272,3 +9272,10 @@ Tool Options: increase right title-bar inset by four logical units so the close 
 
 ## 2026-12-24, 6:18 MST — KDE's Android packages prepared for a release (not created yet)
 George: "Go ahead." (to Dot's outline: a public dependency release, separate from app versions). The 61 libraries and nasm that the Android build downloads from KDE are packed with checksums, source references and license texts for a release `deps-android-arm64-v8a-2026-12-24`. The release does not exist yet: Claude's session is not allowed to create releases (HTTP 403). The files are on the temporary branch `temp/deps-android-arm64-v8a-2026-12-24`, with steps in its README. The app build does not use the packages yet; Dot makes that change. No app code changed, no build started. Notes: docs/dev-log/2026-12-24-kde-dependency-packages.md.
+
+
+## 2026-12-24 — Verified dependency release and cache-only Android build
+
+- Published the separate [Android arm64-v8a dependency prerelease](https://github.com/purdygeorgeedward-dev/Krimble/releases/tag/deps-android-arm64-v8a-2026-12-24), not an application release. Seven uploaded files match the original checksums. The compressed archive is 223,311,623 bytes; 61 libraries and nasm are preserved unmodified, with metadata and license/source references.
+- Android workflow now fetches the pinned release archive and two Git bundles, checks their hard-coded SHA-256 digests, extracts and validates all 124 inner files, checks the 62-package count, and uses the exact pinned KDE recipe and utility commits. The package registry skips remote initialization explicitly in local-only mode. Missing packages fail rather than falling back to KDE. NDK r27, build number, app/signing/packaging steps remain unchanged.
+- Local bootstrap test using a fixture that serves the exact verified release bytes passed shell/YAML checks, all inner hashes, both Git revision checks and offline resolution of all 62 packages (missing dependency returned no match). No Krimble build started; next authorized Android CI run verifies the full build. The independent source-compiler pipeline is a separate follow-up.
