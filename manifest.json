@@ -1,0 +1,502 @@
+{
+ "platform": "Android/arm64-v8a/Qt5/Shared",
+ "registry": "https://invent.kde.org/teams/ci-artifacts/krita-android-arm64-v8a",
+ "packages": [
+  {
+   "identifier": "ext_boost",
+   "version": "master-1789741036",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_boost-master.tar",
+   "sha256": "9efe47e3f16ed52010e0f33a737d247a3d960c6069cbc7d4a3f2e4cdad8f8429",
+   "size": 181657600
+  },
+  {
+   "identifier": "ext_brotli",
+   "version": "master-1793012708",
+   "recipeRevision": "f89fd3d3eb531b8fd314903b81d8d091ba7935c3",
+   "file": "ext_brotli-master.tar",
+   "sha256": "867f26ec00b31958aafe49ef70e3160c02d23b07bdb9db0583f45f2ab0c19bf5",
+   "size": 3276800
+  },
+  {
+   "identifier": "ext_eigen3",
+   "version": "master-1789741052",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_eigen3-master.tar",
+   "sha256": "a50630b4e489bd07eaec60315bc48d7bce5b3c4feab27591d4a65bd166efe47a",
+   "size": 11192320
+  },
+  {
+   "identifier": "ext_exiv2",
+   "version": "master-1793012743",
+   "recipeRevision": "f89fd3d3eb531b8fd314903b81d8d091ba7935c3",
+   "file": "ext_exiv2-master.tar",
+   "sha256": "41864e0f4f6c304af1b1d7ba50b18c3378fc32f39ea3580bd850f862ea076d47",
+   "size": 27340800
+  },
+  {
+   "identifier": "ext_expat",
+   "version": "master-1789741060",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_expat-master.tar",
+   "sha256": "c236065a828d4dd119482610404e88208c2f8e6550d74efd22ac751530200572",
+   "size": 983040
+  },
+  {
+   "identifier": "ext_extra_cmake_modules",
+   "version": "master-1789741062",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_extra_cmake_modules-master.tar",
+   "sha256": "feab98369f673382322a3c10cf5db8c0c8c85bc25a0bc6a0c109364ffa818ef9",
+   "size": 931840
+  },
+  {
+   "identifier": "ext_ffmpeg",
+   "version": "master-1789742637",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_ffmpeg-master.tar",
+   "sha256": "0adec3650c2a1d376f2014ec960346089bf4d5813374195e7b7304971b255642",
+   "size": 140800000
+  },
+  {
+   "identifier": "ext_fftw3",
+   "version": "master-1789741078",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_fftw3-master.tar",
+   "sha256": "771f3d785659244bbbd1bca2c2b1a9bb002627342cd17a23935e2d6dfaab8ef2",
+   "size": 8529920
+  },
+  {
+   "identifier": "ext_flac",
+   "version": "master-1789741837",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_flac-master.tar",
+   "sha256": "c567100c3cee2fe6c82296d882e7c2e24be798b03622228f8779e5ae77bb0aa3",
+   "size": 2099200
+  },
+  {
+   "identifier": "ext_fontconfig",
+   "version": "master-1789742650",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_fontconfig-master.tar",
+   "sha256": "b1663054a7856bd64b59577cba3b7a0e98f223e7667e821c056bf84179353cb1",
+   "size": 1771520
+  },
+  {
+   "identifier": "ext_freetype",
+   "version": "master-1789741893",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_freetype-master.tar",
+   "sha256": "32ebbfe0070605cb454d48e5de19e40ca8752dbbdc55249728a18caf3adcaa8a",
+   "size": 68515840
+  },
+  {
+   "identifier": "ext_fribidi",
+   "version": "master-1789741084",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_fribidi-master.tar",
+   "sha256": "528d608a9dd7bcd511dc9fee7d885acb23ec379eb39ac1c55ae2e0783c7af80d",
+   "size": 552960
+  },
+  {
+   "identifier": "ext_gettext",
+   "version": "master-1789741694",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_gettext-master.tar",
+   "sha256": "0100728db72560df652654ab70cd836738ec59f3a7323278eb3f697325e48750",
+   "size": 34877440
+  },
+  {
+   "identifier": "ext_giflib",
+   "version": "master-1789741088",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_giflib-master.tar",
+   "sha256": "0e092d420e1353c7885c63e9daae46541eebc52ee1fe20c65a12f5b8ff096f9c",
+   "size": 194560
+  },
+  {
+   "identifier": "ext_gsl",
+   "version": "master-1789741118",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_gsl-master.tar",
+   "sha256": "956613b398a30ff40e94f8d7721477cbdcea77671894e0c2c19747eb1b194ec6",
+   "size": 15872000
+  },
+  {
+   "identifier": "ext_highway",
+   "version": "master-1789741175",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_highway-master.tar",
+   "sha256": "b2f3c721df480c1d8c903c6a0f55bafae090607be9fbb34a5e324d9a58313b0e",
+   "size": 62023680
+  },
+  {
+   "identifier": "ext_icu",
+   "version": "master-1789741298",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_icu-master.tar",
+   "sha256": "90604b087ebdf20e5ea334ea6bede77510db816eaee42df5be0d323322bff31e",
+   "size": 65423360
+  },
+  {
+   "identifier": "ext_imath",
+   "version": "master-1789741305",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_imath-master.tar",
+   "sha256": "eb64dfb867eb3246870c2c70461ccbd7ee269d778cc11a1433db3ad79ae0ba75",
+   "size": 1341440
+  },
+  {
+   "identifier": "ext_immer",
+   "version": "master-1789741309",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_immer-master.tar",
+   "sha256": "889d59fa89c9ca0f6e206ecef06b8a8c0b928bad7ad7e9eecc5e639806fc670c",
+   "size": 1013760
+  },
+  {
+   "identifier": "ext_jpeg",
+   "version": "master-1789741321",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_jpeg-master.tar",
+   "sha256": "2ce478cc3afec4238678ba02d042d0429832aa1c8d26d16b960aa1f0443a9499",
+   "size": 8069120
+  },
+  {
+   "identifier": "ext_jpegxl",
+   "version": "master-1794826561",
+   "recipeRevision": "de99ddce916c900753a24351afdb50d28a9ec214",
+   "file": "ext_jpegxl-master.tar",
+   "sha256": "9eea8c4fa3e43841da219fec96b016bf4a00eb7f080677097aacc44055da202c",
+   "size": 51435520
+  },
+  {
+   "identifier": "ext_json_c",
+   "version": "master-1789741328",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_json_c-master.tar",
+   "sha256": "09ddd77b920b96a1a363d8dd543b5dce136728f00652b2b12a02cb88ac10acac",
+   "size": 942080
+  },
+  {
+   "identifier": "ext_karchive",
+   "version": "master-1789742657",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_karchive-master.tar",
+   "sha256": "0b65c1647c00225045a91e27d85a732ad0dba1d9229e7d74995f3a75e52839d8",
+   "size": 2099200
+  },
+  {
+   "identifier": "ext_kcompletion",
+   "version": "master-1789742887",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_kcompletion-master.tar",
+   "sha256": "68be559ce740b127fafdad23feeed716ea320fe144d9ef913bc525e8242f0bba",
+   "size": 3123200
+  },
+  {
+   "identifier": "ext_kconfig",
+   "version": "master-1789742685",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_kconfig-master.tar",
+   "sha256": "08054928733a8fbb685316fb250c8585b64d1e795b4bc759727f466500f716fb",
+   "size": 12840960
+  },
+  {
+   "identifier": "ext_kcoreaddons",
+   "version": "master-1789742705",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_kcoreaddons-master.tar",
+   "sha256": "49e4b5cf532938fdab0612b4f637c45bfd03b82b35c7ebcd1ae53b62933aecbd",
+   "size": 11919360
+  },
+  {
+   "identifier": "ext_kguiaddons",
+   "version": "master-1789742717",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_kguiaddons-master.tar",
+   "sha256": "e380dc15903bfb349a552f31a71a153c0d8f721dad555424fdbe4bd5749de3ae",
+   "size": 2027520
+  },
+  {
+   "identifier": "ext_ki18n",
+   "version": "master-1789742735",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_ki18n-master.tar",
+   "sha256": "9fe5a70b9ffa9434efcddef8e12b81eb374f796f0e85db14c9b4a8be1b013f9a",
+   "size": 24227840
+  },
+  {
+   "identifier": "ext_kimageformats",
+   "version": "master-1789742750",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_kimageformats-master.tar",
+   "sha256": "ca1a3635a1ccb31bf2e5267b83407f6538dfff5c6237d7a32651eebb1d659fad",
+   "size": 4433920
+  },
+  {
+   "identifier": "ext_kitemmodels",
+   "version": "master-1789742764",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_kitemmodels-master.tar",
+   "sha256": "91a191738f6e9942d9c3bf9f54a9a63afe4d456bd44de2bdaa4578655a8a5cbb",
+   "size": 4597760
+  },
+  {
+   "identifier": "ext_kitemviews",
+   "version": "master-1789742780",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_kitemviews-master.tar",
+   "sha256": "5d792a7f027630b2aec57755922c6b138db639abfc773f1bfe7a5633d99eb1bf",
+   "size": 2887680
+  },
+  {
+   "identifier": "ext_kwidgetsaddons",
+   "version": "master-1789742802",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_kwidgetsaddons-master.tar",
+   "sha256": "a136ec78f73ec347846d290f8341b72a52a5f39d001185acc20db22e1247b34b",
+   "size": 20715520
+  },
+  {
+   "identifier": "ext_kwindowsystem",
+   "version": "master-1789742817",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_kwindowsystem-master.tar",
+   "sha256": "c8816325a3f4f4cf72c27908cce0e6dd0e0b1cecb58713ce1edd57eea7debb47",
+   "size": 2365440
+  },
+  {
+   "identifier": "ext_lager",
+   "version": "master-1789741808",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_lager-master.tar",
+   "sha256": "c397269a516f8a6c24649681bfabc408b8f85703bfccbe9c3659b739954e4c1a",
+   "size": 409600
+  },
+  {
+   "identifier": "ext_lame",
+   "version": "master-1789741404",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_lame-master.tar",
+   "sha256": "0db0835c2ae7b1954a08a2e048563071b88c6f000b0ec627621207cc47cd8940",
+   "size": 1280000
+  },
+  {
+   "identifier": "ext_lcms2",
+   "version": "master-1794826482",
+   "recipeRevision": "de99ddce916c900753a24351afdb50d28a9ec214",
+   "file": "ext_lcms2-master.tar",
+   "sha256": "4ca77286c0b07269741b5609cdadcf88e6979317a79fe423d3421c7d3118f712",
+   "size": 5457920
+  },
+  {
+   "identifier": "ext_libaom",
+   "version": "master-1789741508",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_libaom-master.tar",
+   "sha256": "1254c746850726c00a769616444b2aedf0efff887b394e74f322dd36c03e2b30",
+   "size": 83077120
+  },
+  {
+   "identifier": "ext_libintl-lite",
+   "version": "master-1789741700",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_libintl-lite-master.tar",
+   "sha256": "03daa337cdb3a21494d833cd4eb56931ace69cbf1f91bb25c7dcce098d9fa2ae",
+   "size": 522240
+  },
+  {
+   "identifier": "ext_libogg",
+   "version": "master-1789741409",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_libogg-master.tar",
+   "sha256": "88c7dc7e387db25a1e2b1566a65610c5d510c3aa58805b39e252fd9304b9f8ef",
+   "size": 706560
+  },
+  {
+   "identifier": "ext_libtheora",
+   "version": "master-1789741847",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_libtheora-master.tar",
+   "sha256": "748a56af3269ca666fa2a31a9ea3814b7e00bf2a51f4bd926d38f6a708798187",
+   "size": 2160640
+  },
+  {
+   "identifier": "ext_libunwindstack-ndk",
+   "version": "master-1789741710",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_libunwindstack-ndk-master.tar",
+   "sha256": "03718a50dae5e719eeede3032d44eaa83c925e4d06ecd7835288ffe14d1aac79",
+   "size": 14632960
+  },
+  {
+   "identifier": "ext_libvorbis",
+   "version": "master-1789741414",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_libvorbis-master.tar",
+   "sha256": "116f1919cfd590eb79374ca545c26dc03233e943112188e5b0a910660865f78c",
+   "size": 1802240
+  },
+  {
+   "identifier": "ext_mlt",
+   "version": "master-1789742832",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_mlt-master.tar",
+   "sha256": "cf97e061ee9e58681f29ad8f8c3411f089357261376e8c7408a21434f57837b6",
+   "size": 5324800
+  },
+  {
+   "identifier": "ext_mypaint",
+   "version": "master-1789741336",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_mypaint-master.tar",
+   "sha256": "2fc2376656a497a3835844f1e41134a6db3bb704c20b64c32475e4cb2ea65e20",
+   "size": 542720
+  },
+  {
+   "identifier": "ext_nasm",
+   "version": "master-1789740929",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_nasm-master.tar",
+   "sha256": "f00b5f4b8a07d537a9a983c7412f76aa4b77807804d7cafd770e4934bc4ed5a2",
+   "size": 6010880
+  },
+  {
+   "identifier": "ext_openexr",
+   "version": "master-1789741371",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_openexr-master.tar",
+   "sha256": "10f19c7efcd16e5b3afabca2451cdc96b4074793aa44235ed6b1f62ad6109746",
+   "size": 27023360
+  },
+  {
+   "identifier": "ext_openh264",
+   "version": "master-1789741422",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_openh264-master.tar",
+   "sha256": "305a6514d30dee6998ec97ec3a0d59ad014304f9246a38295164247768e6afbe",
+   "size": 4362240
+  },
+  {
+   "identifier": "ext_openjpeg",
+   "version": "master-1794826496",
+   "recipeRevision": "de99ddce916c900753a24351afdb50d28a9ec214",
+   "file": "ext_openjpeg-master.tar",
+   "sha256": "2f230100afae95f5007cdd344f04688a6dd956923470d2f0b590ad9f02867388",
+   "size": 4986880
+  },
+  {
+   "identifier": "ext_openssl",
+   "version": "master-1789741783",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_openssl-master.tar",
+   "sha256": "09b3716a48b7b7914575e01d01d69f788d919c3818caed2cf8c8473a708d622d",
+   "size": 12410880
+  },
+  {
+   "identifier": "ext_opus",
+   "version": "master-1789741433",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_opus-master.tar",
+   "sha256": "f619a23677e0249b8449432c55d6ddd45baae8716e7fd5c72027a55103e87aca",
+   "size": 2068480
+  },
+  {
+   "identifier": "ext_png",
+   "version": "master-1789741813",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_png-master.tar",
+   "sha256": "598309d1c888c496e06b29500cd0bec608531ab8ecce7ffd10ca292fffcdbb92",
+   "size": 3604480
+  },
+  {
+   "identifier": "ext_qt",
+   "version": "master-1795622945",
+   "recipeRevision": "49d1513b119bec82ad5e6762302c6ca4734e35da",
+   "file": "ext_qt-master.tar",
+   "sha256": "289d5b5f9483b4e4e2af35f392a7204c38746d0cec7b6d56f7b67248a89c7112",
+   "size": 172216320
+  },
+  {
+   "identifier": "ext_quazip",
+   "version": "master-1789742520",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_quazip-master.tar",
+   "sha256": "4d2dc782a13968e757e11d57a332345ccc0475255053433431f44d6166b33b77",
+   "size": 2283520
+  },
+  {
+   "identifier": "ext_sdl2",
+   "version": "master-1789741460",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_sdl2-master.tar",
+   "sha256": "ba545ac104b1c5e5e546c010b3d50c754c11e86ae9fef3e3a364fdd35202c45c",
+   "size": 7331840
+  },
+  {
+   "identifier": "ext_seexpr",
+   "version": "master-1795684616",
+   "recipeRevision": "3e9eb8a143c114aa33520421a67c8edfeef649ee",
+   "file": "ext_seexpr-master.tar",
+   "sha256": "bfabae1275d20f18fc537474c953ecb7c56c2a7fbb00ff4d30ef803350aef8b6",
+   "size": 12226560
+  },
+  {
+   "identifier": "ext_tiff",
+   "version": "master-1789741821",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_tiff-master.tar",
+   "sha256": "63987e57f94f342d32a26f6969bdb518e522eb2e118fb66f0fa55a2fe0fe50f0",
+   "size": 8867840
+  },
+  {
+   "identifier": "ext_unibreak",
+   "version": "master-1789741388",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_unibreak-master.tar",
+   "sha256": "e0841102a23661c5cc5f54f4a21493eb73a73d0b0ddbaf1ec022eee1a328a320",
+   "size": 399360
+  },
+  {
+   "identifier": "ext_vpx",
+   "version": "master-1789741482",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_vpx-master.tar",
+   "sha256": "14e45c3b5aa122fcf8b430a9673e9927292ecd8b93d6ce36b7e751b947cc2d48",
+   "size": 14059520
+  },
+  {
+   "identifier": "ext_webp",
+   "version": "master-1789741830",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_webp-master.tar",
+   "sha256": "c276f6eb12caf3187332c4f7f17a236d37f8b30148776e45160f0a6706b1c7f7",
+   "size": 5191680
+  },
+  {
+   "identifier": "ext_xsimd",
+   "version": "master-1789741391",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_xsimd-master.tar",
+   "sha256": "670a846907cb67f60eae82cdbca80788447144f01e9ab1ce3ce96103f0f1ad2e",
+   "size": 1966080
+  },
+  {
+   "identifier": "ext_zlib",
+   "version": "master-1789741787",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_zlib-master.tar",
+   "sha256": "9f43a833b8302393b352a1034d79d44f42036f8db2f5f7dae52148ff130fafb2",
+   "size": 1976320
+  },
+  {
+   "identifier": "ext_zug",
+   "version": "master-1789741396",
+   "recipeRevision": "0fd95c4efca2e5b5024121bb0ccae5b353956cd9",
+   "file": "ext_zug-master.tar",
+   "sha256": "db12b02ccda75b1c3cb9d026e86f7f20f8462ca060b2d542689e223a15233b3d",
+   "size": 358400
+  }
+ ]
+}
