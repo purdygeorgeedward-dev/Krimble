@@ -7,7 +7,9 @@ His words:
 - 6:12 AM, passing on Dot's message (a public, clearly labeled dependency release, separate from app versions, with checksums, source references and license notices; Claude uploads, Dot switches the app build): "Go ahead."
 
 ## The release: NOT CREATED YET
-6:19 AM MST: GitHub access in Claude's session does not allow creating releases (HTTP 403, "not permitted for this session type"). The files are finished and checked, but exist only in Claude's workspace, which is temporary.
+6:19 AM MST: GitHub access in Claude's session does not allow creating releases (HTTP 403, "not permitted for this session type"). The files are finished and checked.
+
+6:26 AM MST, "Try" (asked whether to push them to a temporary branch): pushed to `temp/deps-android-arm64-v8a-2026-12-24`, commit `5ea684e`. The big file is in three parts. The branch's README has the steps to join them, check them and create the release. Downloaded again from GitHub, joined and checked: all checksums match. Delete the branch once the release exists.
 
 Planned tag: `deps-android-arm64-v8a-2026-12-24`. Planned files:
 
