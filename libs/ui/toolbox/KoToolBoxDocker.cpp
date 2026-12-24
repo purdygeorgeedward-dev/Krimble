@@ -72,17 +72,38 @@ namespace {
 constexpr int krimbleColorWellSize = 28;
 
 #ifdef Q_OS_ANDROID
-// Keep the intended size unless a narrow column needs more room for
-// the theme's padding and frame. A transient wide viewport cannot enlarge it.
-constexpr int krimbleFitColorWell(int available, bool boxed)
+// Size against the actual whole tool columns, but cap the available width
+// to the requested columns so a transient full-width startup viewport cannot
+// inflate the wells and influence the floating toolbox's fitted height.
+constexpr int krimbleFitColorWell(int available, int iconWidth, int columns, bool boxed)
 {
-    const int room = available - (boxed ? 18 : 8);
-    return room < 1 ? 1 : (room < krimbleColorWellSize ? room : krimbleColorWellSize);
+    const int intended = (columns > 0 ? columns : 1) * iconWidth;
+    const int width = available < intended ? available : intended;
+    const int cap = width < 2 * iconWidth ? krimbleColorWellSize : 72;
+    const int room = width - (boxed ? 18 : 8);
+    return room < 1 ? 1 : (room < cap ? room : cap);
 }
 
-static_assert(krimbleFitColorWell(72, false) == 28, "Do not enlarge at startup.");
-static_assert(krimbleFitColorWell(32, true) == 14, "Reserve space for boxed themes.");
-static_assert(krimbleFitColorWell(0, true) == 1, "Handle an empty initial allocation.");
+static_assert(krimbleFitColorWell(32, 32, 1, false) == 24, "Keep narrow single-column wells.");
+static_assert(krimbleFitColorWell(32, 32, 1, true) == 14, "Reserve the boxed theme margin.");
+static_assert(krimbleFitColorWell(64, 32, 2, false) == 56, "Restore two-column wells.");
+static_assert(krimbleFitColorWell(64, 32, 2, true) == 46, "Restore boxed two-column wells.");
+static_assert(krimbleFitColorWell(360, 32, 2, false) == 56, "Never enlarge from transient startup width.");
+static_assert(krimbleFitColorWell(32, 32, 2, false) == 24, "Never exceed the actual allocation.");
+static_assert(krimbleFitColorWell(128, 32, 4, false) == 72, "Retain the historical upper bound.");
+static_assert(krimbleFitColorWell(0, 32, 2, true) == 1, "Handle an empty allocation.");
+
+void krimbleResizeColorWell(QWidget *well, QWidget *toolBox, int size)
+{
+    if (!well || well->size() == QSize(size, size)) return;
+    well->setFixedSize(size, size);
+    // The enclosing boxes need the new size before heightForWidth() is queried.
+    for (QWidget *box = well->parentWidget(); box && box != toolBox; box = box->parentWidget()) {
+        if (box->layout()) box->layout()->invalidate();
+        box->updateGeometry();
+    }
+    if (toolBox->layout()) toolBox->layout()->invalidate();
+}
 #endif
 }
 
@@ -883,10 +904,11 @@ bool KoToolBoxDocker::eventFilter(QObject *watched, QEvent *event)
             (event->type() == QEvent::Show || event->type() == QEvent::Resize || event->type() == QEvent::StyleChange)) {
             const bool vertical = m_toolBox->toolBoxLayout()->hasHeightForWidth();
             const bool boxed = KrimbleBW::on() || qApp->property("krimbleBrimstoneTheme").toBool();
-            const int size = vertical ? krimbleFitColorWell(trailingBox->width(), boxed) : krimbleColorWellSize;
-            if (m_dualColorButton->size() != QSize(size, size)) {
-                m_dualColorButton->setFixedSize(size, size);
-                m_toolBox->toolBoxLayout()->invalidate();
+            // Ignore an unallocated box rather than shrink it to a pixel at startup.
+            if (!vertical || trailingBox->width() > 0) {
+                const int size = vertical ? krimbleFitColorWell(trailingBox->width(), iconWidth(), m_columns, boxed)
+                                          : krimbleColorWellSize;
+                krimbleResizeColorWell(m_dualColorButton, m_toolBox, size);
             }
         }
     }
@@ -1216,6 +1238,14 @@ void KoToolBoxDocker::fitHeightToContents(bool setWidthToo)
     if (m_locked) return;
     if (!widget() || !widget()->layout()) return;
     const int columnsWidth = qMax(1, m_columns) * iconWidth();
+#ifdef Q_OS_ANDROID
+    // Fit the wells first, using the intended column width on a width restore.
+    const int wellAvailable = setWidthToo ? columnsWidth : m_scrollArea->viewport()->width();
+    if (m_dualColorButton && wellAvailable > 0) {
+        const bool boxed = KrimbleBW::on() || qApp->property("krimbleBrimstoneTheme").toBool();
+        krimbleResizeColorWell(m_dualColorButton, m_toolBox, krimbleFitColorWell(wellAvailable, iconWidth(), m_columns, boxed));
+    }
+#endif
     const int toolsHeight = m_toolBox->layout()->heightForWidth(setWidthToo ? columnsWidth : m_scrollArea->viewport()->width());
     if (toolsHeight <= 0) return;
     const QMargins margins = widget()->layout()->contentsMargins();
@@ -1295,7 +1325,12 @@ void KoToolBoxDocker::applyColumns()
         const int columnsWidth = m_columns * iconWidth();
         const int target = isFloating() ? columnsWidth + chrome : m_columns * iconWidth() + chromeWidth();
         if (isFloating()) {
-#ifndef Q_OS_ANDROID
+#ifdef Q_OS_ANDROID
+            if (m_dualColorButton) {
+                const bool boxed = KrimbleBW::on() || qApp->property("krimbleBrimstoneTheme").toBool();
+                krimbleResizeColorWell(m_dualColorButton, m_toolBox, krimbleFitColorWell(columnsWidth, iconWidth(), m_columns, boxed));
+            }
+#else
             if (m_dualColorButton) {
                 const bool krimbleBoxedWells = KrimbleBW::on() || qApp->property("krimbleBrimstoneTheme").toBool();
                 const int wellSize = qBound(28, columnsWidth - (krimbleBoxedWells ? 18 : 8), 72);
@@ -1470,6 +1505,10 @@ void KoToolBoxDocker::setToolBoxOrientation(Qt::Orientation orientation)
     }
     krimbleLogState(orientation == Qt::Horizontal ? "setToolBoxOrientation: changing to HORIZONTAL (before)" : "setToolBoxOrientation: changing to vertical (before)");
     if (orientation == Qt::Horizontal) {
+#ifdef Q_OS_ANDROID
+        // Do not carry the enlarged vertical-layout wells into horizontal rows.
+        krimbleResizeColorWell(m_dualColorButton, m_toolBox, krimbleColorWellSize);
+#endif
         setFeatures(features() | QDockWidget::DockWidgetVerticalTitleBar);
         m_scrollArea->setOrientation(Qt::Horizontal);
     } else {

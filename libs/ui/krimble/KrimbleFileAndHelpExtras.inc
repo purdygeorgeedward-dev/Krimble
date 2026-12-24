@@ -608,7 +608,7 @@ static void krimbleShowUpscale(KisMainWindow *win)
     QLabel *result = new QLabel(dialog);
     auto updateResult = [image, factor, result]() {
         const int f = factor->currentData().toInt();
-        result->setText(i18n("Will be: %1 x %2 px", image->width() * f, image->height() * f));
+        result->setText(i18n("Will be: %1 x %2 px", qint64(image->width()) * f, qint64(image->height()) * f));
     };
     QObject::connect(factor, QOverload<int>::of(&QComboBox::currentIndexChanged), dialog, updateResult);
     updateResult();
@@ -624,8 +624,10 @@ static void krimbleShowUpscale(KisMainWindow *win)
         const int f = factor->currentData().toInt();
         const qint64 newWidth = qint64(image->width()) * f;
         const qint64 newHeight = qint64(image->height()) * f;
-        if (newWidth * newHeight > 100LL * 1000 * 1000) {
-            QMessageBox::warning(dialog, i18n("Upscale"), i18n("The result would be larger than 100 million pixels, which a phone cannot hold. Choose a smaller factor."));
+        // Keep a finite guard for large images; divide before comparing to avoid overflow.
+        constexpr qint64 maxOutputPixels = 150LL * 1000 * 1000;
+        if (newWidth <= 0 || newHeight <= 0 || newWidth > maxOutputPixels / newHeight) {
+            QMessageBox::warning(dialog, i18n("Upscale"), i18n("The result exceeds the Upscaler limit of 150 million pixels or has invalid dimensions. Choose a smaller factor."));
             return;
         }
         KisFilterStrategy *strategy = KisFilterStrategyRegistry::instance()->get(method->currentData().toString());

@@ -42,6 +42,11 @@ public:
             QScreen *screen = QGuiApplication::screenAt(wanted);
             if (!screen) screen = QGuiApplication::primaryScreen();
             const QRect avail = screen->availableGeometry();
+            // QMenuPrivate::popup() caps native width at the screen, while
+            // actionGeometry retains full-width columns. Restore natural
+            // width without changing column breaks or row height.
+            const int naturalWidth = m_menu->sizeHint().width();
+            if (naturalWidth > m_menu->width()) m_menu->resize(naturalWidth, m_menu->height());
             wanted.setY(qMax(wanted.y(), avail.top()));
             // wanted.setX(qMin(wanted.x(), avail.right() + 1 - m_menu->width()));
             // Krimble 2026-12-06 4:39 AM MST (.90; "When a menu title is at the far right side of the screen you can't fit the menu if
@@ -98,8 +103,9 @@ static void krimbleMatchSubmenu(QMenu *parent, QMenu *sub)
 // 2026-12-07 9:27 PM MST ("Dividing up the panels menu based on the separators looks ok when they fit on screen, but in a 365% view the
 // last section disappears." / "Yes." to: split at separators only when it doesn't add a column, otherwise keep Qt's own breaks): moving a
 // break up to a separator leaves room at the bottom of the column, which can push rows into one more column than Qt made, and that column
-// can land past the screen's edge. The columns Qt makes are counted first; if the splits end with more columns, or the menu wider than
-// the screen, every split is undone and the menu keeps Qt's own breaks.
+// can land past the screen's edge. The columns Qt makes are counted first;
+// if separator-aligned breaks create an additional column, keep Qt's original
+// breaks. Existing columns may extend outward past the screen at full width.
 static void krimbleUndoColumnBreaks(QMenu *menu)
 {
     Q_FOREACH (QAction *a, menu->actions()) {
@@ -138,9 +144,7 @@ static void krimbleBreakColumnsAtSeparators(QMenu *menu)
     const int qtColumns = krimbleMenuColumnCount(menu);
     if (qtColumns < 2) return;
     krimbleBreakColumnsAtSeparatorsInner(menu);
-    const QScreen *screen = menu->screen();
-    const int screenWidth = screen ? screen->availableGeometry().width() : QWIDGETSIZE_MAX;
-    if (krimbleMenuColumnCount(menu) > qtColumns || menu->sizeHint().width() > screenWidth) krimbleUndoColumnBreaks(menu);
+    if (krimbleMenuColumnCount(menu) > qtColumns) krimbleUndoColumnBreaks(menu);
 }
 
 // static void krimbleBreakColumnsAtSeparators(QMenu *menu)
