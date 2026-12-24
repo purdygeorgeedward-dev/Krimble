@@ -21,6 +21,27 @@
 typedef boost::singleton_pool<KisTileData, TILE_SIZE_4BPP, boost::default_user_allocator_new_delete, boost::details::pool::default_mutex, 256, 4096> BoostPool4BPP;
 typedef boost::singleton_pool<KisTileData, TILE_SIZE_8BPP, boost::default_user_allocator_new_delete, boost::details::pool::default_mutex, 128, 2048> BoostPool8BPP;
 
+// Krimble 2026-12-24: on Android the 4 and 8 byte tiles come from malloc, not from the boost pools. A pool never gives single tiles
+// back to the system, and purging a whole pool is only safe when no other thread has a tile in hand. free() is safe at any time,
+// so tiles moved to the swap file really free memory.
+#ifdef Q_OS_ANDROID
+#include <dlfcn.h>
+#include <cstdlib>
+namespace {
+inline void* krimbleTileMalloc4() { return ::malloc(TILE_SIZE_4BPP); }
+inline void* krimbleTileMalloc8() { return ::malloc(TILE_SIZE_8BPP); }
+inline void krimbleTileFree4(void *ptr) { ::free(ptr); }
+inline void krimbleTileFree8(void *ptr) { ::free(ptr); }
+}
+#else
+namespace {
+inline void* krimbleTileMalloc4() { return BoostPool4BPP::malloc(); }
+inline void* krimbleTileMalloc8() { return BoostPool8BPP::malloc(); }
+inline void krimbleTileFree4(void *ptr) { BoostPool4BPP::free(ptr); }
+inline void krimbleTileFree8(void *ptr) { BoostPool8BPP::free(ptr); }
+}
+#endif
+
 const qint32 KisTileData::WIDTH = __TILE_DATA_WIDTH;
 const qint32 KisTileData::HEIGHT = __TILE_DATA_HEIGHT;
 
@@ -37,11 +58,13 @@ void SimpleCache::clear()
     quint8 *ptr = 0;
 
     while (m_4Pool.pop(ptr)) {
-        BoostPool4BPP::free(ptr);
+        // BoostPool4BPP::free(ptr);
+        krimbleTileFree4(ptr);
     }
 
     while (m_8Pool.pop(ptr)) {
-        BoostPool8BPP::free(ptr);
+        // BoostPool8BPP::free(ptr);
+        krimbleTileFree8(ptr);
     }
 
     while (m_16Pool.pop(ptr)) {
@@ -139,10 +162,12 @@ quint8* KisTileData::allocateData(const qint32 pixelSize)
     if (!m_cache.pop(pixelSize, ptr)) {
         switch (pixelSize) {
         case 4:
-            ptr = (quint8*)BoostPool4BPP::malloc();
+            // ptr = (quint8*)BoostPool4BPP::malloc();
+            ptr = (quint8*)krimbleTileMalloc4();
             break;
         case 8:
-            ptr = (quint8*)BoostPool8BPP::malloc();
+            // ptr = (quint8*)BoostPool8BPP::malloc();
+            ptr = (quint8*)krimbleTileMalloc8();
             break;
         default:
             ptr = (quint8*) malloc(pixelSize * WIDTH * HEIGHT);
@@ -158,10 +183,12 @@ void KisTileData::freeData(quint8* ptr, const qint32 pixelSize)
     if (!m_cache.push(pixelSize, ptr)) {
         switch (pixelSize) {
         case 4:
-            BoostPool4BPP::free(ptr);
+            // BoostPool4BPP::free(ptr);
+            krimbleTileFree4(ptr);
             break;
         case 8:
-            BoostPool8BPP::free(ptr);
+            // BoostPool8BPP::free(ptr);
+            krimbleTileFree8(ptr);
             break;
         default:
             free(ptr);
@@ -178,6 +205,15 @@ void KisTileData::freeData(quint8* ptr, const qint32 pixelSize)
 
 void KisTileData::releaseInternalPools()
 {
+#ifdef Q_OS_ANDROID
+    // Krimble 2026-12-24: no pools on Android (see the top of this file): free the spare tiles and ask Android's allocator to hand
+    // its unused pages back. mallopt is looked up at run time because it only exists from Android 8 on; -101 is M_PURGE.
+    m_cache.clear();
+    typedef int (*MalloptFunction)(int, int);
+    static const MalloptFunction malloptFunction = reinterpret_cast<MalloptFunction>(dlsym(RTLD_DEFAULT, "mallopt"));
+    if (malloptFunction) malloptFunction(-101, 0);
+    return;
+#endif
     const int maxMigratedTiles = 100;
 
     if (KisTileDataStore::instance()->numTilesInMemory() < maxMigratedTiles) {

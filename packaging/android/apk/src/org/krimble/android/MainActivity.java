@@ -203,6 +203,7 @@ public class MainActivity extends QtActivity {
 
         Log.i(TAG, "[onDestroy]");
         krimbleDiagAtDestroy();
+        stopService(new Intent(this, KeepAliveService.class));
         startServiceGeneric(DocumentSaverService.KILL_PROCESS);
 
         super.onDestroy();
@@ -376,6 +377,48 @@ public class MainActivity extends QtActivity {
         super.onResume();
         krimbleForeground = true;
         krimbleMemSample("resume");
+        // Krimble 2026-12-24: Don'tCrash is back. startService, not startForegroundService: Krimble is in front here, so it is allowed,
+        // and Android does not crash the app if it is closed before the service gets to startForeground().
+        try {
+            startService(new Intent(this, KeepAliveService.class));
+        } catch (Exception e) {
+            Log.w(TAG, "KeepAliveService not started: " + e);
+            KeepAliveService.status = "NOT STARTED (refused by Android): " + e;
+        }
+    }
+
+    // Krimble 2026-12-24: once Krimble is off the screen, the open images' tiles are written to the swap file and their memory is
+    // given back to Android. Native side: swapOutImages in krita/main.cc; it stops by itself when Krimble comes back to the front.
+    @Override
+    public void onStop() {
+        super.onStop();
+        if (!haveLibsLoaded || isFinishing()) {
+            return;
+        }
+        new Thread(() -> {
+            try {
+                final long bytes = JNIWrappers.swapOutImages();
+                krimbleMemHandler.post(() -> krimbleMemSample(bytes < 0 ? "image swap skipped (" + bytes + ")"
+                        : "image swap, " + (bytes / (1024 * 1024)) + " MB moved to the swap file"));
+            } catch (UnsatisfiedLinkError e) {
+                Log.w(TAG, "swapOutImages: native function not found: " + e);
+            }
+        }, "KrimbleImageSwap").start();
+    }
+
+    private String krimbleKeepAliveDiag() {
+        String running = "no";
+        try {
+            ActivityManager am = getSystemService(ActivityManager.class);
+            for (ActivityManager.RunningServiceInfo info : am.getRunningServices(50)) {
+                if (info.service.getClassName().equals(KeepAliveService.class.getName())) {
+                    running = info.foreground ? "yes, in the foreground" : "yes, but not in the foreground";
+                }
+            }
+        } catch (Exception e) {
+            running = "unknown (" + e + ")";
+        }
+        return "Don'tCrash: running now: " + running + "; last start: " + KeepAliveService.status;
     }
 
     @Override
@@ -417,7 +460,7 @@ public class MainActivity extends QtActivity {
     public String getLastDestroyRecord() {
         try {
             SharedPreferences p = getSharedPreferences(DIAG_PREFS, MODE_PRIVATE);
-            return p.getString("previousRun", "") + "\n\nMemory of the previous run, newest last (fg = in front, bg = in the background):\n" + p.getString("prevMemTrail", "(none)")
+            return krimbleKeepAliveDiag() + "\n\n" + p.getString("previousRun", "") + "\n\nMemory of the previous run, newest last (fg = in front, bg = in the background):\n" + p.getString("prevMemTrail", "(none)")
                     + "\n\n" + krimbleDisplayDiag();
         } catch (Exception e) {
             return "";

@@ -16,6 +16,10 @@
 
 #include "kis_tile_data_store_iterators.h"
 
+#include <QStorageInfo>
+#include "kis_image_config.h"
+#include "KrimbleTileSwap.h"
+
 Q_GLOBAL_STATIC(KisTileDataStore, s_instance)
 
 //#define DEBUG_PRECLONE
@@ -345,6 +349,52 @@ void KisTileDataStore::debugSwapAll()
 //    dbgKrita << "Number of tiles:" << numTiles();
 //    dbgKrita << "Tiles in memory:" << numTilesInMemory();
 //    m_swappedStore.debugStatistics();
+}
+
+// Krimble 2026-12-24: used when the app leaves the screen. The list is locked for one small batch at a time, so a thread that needs
+// tiles (Krimble coming back to the front) waits for one batch at most. Tiles that are in use are skipped.
+qint64 KisTileDataStore::swapOutAllTiles(const std::function<bool()> &shouldStop)
+{
+    const qint64 metricCoeff = qint64(KisTileData::WIDTH) * KisTileData::HEIGHT;
+    const qint64 needed = memoryMetric() * metricCoeff;
+    if (needed <= 0) return 0;
+
+    KisImageConfig config(true);
+    const qint64 swapLimit = qint64(config.maxSwapSize()) << 20;
+    // the allocator ends the program when the swap file is full: stay far away from that
+    if (m_swappedStore.totalSwapMemoryUsed() + needed > swapLimit / 2) return -2;
+
+    // writing to a mapped file on a full disk ends the program too
+    QStorageInfo storage(config.swapDir());
+    if (!storage.isValid() || storage.bytesAvailable() < needed + (qint64(512) << 20)) return -3;
+
+    const int batchSize = 128;
+    qint64 swappedBytes = 0;
+
+    while (!shouldStop()) {
+        int numSwapped = 0;
+
+        KisTileDataStoreIterator *iter = beginIteration();
+        while (iter->hasNext() && numSwapped < batchSize) {
+            KisTileData *item = iter->next();
+            const qint64 itemBytes = item->pixelSize() * metricCoeff;
+            if (iter->trySwapOut(item)) {
+                numSwapped++;
+                swappedBytes += itemBytes;
+            }
+        }
+        endIteration(iter);
+
+        if (!numSwapped) break;
+    }
+
+    KisTileData::releaseInternalPools();
+    return swappedBytes;
+}
+
+qint64 krimbleSwapOutAllTiles(const std::function<bool()> &shouldStop)
+{
+    return KisTileDataStore::instance()->swapOutAllTiles(shouldStop);
 }
 
 void KisTileDataStore::debugClear()

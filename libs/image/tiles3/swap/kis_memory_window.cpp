@@ -74,6 +74,7 @@ bool KisMemoryWindow::adjustWindow(const KisChunkData &requestedChunk,
          requestedChunk.m_end <= adjustingWindow->chunk.m_end))
     {
         m_file.unmap(adjustingWindow->window);
+        adjustingWindow->window = nullptr;   // Krimble 2026-12-24: if the resize below fails, the old address must not be used again
 
         quint64 windowSize = adjustingWindow->defaultSize;
         if(requestedChunk.size() > windowSize) {

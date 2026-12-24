@@ -9,7 +9,7 @@ Last updated: 2026-11-26 19:05 MST. Current release: v1.0.80-beta (docs/releases
 | Since | Instruction | Reference | Status |
 |---|---|---|---|
 | Nov 24 / Nov 26 | Blurry, upside-down image. Gone in 1.0.80 at first, back on Nov 26 after many images were opened and the Layers panel was hidden over and over; possibly memory related | KRIMBLE_BUG_LISTS.md (1.0.80, later report) | open; the 72 suspects were removed in 891st |
-| Nov 20 | Restarts (Android closing Krimble) | | better in 1.0.80 (the New dialog sat open a long time without a restart); still happens |
+| Nov 20 | Restarts (Android closing Krimble) | | better in 1.0.80 (the New dialog sat open a long time without a restart); still happened after. Dec 24: Don'tCrash back, Back key fix, image swap on leaving; not built, to confirm on the phone (docs/dev-log/2026-12-24-app-switch-restarts.md) |
 | Nov 26 | The menu bar does not need its bottom edge (it makes menus look separated) | 2026-11-26_1436_preferences-icons-too-big.jpg (dark band under the bar) | parked by George ("We can worry about it later"); not drawn by Qt or the style sheets in desktop Qt |
 | Nov 25 | Layers rows back to grays, selected layer a dull yellowish color | | shade not confirmed; not done |
 | Oct 23 (test list 50) | Restyle part of a text (one word bold, one letter another color) | | NOT DONE |

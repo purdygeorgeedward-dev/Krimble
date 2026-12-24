@@ -7,6 +7,8 @@
 - The [privacy-policy draft](../krita/data/aboutdata/krimble-privacy.md) is bundled and reachable from Help → Privacy Policy without an internet connection. The same text needs an approved, stable public page for Play Console; confirm who receives private inquiries and what the site's hosting logs retain before making the policy final. Verify visibility from a fresh install with the subscription gate active.
 - The [listing draft](../PLAY_STORE_LISTING.md) has full copy; nothing submitted to Play.
 
+- Dec 24, 2026: the manifest now has a second foreground service, `KeepAliveService` (Don'tCrash), type `specialUse`. Play Console > App content needs its declaration: what it does, the effect if it is interrupted, and a video. Google reviews it and can refuse it. [Requirements](https://support.google.com/googleplay/android-developer/answer/13392821)
+
 ## Verified against the existing 1.0.106-beta bundle
 
 - [CI artifacts](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/50663542774) include the signed AAB. Bundletool validated it. Manifest: `org.krimble`, `versionCode=5050506`, target SDK 36, minimum SDK 24, ARM64 only. The next submitted build must use a code greater than all codes already used in Play and keep the registered upload key.

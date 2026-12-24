@@ -10,6 +10,7 @@
 
 #include "kritaimage_export.h"
 
+#include <functional>
 #include <QReadWriteLock>
 #include "kis_tile_data_interface.h"
 
@@ -106,6 +107,13 @@ public:
      * at the same moment of time.
      */
     bool trySwapTileData(KisTileData *td);
+
+    /**
+     * Krimble: moves every tile that is not in use to the swap file and
+     * gives the memory back. Returns the number of bytes moved, or a
+     * negative number if skipped (-2: swap limit, -3: disk space).
+     */
+    qint64 swapOutAllTiles(const std::function<bool()> &shouldStop);
 
 
     /**

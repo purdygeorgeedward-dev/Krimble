@@ -59,6 +59,8 @@
 #include <QtAndroid>
 #include <KisAndroidCrashHandler.h>
 #include <KisAndroidUtils.h>
+#include <KrimbleTileSwap.h>
+#include <mutex>
 #endif
 
 #if defined Q_OS_WIN
@@ -159,6 +161,9 @@ void resetRotation()
 #endif
 
 #ifdef Q_OS_ANDROID
+// Krimble 2026-12-24: the autosave on leaving the app and the image swap take turns
+static std::mutex krimbleBackgroundWorkMutex;
+
 extern "C" JNIEXPORT void JNICALL
 Java_org_krimble_android_JNIWrappers_saveState(JNIEnv* /*env*/,
                                              jobject /*obj*/,
@@ -166,6 +171,7 @@ Java_org_krimble_android_JNIWrappers_saveState(JNIEnv* /*env*/,
 {
     if (!KisPart::exists()) return;
 
+    std::lock_guard<std::mutex> lock(krimbleBackgroundWorkMutex);
     KisPart *kisPart = KisPart::instance();
     QList<QPointer<KisDocument>> list = kisPart->documents();
     for (QPointer<KisDocument> &doc: list)
@@ -176,6 +182,20 @@ Java_org_krimble_android_JNIWrappers_saveState(JNIEnv* /*env*/,
     const QString configPath = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
     QSettings kritarc(configPath + QStringLiteral("/kritadisplayrc"), QSettings::IniFormat);
     kritarc.setValue("canvasState", "OPENGL_SUCCESS");
+}
+
+// Krimble 2026-12-24: called from a Java thread when Krimble is off the screen (MainActivity.onStop). Moves the open images' tiles to
+// the swap file; stops as soon as Krimble is in front again. Returns the bytes moved, or a negative number if skipped.
+extern "C" JNIEXPORT jlong JNICALL
+Java_org_krimble_android_JNIWrappers_swapOutImages(JNIEnv* /*env*/,
+                                                 jclass  /*cls*/)
+{
+    if (!KisPart::exists() || KisPart::instance()->documents().isEmpty()) return -1;
+
+    std::lock_guard<std::mutex> lock(krimbleBackgroundWorkMutex);
+    return krimbleSwapOutAllTiles([]() {
+        return QGuiApplication::applicationState() == Qt::ApplicationActive;
+    });
 }
 
 // was: Java_org_krita_android_JNIWrappers_hasMainWindowLoaded

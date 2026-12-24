@@ -66,6 +66,7 @@ bool KisSwappedDataStore::trySwapOutTileData(KisTileData *td)
     quint8 *ptr = m_swapSpace->getWriteChunkPtr(chunk);
     if (!ptr) {
         qWarning() << "swap out of tile failed";
+        m_allocator->freeChunk(chunk);   // Krimble 2026-12-24: the place in the file was never given back
         return false;
     }
     memcpy(ptr, m_buffer.data(), bytesWritten);
