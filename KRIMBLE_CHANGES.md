@@ -9268,3 +9268,7 @@ George: "In Krimble can you please give them some space away from the entry fiel
 Explicitly apply shared numeric input configuration to width, height, ratio, Round X and Round Y. Tool Options title grip fills available space between the visible title and first corner button with existing layout spacing; scrolling body labels do not reserve header space. Preserve other dock panels and existing artwork. Prepared separately pending coordination with memory fixes.
 Tool Options: add four logical pixels of top content margin under the title bar on Android, per George's reference and follow-up. No artwork or other panels changed.
 Tool Options: increase right title-bar inset by four logical units so the close X sits away from the edge; other panels unchanged.
+
+
+## 2026-12-24, 6:18 MST — KDE's Android packages saved in a release
+George: "Go ahead." (to Dot's outline: a public dependency release, separate from app versions). The 61 libraries and nasm that the Android build downloads from KDE are now in the release `deps-android-arm64-v8a-2026-12-24`, with checksums, source references and license texts. The app build does not use them yet; Dot makes that change. No app code changed, no build started. Notes: docs/dev-log/2026-12-24-kde-dependency-packages.md.
