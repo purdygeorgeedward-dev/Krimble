@@ -9248,3 +9248,7 @@ George said “Push all and build.” The Codex branch moves to build number 95 
 - His words: "Build it." (10:02 PM). 10:05 PM: pushed 961b1d17 "Build number 100" to master and fork-1.0.71; dispatched Android Build on master, label 1.0.100-beta (run #113, 49468141935).
 - 10:20 PM: success (15 min). APK artifact 16846242958 (krimble-apk, 142 MB). AAB artifact 16847225793 (krimble-aab, 253 MB zipped). Both expire Dec 28.
 - 10:21 PM: pushed release-1.0.100 at 961b1d17. RELEASE_NOTES_1.0.100-beta.md and docs/releases/v1.0.100-beta.md written; build log row 100; release index; AGENTS.md. KRIMBLE-STROKE log lines (0ee72649) still in. Next build number 101.
+
+
+## 2026-12-23, 19:59 MST — Prevent duplicate Upscaler windows
+George: "It is possible to open the upscaler in Krimble on the same image more than once at a time, so I have 2 upscaler windows open." Approved: one Upscaler window per image; bring the existing dialog forward if reopened. The dialog registry is keyed by the original image, released on close or destruction, and closes with its document. The OK handler refuses to apply to a different active image. Scaling choices, sharpening, appearance, and other tools remain unchanged. Source staged for the next build; no new Android build or phone verification.

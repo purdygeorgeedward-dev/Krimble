@@ -563,8 +563,28 @@ static void krimbleShowUpscale(KisMainWindow *win)
         return;
     }
     KisImageSP image = view->image();
+    KisDocument *document = view->document();
+    const KisImage *key = image.data();
+    // Keep one modeless Upscale dialog for each open image, even across views.
+    static QHash<const KisImage *, QPointer<QDialog>> openDialogs;
+    if (QDialog *existing = openDialogs.value(key).data()) {
+        if (existing->isMinimized()) existing->showNormal();
+        else existing->show();
+        existing->raise();
+        existing->activateWindow();
+        return;
+    }
     QDialog *dialog = new QDialog(win);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
+    openDialogs.insert(key, QPointer<QDialog>(dialog));
+    QObject::connect(dialog, &QDialog::finished, dialog, [key](int) {
+        openDialogs.remove(key);
+    });
+    QObject::connect(dialog, &QObject::destroyed, [key, dialog]() {
+        const auto current = openDialogs.value(key);
+        if (!current || current.data() == dialog) openDialogs.remove(key);
+    });
+    QObject::connect(document, &QObject::destroyed, dialog, &QDialog::reject);
     dialog->setWindowTitle(i18n("Upscale"));
     QVBoxLayout *layout = new QVBoxLayout(dialog);
     layout->setContentsMargins(8, 8, 8, 8);
@@ -595,7 +615,12 @@ static void krimbleShowUpscale(KisMainWindow *win)
     QDialogButtonBox *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, dialog);
     QObject::connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
     // (the lambda is "mutable": it keeps its own copy of the image pointer and calls waitForDone() on it, which a const copy does not allow)
-    QObject::connect(buttons, &QDialogButtonBox::accepted, dialog, [win, view, image, dialog, factor, method, sharpen]() mutable {
+    QObject::connect(buttons, &QDialogButtonBox::accepted, dialog, [view, image, key, dialog, factor, method, sharpen]() mutable {
+        // A different image may have become active while this modeless dialog was open.
+        if (view->image().data() != key) {
+            QMessageBox::information(dialog, i18n("Upscale"), i18n("Select the original picture before upscaling."));
+            return;
+        }
         const int f = factor->currentData().toInt();
         const qint64 newWidth = qint64(image->width()) * f;
         const qint64 newHeight = qint64(image->height()) * f;
