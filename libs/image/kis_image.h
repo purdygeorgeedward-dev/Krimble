@@ -241,7 +241,8 @@ public:
      * generic "Resize Image" -- see KRIMBLE_CHANGES.md.
      */
     void resizeImage(const QRect& newRect, const KUndo2MagicString &customActionName = KUndo2MagicString());
-    void resizeImageWithExtensionColor(const QRect &newRect, const KoColor &extensionColor);
+    void resizeImageWithExtensionColor(const QRect &newRect, const KoColor &extensionColor,
+                                       const KUndo2MagicString &customActionName = KUndo2MagicString());
 
     /**
      * @brief start asynchronous operation on cropping the image

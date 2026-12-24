@@ -384,6 +384,11 @@ KisToolTransformConfigWidget::KisToolTransformConfigWidget(TransformTransactionP
 
     tooBigLabelWidget->hide();
 
+    // These eight reference-point arrows use the same compact frames as Canvas Size.
+    for (QToolButton *button : {middleRightButton, topRightButton, middleTopButton, topLeftButton,
+                               middleLeftButton, bottomLeftButton, middleBottomButton, bottomRightButton}) {
+        button->setProperty("krimbleDirectionalButton", true);
+    }
     connect(canvas->viewManager()->mainWindow(), SIGNAL(themeChanged()), SLOT(slotUpdateIcons()), Qt::UniqueConnection);
     slotUpdateIcons();
 

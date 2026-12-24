@@ -49,9 +49,24 @@ public:
     // 2026-12-05 4:22 PM MST (George, JPG export tab row: "anything that small should not be this new type of button for one thing.
     // Leave it the old square button."): small buttons keep the old square look, no pill. Small = a button on a tab bar or menu bar
     // (the tab row's scroll arrows), or a tool button that shows only an arrow, no words and no icon.
+    static bool krimbleDirectionalButton(const QWidget *w)
+    {
+        if (!w) return false;
+        if (w->property("krimbleDirectionalButton").toBool()) return true;
+        const auto *t = qobject_cast<const QToolButton *>(w);
+        if (!t || t->menu() || t->autoRaise() || t->arrowType() == Qt::NoArrow || !t->text().isEmpty()) return false;
+        if (w->inherits("KoToolBoxButton")) return false;
+        for (const QWidget *p = w->parentWidget(); p; p = p->parentWidget()) {
+            if (p->inherits("KoToolBox") || p->inherits("KisColorSelectorNgDock")
+                || qobject_cast<const QMenuBar *>(p) || qobject_cast<const QDialogButtonBox *>(p)) return false;
+        }
+        return true;
+    }
+
     static bool krimbleSmall(const QWidget *w)
     {
         if (!w) return false;
+        if (krimbleDirectionalButton(w)) return true;
         for (const QWidget *p = w->parentWidget(); p; p = p->parentWidget()) {
             if (p->inherits("QTabBar") || p->inherits("QMenuBar")) return true;
         }
@@ -151,7 +166,9 @@ public:
 
     static bool krimbleBorderlessSmallButton(const QWidget *w, const QStyleOption *o)
     {
-        if (!w || !o || w->property("krimbleKeepOutline").toBool()) return false;
+        if (!w || !o || w->property("krimbleKeepOutline").toBool() || krimbleDirectionalButton(w)) return false;
+        // Tab scroll arrows already have their own approved bevel below.
+        if (qobject_cast<const QTabBar *>(w->parentWidget())) return false;
         const auto *push = qobject_cast<const QPushButton *>(w);
         const auto *tool = qobject_cast<const QToolButton *>(w);
         if ((!push && !tool) || w->inherits("KoToolBoxButton") || w->inherits("KisColorButton")
@@ -171,6 +188,31 @@ public:
     static bool krimbleSmallButtonActive(const QStyleOption *o)
     {
         return (o->state & State_Enabled) && (o->state & (State_On | State_Sunken));
+    }
+
+    // Same square bevel treatment as the existing Move tool's nudge controls.
+    // Draw over the actual compact button rect, never a pill or oversized outline.
+    static void krimblePaintDirectionalButton(QPainter *p, const QStyleOption *o)
+    {
+        QRect r = o->rect;
+        const int side = qMin(r.width(), r.height());
+        r.setSize(QSize(side, side));
+        r.moveCenter(o->rect.center());
+        const bool down = o->state & (State_Sunken | State_On);
+        const QColor face = o->palette.color(QPalette::Button);
+        const QColor hi = face.lighter(175), lo = face.darker(300), mid = face.darker(170);
+        p->save();
+        p->fillRect(r, face);
+        const int b = qMin(3, qMin(r.width(), r.height()) / 2);
+        for (int i = 0; i < b; ++i) {
+            p->setPen(down ? lo : hi);
+            p->drawLine(r.left() + i, r.top() + i, r.right() - i, r.top() + i);
+            p->drawLine(r.left() + i, r.top() + i, r.left() + i, r.bottom() - i);
+            p->setPen(down ? hi : (i == 0 ? lo : mid));
+            p->drawLine(r.left() + i, r.bottom() - i, r.right() - i, r.bottom() - i);
+            p->drawLine(r.right() - i, r.top() + i, r.right() - i, r.bottom() - i);
+        }
+        p->restore();
     }
 
     static void krimblePaintSmallButton(QPainter *p, const QStyleOption *o)
@@ -450,6 +492,13 @@ public:
                 painter->restore();
             }
             return;
+        }
+        if (krimbleDirectionalButton(widget) && !qobject_cast<const QTabBar *>(widget->parentWidget())) {
+            if (element == PE_FrameButtonTool) return;
+            if (element == PE_PanelButtonCommand || element == PE_PanelButtonTool || element == PE_PanelButtonBevel) {
+                krimblePaintDirectionalButton(painter, option);
+                return;
+            }
         }
         if (krimbleBorderlessSmallButton(widget, option)) {
             if (element == PE_FrameFocusRect || element == PE_FrameDefaultButton || element == PE_FrameButtonTool) return;
@@ -842,6 +891,16 @@ public:
                 painter->drawRect(box);
                 painter->drawLine(r.bottomLeft(), r.bottomRight());
                 painter->restore();
+                return;
+            }
+        }
+        if (control == CC_ToolButton && krimbleDirectionalButton(widget)
+                && !qobject_cast<const QTabBar *>(widget->parentWidget()) && !krimbleMenuTool(widget)) {
+            if (const auto *tb = qstyleoption_cast<const QStyleOptionToolButton *>(option)) {
+                krimblePaintDirectionalButton(painter, tb);
+                QStyleOptionToolButton label(*tb);
+                label.state &= ~(State_Raised | State_MouseOver | State_AutoRaise | State_HasFocus);
+                drawControl(CE_ToolButtonLabel, &label, painter, widget);
                 return;
             }
         }

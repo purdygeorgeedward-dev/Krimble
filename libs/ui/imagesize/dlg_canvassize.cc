@@ -17,6 +17,7 @@
 
 #include <kis_document_aware_spin_box_unit_manager.h>
 
+#include <QAbstractButton>
 #include <QButtonGroup>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -159,6 +160,10 @@ DlgCanvasSize::DlgCanvasSize(QWidget *parent, int width, int height, double reso
     m_group->addButton(m_page->bottomCenter, SOUTH);
     m_group->addButton(m_page->bottomRight, SOUTH_EAST);
 
+    // Preserve all nine compact anchor frames, including temporarily blank cells.
+    for (QAbstractButton *button : m_group->buttons()) {
+        button->setProperty("krimbleDirectionalButton", true);
+    }
     loadAnchorIcons();
     m_group->button(CENTER)->setChecked(true);
     updateAnchorIcons(CENTER);

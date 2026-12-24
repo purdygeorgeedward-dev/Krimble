@@ -117,11 +117,13 @@ public:
 
         const QColor color(config.getString("extensionColor"));
         KisImageSP image = view->image();
-        if (image && color.isValid() && color.alpha() > 0) {
+        if (!image) return;
+        const auto actionName = kundo2_i18n("Canvas Size");
+        if (color.isValid() && color.alpha() > 0) {
             image->resizeImageWithExtensionColor(QRect(-xOffset, -yOffset, width, height),
-                                                 KoColor(color, image->colorSpace()));
+                                                 KoColor(color, image->colorSpace()), actionName);
         } else {
-            view->imageManager()->resizeCurrentImage(width, height, xOffset, yOffset);
+            image->resizeImage(QRect(-xOffset, -yOffset, width, height), actionName);
         }
     }
 };

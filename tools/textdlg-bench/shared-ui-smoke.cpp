@@ -8,7 +8,7 @@
 #include <cstdio>
 static QImage paint(KrimbleButtonStyle *style, QPushButton &b, QStyle::State state) {
  QStyleOptionButton o;
- o.initFrom(&b); o.rect=QRect(0,0,90,40); o.text=b.text(); o.state=state;
+ o.initFrom(&b); o.rect=QRect(0,0,90,40); o.text=b.text(); o.icon=b.icon(); o.iconSize=b.iconSize(); o.state=state;
  QImage im(90,40,QImage::Format_ARGB32_Premultiplied); im.fill(Qt::transparent);
  QPainter p(&im); style->drawPrimitive(QStyle::PE_PanelButtonCommand,&o,&p,&b); p.end(); return im;
 }
@@ -28,6 +28,10 @@ int main(int argc,char **argv) {
     assert(qAlpha(img.pixel(45,20))==255 && qAlpha(img.pixel(0,20))==0);
     assert(count(paint(style,*b,QStyle::State_Enabled|QStyle::State_HasFocus))>0);
  }
+ QPushButton iconOnly("",&dialog);
+ QPixmap iconPixmap(12,12); iconPixmap.fill(Qt::black);
+ iconOnly.setIcon(QIcon(iconPixmap));
+ assert(count(paint(style,iconOnly,QStyle::State_Enabled))==0);
  assert(count(paint(style,longButton,QStyle::State_Enabled))>0);
  assert(count(paint(style,five,QStyle::State_Enabled))>0);
  QDialogButtonBox box(QDialogButtonBox::Ok|QDialogButtonBox::No,&dialog);
@@ -41,8 +45,31 @@ int main(int argc,char **argv) {
  ar.features=QStyleOptionToolButton::Arrow; ar.arrowType=Qt::LeftArrow;
  QImage arIm(40,40,QImage::Format_ARGB32_Premultiplied); arIm.fill(Qt::transparent);
  QPainter a(&arIm); style->drawComplexControl(QStyle::CC_ToolButton,&ar,&a,&arrow); a.end();
- assert(count(arIm)>0 && count(arIm)<220);
- printf("Borderless caption, glyph, focus, active, exceptions, arrow rendering passed.\n");
+ // Native directional arrows must keep the face at rest, not just a glyph.
+ assert(qAlpha(arIm.pixel(1,1))==255 && count(arIm)>220);
+ QToolButton flatArrow(&dialog); flatArrow.setArrowType(Qt::LeftArrow); flatArrow.setAutoRaise(true);
+ QImage flatFace(40,40,QImage::Format_ARGB32_Premultiplied); flatFace.fill(Qt::transparent);
+ QPainter flatPainter(&flatFace); style->drawComplexControl(QStyle::CC_ToolButton,&ar,&flatPainter,&flatArrow); flatPainter.end();
+ assert(qAlpha(flatFace.pixel(1,1))==0);
+ QPushButton anchor("",&dialog);
+ anchor.setProperty("krimbleDirectionalButton",true);
+ anchor.setFixedSize(25,25);
+ for(auto state : {QStyle::State(QStyle::State_Enabled), QStyle::State(QStyle::State_Enabled|QStyle::State_On), QStyle::State(QStyle::State_None)}) {
+    QStyleOptionButton o;
+    o.initFrom(&anchor); o.rect=QRect(0,0,25,25); o.state=state;
+    QImage tile(25,25,QImage::Format_ARGB32_Premultiplied); tile.fill(Qt::transparent);
+    QPainter p(&tile); style->drawPrimitive(QStyle::PE_PanelButtonCommand,&o,&p,&anchor); p.end();
+    assert(qAlpha(tile.pixel(1,1))==255 && qAlpha(tile.pixel(12,12))==255);
+    assert(style->sizeFromContents(QStyle::CT_PushButton,&o,QSize(15,15),&anchor)==style->baseStyle()->sizeFromContents(QStyle::CT_PushButton,&o,QSize(15,15),&anchor));
+ }
+ QTabBar tabs(&dialog);
+ QToolButton tabScroll(&tabs); tabScroll.setArrowType(Qt::RightArrow);
+ QStyleOptionToolButton scrollOpt;
+ scrollOpt.initFrom(&tabScroll); scrollOpt.rect=QRect(0,0,24,24); scrollOpt.state=QStyle::State_Enabled;
+ QImage tabFace(24,24,QImage::Format_ARGB32_Premultiplied); tabFace.fill(Qt::transparent);
+ QPainter tabPainter(&tabFace); style->drawPrimitive(QStyle::PE_PanelButtonTool,&scrollOpt,&tabPainter,&tabScroll); tabPainter.end();
+ assert(qAlpha(tabFace.pixel(1,1))==255);
+ printf("Borderless captions, glyphs, focus, active states, exceptions and directional bevels passed.\\n");
  constexpr int width=84;
  auto setup=[&](QDialog &d,int n,int spacerAt=-1){
     auto *body=new QVBoxLayout(&d);

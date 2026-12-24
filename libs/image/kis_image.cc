@@ -910,9 +910,10 @@ void KisImage::resizeImage(const QRect& newRect, const KUndo2MagicString &custom
     resizeImageImpl(newRect, false, customActionName);
 }
 
-void KisImage::resizeImageWithExtensionColor(const QRect &newRect, const KoColor &extensionColor)
+void KisImage::resizeImageWithExtensionColor(const QRect &newRect, const KoColor &extensionColor,
+                                            const KUndo2MagicString &customActionName)
 {
-    resizeImageImpl(newRect, false, KUndo2MagicString(), &extensionColor);
+    resizeImageImpl(newRect, false, customActionName, &extensionColor);
 }
 
 void KisImage::cropImage(const QRect& newRect)

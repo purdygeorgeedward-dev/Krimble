@@ -1118,6 +1118,7 @@ void KisKEditToolBarWidgetPrivate::setupLayout()
     // 2026-11-30 10:15 MST (.86, George: "make those directional controls small like the nudge controls" "reduce the editor to a size that works on my tiny screen. Figure out how to cut the fat."):
     // the four direction buttons are the nudge buttons' size (kis_tool_move.cc: 36 x 36, 24-unit icons)
     for (QToolButton *b : {m_upAction, m_insertAction, m_removeAction, m_downAction}) {
+        b->setProperty("krimbleDirectionalButton", true);
         b->setIconSize(QSize(24, 24));
         b->setFixedSize(36, 36);
     }
