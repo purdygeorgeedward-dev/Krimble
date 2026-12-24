@@ -1,5 +1,6 @@
 
 #ifdef Q_OS_ANDROID
+#include "KrimbleNumericInput.h"
 class KrimbleNumberPad : public QDialog
 {
 public:
@@ -115,9 +116,20 @@ public:
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override
     {
+        // Use the existing touch filter; no additional watcher or timer.
+        // Configure on show/focus and before the first touch, including lazily
+        // created dialogs and standalone numeric-validator line edits.
         switch (event->type()) {
+        case QEvent::Show:
+        case QEvent::FocusIn:
+            KrimbleNumericInput::configure(qobject_cast<QWidget *>(watched));
+            return false;
+        case QEvent::ContextMenu:
+            return KrimbleNumericInput::configure(qobject_cast<QWidget *>(watched));
         case QEvent::MouseButtonPress:
         case QEvent::MouseButtonDblClick:
+            KrimbleNumericInput::configure(qobject_cast<QWidget *>(watched));
+            break;
         case QEvent::MouseMove:
         case QEvent::MouseButtonRelease:
             break;
@@ -202,13 +214,7 @@ private:
 
     static QAbstractSpinBox *spinFor(QObject *o)
     {
-        QWidget *w = qobject_cast<QWidget*>(o);
-        for (int depth = 0; w && depth < 3; ++depth, w = w->parentWidget()) {
-            if (QAbstractSpinBox *s = qobject_cast<QAbstractSpinBox*>(w)) {
-                return s;
-            }
-        }
-        return nullptr;
+        return KrimbleNumericInput::numberSpin(qobject_cast<QWidget *>(o));
     }
     static double valueOf(QAbstractSpinBox *s)
     {
@@ -275,4 +281,3 @@ private:
     QTimer m_timer;
 };
 #endif
-

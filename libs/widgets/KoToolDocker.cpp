@@ -192,7 +192,12 @@ KoToolDocker::KoToolDocker(QWidget *parent)
     d->housekeeperLayout->setSizeConstraint(QLayout::SetMinAndMaxSize);
     d->housekeeperMainLayout =
         new QBoxLayout(QBoxLayout::TopToBottom, d->housekeeperWidget);
+#ifdef Q_OS_ANDROID
+    // 2026-12-24: a little breathing room below the Tool Options title bar.
+    d->housekeeperMainLayout->setContentsMargins(0, 4, 0, 0);
+#else
     d->housekeeperMainLayout->setContentsMargins(0, 0, 0, 0);
+#endif
     d->housekeeperMainLayout->setSpacing(0);
     d->housekeeperMainLayout->addLayout(d->housekeeperLayout, 0);
     d->housekeeperMainLayout->addStretch(1);

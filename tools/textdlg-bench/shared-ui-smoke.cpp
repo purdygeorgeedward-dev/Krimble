@@ -1,5 +1,7 @@
 #include "KrimbleButtonStyle.h"
 #include "KrimbleDialogButtonRows.h"
+#include "../../libs/ui/krimble/KrimbleNumericInput.h"
+#include "../../libs/ui/KrimbleCommonStyle.h"
 #include <QApplication>
 #include <QDialogButtonBox>
 #include <QLineEdit>
@@ -20,6 +22,29 @@ int main(int argc,char **argv) {
  auto *style=new KrimbleButtonStyle(QStyleFactory::create("Fusion"));
  app.setStyle(style);
  QDialog dialog;
+ // Direct numeric input remains editable while the platform's edit menu
+ // and cursor handles are suppressed. Ordinary text inputs are untouched.
+ QSpinBox intField(&dialog); intField.setRange(-10, 10);
+ QDoubleSpinBox decimalField(&dialog); decimalField.setRange(-1.0, 1.0);
+ QSpinBox unsignedField(&dialog); unsignedField.setRange(0, 100);
+ QLineEdit validated(&dialog); validated.setValidator(new QIntValidator(0, 100, &validated));
+ QLineEdit ordinary(&dialog); ordinary.setText("filename");
+ auto originalHints = ordinary.inputMethodHints();
+ for (QWidget *field : QList<QWidget *>{&intField,&decimalField,&unsignedField,&validated}) {
+    assert(KrimbleNumericInput::configure(field));
+    assert(field->inputMethodHints().testFlag(Qt::ImhNoEditMenu));
+    assert(field->inputMethodHints().testFlag(Qt::ImhNoTextHandles));
+    assert(field->contextMenuPolicy()==Qt::PreventContextMenu);
+ }
+ assert(unsignedField.inputMethodHints().testFlag(Qt::ImhDigitsOnly));
+ assert(intField.inputMethodHints().testFlag(Qt::ImhFormattedNumbersOnly));
+ assert(decimalField.inputMethodHints().testFlag(Qt::ImhFormattedNumbersOnly));
+ assert(!KrimbleNumericInput::configure(&ordinary) && ordinary.inputMethodHints()==originalHints);
+ assert(!intField.isReadOnly() && !decimalField.isReadOnly());
+ intField.setValue(3);intField.stepUp();assert(intField.value()==4);
+ decimalField.setSingleStep(.1);decimalField.setValue(.2);decimalField.stepUp();assert(qAbs(decimalField.value()-.3)<.0001);
+ assert(intField.findChild<QLineEdit *>()->inputMethodHints().testFlag(Qt::ImhNoEditMenu));
+ assert(!krimbleNumericStepperStyleSheet().isEmpty());
  QPushButton shortButton("&RGB",&dialog), longButton("Remove",&dialog), glyph("★",&dialog),
  four("RGBA",&dialog), fourWithAmp("A&&BC",&dialog), five("ABCDE",&dialog);
  for(auto *b: {&shortButton,&glyph,&four,&fourWithAmp}) {

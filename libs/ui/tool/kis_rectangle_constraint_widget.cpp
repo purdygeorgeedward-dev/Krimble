@@ -4,6 +4,9 @@
 
 #include "kis_rectangle_constraint_widget.h"
 #include "kis_tool_rectangle_base.h"
+#ifdef Q_OS_ANDROID
+#include "../krimble/KrimbleNumericInput.h"
+#endif
 
 #include <kis_icon.h>
 #include "kis_aspect_ratio_locker.h"
@@ -69,6 +72,15 @@ KisRectangleConstraintWidget::KisRectangleConstraintWidget(QWidget *parent, KisT
     m_tool = tool;
 
     setupUi(this);
+
+#ifdef Q_OS_ANDROID
+    // Apply numeric keyboard and menu/handle suppression before the first tap.
+    KrimbleNumericInput::configure(intWidth);
+    KrimbleNumericInput::configure(intHeight);
+    KrimbleNumericInput::configure(doubleRatio);
+    KrimbleNumericInput::configure(intRoundCornersX);
+    KrimbleNumericInput::configure(intRoundCornersY);
+#endif
 
     if (showRoundCornersGUI) {
         m_cornerPreview = new KisRectangleCornerPreview(this);

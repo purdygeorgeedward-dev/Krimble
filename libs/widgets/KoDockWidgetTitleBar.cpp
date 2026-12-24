@@ -89,7 +89,10 @@ KoDockWidgetTitleBar::KoDockWidgetTitleBar(QDockWidget* dockWidget)
     // 2026-12-01 (George: "Panels (most of them) need margins ... Negative space guides the viewer to the positive space." and
     // "Yes. Margins."): the panel name sat 2 units from the panel's left edge; it now starts 28 screen pixels in, the same
     // inset .85 already had and the same as the panel contents below it
-    layout->setContentsMargins(2 + qRound(28.0 / qMax<qreal>(1.0, qApp->devicePixelRatio())), 5, 2, 0);
+    // The docker object name is assigned after construction. Scope this inset
+    // by the actual Tool Options widget type, leaving every other panel alone.
+    const int rightMargin = dockWidget->inherits("KoToolDocker") ? SPACING : 2;
+    layout->setContentsMargins(2 + qRound(28.0 / qMax<qreal>(1.0, qApp->devicePixelRatio())), 5, rightMargin, 0);
     layout->setSpacing(SPACING);
     layout->addWidget(d->titleLabel, 1);
     layout->addWidget(d->floatButton);
@@ -199,8 +202,19 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
         const qreal dpr = devicePixelRatioF();
         int left = 12;
         const qreal gapDpr = qMax<qreal>(1.0, devicePixelRatioF());
-        if (d->titleLabel && d->titleLabel->isVisible() && !d->titleLabel->text().isEmpty()) left = d->titleLabel->geometry().left() + d->titleLabel->fontMetrics().horizontalAdvance(d->titleLabel->text()) + qRound(36.0 / gapDpr);
-        if (q) {
+        const bool toolOptions = q && q->objectName() == QLatin1String("sharedtooldocker");
+        if (d->titleLabel && d->titleLabel->isVisible() && !d->titleLabel->text().isEmpty()) {
+            const int textWidth = d->titleLabel->fontMetrics().horizontalAdvance(d->titleLabel->text());
+            if (toolOptions) {
+                const QRect label = d->titleLabel->contentsRect();
+                left = d->titleLabel->geometry().left() + label.left() + qMin(label.width(), textWidth) + SPACING;
+            } else {
+                left = d->titleLabel->geometry().left() + textWidth + qRound(36.0 / gapDpr);
+            }
+        }
+        // The Tool Options name label lives inside the scrollable dock body,
+        // not on the title bar. It must not reserve title-bar grip space.
+        if (q && !toolOptions) {
             if (QLabel *toolName = q->findChild<QLabel*>(QStringLiteral("krimbleToolOptionsName"))) {
                 const int nameTop = toolName->mapTo(q, QPoint(0, 0)).y() - mapTo(q, QPoint(0, 0)).y();
                 if (toolName->isVisible() && !toolName->text().isEmpty() && nameTop < height()) {
@@ -215,7 +229,7 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
             // if (b && b->isVisible()) right = qMin(right, b->geometry().left() - 12);
             // 2026-11-30 10:55 MST (.86, George: "I want the grips from the other version on the panels." "The one where the lines are on
             // the ColorLab logo and prominently featured on the other panels."): as in .85, the grip stops 70 screen pixels before the buttons
-            if (b && b->isVisible()) right = qMin(right, b->geometry().left() - qRound(70.0 / gapDpr));
+            if (b && b->isVisible()) right = qMin(right, b->geometry().left() - (toolOptions ? SPACING : qRound(70.0 / gapDpr)));
         }
         if (right - left >= 24) {
             // Krimble 2026-11-29 (George, 1000445670.jpg: "We are again having the problem with the grip pixels. Use real pixels. Don't let it do the weird thing."): drawn on whole screen pixels, so every line is the same thickness

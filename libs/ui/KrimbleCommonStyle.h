@@ -13,6 +13,16 @@ inline QString krimbleSliderHandleStyleSheet()
         " border: none; background: transparent; border-image: url(:/krimble-control-knob-small.png) 0 0 0 0 stretch stretch; }");
 }
 
+// Preserve native arrow glyphs; the extra gutter is part of the stepper's
+// layout rather than a new graphic or a change to the number's range.
+inline QString krimbleNumericStepperStyleSheet()
+{
+    return QStringLiteral(
+        "QSpinBox::up-button, QSpinBox::down-button, "
+        "QDoubleSpinBox::up-button, QDoubleSpinBox::down-button "
+        "{ width: 18px; margin-left: 6px; }");
+}
+
 inline QString krimbleCommonStyleSheet()
 {
     return QStringLiteral(R"KRIMBLE(
@@ -73,5 +83,9 @@ QMenu {
     padding-bottom: 16px;
     padding-right: 12px;
 }
-)KRIMBLE") + krimbleSliderHandleStyleSheet();
+)KRIMBLE") + krimbleSliderHandleStyleSheet()
+#ifdef Q_OS_ANDROID
+    + krimbleNumericStepperStyleSheet()
+#endif
+    ;
 }
