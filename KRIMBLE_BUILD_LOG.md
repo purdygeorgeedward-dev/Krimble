@@ -60,3 +60,4 @@ Numbers 45 to 54 were given afterwards, on 2026-11-08, to the ten builds that ha
 | 105 | Dec 20 | [50632423315](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/50632423315) | `929674078e7a5b5b7545067d59156304a37089d3` | no | Cumulative beta build succeeded. |
 | 106 | Dec 20 | [50663542774](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/50663542774) | `0ef629662086c36eec36e4e5f7c93ccd46124fb7` | no | Signed cumulative beta APK and AAB succeeded. |
 | 107 | Dec 24 | [51627147804](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/51627147804) | `8e389290242a3e2f811e6d208d9551129a506cb6` | yes (v1.0.0-rc1) | Signed APK and AAB; pinned Android dependency cache verified. |
+| 108 | Dec 24 | [51667619838](https://github.com/purdygeorgeedward-dev/Krimble/actions/runs/51667619838) | `c00d07c81fb259c211e22362ef7018240ea6ef83` | no | Signed APK and AAB, cumulative RC2. |
