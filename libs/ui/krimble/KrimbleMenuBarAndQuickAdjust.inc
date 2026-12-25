@@ -715,7 +715,7 @@ static void krimbleShowQuickAdjustDialog(KisMainWindow *win)
     const qreal bannerDpr = qMax<qreal>(1.0, dialog->devicePixelRatioF());
     auto *logo = new KrimbleLogoLabel(QStringLiteral(":/dark_krimble-quickadjust-logo.png"),
                                      QStringLiteral("QuickAdjust"), dialog, qRound(410 / bannerDpr));
-    auto *titleBar = new KrimbleWindowTitleBar(dialog, logo);
+    auto *titleBar = new KrimbleWindowTitleBar(dialog, logo, true);
     QPalette titlePalette = titleBar->palette();
     titlePalette.setColor(QPalette::Window, Qt::black);
     titlePalette.setColor(QPalette::WindowText, Qt::white);
