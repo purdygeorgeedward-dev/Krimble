@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="krimble.org/assets/logo_splash.jpg" alt="Krimble Photo Editor Pro" width="100%">
+<img src="http://krimble.org/assets/logo_splash.jpg" alt="Krimble Photo Editor Pro" width="100%">
 
 **Professional photo editor for Android**
 
