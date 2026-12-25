@@ -38,7 +38,7 @@ That means:
 
 ---
 
-## SEE IT IN ACTION 📸
+## See it in action... 📸
 
 Krimble works the way people already work; **several images open at once, each in its own window**, with the toolbox and panels where you expect them, whether held sideways or upright.
 
@@ -81,7 +81,7 @@ Krimble works the way people already work; **several images open at once, each i
 
 ---
 
-## WHY KRIMBLE? 🤔
+## Why Krimble? 🤔
 
 I am a lifelong professional artist trained across traditional media and digital tools. Trying to paint with a phone is as appealing to me as writing with a bar of soap. Instead of a paint app, Krimble is made for basic photo editing tasks.
 
@@ -109,7 +109,7 @@ Krimble already includes many changes to make the app more usable and familiar:
 
 ---
 
-## NEW CREATIVE TOOLS 🎨
+## New Creative Tools 🎨
 
 Krimble is expanding beyond interface adaptation into new capabilities.
 
@@ -191,7 +191,7 @@ Artificial Intelligence is like a brilliant child. Children make mistakes. That'
 </a>
 </div>
 
-## DEVELOPMENT ROADMAP
+## Development Roadmap
 
 Krimble has already completed a massive amount of work. The detailed engineering log is preserved, but documented elsewhere so the README remains readable.
 
@@ -257,7 +257,7 @@ Krimble has already completed a massive amount of work. The detailed engineering
 
 ---
 
-## BUILD TARGETS 🎯
+## Build Targets 🎯
 
 Planned Targets:
 
