@@ -646,6 +646,22 @@ protected:
     void mousePressEvent(QMouseEvent *e) override
     {
         m_pressGeometry = geometry();
+#ifdef Q_OS_ANDROID
+        if (e->button() == Qt::LeftButton && !isMaximized() && !isMinimized()
+                && mdiArea() && mdiArea()->viewMode() == QMdiArea::SubWindowView) {
+            const int frame = style()->pixelMetric(QStyle::PM_MdiSubWindowFrameWidth, nullptr, this);
+            if (frame > 0 && rect().contains(e->pos())
+                    && !rect().adjusted(frame, frame, -frame, -frame).contains(e->pos())) {
+                // Qt initializes its native resize operation on a mouse move
+                // without a held button. A finger can press the edge without
+                // any preceding hover, so prime that operation at the press.
+                // Keep the real Qt geometry, frame, and rubber-band settings.
+                QMouseEvent hover(QEvent::MouseMove, QPointF(e->pos()), QPointF(e->globalPos()),
+                                  Qt::NoButton, Qt::NoButton, e->modifiers());
+                QMdiSubWindow::mouseMoveEvent(&hover);
+            }
+        }
+#endif
         QMdiSubWindow::mousePressEvent(e);
     }
 
@@ -653,6 +669,8 @@ protected:
     {
         QMdiSubWindow::mouseReleaseEvent(e);
         if (isMaximized() || !m_pressGeometry.isValid() || geometry() == m_pressGeometry) return;
+        // Resizing across a virtual-screen dot is not a title-bar move.
+        if (size() != m_pressGeometry.size()) return;
         QWidget *top = window();
         KrimbleScreenDots *dots = top ? top->findChild<KrimbleScreenDots *>(QStringLiteral("krimbleScreenDots")) : nullptr;
         const int target = dots ? dots->screenAt(e->globalPos()) : -1;
