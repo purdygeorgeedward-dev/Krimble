@@ -1723,8 +1723,21 @@ void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
     }
 
     if (m_dragDockAction) m_dragDockAction->setChecked(krimbleDragDockingOn());
+    // Report the actual grid, not the remembered resize target. KoToolBoxLayout
+    // uses its geometry divided by the first section's icon size (minimumSize).
+    int displayedColumns = m_columns;
+    if (m_toolBox && m_toolBox->layout()) {
+        const QLayout *grid = m_toolBox->layout();
+        const bool vertical = grid->hasHeightForWidth();
+        const int span = vertical ? grid->geometry().width() : grid->geometry().height();
+        const QSize oneIcon = grid->minimumSize();
+        const int iconSpan = vertical ? oneIcon.width() : oneIcon.height();
+        if (span > 0 && iconSpan > 0) {
+            displayedColumns = qMax(1, span / iconSpan);
+        }
+    }
     for (int i = 0; i < 4; ++i) {
-        if (m_columnActions[i]) m_columnActions[i]->setChecked(m_columns == i + 1);
+        if (m_columnActions[i]) m_columnActions[i]->setChecked(displayedColumns == i + 1);
         if (m_columnActions[i]) m_columnActions[i]->setEnabled(!m_locked);   // locked: no column changes
     }
     if (m_lockAction) m_lockAction->setChecked(m_locked);
