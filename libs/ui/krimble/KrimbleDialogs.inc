@@ -54,7 +54,16 @@ protected:
         const QPoint d = e->globalPos() - m_start;
         QWidget *w = target();
         QSize size(m_startSize.width() + d.x(), m_startSize.height() + d.y());
-        size = size.expandedTo(w->minimumSize().expandedTo(QSize(200, 120))).boundedTo(w->maximumSize());
+        if (QMdiSubWindow *sub = qobject_cast<QMdiSubWindow *>(w)) {
+            if (sub->isMaximized() || sub->isMinimized()) return;
+            // Follow the same live minimum and maximum as Qt's native MDI edge drag.
+            // No arbitrary 200 x 120 floor or screen-sized cap for image windows.
+            const QSize minimum = sub->minimumSize().isNull()
+                ? sub->minimumSizeHint() : sub->minimumSize();
+            size = size.expandedTo(minimum).boundedTo(sub->maximumSize());
+        } else {
+            size = size.expandedTo(w->minimumSize().expandedTo(QSize(200, 120))).boundedTo(w->maximumSize());
+        }
         w->resize(size);
         e->accept();
     }
