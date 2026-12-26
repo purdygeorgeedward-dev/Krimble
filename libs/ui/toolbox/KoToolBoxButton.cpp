@@ -300,8 +300,9 @@ void KoToolBoxButton::krimblePaintBWCell(QToolButton *button, int lineScale)   /
 // The result is kept, so this runs once per symbol and size.
 // 2026-12-06 5:25 PM MST (Shadow icons: "They actually have a reverse shadow, a dark version above and behind the white instead of below."
 // / "don't put shadows on the sparkles" / "why are those so low res???"): the symbol in #DCDCDC with a black copy one screen unit above and
-// behind it. Unlike KrimbleCharcoal::chiselIcon (Cat Grey, unchanged), both layers are drawn at the screen's real pixel count, so the edge is a
-// full unit on a dense phone screen and the symbol stays sharp. The black copy comes from `shadowSource`: the same symbol, except where a
+// behind it. The offset scales in whole physical pixels with the icon (one logical unit for the default 16-unit icon).
+// Both layers are drawn at the screen's real pixel count, so the symbol stays sharp.
+// The black copy comes from `shadowSource`: the same symbol, except where a
 // symbol has sparkles (the magic wand), whose sparkles get no shadow.
 static QIcon krimbleShadowIcon(const QIcon &icon, const QIcon &shadowSource, const QSize &size, qreal dpr)
 {
@@ -317,10 +318,10 @@ static QIcon krimbleShadowIcon(const QIcon &icon, const QIcon &shadowSource, con
     const QPixmap shadowSrc = at(shadowSource.isNull() ? icon : shadowSource);
     if (src.isNull()) return icon;
     static QHash<QString, QPixmap> cache;
-    const QString key = QStringLiteral("%1/%2/%3x%4").arg(src.cacheKey()).arg(shadowSrc.cacheKey()).arg(px.width()).arg(px.height());
+    const int t = KrimbleCharcoal::scaledShadowOffset(px.height());
+    const QString key = QStringLiteral("%1/%2/%3x%4/%5").arg(src.cacheKey()).arg(shadowSrc.cacheKey()).arg(px.width()).arg(px.height()).arg(t);
     if (!cache.contains(key)) {
         if (cache.size() > 300) cache.clear();
-        const int t = qMax(1, qRound(dpr));
         auto tinted = [](const QPixmap &from, const QColor &c) {
             QPixmap out(from.size());
             out.fill(Qt::transparent);
@@ -604,9 +605,9 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         // tool keeps the theme's own symbol, since its tile can be light
         // if ((KrimbleCharcoal::on() || (KrimbleToolboxIcons::shadowMode() && !isChecked())) && !opt.icon.isNull()) opt.icon = KrimbleCharcoal::chiselIcon(opt.icon, opt.iconSize, devicePixelRatioF());
         // 2026-12-06 5:25 PM MST ("don't put shadows on the sparkles" / "why are those so low res???"): Shadow icons have their own drawing
-        // (krimbleShadowIcon above); Cat Grey keeps chiselIcon as it was
+        // (krimbleShadowIcon above); Cat Grey retains its chisel painter, with the same proportional shadow offset.
         if (KrimbleCharcoal::on() && !opt.icon.isNull()) {
-            opt.icon = KrimbleCharcoal::chiselIcon(opt.icon, opt.iconSize, devicePixelRatioF());
+            opt.icon = KrimbleCharcoal::chiselIcon(opt.icon, opt.iconSize, devicePixelRatioF(), true);
         } else if (KrimbleToolboxIcons::shadowMode() && !isChecked() && !opt.icon.isNull() && m_toolAction) {
             const QString name = m_krimbleIconOverride.isEmpty() ? m_toolAction->iconName() : m_krimbleIconOverride;
             const QIcon shadowSource = name == QStringLiteral("tool_contiguous_selection") ? KisIconUtils::loadIcon(QStringLiteral("tool_contiguous_selection_nosparkle")) : QIcon();

@@ -108,6 +108,20 @@
 #include "SyncButtonAndAction.h"
 #include "KisMenuStyleDontCloseOnAlt.h"
 
+#ifdef Q_OS_ANDROID
+// Keep the approved panel inset outside the horizontally clipped layer content.
+// QScrollArea may scroll to a focused child even with both scrollbars hidden;
+// putting the margin inside that widget lets it disappear at the viewport edge.
+class KrimbleLayersClipArea : public QScrollArea
+{
+public:
+    explicit KrimbleLayersClipArea(QWidget *parent) : QScrollArea(parent)
+    {
+        setViewportMargins(6, 6, 6, 6);
+    }
+};
+#endif
+
 class LayerBoxStyle : public QProxyStyle
 {
 public:
@@ -283,7 +297,7 @@ LayerBox::LayerBox()
     // so the layout inside keeps its own minimum.)
     // setWidget(mainWidget);
     {
-        QScrollArea *krimbleLayersArea = new QScrollArea(this);
+        QScrollArea *krimbleLayersArea = new KrimbleLayersClipArea(this);
         krimbleLayersArea->setObjectName(QStringLiteral("krimbleLayersArea"));
         krimbleLayersArea->setFrameShape(QFrame::NoFrame);
         krimbleLayersArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -555,7 +569,12 @@ LayerBox::LayerBox()
         // Same message: the resize corner of a floating Layers panel sits beside the bottom buttons instead of in a strip of its
         // own under them (KisMainWindow.cpp), so the button row keeps 20 free on its right for it.
         m_wdgLayerBox->hbox1->setContentsMargins(0, 0, 20, 0);
+#ifdef Q_OS_ANDROID
+        // The same six-unit inset now belongs to the fixed viewport, not the sliding body.
+        panel->setContentsMargins(0, 0, 0, 0);
+#else
         panel->setContentsMargins(6, 6, 6, 6);
+#endif
         panel->setSpacing(6);
         m_wdgLayerBox->hbox1->setSpacing(6);
     }

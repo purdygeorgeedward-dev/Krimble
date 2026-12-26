@@ -49,14 +49,30 @@ inline void paintSunkenBox(QPainter &p, const QRectF &cell)
     p.restore();
 }
 
-// the tool symbol: light gray, shaded from top to bottom, with a black edge one line above it
-inline QIcon chiselIcon(const QIcon &icon, const QSize &size, qreal dpr)
+// One logical unit of offset for a 16-unit icon, proportional at every other
+// size. Compute once in the physical raster's pixels, with round-to-nearest.
+constexpr int scaledShadowOffset(int height)
+{
+    return height < 8 ? 1 : (height + 8) / 16;
+}
+static_assert(scaledShadowOffset(12) == 1, "Small icon remains crisp at 1x.");
+static_assert(scaledShadowOffset(16) == 1, "Default offset is retained at 1x.");
+static_assert(scaledShadowOffset(32) == 2, "Large icon doubles its offset at 1x.");
+static_assert(scaledShadowOffset(48) == 3, "Default icon at 3x density.");
+static_assert(scaledShadowOffset(96) == 6, "Large icon at 3x density.");
+static_assert(scaledShadowOffset(44) == 3, "Small icon on the A26-sized Qt density.");
+static_assert(scaledShadowOffset(59) == 4, "Default icon on the A26-sized Qt density.");
+static_assert(scaledShadowOffset(118) == 7, "Large icon on the A26-sized Qt density.");
+static_assert(scaledShadowOffset(24) == 2, "Scale by physical height even for non-square icons.");
+// The tool symbol: light gray, with a black edge above it. Keep the old offset
+// for any non-toolbox caller; the toolbox explicitly opts into proportional scaling.
+inline QIcon chiselIcon(const QIcon &icon, const QSize &size, qreal dpr, bool proportionalShadow = false)
 {
     const QSize px = size * dpr;
     QPixmap src = icon.pixmap(px);
     if (src.isNull()) return icon;
     src.setDevicePixelRatio(1.0);
-    const int t = qMax(1, qRound(dpr));
+    const int t = proportionalShadow ? scaledShadowOffset(src.height()) : qMax(1, qRound(dpr));
     QPixmap out(src.size());
     out.fill(Qt::transparent);
     {

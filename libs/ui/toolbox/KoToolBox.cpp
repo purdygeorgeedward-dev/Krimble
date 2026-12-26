@@ -216,12 +216,14 @@ void KoToolBox::applyIconSize()
         button->setIconSize(QSize(d->iconSize, d->iconSize));
     }
 
+    const int previousCellSize = d->appliedCellSize;
     d->appliedCellSize = d->iconSize + krimbleButtonMargin(d->iconSize);
     Q_FOREACH (Section *section, d->sections.values()) {
         section->setButtonSize(QSize(d->appliedCellSize, d->appliedCellSize));
     }
     d->layout->invalidate();
     updateGeometry();
+    if (previousCellSize != d->appliedCellSize) Q_EMIT cellSizeChanged();
 }
 
 

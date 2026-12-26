@@ -71,6 +71,23 @@
 namespace {
 constexpr int krimbleColorWellSize = 28;
 
+constexpr int krimbleColumnsSpan(int columns, int cellWidth, int chromeWidth = 0)
+{
+    return (columns > 0 ? columns : 1) * (cellWidth > 0 ? cellWidth : 1)
+         + (chromeWidth > 0 ? chromeWidth : 0);
+}
+constexpr int krimbleVisibleColumns(int contentSpan, int cellWidth, int requested)
+{
+    return contentSpan > 0 && cellWidth > 0
+         ? (contentSpan / cellWidth > 0 ? contentSpan / cellWidth : 1) : requested;
+}
+static_assert(krimbleColumnsSpan(1, 26) == 26, "No artificial two-column-width floor.");
+static_assert(krimbleColumnsSpan(1, 26, 4) == 30, "Reserve only the actual chrome.");
+static_assert(krimbleColumnsSpan(2, 26, 4) == 56, "Two whole tool columns.");
+static_assert(krimbleVisibleColumns(51, 26, 2) == 1, "One pixel short must not report two columns.");
+static_assert(krimbleVisibleColumns(52, 26, 1) == 2, "Report the actual grid.");
+static_assert(krimbleVisibleColumns(0, 26, 4) == 4, "No geometry: use saved preference.");
+
 #ifdef Q_OS_ANDROID
 // Size against the actual whole tool columns, but cap the available width
 // to the requested columns so a transient full-width startup viewport cannot
@@ -380,6 +397,23 @@ KoToolBoxDocker::KoToolBoxDocker(KoToolBox *toolBox)
     m_restoreTimer = new QTimer(this);
     m_restoreTimer->setSingleShot(true);
     m_restoreTimer->setInterval(300);
+    connect(m_toolBox, &KoToolBox::cellSizeChanged, this, [this]() {
+        // Resizing icons is not a separator drag: keep the chosen column count,
+        // even when the old dock width happens to fit a different number.
+        if (m_locked) return;
+        m_userDragged = false;
+        m_snapTimer->stop();
+        QTimer::singleShot(0, this, [this]() {
+            if (m_locked) return;
+            if (m_scrollArea->widget() && m_toolBox->layout()) {
+                m_toolBox->layout()->activate();
+                m_scrollArea->updateGeometry();
+            }
+            applyColumns();
+            // Confirm again after Qt has allocated the new dock geometry.
+            m_restoreTimer->start();
+        });
+    });
     connect(this, &QDockWidget::topLevelChanged, this, [this](bool floating) {
         krimbleLogState(floating ? "topLevelChanged: became floating (before)" : "topLevelChanged: became docked (before)");
         if (floating) {
@@ -560,6 +594,7 @@ void KoToolBoxDocker::setViewManager(KisViewManager *viewManager)
     {
         KConfigGroup cfg(KSharedConfig::openConfig(), "krimble");
         m_columns = qBound(1, cfg.readEntry("ToolBoxColumns", 2), 40);
+        m_scrollArea->setPreferredColumns(m_columns);
         if (m_viewManager) {
             if (QWidget *window = m_viewManager->mainWindowAsQWidget()) {
                 window->installEventFilter(this);
@@ -1035,6 +1070,7 @@ void KoToolBoxDocker::floatingEdgeDrag(const QSize &startSize, const QPoint &del
         w = columns * icons + around;
         if (columns != m_columns) {
             m_columns = columns;
+            m_scrollArea->setPreferredColumns(m_columns);
             KConfigGroup cfg(KSharedConfig::openConfig(), "krimble");
             cfg.writeEntry("ToolBoxColumns", m_columns);
             cfg.sync();
@@ -1079,7 +1115,8 @@ QSize KoToolBoxDocker::sizeHint() const
 {
     QSize hint = QDockWidget::sizeHint();
     if (m_toolBox && m_toolBox->layout() && m_toolBox->layout()->hasHeightForWidth()) {
-        hint.setWidth(qMax(60, m_columns * iconWidth() + chromeWidth()));
+        // The previous 60-unit minimum hint reserved an unused column on narrow cells.
+        hint.setWidth(krimbleColumnsSpan(m_columns, iconWidth(), chromeWidth()));
     }
     return hint;
 }
@@ -1293,6 +1330,7 @@ void KoToolBoxDocker::applyColumns()
 {
     if (m_locked) return;
     krimbleLogState("applyColumns (start)");
+    m_scrollArea->setPreferredColumns(m_columns);
     if (m_krimbleGadgets) {
         const QBoxLayout::Direction direction = m_columns == 1 ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight;
         if (m_krimbleGadgets->direction() != direction) {
@@ -1322,8 +1360,8 @@ void KoToolBoxDocker::applyColumns()
         if (QScrollBar *bar = m_scrollArea->verticalScrollBar()) {
             if (bar->isVisible()) chrome = qMax(0, chrome - bar->width());
         }
-        const int columnsWidth = m_columns * iconWidth();
-        const int target = isFloating() ? columnsWidth + chrome : m_columns * iconWidth() + chromeWidth();
+        const int columnsWidth = krimbleColumnsSpan(m_columns, iconWidth());
+        const int target = krimbleColumnsSpan(m_columns, iconWidth(), isFloating() ? chrome : chromeWidth());
         if (isFloating()) {
 #ifdef Q_OS_ANDROID
             if (m_dualColorButton) {
@@ -1353,19 +1391,23 @@ void KoToolBoxDocker::applyColumns()
                     setMaximumHeight(targetHeight);
                 }
             }
-            if (qAbs(width() - target) < 2 && qAbs(height() - targetHeight) < 2) return;
+            // One pixel below the requested span loses an entire column (integer grid division).
+            if (width() == target && m_scrollArea->viewport()->width() == columnsWidth
+                && qAbs(height() - targetHeight) < 2) return;
             m_applying = true;
             resize(target, targetHeight);
             QTimer::singleShot(400, this, [this]() { m_applying = false; });
             QTimer::singleShot(450, this, [this]() { fitHeightToContents(); });
         } else {
-            if (qAbs(width() - target) < 2) return;
+            if (width() == target && m_scrollArea->viewport()->width() == columnsWidth) return;
             const Qt::DockWidgetArea area = mainWindow->dockWidgetArea(this);
             if (area != Qt::LeftDockWidgetArea && area != Qt::RightDockWidgetArea) return;
             m_applying = true;
-            mainWindow->resizeDocks({this}, {target}, Qt::Horizontal);
+            // Constrain the one requested resize before asking Qt to allocate it.
+            // Restore the existing flexible width bounds as before, so later drags can change columns.
             setMinimumWidth(target);
             setMaximumWidth(target);
+            mainWindow->resizeDocks({this}, {target}, Qt::Horizontal);
             QTimer::singleShot(250, this, [this]() {
                 if (m_locked) return;
                 setMinimumWidth(0);
@@ -1732,9 +1774,7 @@ void KoToolBoxDocker::contextMenuEvent(QContextMenuEvent *event)
         const int span = vertical ? grid->geometry().width() : grid->geometry().height();
         const QSize oneIcon = grid->minimumSize();
         const int iconSpan = vertical ? oneIcon.width() : oneIcon.height();
-        if (span > 0 && iconSpan > 0) {
-            displayedColumns = qMax(1, span / iconSpan);
-        }
+        displayedColumns = krimbleVisibleColumns(span, iconSpan, m_columns);
     }
     for (int i = 0; i < 4; ++i) {
         if (m_columnActions[i]) m_columnActions[i]->setChecked(displayedColumns == i + 1);

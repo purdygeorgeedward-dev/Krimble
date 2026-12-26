@@ -75,6 +75,9 @@ public Q_SLOTS:
 
     KoToolBoxLayout *toolBoxLayout() const;
 
+Q_SIGNALS:
+    void cellSizeChanged();
+
 private:
     /**
      * Add a button to the toolbox.

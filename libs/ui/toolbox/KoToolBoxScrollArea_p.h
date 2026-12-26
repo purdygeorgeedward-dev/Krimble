@@ -102,8 +102,26 @@ public:
         return s;
     }
 
+    void setPreferredColumns(int columns)
+    {
+        const int wanted = qMax(1, columns);
+        if (m_preferredColumns == wanted) return;
+        m_preferredColumns = wanted;
+        updateGeometry();
+    }
+
     QSize sizeHint() const override
     {
+        if (m_orientation == Qt::Vertical) {
+            // The content has a one-cell minimum, but the preferred dock width
+            // must follow the owner's column setting, not the old two-cell hint.
+            const KoToolBoxLayout *grid = m_toolBox->toolBoxLayout();
+            const int oneIcon = grid->minimumSize().width();
+            if (oneIcon > 0) {
+                const int span = m_preferredColumns * oneIcon;
+                return QSize(span, grid->heightForWidth(span));
+            }
+        }
         return m_toolBox->sizeHint();
     }
 
@@ -133,8 +151,9 @@ protected:
 
     void resizeEvent(QResizeEvent *event) override
     {
-        layoutItems();
         QScrollArea::resizeEvent(event);
+        // Lay out against the viewport after the base scroll-area resize has settled.
+        layoutItems();
         updateScrollButtons();
         // 2026-11-30 (.86): a new width means a new number of columns, so a new smallest height (minimumSizeHint above)
         if (event->size().width() != event->oldSize().width()) updateGeometry();
@@ -193,6 +212,7 @@ private:
 
     KoToolBox *m_toolBox;
     Qt::Orientation m_orientation;
+    int m_preferredColumns {2};
 
     QToolButton *m_scrollPrev;
     QToolButton *m_scrollNext;
