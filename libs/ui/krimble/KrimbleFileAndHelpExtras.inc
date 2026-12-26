@@ -567,13 +567,9 @@ static void krimbleShowUpscale(KisMainWindow *win)
     const KisImage *key = image.data();
     // Keep one modeless Upscale dialog for each open image, even across views.
     static QHash<const KisImage *, QPointer<QDialog>> openDialogs;
-    if (QDialog *existing = openDialogs.value(key).data()) {
-        if (existing->isMinimized()) existing->showNormal();
-        else existing->show();
-        existing->raise();
-        existing->activateWindow();
-        return;
-    }
+    // Repeating the open command for the same image is a no-op.
+    // Separate image documents keep their own Upscale dialogs.
+    if (openDialogs.value(key)) return;
     QDialog *dialog = new QDialog(win);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     openDialogs.insert(key, QPointer<QDialog>(dialog));

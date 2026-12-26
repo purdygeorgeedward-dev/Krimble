@@ -79,6 +79,7 @@
 #include <filter/kis_filter_registry.h>
 #include <kis_adjustment_layer.h>
 #include <QMap>
+#include <QSet>
 #include <QPushButton>
 #include <QSlider>
 #include <QDateTime>
@@ -312,6 +313,38 @@ public:
     }
 };
 
+// The native toggle also counts a dock behind another tab as open.
+static bool krimblePanelIsOpen(const QDockWidget *dock)
+{
+    return dock && (dock->toggleViewAction()->isChecked() || !dock->isHidden());
+}
+
+// The menu keeps its own stable entry, while Qt still owns each dock's
+// native toggle action. A panel behind another tab is not duplicated.
+static void krimbleBindPanelOpenAction(QAction *entry, QDockWidget *dock)
+{
+    const QPointer<QDockWidget> panel(dock);
+    const QPointer<QAction> toggle(dock->toggleViewAction());
+    auto sync = [entry, panel, toggle]() {
+        if (!panel || !toggle) return;
+        entry->setIcon(toggle->icon());
+        entry->setCheckable(toggle->isCheckable());
+        entry->setChecked(krimblePanelIsOpen(panel.data()));
+        entry->setEnabled(toggle->isEnabled());
+        entry->setVisible(toggle->isVisible());
+        entry->setToolTip(toggle->toolTip());
+        entry->setStatusTip(toggle->statusTip());
+        entry->setWhatsThis(toggle->whatsThis());
+    };
+    sync();
+    QObject::connect(toggle.data(), &QAction::changed, entry, sync);
+    QObject::connect(dock, &QDockWidget::visibilityChanged, entry, sync);
+    QObject::connect(dock, &QObject::destroyed, entry, [entry]() {
+        // Keep the menu entry so a later explicit open can recreate the dock.
+        entry->setChecked(false);
+    });
+}
+
 class Q_DECL_HIDDEN KisMainWindow::Private
 {
 public:
@@ -444,9 +477,10 @@ public:
 
     QString lastExportLocation;
 
-    QMap<QString, QDockWidget *> dockWidgetsMap;
+    QMap<QString, QPointer<QDockWidget>> dockWidgetsMap;
+    QSet<QString> dockWidgetsCreating;
     QByteArray dockerStateBeforeHiding;
-    KoToolDocker *toolOptionsDocker {nullptr};
+    QPointer<KoToolDocker> toolOptionsDocker;
 
     QCloseEvent *deferredClosingEvent {nullptr};
 #ifndef Q_OS_HAIKU
@@ -581,10 +615,10 @@ KisMainWindow::KisMainWindow(QUuid uuid)
         }
     }
 
-    QMap<QString, QAction*> dockwidgetActions;
+    QMap<QString, QDockWidget*> dockwidgetActions;
 
     if (toolbox) {
-        dockwidgetActions[toolbox->toggleViewAction()->text()] = toolbox->toggleViewAction();
+        dockwidgetActions[toolbox->toggleViewAction()->text()] = toolbox;
     }
     // KRIMBLE 2026-12-08 5:02 AM MST: the Virtual Screens panel joins the other panels (once, for all windows).
     if (!KoDockRegistry::instance()->contains(QStringLiteral("KrimbleScreensDocker"))) {
@@ -594,41 +628,58 @@ KisMainWindow::KisMainWindow(QUuid uuid)
         KoDockFactoryBase *factory = KoDockRegistry::instance()->value(docker);
         QDockWidget *dw = createDockWidget(factory);
         if (dw) {
-            dockwidgetActions[dw->toggleViewAction()->text()] = dw->toggleViewAction();
+            dockwidgetActions[dw->toggleViewAction()->text()] = dw;
         }
     }
 
     if (d->toolOptionsDocker) {
-        dockwidgetActions[d->toolOptionsDocker->toggleViewAction()->text()] = d->toolOptionsDocker->toggleViewAction();
+        dockwidgetActions[d->toolOptionsDocker->toggleViewAction()->text()] = d->toolOptionsDocker.data();
     }
     connect(KoToolManager::instance(), SIGNAL(toolOptionWidgetsChanged(KoCanvasController*,QList<QPointer<QWidget> >)), this, SLOT(newOptionWidgets(KoCanvasController*,QList<QPointer<QWidget> >)));
 
     Q_FOREACH (QString title, dockwidgetActions.keys()) {
-        QAction *toggleAction = dockwidgetActions[title];
-        const bool isToolbox = toolbox && toggleAction == toolbox->toggleViewAction();
-        const bool isToolOptions = d->toolOptionsDocker && toggleAction == d->toolOptionsDocker->toggleViewAction();
-        if (!isToolbox && !isToolOptions && title != i18n("Layers") && title != i18n("Color Lab")) {
-            d->dockWidgetMenu->addAction(toggleAction);
-            continue;
-        }
+        QDockWidget *panel = dockwidgetActions[title];
+        const QString panelId = panel->objectName();
+        const bool isToolbox = panel == toolbox;
+        const bool isToolOptions = panel == d->toolOptionsDocker.data();
+        const bool upperCase = isToolbox || isToolOptions || title == i18n("Layers") || title == i18n("Color Lab");
 
-        // Keep the dock's real toggle action and title intact; only this menu entry
-        // gets the upper-case label and Toolbox emphasis.
-        QAction *entry = new QAction(title.toUpper(), d->dockWidgetMenu->menu());
-        QFont font = toggleAction->font();
-        font.setBold(isToolbox);
+        // Panel menu entries open a closed panel; an already-open panel does
+        // nothing. Do not forward a tap to the native toggle (which can close it).
+        // Keep the native action available for Qt's existing visibility handling.
+        QAction *entry = new QAction(upperCase ? title.toUpper() : title, d->dockWidgetMenu->menu());
+        QFont font = panel->toggleViewAction()->font();
+        if (upperCase) font.setBold(isToolbox);
         entry->setFont(font);
-        auto syncToggle = [entry, toggleAction]() {
-            entry->setIcon(toggleAction->icon());
-            entry->setCheckable(toggleAction->isCheckable());
-            entry->setChecked(toggleAction->isChecked());
-            entry->setEnabled(toggleAction->isEnabled());
-            entry->setVisible(toggleAction->isVisible());
-        };
-        syncToggle();
-        connect(toggleAction, &QAction::changed, entry, syncToggle);
-        connect(entry, &QAction::triggered, toggleAction, &QAction::trigger);
-        connect(toggleAction, &QObject::destroyed, entry, &QObject::deleteLater);
+        krimbleBindPanelOpenAction(entry, panel);
+        connect(entry, &QAction::triggered, this, [this, entry, panelId]() {
+            QDockWidget *dock = dockWidget(panelId);
+            if (!dock) {
+                // A destroyed dock can be recreated by its own factory, never
+                // by making an additional copy of a live instance.
+                if (panelId == QLatin1String("ToolBox")) {
+                    KoToolBoxFactory factory;
+                    dock = createDockWidget(&factory);
+                } else if (panelId == QLatin1String("sharedtooldocker")) {
+                    ToolDockerFactory factory;
+                    dock = createDockWidget(&factory);
+                    d->toolOptionsDocker = qobject_cast<KoToolDocker*>(dock);
+                } else if (KoDockFactoryBase *factory = KoDockRegistry::instance()->value(panelId)) {
+                    dock = createDockWidget(factory);
+                }
+                if (dock) krimbleBindPanelOpenAction(entry, dock);
+            }
+            if (dock && !krimblePanelIsOpen(dock)) {
+                // Preserve the Brushes panel's existing explicit-open flag.
+                if (dock->property("krimbleUserOpened").isValid()) {
+                    dock->setProperty("krimbleUserOpened", true);
+                }
+                dock->show();
+            }
+            // QAction may toggle its own check mark before emitting triggered.
+            // Restore it to the panel's open state even on a no-op tap.
+            entry->setChecked(krimblePanelIsOpen(dock));
+        });
         d->dockWidgetMenu->addAction(entry);
     }
 
@@ -1082,6 +1133,7 @@ KisMainWindow::KisMainWindow(QUuid uuid)
         {
             QAction *showLogAction = new QAction(i18n("Show Krimble Log..."), this);
             connect(showLogAction, &QAction::triggered, this, [this]() {
+                if (findChild<QDialog*>(QStringLiteral("krimbleLogWindow"), Qt::FindDirectChildrenOnly)) return;
                 QString extra;
 #ifdef Q_OS_ANDROID
                 {
@@ -1097,7 +1149,9 @@ KisMainWindow::KisMainWindow(QUuid uuid)
                     }
                 }
 #endif
-                (new KrimbleLogDialog(this, QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/krita.log"), extra))->show();
+                auto *dialog = new KrimbleLogDialog(this, QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/krita.log"), extra);
+                dialog->setObjectName(QStringLiteral("krimbleLogWindow"));
+                dialog->show();
             });
             actions->addAction(QStringLiteral("krimble_show_log"), showLogAction);
         }
@@ -1110,9 +1164,11 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     auto *privacyPolicyAction = new QAction(i18n("Privacy Policy"), this);
     actionCollection()->addAction(QStringLiteral("krimble_privacy_policy"), privacyPolicyAction);
     connect(privacyPolicyAction, &QAction::triggered, this, [this]() {
+        if (findChild<QDialog*>(QStringLiteral("krimblePrivacyWindow"), Qt::FindDirectChildrenOnly)) return;
         QFile policy(QStringLiteral(":/krimble-privacy.md"));
         const QString markdown = policy.open(QIODevice::ReadOnly) ? QString::fromUtf8(policy.readAll()) : QString();
         auto *dialog = new KrimbleHelpDialog(this, markdown);
+        dialog->setObjectName(QStringLiteral("krimblePrivacyWindow"));
         dialog->setWindowTitle(i18n("Privacy Policy"));
         dialog->show();
     });
@@ -1122,7 +1178,10 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     helpAction->disconnect();
     helpAction->setText(i18n("Krimble Help"));
     connect(helpAction, &QAction::triggered, this, [this]() {
-        (new KrimbleHelpDialog(this, KrimbleHelpDialog::handbookText()))->show();
+        if (findChild<QDialog*>(QStringLiteral("krimbleHelpWindow"), Qt::FindDirectChildrenOnly)) return;
+        auto *dialog = new KrimbleHelpDialog(this, KrimbleHelpDialog::handbookText());
+        dialog->setObjectName(QStringLiteral("krimbleHelpWindow"));
+        dialog->show();
     });
 
 #if 0
@@ -2330,9 +2389,8 @@ void KisMainWindow::saveWindowSettings()
         saveMainWindowSettings(group);
 
         // Save state of dock widgets
-        for (QMap<QString, QDockWidget*>::const_iterator i = d->dockWidgetsMap.constBegin();
-             i != d->dockWidgetsMap.constEnd(); ++i) {
-            if (i.value()->widget()) {
+        for (auto i = d->dockWidgetsMap.constBegin(); i != d->dockWidgetsMap.constEnd(); ++i) {
+            if (i.value() && i.value()->widget()) {
                 KConfigGroup dockGroup = group.group(QString("DockWidget ") + i.key());
                 dockGroup.writeEntry("Locked", i.value()->property("Locked").toBool());
                 dockGroup.writeEntry("DockArea", (int) dockWidgetArea(i.value()));
@@ -3212,19 +3270,30 @@ void KisMainWindow::viewFullscreen(bool fullScreen)
 
 QDockWidget* KisMainWindow::createDockWidget(KoDockFactoryBase* factory)
 {
-    QDockWidget* dockWidget = 0;
+    if (!factory) return nullptr;
+    const QString panelId = factory->id();
     const bool showTitlebars = KisConfig(false).showDockerTitleBars();
 
-    if (!d->dockWidgetsMap.contains(factory->id())) {
-        dockWidget = factory->createDockWidget();
+    // The stable factory ID, not the translated title or visibility, owns the
+    // instance. A QPointer clears automatically if the widget is destroyed.
+    if (QDockWidget *existing = d->dockWidgetsMap.value(panelId).data()) return existing;
+    if (d->dockWidgetsCreating.contains(panelId)) return nullptr;
+    if (QDockWidget *existing = findChild<QDockWidget*>(panelId, Qt::FindDirectChildrenOnly)) {
+        d->dockWidgetsMap.insert(panelId, QPointer<QDockWidget>(existing));
+        return existing;
+    }
+    d->dockWidgetsCreating.insert(panelId);
+    QDockWidget *dockWidget = factory->createDockWidget();
+    d->dockWidgetsCreating.remove(panelId);
+    if (!dockWidget) {
+        warnKrita << "Could not create docker for" << panelId;
+        return nullptr;
+    }
+    // Publish the live instance before docking, reparenting, showing or
+    // applying layout: those steps can synchronously deliver UI events.
+    d->dockWidgetsMap.insert(panelId, QPointer<QDockWidget>(dockWidget));
+    {
         KAcceleratorManager::setNoAccel(dockWidget);
-
-        // It is quite possible that a dock factory cannot create the dock; don't
-        // do anything in that case.
-        if (!dockWidget) {
-            warnKrita << "Could not create docker for" << factory->id();
-            return 0;
-        }
 
         KoDockWidgetTitleBar *titleBar = dynamic_cast<KoDockWidgetTitleBar*>(dockWidget->titleBarWidget());
 
@@ -3430,10 +3499,6 @@ QDockWidget* KisMainWindow::createDockWidget(KoDockFactoryBase* factory)
         });
 #endif
 
-        d->dockWidgetsMap.insert(factory->id(), dockWidget);
-    }
-    else {
-        dockWidget = d->dockWidgetsMap[factory->id()];
     }
 
 #ifdef Q_OS_MACOS
@@ -3485,13 +3550,16 @@ void KisMainWindow::slotUpdateWidgetStyle()
 
 QList<QDockWidget*> KisMainWindow::dockWidgets() const
 {
-    return d->dockWidgetsMap.values();
+    QList<QDockWidget*> panels;
+    for (const QPointer<QDockWidget> &panel : d->dockWidgetsMap) {
+        if (panel) panels.append(panel.data());
+    }
+    return panels;
 }
 
 QDockWidget* KisMainWindow::dockWidget(const QString &id)
 {
-    if (!d->dockWidgetsMap.contains(id)) return 0;
-    return d->dockWidgetsMap[id];
+    return d->dockWidgetsMap.value(id).data();
 }
 
 QList<KoCanvasObserverBase*> KisMainWindow::canvasObservers() const

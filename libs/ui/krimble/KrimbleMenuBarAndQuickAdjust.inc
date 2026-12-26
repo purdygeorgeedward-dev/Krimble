@@ -696,12 +696,14 @@ private:
 
 static void krimbleShowQuickAdjustDialog(KisMainWindow *win)
 {
+    if (win->findChild<QDialog*>(QStringLiteral("krimbleQuickAdjustWindow"), Qt::FindDirectChildrenOnly)) return;
     KisViewManager *view = win->viewManager();
     if (!view || !view->image()) {
         QMessageBox::information(win, i18n("Quick Adjust"), i18n("Open a picture first."));
         return;
     }
     QDialog *dialog = new QDialog(win);
+    dialog->setObjectName(QStringLiteral("krimbleQuickAdjustWindow"));
     dialog->setProperty("krimbleSmallGrip", true);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setWindowTitle(i18n("Quick Adjust"));
