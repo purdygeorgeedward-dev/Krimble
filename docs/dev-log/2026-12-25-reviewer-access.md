@@ -1,0 +1,5 @@
+# December 25, 2026 — Google Play reviewer access
+
+RC3 already contains the reviewer-access dialog and a private SHA-256 code verifier. The original plaintext code could not be recovered, so this change rotates only the verifier for the next approved build. The replacement code is delivered privately to the owner and must not be committed or included in public release notes. Normal subscription pricing, purchase flow, and entitlement checks are unchanged. The reviewer can enter the private code from the subscription dialog and unlock the app without payment. The existing local review grant is unchanged.
+
+Verification: isolated Java test of the actual verifier passed correct-code, surrounding-whitespace, blank, truncated-code, and incorrect-code cases. The new verifier is the only change to KrimblePaywall.java. No APK/AAB build was started. On the next signed build, verify entry, failed codes, successful dismissal, persistence across relaunch, and normal subscription behavior on a device.

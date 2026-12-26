@@ -28,7 +28,7 @@ public final class KrimblePaywall {
     static final String PRODUCT_ID = "krimblemonthly";
 
     // Only the SHA-256 verifier is shipped; the private 128-bit code is provided to Play reviewers separately.
-    private static final String REVIEW_CODE_SHA256 = "3215eb03b1bb079c8f5ee2db78337e12ddc63de44eab5c5e51dcf767cebf1301";
+    private static final String REVIEW_CODE_SHA256 = "0eb29f514215813b43be9e3a9ad36c74608a76b2d1c7c752cff7afb267deb119";
     private static final String REVIEW_PREFS = "krimble_review_access";
     private static final String REVIEW_UNLOCKED = "review_access_v1";
     private static AlertDialog sDialog = null;
