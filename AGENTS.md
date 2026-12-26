@@ -48,3 +48,6 @@ Krimble: a mobile-first Android fork of Krita, aiming at industry-standard edito
 - RULE SET IN STONE: never a black line under unselected tabs (George, Nov 29 2026).
 
 See `KRIMBLE_DESIGN_RULES.md`. Color Lab is protected: change it only when he names it.
+
+## Regression checks (required for every candidate)
+- Read [`docs/KRIMBLE_REGRESSION_CHECKLIST.md`](docs/KRIMBLE_REGRESSION_CHECKLIST.md) before any UI or release change. Preserve owner-approved behavior across themes, floating/docked panels, and new builds. Verify affected prior fixes, record PASS/FAIL/NOT RUN/BLOCKED in the dev log, and keep source checks separate from on-device tests. No unapproved changes, builds or releases.
