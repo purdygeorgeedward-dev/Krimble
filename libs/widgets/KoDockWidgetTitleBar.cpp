@@ -168,6 +168,14 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
     titleOpt.floatable = hasFeature(q, QDockWidget::DockWidgetFloatable);
     p.drawControl(QStyle::CE_DockWidgetTitle, titleOpt);
 
+    const bool venus = qApp->property("krimbleVenusTheme").toBool();
+    if (venus) {
+        p.fillRect(rect(), QColor(0, 0, 128));
+        for (QAbstractButton *button : QList<QAbstractButton*>() << d->floatButton << d->closeButton << d->lockButton) {
+            if (button && button->isVisible()) p.fillRect(button->geometry(), palette().color(QPalette::Button));
+        }
+    }
+
     // Krimble 2026-11-30 12:40 MST (.86, Cat Grey, George's values from the regular Ps; "#424242" picked on the top strip of the
     // toolbox): in Cat Grey the toolbox's title bar is #424242; the grip lines are drawn on it below
     if (qApp->property("krimbleCharcoalTheme").toBool() && q && q->objectName() == QLatin1String("ToolBox")) {
@@ -240,7 +248,7 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
             // const qreal mid = (height() + layout()->contentsMargins().top()) / 2.0;
             // for (int i = -1; i <= 1; ++i) p.fillRect(QRectF(left, mid + i * gap - thick / 2, right - left, thick), c);
             {
-                QColor c = palette().color(QPalette::WindowText);
+                QColor c = venus ? QColor(Qt::white) : palette().color(QPalette::WindowText);
                 c.setAlpha(150);
                 p.save();
                 p.setRenderHint(QPainter::Antialiasing, false);

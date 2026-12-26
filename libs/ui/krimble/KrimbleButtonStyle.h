@@ -21,6 +21,7 @@
 #include <QTabBar>
 #include <QMap>
 #include <QImage>
+#include <QRegion>
 #include "KrimbleBWLook.h"
 
 class KrimbleButtonStyle : public QProxyStyle
@@ -839,6 +840,40 @@ public:
                     }
                     painter->restore();
                 }
+                painter->restore();
+                return;
+            }
+        }
+        if (control == CC_TitleBar && qApp->property("krimbleVenusTheme").toBool()) {
+            if (const auto *t = qstyleoption_cast<const QStyleOptionTitleBar *>(option)) {
+                // Keep Qt's existing title-bar controls and their hit rectangles. Repaint only the title area.
+                QProxyStyle::drawComplexControl(control, option, painter, widget);
+                QRegion titleArea(t->rect);
+                const QStyle::SubControl gadgets[] = {
+                    SC_TitleBarMinButton, SC_TitleBarMaxButton, SC_TitleBarNormalButton,
+                    SC_TitleBarCloseButton, SC_TitleBarContextHelpButton,
+                    SC_TitleBarShadeButton, SC_TitleBarUnshadeButton
+                };
+                for (QStyle::SubControl gadget : gadgets) {
+                    if (t->subControls.testFlag(gadget))
+                        titleArea -= QRegion(subControlRect(CC_TitleBar, t, gadget, widget));
+                }
+                const QRect sysMenu = subControlRect(CC_TitleBar, t, SC_TitleBarSysMenu, widget);
+                if (t->subControls.testFlag(SC_TitleBarSysMenu) && t->icon.isNull()) titleArea -= QRegion(sysMenu);
+                painter->save();
+                painter->setClipRegion(titleArea, Qt::IntersectClip);
+                painter->fillRect(t->rect, QColor(0, 0, 128));
+                if (t->subControls.testFlag(SC_TitleBarSysMenu) && !t->icon.isNull()) {
+                    const int iconSize = qMin(qMin(sysMenu.width(), sysMenu.height()), pixelMetric(PM_SmallIconSize, t, widget));
+                    if (iconSize > 0) {
+                        const QRect iconRect(sysMenu.center() - QPoint(iconSize / 2, iconSize / 2), QSize(iconSize, iconSize));
+                        t->icon.paint(painter, iconRect);
+                    }
+                }
+                const QRect label = subControlRect(CC_TitleBar, t, SC_TitleBarLabel, widget).adjusted(2, 0, -2, 0);
+                painter->setPen(Qt::white);
+                painter->drawText(label, Qt::AlignVCenter | Qt::AlignLeft,
+                    t->fontMetrics.elidedText(t->text, Qt::ElideRight, qMax(0, label.width())));
                 painter->restore();
                 return;
             }

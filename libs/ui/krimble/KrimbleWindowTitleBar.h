@@ -4,6 +4,7 @@
 #pragma once
 
 #include <KSqueezedTextLabel>
+#include <QApplication>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMainWindow>
@@ -104,7 +105,8 @@ protected:
     void paintEvent(QPaintEvent *) override
     {
         QPainter painter(this);
-        painter.setPen(palette().color(QPalette::WindowText));
+        const QColor gripColor = qApp->property("krimbleVenusTheme").toBool() ? QColor(Qt::white) : palette().color(QPalette::WindowText);
+        painter.setPen(gripColor);
         if (m_sixLines) {
             // Match the Tool Options six-line grip on whole device pixels.
             const qreal dpr = devicePixelRatioF();
@@ -115,7 +117,7 @@ protected:
             const int thick = qMin(3, qMax(1, h / 12));
             const int gap = qMin(9, qMax(thick + 1, (h - thick) / (lines - 1)));
             const int top = (h - ((lines - 1) * gap + thick)) / 2;
-            QColor color = palette().color(QPalette::WindowText);
+            QColor color = gripColor;
             color.setAlpha(150);
             painter.setRenderHint(QPainter::Antialiasing, false);
             painter.scale(1.0 / dpr, 1.0 / dpr);

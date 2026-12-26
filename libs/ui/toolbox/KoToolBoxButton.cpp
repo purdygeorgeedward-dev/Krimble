@@ -231,14 +231,15 @@ void KoToolBoxButton::krimblePaintRaisedBox(QWidget *widget, bool down)
         box.setBrush(br); box.drawPolygon(bp);
         return;
     }
-    const QRect r = widget->rect().adjusted(1, 1, -1, -1);
+    const bool venus = qApp->property("krimbleVenusTheme").toBool();
+    const QRect r = venus ? widget->rect() : widget->rect().adjusted(1, 1, -1, -1);
     const QColor krimbleWindow = qApp->palette().color(QPalette::Window);
     const bool krimbleLight = krimbleWindow.lightness() > 150;
     // Keep the raised face lighter than the toolbox in dark themes.
     const QColor face = krimbleLight ? krimbleWindow.darker(108) : krimbleWindow.lighter(150);
     const int side = qMin(r.width(), r.height());
-    const int highlight = qMax(2, qRound(side * 0.085));
-    const int shadow = qMax(highlight + 1, qRound(side * 0.15));
+    const int highlight = venus ? qBound(1, qRound(side * 0.06), 2) : qMax(2, qRound(side * 0.085));
+    const int shadow = venus ? highlight : qMax(highlight + 1, qRound(side * 0.15));
     box.fillRect(r, face);
 
     const QColor topTone = down ? QColor(0, 0, 0, 170) : QColor(255, 255, 255, 150);

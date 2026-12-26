@@ -586,6 +586,12 @@ void KoToolBox::changeEvent(QEvent *event)
         QTimer::singleShot(0, this, [this]() {
             const int wanted = d->iconSize + krimbleButtonMargin(d->iconSize);
             if (d->appliedCellSize != wanted) applyIconSize();
+            const bool venus = qApp->property("krimbleVenusTheme").toBool();
+            if (property("krimbleLastVenusTheme").toBool() != venus) {
+                setProperty("krimbleLastVenusTheme", venus);
+                d->layout->invalidate();
+                updateGeometry();
+            }
             Q_FOREACH (QToolButton *button, d->buttons) button->update();
         });
     }

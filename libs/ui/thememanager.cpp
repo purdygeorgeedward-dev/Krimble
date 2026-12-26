@@ -317,6 +317,10 @@ void ThemeManager::slotChangePalette()
     //qDebug() << ">>>>>>>>>>>>>>>>>> going to set palette on app" << theme;
     // hint for the style to synchronize the color scheme with the window manager/compositor
     qApp->setProperty("KDE_COLOR_SCHEME_PATH", filename);
+#ifdef Q_OS_ANDROID
+    // Venus uses its existing palette; only the approved window chrome is specialized.
+    qApp->setProperty("krimbleVenusTheme", theme == QStringLiteral("Brimstone"));
+#endif
     qApp->setPalette(palette);
 #ifdef Q_OS_ANDROID
     qApp->setProperty("krimblePaintedTheme", theme == QStringLiteral("Painted"));
@@ -690,6 +694,16 @@ void ThemeManager::slotChangePalette()
         // 2026-12-07 3:38 PM MST (1.0.91 list 1: "Pre-load still maps orange K onto File menu title. Scoot."): the 8 taken back is
         // given back, so File starts clear of the K before an image is open
         krimbleSheet += QStringLiteral("\nQMenuBar { padding-left: %1px; }\n").arg(qMax(0, 2 + krimbleKSize));
+    }
+    if (qApp->property("krimbleVenusTheme").toBool()) {
+        krimbleSheet += QStringLiteral(
+            "\nQWidget#krimbleWindowTitleBar, QToolBar#krimbleWindowChromeToolbar { background: #000080; }\n"
+            "QWidget#krimbleWindowTitleBar QLabel, KoDockWidgetTitleBar QLabel { color: #ffffff; background: transparent; }\n"
+            "QStatusBar { padding: 0px; min-height: 0px; max-height: 28px; }\n"
+            "QStatusBar QToolButton, QStatusBar QPushButton, QStatusBar QLabel, QStatusBar QProgressBar, QStatusBar QSlider, "
+            "QStatusBar QSpinBox, QStatusBar QDoubleSpinBox, QStatusBar QComboBox, QStatusBar KisAngleSelector, "
+            "QStatusBar KisSliderSpinBox, QStatusBar KisDoubleSliderSpinBox { min-height: 0px; max-height: 24px; padding: 0px; }\n"
+            "QStatusBar > QFrame { min-height: 0px; max-height: 24px; }\n");
     }
     qApp->setStyleSheet(krimbleSheet);   // 696th: the one and only call
 #endif
