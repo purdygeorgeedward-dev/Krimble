@@ -1,5 +1,19 @@
 
 #ifdef Q_OS_ANDROID
+// Preserve the theme's hue while keeping its existing bevel highlight
+// distinguishable even on a near-black panel palette.
+static QColor krimbleVisiblePanelHighlight(const QColor &base, int factor)
+{
+    const QColor old = base.lighter(factor);
+    const int requiredLift = qMin(45, (255 - qGray(base.rgb())) / 2);
+    if (qGray(old.rgb()) - qGray(base.rgb()) >= requiredLift) return old;
+    const int available = qMax(1, 255 - qGray(base.rgb()));
+    const qreal blend = qreal(requiredLift) / available;
+    return QColor(qRound(base.red() + (255 - base.red()) * blend),
+                  qRound(base.green() + (255 - base.green()) * blend),
+                  qRound(base.blue() + (255 - base.blue()) * blend));
+}
+
 static bool krimbleHideToolboxLeftHighlight(QDockWidget *dock, const QMainWindow *window)
 {
     return dock && window && dock->objectName() == QLatin1String("ToolBox")
@@ -96,7 +110,7 @@ protected:
             // ps.fillRect(QRect(0, 0, W, t), outline);
             // 2026-12-06 9:11 PM MST (.90 list 4; "There should never be any separation between menu title area and menu area. I made that rule before."): no top edge on a menu opened from the menu bar
             if (!m_target->property("krimbleBarMenu").toBool()) {
-                const QColor top = qobject_cast<QDockWidget *>(m_target.data()) ? m_target->palette().color(QPalette::Window).lighter(165) : outline;
+                const QColor top = qobject_cast<QDockWidget *>(m_target.data()) ? krimbleVisiblePanelHighlight(m_target->palette().color(QPalette::Window), 165) : outline;
                 if (!topIsTabbed) ps.fillRect(QRect(0, 0, W, t), top);
             }
             ps.fillRect(QRect(0, H - t, W, t), outline);
@@ -106,7 +120,7 @@ protected:
             // gets the divider's dark line here too: black, two screen pixels
             if (m_target->objectName() == QLatin1String("ToolBox")) ps.fillRect(QRect(W - 2, 0, 2, H), Qt::black);   // two screen pixels, as in Mauve
             if (qApp->property("krimblePsEdgeBevel").toBool() && qobject_cast<QDockWidget*>(m_target.data())) {
-                const QColor krimbleLift = m_target->palette().color(QPalette::Window).lighter(118);
+                const QColor krimbleLift = krimbleVisiblePanelHighlight(m_target->palette().color(QPalette::Window), 118);
                 if (!topIsTabbed) ps.fillRect(QRect(t, t, W - 2 * t, t), krimbleLift);
                 if (!hideLeftHighlight) ps.fillRect(QRect(t, t, t, H - 2 * t), krimbleLift);
             }
@@ -115,7 +129,9 @@ protected:
         if (qApp->property("krimbleFlatTheme").toBool() || qApp->property("krimbleBWTheme").toBool()) {
             if (qobject_cast<QDockWidget *>(m_target.data())) {
                 QPainter painter(this);
-                if (!topIsTabbed) painter.fillRect(0, 0, width(), 2, palette().color(QPalette::Window).lighter(165));
+                const QColor base = palette().color(QPalette::Window);
+                const QColor top = qApp->property("krimbleBWTheme").toBool() ? base.lighter(165) : krimbleVisiblePanelHighlight(base, 165);
+                if (!topIsTabbed) painter.fillRect(0, 0, width(), 2, top);
             }
             return;
         }
@@ -170,7 +186,8 @@ protected:
         // (black made lighter) came out black. The bevel now takes the gradient's middle color; solid panels are as before.
         QColor krimbleBase = m_target ? m_target->palette().color(QPalette::Window) : palette().color(QPalette::Window);
         if (m_target) {
-            if (const QGradient *krimbleGrad = m_target->palette().brush(QPalette::Window).gradient()) {
+            const QBrush windowBrush = m_target->palette().brush(QPalette::Window);
+            if (const QGradient *krimbleGrad = windowBrush.gradient()) {
                 const QGradientStops krimbleStops = krimbleGrad->stops();
                 if (!krimbleStops.isEmpty()) {
                     const QColor a = krimbleStops.first().second, b = krimbleStops.last().second;
@@ -178,7 +195,8 @@ protected:
                 }
             }
         }
-        QColor topTone    = krimbleBase.lighter(recessed ? 30 : 170);
+        const bool bevelledPanel = qobject_cast<QDockWidget *>(m_target.data()) != nullptr && !recessed;
+        QColor topTone    = bevelledPanel ? krimbleVisiblePanelHighlight(krimbleBase, 185) : krimbleBase.lighter(recessed ? 30 : 170);
         if (!qobject_cast<QMenuBar*>(m_target.data()) && !qobject_cast<QDockWidget*>(m_target.data()) && !recessed && m_target) {
             if (QMainWindow *krimbleWin = qobject_cast<QMainWindow*>(m_target->window())) {
                 if (QMenuBar *krimbleBar = krimbleWin->menuBar()) {
@@ -188,7 +206,8 @@ protected:
             }
         }
         if (krimbleToolBoxTarget && !recessed && topTone.alpha() != 0) topTone = krimbleBase.lighter(250);   // was QColor(150, 160, 208)
-        const QColor leftTone   = krimbleBase.lighter(recessed ? 83 : (krimbleToolBoxTarget ? 210 : 150));
+        const QColor leftTone   = bevelledPanel ? krimbleVisiblePanelHighlight(krimbleBase, 170)
+            : krimbleBase.lighter(recessed ? 83 : (krimbleToolBoxTarget ? 210 : 150));
         // const QColor rightTone  = krimbleBase.lighter(recessed ? 170 : (krimbleToolBoxTarget ? 48 : 90));
         // const QColor bottomTone = recessed ? QColor(214, 222, 250) : (krimbleToolBoxTarget ? QColor(12, 13, 24) : QColor(32, 34, 56));
         // const QColor bottomTone = krimbleBase.lighter(recessed ? 300 : (krimbleToolBoxTarget ? 22 : 60));
@@ -201,6 +220,8 @@ protected:
         const qreal w = width();
         const qreal h = height();
         const qreal t = qMin(one, qMin(w, h) / 2.0);
+        // Only existing panel highlights gain one physical pixel; shadows stay fixed.
+        const qreal highlightT = bevelledPanel ? qMin(4.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t;
         // const qreal ts = (krimbleToolBoxTarget && !recessed) ? qMin(one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t;   // the toolbox's right and bottom shadow: one more line
         // Krimble 2026-11-29 (poo1: "Toolbox has insufficient shadow line thickness."): the toolbox's right and bottom shadow twice as thick
         // const qreal ts = (krimbleToolBoxTarget && !recessed) ? qMin(2.0 * one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t;
@@ -222,7 +243,7 @@ protected:
             return;
         }
         p.setBrush(topIsTabbed ? QColor(Qt::transparent) : topTone);
-        { QPolygonF poly; poly << QPointF(0, 0) << QPointF(w, 0) << QPointF(w - ts, t) << QPointF(t, t); p.drawPolygon(poly); }
+        { QPolygonF poly; poly << QPointF(0, 0) << QPointF(w, 0) << QPointF(w - ts, highlightT) << QPointF(highlightT, highlightT); p.drawPolygon(poly); }
         if (krimbleToolBoxTarget && !recessed) {
             QLinearGradient shade(QPointF(0, h - ts), QPointF(0, h));
             shade.setColorAt(0.0, krimbleBase.lighter(85));
@@ -238,12 +259,12 @@ protected:
                 p.setClipRegion(QRegion(rect()) - QRegion(krimbleName.left(), 0, krimbleName.width(), height()));
             }
         }
-        { QPolygonF poly; poly << QPointF(0, h) << QPointF(w, h) << QPointF(w - ts, h - ts) << QPointF(t, h - ts); p.drawPolygon(poly); }
+        { QPolygonF poly; poly << QPointF(0, h) << QPointF(w, h) << QPointF(w - ts, h - ts) << QPointF(highlightT, h - ts); p.drawPolygon(poly); }
         p.setClipping(false);
         if (!hideLeftHighlight) {
             p.setBrush(leftTone);
             QPolygonF poly;
-            poly << QPointF(0, 0) << QPointF(t, t) << QPointF(t, h - ts) << QPointF(0, h);
+            poly << QPointF(0, 0) << QPointF(highlightT, highlightT) << QPointF(highlightT, h - ts) << QPointF(0, h);
             p.drawPolygon(poly);
         }
         // p.setBrush(rightTone);
@@ -255,7 +276,7 @@ protected:
         } else {
             p.setBrush(rightTone);
         }
-        { QPolygonF poly; poly << QPointF(w, 0) << QPointF(w, h) << QPointF(w - ts, h - ts) << QPointF(w - ts, t); p.drawPolygon(poly); }
+        { QPolygonF poly; poly << QPointF(w, 0) << QPointF(w, h) << QPointF(w - ts, h - ts) << QPointF(w - ts, highlightT); p.drawPolygon(poly); }
         // 2026-12-06 9:27 PM MST (.90 list 2: "Toolbox needs a darker shadow line. Match the divider."): the toolbox's right edge, where it
         // meets the image, gets the divider's dark line: black, two screen pixels wide (as KoToolBoxDocker::paintEvent's divider)
         if (m_target && m_target->objectName() == QLatin1String("ToolBox")) {

@@ -37,6 +37,7 @@
 #include <QCursor>
 #include <KSqueezedTextLabel>
 #include "KrimbleBWLook.h"
+#include "KrimbleGripLines.h"
 
 static inline bool hasFeature(const QDockWidget *dockwidget, QDockWidget::DockWidgetFeature feature)
 {
@@ -207,60 +208,33 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
     }
 
     {
-        const qreal dpr = devicePixelRatioF();
-        int left = 12;
-        const qreal gapDpr = qMax<qreal>(1.0, devicePixelRatioF());
-        const bool toolOptions = q && q->objectName() == QLatin1String("sharedtooldocker");
+        // Keep the approved layouts; measure the visible, potentially elided title.
+        const int margin = SPACING;
+        int left = layout()->contentsMargins().left() + margin;
         if (d->titleLabel && d->titleLabel->isVisible() && !d->titleLabel->text().isEmpty()) {
+            const QRect label = d->titleLabel->contentsRect();
             const int textWidth = d->titleLabel->fontMetrics().horizontalAdvance(d->titleLabel->text());
-            if (toolOptions) {
-                const QRect label = d->titleLabel->contentsRect();
-                left = d->titleLabel->geometry().left() + label.left() + qMin(label.width(), textWidth) + SPACING;
-            } else {
-                left = d->titleLabel->geometry().left() + textWidth + qRound(36.0 / gapDpr);
-            }
+            left = d->titleLabel->geometry().left() + label.left() + qMin(label.width(), textWidth) + margin;
         }
-        // The Tool Options name label lives inside the scrollable dock body,
-        // not on the title bar. It must not reserve title-bar grip space.
+        const bool toolOptions = q && q->objectName() == QLatin1String("sharedtooldocker");
+        // The scrolling Tool Options body is not part of the title.
         if (q && !toolOptions) {
             if (QLabel *toolName = q->findChild<QLabel*>(QStringLiteral("krimbleToolOptionsName"))) {
-                const int nameTop = toolName->mapTo(q, QPoint(0, 0)).y() - mapTo(q, QPoint(0, 0)).y();
-                if (toolName->isVisible() && !toolName->text().isEmpty() && nameTop < height()) {
-                    const int nameLeft = toolName->mapTo(q, QPoint(0, 0)).x() - mapTo(q, QPoint(0, 0)).x();
-                    const int nameRight = nameLeft + toolName->contentsRect().left() + 6 + toolName->fontMetrics().horizontalAdvance(toolName->text());
-                    left = qMax(left, nameRight + qRound(36.0 / gapDpr));
+                const QPoint namePos = toolName->mapTo(q, QPoint(0, 0)) - mapTo(q, QPoint(0, 0));
+                if (toolName->isVisible() && !toolName->text().isEmpty() && namePos.y() < height()
+                    && namePos.y() + toolName->height() > 0) {
+                    const int textWidth = toolName->fontMetrics().horizontalAdvance(toolName->text());
+                    const QRect label = toolName->contentsRect();
+                    left = qMax(left, namePos.x() + label.left() + qMin(label.width(), textWidth) + margin);
                 }
             }
         }
-        int right = width() - 12;
-        Q_FOREACH (QAbstractButton *b, QList<QAbstractButton*>() << d->floatButton << d->closeButton << d->lockButton) {
-            // if (b && b->isVisible()) right = qMin(right, b->geometry().left() - 12);
-            // 2026-11-30 10:55 MST (.86, George: "I want the grips from the other version on the panels." "The one where the lines are on
-            // the ColorLab logo and prominently featured on the other panels."): as in .85, the grip stops 70 screen pixels before the buttons
-            if (b && b->isVisible()) right = qMin(right, b->geometry().left() - (toolOptions ? SPACING : qRound(70.0 / gapDpr)));
+        int right = width() - layout()->contentsMargins().right() - margin;
+        for (QAbstractButton *button : QList<QAbstractButton*>() << d->floatButton << d->closeButton << d->lockButton) {
+            if (button && button->isVisible()) right = qMin(right, button->geometry().left() - margin);
         }
-        if (right - left >= 24) {
-            // Krimble 2026-11-29 (George, 1000445670.jpg: "We are again having the problem with the grip pixels. Use real pixels. Don't let it do the weird thing."): drawn on whole screen pixels, so every line is the same thickness
-            // const qreal thick = 3.0 / dpr;
-            // const qreal gap = 9.0 / dpr;
-            // QColor c = palette().color(QPalette::WindowText);
-            // c.setAlpha(150);
-            // const qreal mid = (height() + layout()->contentsMargins().top()) / 2.0;
-            // for (int i = -1; i <= 1; ++i) p.fillRect(QRectF(left, mid + i * gap - thick / 2, right - left, thick), c);
-            {
-                QColor c = venus ? QColor(Qt::white) : palette().color(QPalette::WindowText);
-                c.setAlpha(150);
-                p.save();
-                p.setRenderHint(QPainter::Antialiasing, false);
-                p.scale(1.0 / dpr, 1.0 / dpr);
-                // const int thickPx = 3, gapPx = 9, lines = 3;
-                const int thickPx = 3, gapPx = 9, lines = 6;   // 2026-11-30 10:55 MST (.86, George, as above): six lines, as in .85
-                const int L = qRound(left * dpr), R = qRound(right * dpr);
-                const int top = (qRound(height() * dpr) - ((lines - 1) * gapPx + thickPx)) / 2;
-                for (int n = 0; n < lines; ++n) p.fillRect(QRect(L, top + n * gapPx, R - L, thickPx), c);
-                p.restore();
-            }
-        }
+        const QColor ink = venus ? QColor(Qt::white) : palette().color(QPalette::WindowText);
+        krimblePaintSixGripLines(p, QRectF(left, 0, right - left, height()), devicePixelRatioF(), ink);
     }
 }
 

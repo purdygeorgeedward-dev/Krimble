@@ -9,6 +9,8 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QStyle>
+#include <QApplication>
+#include "KrimbleGripLines.h"
 #include "KoDockWidgetTitleBarButton.h"
 #include "qaction.h"
 #include <klocalizedstring.h>
@@ -88,6 +90,31 @@ KisUtilityTitleBar::KisUtilityTitleBar(QLabel *title, QWidget *parent)
 
         d->mainLayout->addWidget(widget);
     }
+}
+
+void KisUtilityTitleBar::paintEvent(QPaintEvent *event)
+{
+    QWidget::paintEvent(event);
+#ifdef Q_OS_ANDROID
+    // Existing utility controls occupy the title bar. Use only its existing
+    // empty spacer regions and do not move any control or title artwork.
+    if (qApp->property("krimbleBWTheme").toBool()) return;
+    QPainter painter(this);
+    const bool venus = qApp->property("krimbleVenusTheme").toBool();
+    if (venus) {
+        // The title is navy but the established corner control faces stay neutral.
+        for (QWidget *button : {static_cast<QWidget *>(d->floatButton), static_cast<QWidget *>(d->closeButton), static_cast<QWidget *>(d->lockButton)}) {
+            if (button && button->isVisible()) painter.fillRect(QRect(button->mapTo(this, QPoint()), button->size()), palette().color(QPalette::Button));
+        }
+    }
+    const QColor ink = venus ? QColor(Qt::white) : palette().color(QPalette::WindowText);
+    for (int i = 0; i < d->mainLayout->count(); ++i) {
+        QLayoutItem *item = d->mainLayout->itemAt(i);
+        if (!item || !item->spacerItem()) continue;
+        const QRect spacer = item->geometry();
+        krimblePaintSixGripLines(painter, QRectF(spacer.x() + 3, 0, spacer.width() - 6, height()), devicePixelRatioF(), ink);
+    }
+#endif
 }
 
 QWidget* KisUtilityTitleBar::widgetArea() {

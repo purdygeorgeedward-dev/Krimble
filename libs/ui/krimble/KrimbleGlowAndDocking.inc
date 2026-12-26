@@ -1,5 +1,6 @@
 
 #ifdef Q_OS_ANDROID
+#include "KrimbleGripLines.h"
 static void krimbleSetButtonGlow(QAbstractButton *button, bool on)
 {
     if (on) {
@@ -428,7 +429,8 @@ public:
                 titleFont.setBold(true);
                 painter->setFont(titleFont);
                 // painter->setPen(QColor(230, 230, 230));
-                painter->setPen(qApp->palette().color(QPalette::WindowText));   // 2026-12-07 6:05 PM MST: the theme's own words
+                const bool venusTitle = qApp->property("krimbleVenusTheme").toBool();
+                painter->setPen(venusTitle ? QColor(Qt::white) : qApp->palette().color(QPalette::WindowText));
                 const QString shown = QFontMetrics(titleFont).elidedText(title, Qt::ElideRight, textRect.width());
                 painter->drawText(textRect, Qt::AlignHCenter | Qt::AlignVCenter, shown);
 
@@ -439,7 +441,9 @@ public:
                     const int textWidth = QFontMetrics(titleFont).horizontalAdvance(shown);
                     const int textLeft = textRect.left() + (textRect.width() - textWidth) / 2;
                     const int textRight = textLeft + textWidth;
-                    const int clear = qRound(36.0 / dpr), clearButtons = qRound(70.0 / dpr);
+                    const bool chicago = qApp->property("krimbleBWTheme").toBool();
+                    const int clear = chicago ? qRound(36.0 / dpr) : 6;
+                    const int clearButtons = chicago ? qRound(70.0 / dpr) : 6;
                     int buttonsLeft = titleBar->rect.right();
                     for (SubControl sc : {SC_TitleBarCloseButton, SC_TitleBarMaxButton, SC_TitleBarMinButton, SC_TitleBarNormalButton,
                                           SC_TitleBarShadeButton, SC_TitleBarUnshadeButton, SC_TitleBarContextHelpButton}) {
@@ -448,17 +452,24 @@ public:
                         if (b.isValid()) buttonsLeft = qMin(buttonsLeft, b.left());
                     }
                     const int startLeft = (iconRect.isValid() ? iconRect.right() + 1 : titleBar->rect.left() + krimbleEdge(widget)) + clear;
-                    QColor c = titleBar->palette.color(QPalette::WindowText);
-                    c.setAlpha(150);
-                    const int thickPx = 3, gapPx = 9, lines = 6;
-                    painter->setRenderHint(QPainter::Antialiasing, false);
-                    painter->scale(1.0 / dpr, 1.0 / dpr);
-                    const int H = qRound(titleBar->rect.height() * dpr);
-                    const int top = qRound(titleBar->rect.top() * dpr) + (H - ((lines - 1) * gapPx + thickPx)) / 2;
+                    const QColor c = venusTitle ? QColor(Qt::white) : titleBar->palette.color(QPalette::WindowText);
                     auto block = [&](int from, int to) {
-                        if (to - from < 24) return;
-                        const int L = qRound(from * dpr), R = qRound(to * dpr);
-                        for (int n = 0; n < lines; ++n) painter->fillRect(QRect(L, top + n * gapPx, R - L, thickPx), c);
+                        if (chicago) {
+                            // Keep Chicago's distinctive original decoration and title clearances.
+                            if (to - from < 24) return;
+                            QColor ink = c;
+                            ink.setAlpha(150);
+                            painter->save();
+                            painter->setRenderHint(QPainter::Antialiasing, false);
+                            painter->scale(1.0 / dpr, 1.0 / dpr);
+                            const int L = qRound(from * dpr), R = qRound(to * dpr);
+                            const int H = qRound(titleBar->rect.height() * dpr);
+                            const int top = qRound(titleBar->rect.top() * dpr) + (H - (5 * 9 + 3)) / 2;
+                            for (int n = 0; n < 6; ++n) painter->fillRect(QRect(L, top + n * 9, R - L, 3), ink);
+                            painter->restore();
+                            return;
+                        }
+                        krimblePaintSixGripLines(*painter, QRectF(from, titleBar->rect.top(), to - from, titleBar->rect.height()), dpr, c);
                     };
                     if (shown.isEmpty()) {
                         block(startLeft, buttonsLeft - clearButtons);

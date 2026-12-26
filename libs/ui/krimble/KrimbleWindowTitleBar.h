@@ -13,6 +13,7 @@
 #include <QToolBar>
 #include <QToolButton>
 #include <QWindow>
+#include "KrimbleGripLines.h"
 
 inline void krimblePaintWindowBevel(QPainter &painter, const QRect &rect, const QColor &base, bool pressed = false)
 {
@@ -90,9 +91,8 @@ inline void krimbleUpdateWindowBevel(QWidget *widget, bool showing)
 class KrimbleWindowDragGrip : public QWidget
 {
 public:
-    explicit KrimbleWindowDragGrip(QWidget *parent, bool sixLines = false)
+    explicit KrimbleWindowDragGrip(QWidget *parent)
         : QWidget(parent)
-        , m_sixLines(sixLines)
     {
         setMinimumWidth(64);
         setFixedHeight(36);
@@ -106,30 +106,7 @@ protected:
     {
         QPainter painter(this);
         const QColor gripColor = qApp->property("krimbleVenusTheme").toBool() ? QColor(Qt::white) : palette().color(QPalette::WindowText);
-        painter.setPen(gripColor);
-        if (m_sixLines) {
-            // Match the Tool Options six-line grip on whole device pixels.
-            const qreal dpr = devicePixelRatioF();
-            const int h = qRound(height() * dpr);
-            const int left = qRound(8 * dpr);
-            const int right = qRound((width() - 8) * dpr);
-            const int lines = 6;
-            const int thick = qMin(3, qMax(1, h / 12));
-            const int gap = qMin(9, qMax(thick + 1, (h - thick) / (lines - 1)));
-            const int top = (h - ((lines - 1) * gap + thick)) / 2;
-            QColor color = gripColor;
-            color.setAlpha(150);
-            painter.setRenderHint(QPainter::Antialiasing, false);
-            painter.scale(1.0 / dpr, 1.0 / dpr);
-            for (int i = 0; i < lines; ++i) {
-                painter.fillRect(QRect(left, top + i * gap, right - left, thick), color);
-            }
-            return;
-        }
-        const QPoint center = rect().center();
-        for (int offset : {-4, 0, 4}) {
-            painter.drawLine(QPoint(8, center.y() + offset), QPoint(width() - 9, center.y() + offset));
-        }
+        krimblePaintSixGripLines(painter, QRectF(rect()).adjusted(2, 0, -2, 0), devicePixelRatioF(), gripColor);
     }
 
     void mousePressEvent(QMouseEvent *event) override
@@ -153,13 +130,12 @@ protected:
 
 private:
     QPoint m_dragOffset;
-    bool m_sixLines;
 };
 
 class KrimbleWindowTitleBar : public QWidget
 {
 public:
-    explicit KrimbleWindowTitleBar(QWidget *window, QWidget *logo = nullptr, bool sixLineGrip = false)
+    explicit KrimbleWindowTitleBar(QWidget *window, QWidget *logo = nullptr, bool /*sixLineGrip*/ = true)
         : QWidget(window)
     {
         setObjectName(QStringLiteral("krimbleWindowTitleBar"));
@@ -182,7 +158,7 @@ public:
             connect(window, &QWidget::windowTitleChanged, title, &KSqueezedTextLabel::setText);
             row->addWidget(title);
         }
-        row->addWidget(new KrimbleWindowDragGrip(this, sixLineGrip), 1);
+        row->addWidget(new KrimbleWindowDragGrip(this), 1);
 
         auto *close = new KrimbleWindowCloseButton(this);
         connect(close, &QToolButton::clicked, window, &QWidget::close);

@@ -47,6 +47,7 @@ public:
 public Q_SLOTS:
     void setLocked(bool locked);
 protected:
+    void paintEvent(QPaintEvent *event) override;
     QHBoxLayout *widgetAreaLayout;
 
     const int SPACING_UNIT = 16;
