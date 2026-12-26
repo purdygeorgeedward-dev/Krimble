@@ -1,6 +1,5 @@
 
 #ifdef Q_OS_ANDROID
-#include "KrimbleGripLines.h"
 static void krimbleSetButtonGlow(QAbstractButton *button, bool on)
 {
     if (on) {
@@ -434,50 +433,8 @@ public:
                 const QString shown = QFontMetrics(titleFont).elidedText(title, Qt::ElideRight, textRect.width());
                 painter->drawText(textRect, Qt::AlignHCenter | Qt::AlignVCenter, shown);
 
-                // 2026-12-01 (George: "Can we have lines inside the title bar for grips?"): the panels' grip lines (KoDockWidgetTitleBar),
-                // six lines 3 screen pixels thick every 9, on whole screen pixels, on each side of the title: 36 screen pixels clear of the
-                // icon and the title, 70 clear of the buttons, as on the panels
-                {
-                    const int textWidth = QFontMetrics(titleFont).horizontalAdvance(shown);
-                    const int textLeft = textRect.left() + (textRect.width() - textWidth) / 2;
-                    const int textRight = textLeft + textWidth;
-                    const bool chicago = qApp->property("krimbleBWTheme").toBool();
-                    const int clear = chicago ? qRound(36.0 / dpr) : 6;
-                    const int clearButtons = chicago ? qRound(70.0 / dpr) : 6;
-                    int buttonsLeft = titleBar->rect.right();
-                    for (SubControl sc : {SC_TitleBarCloseButton, SC_TitleBarMaxButton, SC_TitleBarMinButton, SC_TitleBarNormalButton,
-                                          SC_TitleBarShadeButton, SC_TitleBarUnshadeButton, SC_TitleBarContextHelpButton}) {
-                        if (!(titleBar->subControls & sc)) continue;
-                        const QRect b = subControlRect(control, titleBar, sc, widget);
-                        if (b.isValid()) buttonsLeft = qMin(buttonsLeft, b.left());
-                    }
-                    const int startLeft = (iconRect.isValid() ? iconRect.right() + 1 : titleBar->rect.left() + krimbleEdge(widget)) + clear;
-                    const QColor c = venusTitle ? QColor(Qt::white) : titleBar->palette.color(QPalette::WindowText);
-                    auto block = [&](int from, int to) {
-                        if (chicago) {
-                            // Keep Chicago's distinctive original decoration and title clearances.
-                            if (to - from < 24) return;
-                            QColor ink = c;
-                            ink.setAlpha(150);
-                            painter->save();
-                            painter->setRenderHint(QPainter::Antialiasing, false);
-                            painter->scale(1.0 / dpr, 1.0 / dpr);
-                            const int L = qRound(from * dpr), R = qRound(to * dpr);
-                            const int H = qRound(titleBar->rect.height() * dpr);
-                            const int top = qRound(titleBar->rect.top() * dpr) + (H - (5 * 9 + 3)) / 2;
-                            for (int n = 0; n < 6; ++n) painter->fillRect(QRect(L, top + n * 9, R - L, 3), ink);
-                            painter->restore();
-                            return;
-                        }
-                        krimblePaintSixGripLines(*painter, QRectF(from, titleBar->rect.top(), to - from, titleBar->rect.height()), dpr, c);
-                    };
-                    if (shown.isEmpty()) {
-                        block(startLeft, buttonsLeft - clearButtons);
-                    } else {
-                        block(startLeft, textLeft - clear);
-                        block(textRight + clear, buttonsLeft - clearButtons);
-                    }
-                }
+                // Image document title bars are too small for grip lines. Only panel/dialog title grips remain.
+
                 painter->restore();
                 return;
             }

@@ -1,0 +1,3 @@
+# Dec 25, 2026 — Image title bars
+
+George clarified at 23:29 MST: “The little bars on the image windows don't need grips. They are too small.” Remove only the six-line decorative grip block from the custom MDI document title painter; leave the existing title, icon, Venus colors, all window controls and resize edges/corner grips intact. Shared panel/dialog six-line grips remain unchanged. Update the regression check to ensure the MDI title painter does not contain grip lines. RC4 build 110 was already running when this instruction arrived, so this staged correction is for the next authorized build. No second build started.

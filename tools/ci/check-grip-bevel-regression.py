@@ -25,8 +25,8 @@ utility = read("libs/ui/widgets/kis_utility_title_bar.cpp")
 assert "item->spacerItem()" in utility and "krimblePaintSixGripLines(painter" in utility
 
 mdi = read("libs/ui/krimble/KrimbleGlowAndDocking.inc")
-assert "krimblePaintSixGripLines(*painter" in mdi
-assert "const int clearButtons = chicago ? qRound(70.0 / dpr) : 6" in mdi
+assert "krimblePaintSixGripLines" not in mdi
+assert "Image document title bars are too small for grip lines" in mdi
 
 bevel = read("libs/ui/krimble/KrimbleBevelsAndTabs.inc")
 assert "const QBrush windowBrush" in bevel and "windowBrush.gradient()" in bevel
