@@ -35,6 +35,9 @@
 #include <QDebug>
 #include <QAction>
 #include <QMessageBox>
+#include <QPointer>
+#include <QScopedValueRollback>
+#include <KisUsageLogger.h>
 
 // KDE includes
 
@@ -83,6 +86,7 @@ public:
     }
 
     QString                currentThemeName;
+    QString                appliedThemeName;
     QMap<QString, QString> themeMap;            // map<theme name, theme config path>
 
     QActionGroup*          themeMenuActionGroup;
@@ -125,6 +129,11 @@ static QString krimbleThemeId(const QString &label)
     // 2026-12-06 2:25 PM MST ("Should I change the name of the black and white theme to Nostalgia? Or leave it?" / "I could call it Chicago." / "Chicago. People know."): Black and White is shown as "Chicago" (name only).
     if (label == QStringLiteral("Chicago")) return QStringLiteral("Black and White");
     return label;
+}
+
+QString ThemeManager::appliedThemeName() const
+{
+    return d->appliedThemeName;
 }
 
 QString ThemeManager::currentThemeName() const
@@ -256,7 +265,40 @@ void ThemeManager::setCurrentTheme(const QString& name)
 
 void ThemeManager::slotChangePalette()
 {
+#ifdef Q_OS_ANDROID
+    // Palette/font/style changes synchronously notify widgets. A callback can
+    // request another theme during that notification; serialize on the GUI
+    // thread and keep only the latest pending manager, not a stale QAction.
+    static bool applyingPalette = false;
+    static QString applyingTheme;
+    static QPointer<ThemeManager> pendingManager;
+    const QString requested = currentThemeName();
+    if (applyingPalette) {
+        // A same-theme refresh is already in progress. A later different user
+        // choice still wins; clearing here also handles switching back.
+        pendingManager = requested == applyingTheme ? nullptr : this;
+        KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME nested request: %1").arg(requested));
+        return;
+    }
+    {
+        QScopedValueRollback<bool> applying(applyingPalette, true);
+        QScopedValueRollback<QString> applyingName(applyingTheme, requested);
+        applyPalette();
+    }
+    if (pendingManager) {
+        QPointer<ThemeManager> pending = pendingManager;
+        pendingManager.clear();
+        QMetaObject::invokeMethod(pending.data(), "slotChangePalette", Qt::QueuedConnection);
+    }
+#else
+    applyPalette();
+#endif
+}
+
+void ThemeManager::applyPalette()
+{
     if (currentThemeName() == "System") {
+        d->appliedThemeName = QStringLiteral("System");
         qApp->setPalette(QPalette());
         Q_EMIT signalThemeChanged();
         return;
@@ -272,6 +314,10 @@ void ThemeManager::slotChangePalette()
     QString theme(currentThemeName());
     if (!d->themeMap.contains(theme) && theme != QStringLiteral("System")) theme = QStringLiteral("Blue-Gray");
     QString filename        = d->themeMap.value(theme);
+#ifdef Q_OS_ANDROID
+    QPointer<ThemeManager> self(this);
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME apply begin: %1").arg(theme));
+#endif
     KSharedConfigPtr config = KSharedConfig::openConfig(filename);
 
     QPalette palette               = qApp->palette();
@@ -320,9 +366,6 @@ void ThemeManager::slotChangePalette()
 #ifdef Q_OS_ANDROID
     // Venus uses its existing palette; only the approved window chrome is specialized.
     qApp->setProperty("krimbleVenusTheme", theme == QStringLiteral("Brimstone"));
-#endif
-    qApp->setPalette(palette);
-#ifdef Q_OS_ANDROID
     qApp->setProperty("krimblePaintedTheme", theme == QStringLiteral("Painted"));
     qApp->setProperty("krimbleMauveTheme", theme == QStringLiteral("Blue-Gray"));   // Krimble 2026-12-08: 1.0.91 list 8, Mauve's wider panel shadow (KrimbleBevelsAndTabs.inc)
     const bool krimbleOwn = theme == QStringLiteral("Blue") || theme == QStringLiteral("Blue-Gray") || theme == QStringLiteral("Warm Gray") || theme == QStringLiteral("Painted");
@@ -335,8 +378,8 @@ void ThemeManager::slotChangePalette()
     // outline in the dark line their own style sheets already give panels (Cat Grey #282828, Light Modern #333333), with a one-line highlight
     // inside on the top and left, drawn from the panel color (KrimbleBevelsAndTabs.inc)
     // qApp->setProperty("krimblePsEdgeColor", (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) ? QColor(0x28, 0x28, 0x28) : (theme == QStringLiteral("Light Modern") ? QColor(0x33, 0x33, 0x33) : QColor(0x51, 0x4f, 0x50)));
-    // 2026-12-07 5:45 PM MST ("an actual light modern"): Light Modern's outline is its light sheet's own panel border #c4c4c4
-    qApp->setProperty("krimblePsEdgeColor", (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) ? QColor(0x28, 0x28, 0x28) : (theme == QStringLiteral("Light Modern") ? QColor(0xc4, 0xc4, 0xc4) : QColor(0x51, 0x4f, 0x50)));
+    // 2026-12-25: Light Modern remains a light theme, but use the softer gray sheet's #999999 panel border.
+    qApp->setProperty("krimblePsEdgeColor", (theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal")) ? QColor(0x28, 0x28, 0x28) : (theme == QStringLiteral("Light Modern") ? QColor(0x99, 0x99, 0x99) : QColor(0x51, 0x4f, 0x50)));
     qApp->setProperty("krimblePsEdgeBevel", theme == QStringLiteral("Cat Grey") || theme == QStringLiteral("Charcoal") || theme == QStringLiteral("Light Modern"));
     qApp->setProperty("krimbleNoRaisedButtons", theme == QStringLiteral("Warm Gray"));
     qApp->setProperty("krimbleSelectionGradient", krimbleOwn && theme != QStringLiteral("Warm Gray"));
@@ -393,6 +436,17 @@ void ThemeManager::slotChangePalette()
     // 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct."): Dark Modern alone (not Light Modern, which shares the Modern code) gets his toolbox values
     qApp->setProperty("krimbleDarkModernTheme", krimbleModern && !krimbleModernLight);
     qApp->setProperty("krimbleCharcoalTheme", krimbleCharcoal);
+    if (krimbleBW || krimbleBrim || krimbleModern || krimbleCharcoal) {
+        qApp->setProperty("krimbleFlatTheme", true);
+        qApp->setProperty("krimbleNoRaisedButtons", true);
+        qApp->setProperty("krimbleSelectionGradient", false);
+    }
+
+    // Publish the final theme flags before the synchronous PaletteChange event.
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME palette begin: %1").arg(theme));
+    qApp->setPalette(palette);
+    if (!self) return;
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME font begin: %1").arg(theme));
     {
         // these themes use a bundled font for the whole interface (Black and White: ChicagoFLF; Brimstone: Arimo Bold; Modern and Charcoal: Open Sans); other themes get the font they had before
         if (!qApp->property("krimbleFontBeforeBW").isValid()) qApp->setProperty("krimbleFontBeforeBW", qApp->font());
@@ -440,14 +494,18 @@ void ThemeManager::slotChangePalette()
             QApplication::setFont(qApp->property("krimbleFontBeforeBW").value<QFont>(), "QMenu");
         }
     }
-    if (krimbleBW || krimbleBrim || krimbleModern || krimbleCharcoal) {
-        qApp->setProperty("krimbleFlatTheme", true);
-        qApp->setProperty("krimbleNoRaisedButtons", true);
-        qApp->setProperty("krimbleSelectionGradient", false);
-    }
-    // the image area: plain color in every theme, a 50% black-and-white dither in Black and White
+    if (!self) return;
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME mdi background begin: %1").arg(theme));
+    // Snapshot guarded MDI windows before any background change can cause a
+    // synchronous layout/event callback. Do not iterate a raw allWidgets list
+    // across widget mutations.
+    QList<QPointer<QMdiArea>> mdiAreas;
     Q_FOREACH (QWidget *w, QApplication::allWidgets()) {
-        if (QMdiArea *area = qobject_cast<QMdiArea *>(w)) {
+        if (QMdiArea *area = qobject_cast<QMdiArea *>(w)) mdiAreas.append(area);
+    }
+    for (const QPointer<QMdiArea> &area : mdiAreas) {
+        if (!self) return;
+        if (area) {
             if (krimbleBW) {
                 QImage dot(2, 2, QImage::Format_RGB32);
                 dot.setPixel(0, 0, 0xff000000); dot.setPixel(1, 1, 0xff000000);
@@ -459,7 +517,7 @@ void ThemeManager::slotChangePalette()
                 area->setBackground(QColor(0xff, 0xfb, 0xf0));
             } else if (krimbleModernLight) {
                 // area->setBackground(QColor(0x24, 0x24, 0x24));   // 2026-11-29: Light Modern image area (ref 1000445754.jpg)
-                area->setBackground(QColor(0xd4, 0xd4, 0xd4));   // 2026-12-07 5:45 PM MST ("an actual light modern"): the light sheet's own window gray
+                area->setBackground(QColor(0xa8, 0xa8, 0xa8));   // 2026-12-25: softer gray workspace; still distinct from Dark Modern
             } else if (krimbleModern) {
                 // area->setBackground(QColor(0x1e, 0x1e, 0x1e));
                 // 2026-11-30 1:05 PM MST (George: "I think the core is #2C2C2C and selection in toolbox is #A9A9A9. Icons are #DCDCDC." "Change dark modern to the new values if they're not already correct.") image area #222222 from his screenshot
@@ -697,17 +755,29 @@ void ThemeManager::slotChangePalette()
     }
     if (qApp->property("krimbleVenusTheme").toBool()) {
         krimbleSheet += QStringLiteral(
-            "\nQWidget#krimbleWindowTitleBar, QToolBar#krimbleWindowChromeToolbar { background: #000080; }\n"
-            "QWidget#krimbleWindowTitleBar QLabel, KoDockWidgetTitleBar QLabel { color: #ffffff; background: transparent; }\n"
+            "\nQWidget#krimbleWindowTitleBar, QToolBar#krimbleWindowChromeToolbar, KisUtilityTitleBar { background: #000080; }\n"
+            "QWidget#krimbleWindowTitleBar QLabel, KoDockWidgetTitleBar QLabel, KisUtilityTitleBar > QLabel { color: #ffffff; background: transparent; }\n"
             "QStatusBar { padding: 0px; min-height: 0px; max-height: 28px; }\n"
             "QStatusBar QToolButton, QStatusBar QPushButton, QStatusBar QLabel, QStatusBar QProgressBar, QStatusBar QSlider, "
             "QStatusBar QSpinBox, QStatusBar QDoubleSpinBox, QStatusBar QComboBox, QStatusBar KisAngleSelector, "
             "QStatusBar KisSliderSpinBox, QStatusBar KisDoubleSliderSpinBox { min-height: 0px; max-height: 24px; padding: 0px; }\n"
             "QStatusBar > QFrame { min-height: 0px; max-height: 24px; }\n");
     }
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME stylesheet begin: %1").arg(theme));
     qApp->setStyleSheet(krimbleSheet);   // 696th: the one and only call
+    if (!self) return;
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME notifier begin: %1").arg(theme));
+#else
+    qApp->setPalette(palette);
 #endif
     KisConfigNotifier::instance()->notifyColorThemeChanged(filename);
+#ifdef Q_OS_ANDROID
+    if (!self) return;
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME apply complete: %1").arg(theme));
+#endif
+    // The checked menu action may already represent a later queued request.
+    // Publish what was actually applied, not that pending selection.
+    d->appliedThemeName = theme;
 
     Q_EMIT signalThemeChanged();
 }
@@ -733,7 +803,13 @@ void ThemeManager::populateThemeMenu()
 
     d->themeMenuActionGroup = new QActionGroup(d->themeMenuAction);
     connect(d->themeMenuActionGroup, SIGNAL(triggered(QAction*)),
-            this, SLOT(slotChangePalette()));
+            this, SLOT(slotChangePalette())
+#ifdef Q_OS_ANDROID
+            // Let the menu action and its popup input dispatch unwind before
+            // repolishing the entire open editor.
+            , Qt::QueuedConnection
+#endif
+            );
 
     QAction * action;
     QStringList schemeFiles = KoResourcePaths::findAllAssets("data", "color-schemes/*.colors");

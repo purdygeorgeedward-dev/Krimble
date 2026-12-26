@@ -1,0 +1,15 @@
+# 2026-12-25 — Dark Modern theme crash and softer Light Modern
+
+George reported a native crash switching to Dark Modern immediately after opening an image. His Krimble log records an Android foreground CRASH_NATIVE (reason 5, importance foreground, signal 11) at approximately 22:47:35 MST. This is separate from the prior cached LOW_MEMORY exit. The provided log does not contain a native stack trace, so the exact SIGSEGV origin is not established. George also said Light Modern is too light, and approved all the reported corrections.
+
+## Scoped changes
+- On Android, queue theme menu selections so the menu input callback unwinds before palette/font/stylesheet changes; serialize nested palette refreshes and coalesce the newest different request without retaining action pointers. Synchronous programmatic setCurrentTheme remains available. Record the actually applied theme separately from a potentially later checked action for the queued main-window refresh.
+- Set final theme flags before the synchronous PaletteChange notification. Snapshot guarded MDI windows before mutating them; guard action/view/window/toolbar/child traversal across synchronous notifications. In KisView, a canvas base is not proof that a canvas widget is installed: independently test the canvas widget and controller before updating. These are targeted mitigation of identified hazards, not proof of the specific crashing instruction.
+- Add KRIMBLE-THEME breadcrumbs to the existing Usage Logger for palette, font, MDI, stylesheet, notifier and view/action/toolbar refresh stages, and skipped unavailable canvas. No artwork or editor feature changes.
+- Light Modern only: soften near-white grays to a medium-light neutral palette (#c8c8c8 panels, #bdbdbd menu bar/alternate, #d5d5d5 fields, #a8a8a8 workspace/status, #999999 panel/outline). Keep dark primary text, blue accents, controls and geometry. The companion panel button style change is in the independently reviewed grip/bevel fix.
+- Include the custom utility title bar in the already-approved Venus-only navy title background and direct title label text color rule; no additional general palette changes.
+
+## Verification / follow-up
+Source checks: all originals matched the then-current release branch. Verified balanced conditional directives, unchanged Light Modern stylesheet rule/selector/size structure after normalizing color literals, and primary/secondary normal text contrast 5.87:1 on workspace, 8.35:1 on panels, 9.51:1 in fields, 4.87:1 for secondary tab text, 12.55:1 for selected-tab text. No Android build or on-device verification requested or run here.
+
+Device checklist once George authorizes the next candidate: open image and immediately choose Dark Modern; repeat with several images and floating/docked panels, cycle all available themes quickly, and verify palette, fonts, icons and theme persistence. Check Light Modern brightness and readable title/text/control states in portrait and landscape. If crash repeats, capture KRIMBLE-THEME final stage, exact exit reason and native backtrace when available. Do not call this confirmed crash resolution before the device test.

@@ -1,6 +1,7 @@
 # Krimble 2026-11-29: the scheme "Light Modern" (George, Nov 29 2026, ref 1000445754.jpg: "This is light modern." - medium grays: panels #4c4c4c, tab strip #3c3c3c, image area #242424, light text)
 # Krimble 2026-11-28: the scheme "Krimble Modern": the industry standard's optional modern interface (refs 1000445505-15; George: "Modern theme. Match colors and button style."). Neutral dark grays, a blue accent.
 # Krimble 2026-12-07 5:45 PM MST ("Show me an actual light modern instead of a second dark modern."): light again, in the light sheet's grays (panels 245, alternate 232, fields 255, words 44, dim words 110; KrimbleModernLightStyle.h). The medium-gray values are kept below, commented out.
+# 2026-12-25: George reports Light Modern is too light. Use medium-light neutral gray surfaces (panels 200, alternate 189, fields 213), dark text and the established blue accent.
 [ColorEffects:Disabled]
 Color=20,20,20
 ColorAmount=-0.5
@@ -22,12 +23,12 @@ IntensityAmount=0
 IntensityEffect=0
 
 [Colors:Button]
-BackgroundAlternate=232,232,232
-BackgroundNormal=245,245,245
+BackgroundAlternate=189,189,189
+BackgroundNormal=200,200,200
 DecorationFocus=20,115,230
 DecorationHover=20,115,230
 ForegroundActive=44,44,44
-ForegroundInactive=110,110,110
+ForegroundInactive=72,72,72
 ForegroundLink=44,44,44
 ForegroundNegative=44,44,44
 ForegroundNeutral=44,44,44
@@ -36,12 +37,12 @@ ForegroundPositive=44,44,44
 ForegroundVisited=44,44,44
 
 [Colors:Complementary]
-BackgroundAlternate=232,232,232
-BackgroundNormal=245,245,245
+BackgroundAlternate=189,189,189
+BackgroundNormal=200,200,200
 DecorationFocus=20,115,230
 DecorationHover=20,115,230
 ForegroundActive=44,44,44
-ForegroundInactive=110,110,110
+ForegroundInactive=72,72,72
 ForegroundLink=44,44,44
 ForegroundNegative=44,44,44
 ForegroundNeutral=44,44,44
@@ -64,12 +65,12 @@ ForegroundPositive=255,255,255
 ForegroundVisited=255,255,255
 
 [Colors:Tooltip]
-BackgroundAlternate=232,232,232
-BackgroundNormal=245,245,245
+BackgroundAlternate=189,189,189
+BackgroundNormal=213,213,213
 DecorationFocus=20,115,230
 DecorationHover=20,115,230
 ForegroundActive=44,44,44
-ForegroundInactive=110,110,110
+ForegroundInactive=72,72,72
 ForegroundLink=44,44,44
 ForegroundNegative=44,44,44
 ForegroundNeutral=44,44,44
@@ -78,12 +79,12 @@ ForegroundPositive=44,44,44
 ForegroundVisited=44,44,44
 
 [Colors:View]
-BackgroundAlternate=245,245,245
-BackgroundNormal=255,255,255
+BackgroundAlternate=200,200,200
+BackgroundNormal=213,213,213
 DecorationFocus=20,115,230
 DecorationHover=20,115,230
 ForegroundActive=44,44,44
-ForegroundInactive=110,110,110
+ForegroundInactive=72,72,72
 ForegroundLink=44,44,44
 ForegroundNegative=44,44,44
 ForegroundNeutral=44,44,44
@@ -92,12 +93,12 @@ ForegroundPositive=44,44,44
 ForegroundVisited=44,44,44
 
 [Colors:Window]
-BackgroundAlternate=232,232,232
-BackgroundNormal=245,245,245
+BackgroundAlternate=189,189,189
+BackgroundNormal=200,200,200
 DecorationFocus=20,115,230
 DecorationHover=20,115,230
 ForegroundActive=44,44,44
-ForegroundInactive=110,110,110
+ForegroundInactive=72,72,72
 ForegroundLink=44,44,44
 ForegroundNegative=44,44,44
 ForegroundNeutral=44,44,44
@@ -114,11 +115,11 @@ shadeSortColumn=true
 contrast=2
 
 [WM]
-activeBackground=232,232,232
-activeBlend=232,232,232
+activeBackground=189,189,189
+activeBlend=189,189,189
 activeForeground=44,44,44
-inactiveBackground=232,232,232
-inactiveBlend=232,232,232
+inactiveBackground=189,189,189
+inactiveBlend=189,189,189
 inactiveForeground=44,44,44
 
 # Medium-gray values, 2026-11-29 to 2026-12-07:

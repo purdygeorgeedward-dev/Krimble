@@ -30,6 +30,8 @@
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QList>
+#include <QPointer>
+#include <KisUsageLogger.h>
 #include <QPrintDialog>
 #include <QToolBar>
 #include <QStatusBar>
@@ -1239,19 +1241,46 @@ QScreen* KisView::currentScreen() const
 
 void KisView::slotThemeChanged(QPalette pal)
 {
-    this->setPalette(pal);
-    for (int i=0; i<this->children().size();i++) {
-        QWidget *w = qobject_cast<QWidget*> ( this->children().at(i));
-        if (w) {
-            w->setPalette(pal);
+    QPointer<KisView> self(this);
+    QList<QPointer<QWidget>> widgets;
+    for (QObject *child : children()) {
+        if (QWidget *widget = qobject_cast<QWidget *>(child)) widgets.append(widget);
+    }
+#ifdef Q_OS_ANDROID
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME view palette begin"));
+#endif
+    setPalette(pal);
+    for (const QPointer<QWidget> &widget : widgets) {
+        if (!self) return;
+        if (widget && widget->parent() == self.data()) {
+            widget->setPalette(pal);
         }
     }
-    if (canvasBase()) {
-        canvasBase()->canvasWidget()->setPalette(pal);
+
+    if (!self) return;
+#ifdef Q_OS_ANDROID
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME canvas palette begin"));
+#endif
+    // canvasBase() can exist before the actual canvas widget is installed.
+    // Re-read each pointer after synchronous palette notification.
+    if (KisCanvas2 *canvas = self->canvasBase()) {
+        if (QWidget *widget = canvas->canvasWidget()) {
+            QPointer<QWidget> canvasWidget(widget);
+            if (canvasWidget) canvasWidget->setPalette(pal);
+        } else {
+#ifdef Q_OS_ANDROID
+            KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME canvas widget not ready; skipped"));
+#endif
+        }
     }
-    if (canvasController()) {
-        canvasController()->setPalette(pal);
+    if (!self) return;
+    if (KisCanvasController *controller = self->canvasController()) {
+        QPointer<QWidget> controllerWidget(controller);
+        if (controllerWidget) controllerWidget->setPalette(pal);
     }
+#ifdef Q_OS_ANDROID
+    if (self) KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME view palette complete"));
+#endif
 }
 
 void KisView::slotUpdateDocumentTitle()

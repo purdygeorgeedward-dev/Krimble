@@ -1481,84 +1481,125 @@ void KisMainWindow::slotPreferences()
     }
 }
 
+// PaletteChange and icon refresh can synchronously destroy/reparent widgets.
+// Snapshot guards before issuing those notifications, rather than retaining
+// raw child pointers across an event callback.
+static void krimbleRefreshThemeWidgets(QWidget *root, const QPalette &palette, bool reloadIcons)
+{
+    QList<QPointer<QWidget>> widgets;
+    if (root) widgets.append(QPointer<QWidget>(root));
+    while (!widgets.isEmpty()) {
+        const QPointer<QWidget> widget = widgets.takeFirst();
+        if (!widget) continue;
+        for (QObject *child : widget->children()) {
+            if (QWidget *childWidget = qobject_cast<QWidget *>(child)) {
+                widgets.append(QPointer<QWidget>(childWidget));
+            }
+        }
+        if (reloadIcons) {
+            KisIconUtils::updateIconCommon(widget.data());
+        } else {
+            widget->setPalette(palette);
+        }
+    }
+}
+
 void KisMainWindow::updateTheme()
 {
-    // reload action icons!
-    Q_FOREACH (QAction *action, actionCollection()->actions()) {
-        KisIconUtils::updateIcon(action);
+    QPointer<KisMainWindow> self(this);
+    const QPalette palette = qApp->palette();
+#ifdef Q_OS_ANDROID
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME action icons begin"));
+#endif
+    // Updating an action icon can notify code that replaces actions.
+    QList<QPointer<QAction>> actions;
+    for (QAction *action : actionCollection()->actions()) actions.append(QPointer<QAction>(action));
+    for (const QPointer<QAction> &action : actions) {
+        if (!self) return;
+        if (action) KisIconUtils::updateIcon(action.data());
     }
-    if (d->mdiArea) {
-        d->mdiArea->setPalette(qApp->palette());
-        for (int i=0; i<d->mdiArea->subWindowList().size(); i++) {
-            QMdiSubWindow *window = d->mdiArea->subWindowList().at(i);
-            if (window) {
-                window->setPalette(qApp->palette());
-                KisView *view = qobject_cast<KisView*>(window->widget());
-                if (view) {
-                    view->slotThemeChanged(qApp->palette());
-                }
+
+    if (!self) return;
+    if (QPointer<QMdiArea> mdi = d->mdiArea) {
+        QList<QPointer<QMdiSubWindow>> windows;
+        for (QMdiSubWindow *window : mdi->subWindowList()) windows.append(QPointer<QMdiSubWindow>(window));
+#ifdef Q_OS_ANDROID
+        KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME mdi palette begin: %1 subwindows").arg(windows.size()));
+#endif
+        mdi->setPalette(palette);
+        for (const QPointer<QMdiSubWindow> &window : windows) {
+            if (!self) return;
+            if (!window) continue;
+            window->setPalette(palette);
+            if (!self) return;
+            if (!window) continue;
+            if (KisView *view = qobject_cast<KisView *>(window->widget())) {
+                view->slotThemeChanged(palette);
             }
         }
     }
 
+    if (!self) return;
     customizeTabBar();
 
-    // Update toolbars
-    {
-        Q_FOREACH (KisToolBar* aToolBar, toolBars()) {
-            QObjectList objects;
-            objects.append(aToolBar);
-            while (!objects.isEmpty()) {
-                QWidget* widget = qobject_cast<QWidget*>(objects.takeFirst());
-                if (widget) {
-                    objects.append(widget->children());
-                    widget->setPalette(qApp->palette());
-                }
-            }
-        }
+    if (!self) return;
+#ifdef Q_OS_ANDROID
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME toolbar palettes begin"));
+#endif
+    QList<QPointer<KisToolBar>> bars;
+    for (KisToolBar *bar : toolBars()) bars.append(QPointer<KisToolBar>(bar));
+    for (const QPointer<KisToolBar> &bar : bars) {
+        if (!self) return;
+        if (bar) krimbleRefreshThemeWidgets(bar.data(), palette, false);
     }
 }
 
 void KisMainWindow::slotThemeChanged()
 {
+    QPointer<KisMainWindow> self(this);
     KConfigGroup group(KSharedConfig::openConfig(), "theme");
 #ifndef Q_OS_HAIKU
-    if (group.readEntry("Theme", "") == d->themeManager->currentThemeName()) return;
-
-    // save theme changes instantly
-    group.writeEntry("Theme", d->themeManager->currentThemeName());
+#ifdef Q_OS_ANDROID
+    // The queued notification may be delivered after another action was
+    // checked, but before that action has actually applied its palette.
+    const QString appliedTheme = d->themeManager->appliedThemeName();
+#else
+    const QString appliedTheme = d->themeManager->currentThemeName();
 #endif
-    updateTheme();
+    if (group.readEntry("Theme", "") == appliedTheme) return;
 
-    // Make the other top level windows update as well
-    Q_FOREACH (QWidget* topLevelWidget, qApp->topLevelWidgets()) {
-        if (topLevelWidget == this) {
-            // Skip if the current top level widget is this window
-            continue;
-        }
-        if (topLevelWidget->isHidden()) {
-            // Skip unwanted top level widgets like menus, dropdowns, tooltips, etc.
-            continue;
-        }
-        KisMainWindow *topLevelMainWindow = qobject_cast<KisMainWindow*>(topLevelWidget);
+    // save the applied theme instantly
+    group.writeEntry("Theme", appliedTheme);
+#endif
+#ifdef Q_OS_ANDROID
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME main window refresh begin"));
+#endif
+    // Guard the entire top-level list before any view refresh dispatch.
+    QList<QPointer<QWidget>> topLevelWidgets;
+    for (QWidget *widget : qApp->topLevelWidgets()) topLevelWidgets.append(QPointer<QWidget>(widget));
+    updateTheme();
+    if (!self) return;
+
+    // Make the other top level windows update as well.
+    for (const QPointer<QWidget> &topLevelWidget : topLevelWidgets) {
+        if (!self) return;
+        // Skip the current window, stale objects and hidden popups.
+        if (!topLevelWidget || topLevelWidget.data() == self.data() || topLevelWidget->isHidden()) continue;
+        QPointer<KisMainWindow> topLevelMainWindow = qobject_cast<KisMainWindow *>(topLevelWidget.data());
         if (topLevelMainWindow) {
             topLevelMainWindow->updateTheme();
-            Q_EMIT topLevelMainWindow->themeChanged();
+            if (topLevelMainWindow) Q_EMIT topLevelMainWindow->themeChanged();
         } else {
-            QObjectList objects;
-            objects.append(topLevelWidget);
-            while (!objects.isEmpty()) {
-                QWidget* widget = qobject_cast<QWidget*>(objects.takeFirst());
-                if (widget) {
-                    objects.append(widget->children());
-                    KisIconUtils::updateIconCommon(widget);
-                }
-            }
+            krimbleRefreshThemeWidgets(topLevelWidget.data(), qApp->palette(), true);
         }
     }
 
+    if (!self) return;
     applyActionIconOverridesFromLocalXML();
-
+    if (!self) return;
+#ifdef Q_OS_ANDROID
+    KisUsageLogger::log(QStringLiteral("KRIMBLE-THEME main window refresh complete"));
+#endif
     Q_EMIT themeChanged();
 }
 

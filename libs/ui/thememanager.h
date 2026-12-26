@@ -47,6 +47,7 @@ public:
     ~ThemeManager() override;
 
     QString currentThemeName() const;
+    QString appliedThemeName() const;
     void    setCurrentTheme(const QString& name);
 
     void    setThemeMenuAction(KActionMenu* const action);
@@ -61,6 +62,7 @@ private Q_SLOTS:
     void slotChangePalette();
 
 private:
+    void    applyPalette();
     void    populateThemeMap();
     void    populateThemeMenu();
     QPixmap createSchemePreviewIcon(const KSharedConfigPtr& config);

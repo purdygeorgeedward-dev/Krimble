@@ -12,28 +12,29 @@ inline QString krimbleModernLightStyleSheet()
     // is super dark. It looks just like Dark Modern. Why? We have no good light themes."): Light Modern is light again, in the first
     // pass's own grays (near-white panels, dark words; kept below since Nov 29). The medium-gray sheet that replaced it is commented out
     // under "Medium-gray pass". The later fixes (tab padding, no bold selected tab, New dialog page color, scroll bars by the app style) stay.
+    // 2026-12-25: George reports Light Modern is too light. Keep its light-theme dark text, blue selections and all existing control geometry; soften only the gray surfaces.
     return QStringLiteral(R"KRIMBLE(
 * { color: #2c2c2c; }
-QMainWindow, QStatusBar { background: #d4d4d4; }
-QDialog, QDockWidget > QWidget, QToolBar, QTabWidget::pane { background: #f5f5f5; }
-QMenuBar { background: #e8e8e8; border: none; }
+QMainWindow, QStatusBar { background: #a8a8a8; }
+QDialog, QDockWidget > QWidget, QToolBar, QTabWidget::pane { background: #c8c8c8; }
+QMenuBar { background: #bdbdbd; border: none; }
 QMenuBar::item { background: transparent; color: #2c2c2c; }
-QMenuBar::item:selected, QMenuBar::item:pressed { background: #dadada; }
-QMenu { background: #ffffff; border: 1px solid #cfcfcf; border-radius: 8px; }
+QMenuBar::item:selected, QMenuBar::item:pressed { background: #adadad; }
+QMenu { background: #d5d5d5; border: 1px solid #999999; border-radius: 8px; }
 QMenu::item { background: transparent; color: #2c2c2c; }
 QMenu::item:selected { background: #1473e6; color: #ffffff; }
-QMenu::item:disabled { color: #a0a0a0; }
-QMenu::separator { height: 1px; background: #cfcfcf; margin: 4px 10px; }
-QDialog { border: 1px solid #c4c4c4; }
-QDockWidget { border: 1px solid #c4c4c4; }
-QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QTextEdit, QPlainTextEdit { background: #ffffff; color: #2c2c2c; border: 1px solid #b1b1b1; border-radius: 4px; selection-background-color: #1473e6; selection-color: #ffffff; }
-QAbstractItemView { background: #ffffff; color: #2c2c2c; border: 1px solid #cfcfcf; selection-background-color: #1473e6; selection-color: #ffffff; }
+QMenu::item:disabled { color: #777777; }
+QMenu::separator { height: 1px; background: #999999; margin: 4px 10px; }
+QDialog { border: 1px solid #999999; }
+QDockWidget { border: 1px solid #999999; }
+QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QTextEdit, QPlainTextEdit { background: #d5d5d5; color: #2c2c2c; border: 1px solid #858585; border-radius: 4px; selection-background-color: #1473e6; selection-color: #ffffff; }
+QAbstractItemView { background: #d5d5d5; color: #2c2c2c; border: 1px solid #999999; selection-background-color: #1473e6; selection-color: #ffffff; }
 QAbstractItemView::item:selected { background: #1473e6; color: #ffffff; }
-QTabBar::tab { background: #e8e8e8; color: #6e6e6e; border-top-left-radius: 8px; border-top-right-radius: 8px; }
+QTabBar::tab { background: #bdbdbd; color: #484848; border-top-left-radius: 8px; border-top-right-radius: 8px; }
 QTabBar::tab { padding: 4px 12px; }
-QTabBar::tab:selected { background: #f5f5f5; color: #000000; }
-QStackedWidget#m_widgetStack { background: #f5f5f5; }
-QToolTip { background: #ffffff; color: #2c2c2c; border: 1px solid #b1b1b1; border-radius: 4px; }
+QTabBar::tab:selected { background: #c8c8c8; color: #000000; }
+QStackedWidget#m_widgetStack { background: #c8c8c8; }
+QToolTip { background: #d5d5d5; color: #2c2c2c; border: 1px solid #858585; border-radius: 4px; }
 QCheckBox::indicator { border: 1px solid #707070; border-radius: 3px; background: transparent; }
 QCheckBox::indicator:checked { background: #1473e6; border-color: #1473e6; }
 )KRIMBLE");
