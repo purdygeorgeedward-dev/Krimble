@@ -234,7 +234,7 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
             if (button && button->isVisible()) right = qMin(right, button->geometry().left() - margin);
         }
         const QColor ink = venus ? QColor(Qt::white) : palette().color(QPalette::WindowText);
-        krimblePaintSixGripLines(p, QRectF(left, 0, right - left, height()), devicePixelRatioF(), ink);
+        krimblePaintPanelGripLines(p, QRectF(left, 0, right - left, height()), devicePixelRatioF(), ink);
     }
 }
 

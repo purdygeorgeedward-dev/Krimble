@@ -106,7 +106,7 @@ protected:
     {
         QPainter painter(this);
         const QColor gripColor = qApp->property("krimbleVenusTheme").toBool() ? QColor(Qt::white) : palette().color(QPalette::WindowText);
-        krimblePaintSixGripLines(painter, QRectF(rect()).adjusted(2, 0, -2, 0), devicePixelRatioF(), gripColor);
+        krimblePaintPanelGripLines(painter, QRectF(rect()).adjusted(2, 0, -2, 0), devicePixelRatioF(), gripColor);
     }
 
     void mousePressEvent(QMouseEvent *event) override

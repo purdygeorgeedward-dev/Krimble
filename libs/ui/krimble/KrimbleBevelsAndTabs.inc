@@ -116,9 +116,7 @@ protected:
             ps.fillRect(QRect(0, H - t, W, t), outline);
             if (!hideLeftHighlight) ps.fillRect(QRect(0, 0, t, H), outline);
             ps.fillRect(QRect(W - t, 0, t, H), outline);
-            // 2026-12-06 9:26 PM MST (.90 list 2 in every theme; "Can you fix the other issues you cited?"): the toolbox's right edge
-            // gets the divider's dark line here too: black, two screen pixels
-            if (m_target->objectName() == QLatin1String("ToolBox")) ps.fillRect(QRect(W - 2, 0, 2, H), Qt::black);   // two screen pixels, as in Mauve
+            // The toolbox uses the same single right and bottom outline as this theme's other panels.
             if (qApp->property("krimblePsEdgeBevel").toBool() && qobject_cast<QDockWidget*>(m_target.data())) {
                 const QColor krimbleLift = krimbleVisiblePanelHighlight(m_target->palette().color(QPalette::Window), 118);
                 if (!topIsTabbed) ps.fillRect(QRect(t, t, W - 2 * t, t), krimbleLift);
@@ -135,9 +133,13 @@ protected:
             }
             return;
         }
-        if (QMdiSubWindow *krimbleSub = qobject_cast<QMdiSubWindow*>(m_target.data())) {
-            if (krimbleSub->isMaximized()) return;
-        }
+        QMdiSubWindow *krimbleSub = qobject_cast<QMdiSubWindow*>(m_target.data());
+        if (krimbleSub && (krimbleSub->isMaximized() || (krimbleSub->mdiArea() && krimbleSub->mdiArea()->viewMode() == QMdiArea::TabbedView))) return;
+        const bool floatingImageTitle = krimbleSub && krimbleSub->mdiArea()
+            && krimbleSub->mdiArea()->viewMode() == QMdiArea::SubWindowView;
+        const int floatingTitleEnd = floatingImageTitle
+            ? (krimbleSub->widget() ? krimbleSub->widget()->geometry().top()
+               : krimbleSub->style()->pixelMetric(QStyle::PM_TitleBarHeight, nullptr, krimbleSub)) : 0;
         if (QToolBar *krimbleToolBar = qobject_cast<QToolBar*>(m_target.data())) {
             if (krimbleToolBar->height() < 24 || krimbleToolBar->actions().isEmpty()) return;
         }
@@ -196,7 +198,14 @@ protected:
             }
         }
         const bool bevelledPanel = qobject_cast<QDockWidget *>(m_target.data()) != nullptr && !recessed;
-        QColor topTone    = bevelledPanel ? krimbleVisiblePanelHighlight(krimbleBase, 185) : krimbleBase.lighter(recessed ? 30 : 170);
+        // The approved toolbox bevel uses the same subtle tone on both lit edges.
+        // The special/flat theme branches above retain their own established outlines.
+        const bool subtleToolbox = bevelledPanel && m_target->objectName() == QLatin1String("ToolBox");
+        const QColor subtleToolboxTone = QColor(qRound(krimbleBase.red() + (255 - krimbleBase.red()) * 0.20),
+                                               qRound(krimbleBase.green() + (255 - krimbleBase.green()) * 0.20),
+                                               qRound(krimbleBase.blue() + (255 - krimbleBase.blue()) * 0.20));
+        QColor topTone = subtleToolbox ? subtleToolboxTone
+            : (bevelledPanel ? krimbleVisiblePanelHighlight(krimbleBase, 185) : krimbleBase.lighter(recessed ? 30 : 170));
         if (!qobject_cast<QMenuBar*>(m_target.data()) && !qobject_cast<QDockWidget*>(m_target.data()) && !recessed && m_target) {
             if (QMainWindow *krimbleWin = qobject_cast<QMainWindow*>(m_target->window())) {
                 if (QMenuBar *krimbleBar = krimbleWin->menuBar()) {
@@ -206,8 +215,9 @@ protected:
             }
         }
         if (krimbleToolBoxTarget && !recessed && topTone.alpha() != 0) topTone = krimbleBase.lighter(250);   // was QColor(150, 160, 208)
-        const QColor leftTone   = bevelledPanel ? krimbleVisiblePanelHighlight(krimbleBase, 170)
-            : krimbleBase.lighter(recessed ? 83 : (krimbleToolBoxTarget ? 210 : 150));
+        const QColor leftTone = subtleToolbox ? subtleToolboxTone
+            : (bevelledPanel ? krimbleVisiblePanelHighlight(krimbleBase, 170)
+            : krimbleBase.lighter(recessed ? 83 : (krimbleToolBoxTarget ? 210 : 150)));
         // const QColor rightTone  = krimbleBase.lighter(recessed ? 170 : (krimbleToolBoxTarget ? 48 : 90));
         // const QColor bottomTone = recessed ? QColor(214, 222, 250) : (krimbleToolBoxTarget ? QColor(12, 13, 24) : QColor(32, 34, 56));
         // const QColor bottomTone = krimbleBase.lighter(recessed ? 300 : (krimbleToolBoxTarget ? 22 : 60));
@@ -215,18 +225,24 @@ protected:
         // Mauve the toolbox and every panel get a wider, darker shadow on the right and bottom: twice as wide (6 screen pixels, was 3), and
         // a little darker (right 70 of the panel color, was 90; bottom 45, was 60). Other themes and the menus are as before.
         const bool krimbleMauveShadow = !recessed && qApp->property("krimbleMauveTheme").toBool() && qobject_cast<QDockWidget*>(m_target.data());
-        const QColor rightTone  = krimbleBase.lighter(recessed ? 170 : (krimbleToolBoxTarget ? 48 : (krimbleMauveShadow ? 70 : 90)));
-        const QColor bottomTone = krimbleBase.lighter(recessed ? 300 : (krimbleToolBoxTarget ? 22 : (krimbleMauveShadow ? 45 : 60)));
+        // One shadow color for both toolbox edges; no second black stripe.
+        const QColor toolboxShadow = krimbleBase.lighter(70);
+        const QColor rightTone = subtleToolbox ? toolboxShadow : krimbleBase.lighter(recessed ? 170 : (krimbleToolBoxTarget ? 48 : (krimbleMauveShadow ? 70 : 90)));
+        const QColor bottomTone = subtleToolbox ? toolboxShadow : krimbleBase.lighter(recessed ? 300 : (krimbleToolBoxTarget ? 22 : (krimbleMauveShadow ? 45 : 60)));
         const qreal w = width();
         const qreal h = height();
         const qreal t = qMin(one, qMin(w, h) / 2.0);
         // Only existing panel highlights gain one physical pixel; shadows stay fixed.
-        const qreal highlightT = bevelledPanel ? qMin(4.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t;
+        const qreal highlightT = subtleToolbox ? qMin(4.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0)
+            : (bevelledPanel ? qMin(4.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t);
         // const qreal ts = (krimbleToolBoxTarget && !recessed) ? qMin(one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t;   // the toolbox's right and bottom shadow: one more line
         // Krimble 2026-11-29 (poo1: "Toolbox has insufficient shadow line thickness."): the toolbox's right and bottom shadow twice as thick
         // const qreal ts = (krimbleToolBoxTarget && !recessed) ? qMin(2.0 * one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0) : t;
-        const qreal ts = (krimbleToolBoxTarget && !recessed) ? qMin(2.0 * one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0)
-                                                             : (krimbleMauveShadow ? qMin(2.0 * one, qMin(w, h) / 2.0) : t);
+        // Four physical pixels on all toolbox edges, with one moderate shadow tone.
+        // Keep the earlier wider Mauve shadows on regular panels unchanged.
+        const qreal ts = subtleToolbox ? qMin(4.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0)
+            : ((krimbleToolBoxTarget && !recessed) ? qMin(2.0 * one + 1.0 / qMax<qreal>(1.0, devicePixelRatioF()), qMin(w, h) / 2.0)
+                                                  : (krimbleMauveShadow ? qMin(2.0 * one, qMin(w, h) / 2.0) : t));
         QDockWidget *dock = qobject_cast<QDockWidget*>(m_target.data());
         // const bool allEdges = !dock || dock->isFloating();
         // const bool allEdges = !dock || dock->isFloating() || krimbleToolBoxTarget;   // 674th+: the docked toolbox has all four edges too
@@ -236,14 +252,17 @@ protected:
         const bool allEdges = true;
         p.setPen(Qt::NoPen);
         if (!allEdges) {
-            p.fillRect(QRectF(0, 0, w, t), topTone);
+            if (!menuBarTarget) p.fillRect(QRectF(0, 0, w, t), topTone);
             p.fillRect(QRectF(0, h - t, w, t), bottomTone);
             p.setBrush(leftTone);
             { QPolygonF poly; poly << QPointF(0, 0) << QPointF(t, t) << QPointF(t, h - t) << QPointF(0, h); p.drawPolygon(poly); }
             return;
         }
-        p.setBrush(topIsTabbed ? QColor(Qt::transparent) : topTone);
-        { QPolygonF poly; poly << QPointF(0, 0) << QPointF(w, 0) << QPointF(w - ts, highlightT) << QPointF(highlightT, highlightT); p.drawPolygon(poly); }
+        // The menu bar does not need its full-width top highlight. Other edges and panels stay unchanged.
+        if (!menuBarTarget && !floatingImageTitle) {
+            p.setBrush(topIsTabbed ? QColor(Qt::transparent) : topTone);
+            QPolygonF poly; poly << QPointF(0, 0) << QPointF(w, 0) << QPointF(w - ts, highlightT) << QPointF(highlightT, highlightT); p.drawPolygon(poly);
+        }
         if (krimbleToolBoxTarget && !recessed) {
             QLinearGradient shade(QPointF(0, h - ts), QPointF(0, h));
             shade.setColorAt(0.0, krimbleBase.lighter(85));
@@ -261,11 +280,14 @@ protected:
         }
         { QPolygonF poly; poly << QPointF(0, h) << QPointF(w, h) << QPointF(w - ts, h - ts) << QPointF(highlightT, h - ts); p.drawPolygon(poly); }
         p.setClipping(false);
-        if (!hideLeftHighlight) {
+        if (!hideLeftHighlight || subtleToolbox) {
+            p.save();
+            if (floatingImageTitle) p.setClipRect(QRectF(0, floatingTitleEnd, w, qMax<qreal>(0, h - floatingTitleEnd)), Qt::IntersectClip);
             p.setBrush(leftTone);
             QPolygonF poly;
             poly << QPointF(0, 0) << QPointF(highlightT, highlightT) << QPointF(highlightT, h - ts) << QPointF(0, h);
             p.drawPolygon(poly);
+            p.restore();
         }
         // p.setBrush(rightTone);
         if (krimbleToolBoxTarget && !recessed) {
@@ -277,12 +299,7 @@ protected:
             p.setBrush(rightTone);
         }
         { QPolygonF poly; poly << QPointF(w, 0) << QPointF(w, h) << QPointF(w - ts, h - ts) << QPointF(w - ts, highlightT); p.drawPolygon(poly); }
-        // 2026-12-06 9:27 PM MST (.90 list 2: "Toolbox needs a darker shadow line. Match the divider."): the toolbox's right edge, where it
-        // meets the image, gets the divider's dark line: black, two screen pixels wide (as KoToolBoxDocker::paintEvent's divider)
-        if (m_target && m_target->objectName() == QLatin1String("ToolBox")) {
-            const qreal krimbleDividerDark = 2.0 / qMax<qreal>(1.0, devicePixelRatioF());
-            p.fillRect(QRectF(w - krimbleDividerDark, 0, krimbleDividerDark, h), Qt::black);
-        }
+        // The right shadow itself is the outer toolbox edge.
         if (QMenuBar *kBar = qobject_cast<QMenuBar*>(m_target.data())) {
             krimblePaintK(&p, krimbleMenuKRect(kBar), devicePixelRatioF());
         }

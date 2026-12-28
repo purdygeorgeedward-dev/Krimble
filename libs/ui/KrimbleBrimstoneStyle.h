@@ -14,7 +14,7 @@ QMainWindow, QDialog, QDockWidget, QDockWidget > QWidget, QStatusBar, QToolBar, 
 /* QMenuBar { background: #ffffff; border-bottom: 1px solid #000000; } */
 /* 2026-12-05 5:16 PM MST (George: "Brimstone has a flat white menu bar. It looks odd." "by the time Ps was in common use people were in
    Windows 95, so there was a lot of gray with bevels."): the menu bar is Brimstone's gray with a bevel, white above and #808080 below */
-QMenuBar { background: #c0c0c0; border-top: 1px solid #ffffff; border-bottom: 2px solid #808080; }
+QMenuBar { background: #c0c0c0; border-top: 1px solid transparent; border-bottom: 2px solid #808080; }
 QMenuBar::item { background: transparent; color: #000000; }
 QMenuBar::item:selected, QMenuBar::item:pressed { background: #000080; color: #ffffff; }
 /* QMenu { background: #ffffff; border: 1px solid #000000; } */

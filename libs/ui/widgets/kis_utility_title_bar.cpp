@@ -112,7 +112,7 @@ void KisUtilityTitleBar::paintEvent(QPaintEvent *event)
         QLayoutItem *item = d->mainLayout->itemAt(i);
         if (!item || !item->spacerItem()) continue;
         const QRect spacer = item->geometry();
-        krimblePaintSixGripLines(painter, QRectF(spacer.x() + 3, 0, spacer.width() - 6, height()), devicePixelRatioF(), ink);
+        krimblePaintPanelGripLines(painter, QRectF(spacer.x() + 3, 0, spacer.width() - 6, height()), devicePixelRatioF(), ink);
     }
 #endif
 }

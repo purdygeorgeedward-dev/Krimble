@@ -10,6 +10,9 @@
 #include <QPixmap>
 #include <QWidget>
 #include <QStyleOption>
+#include <QMainWindow>
+#include <QDockWidget>
+#include <QMdiArea>
 
 KisWideDockSeparatorStyle::KisWideDockSeparatorStyle(QStyle *baseStyle)
     : QProxyStyle(QStyleFactory::create(baseStyle->objectName()))
@@ -84,7 +87,34 @@ void KisWideDockSeparatorStyle::drawPrimitive(PrimitiveElement element, const QS
 #endif
 #ifdef Q_OS_ANDROID
     if (element == QStyle::PE_IndicatorDockWidgetResizeHandle) {
-        if (element == QStyle::PE_IndicatorDockWidgetResizeHandle) return;
+        // Keep the resize separator geometry and hit testing. Paint only the
+        // visible gap beside the docked toolbox with the adjoining canvas brush
+        // rather than showing a strip of the main window's panel color.
+        if (const auto *win = qobject_cast<const QMainWindow *>(widget)) {
+            const auto *toolbox = win->findChild<QDockWidget *>(QStringLiteral("ToolBox"), Qt::FindDirectChildrenOnly);
+            if (toolbox && toolbox->isVisible() && !toolbox->isFloating() && option->rect.height() > option->rect.width()) {
+                const QRect dock = toolbox->geometry();
+                const QRect gap = option->rect;
+                const Qt::DockWidgetArea dockArea = win->dockWidgetArea(toolbox);
+                const bool adjacent = (dockArea == Qt::LeftDockWidgetArea && gap.left() == dock.right() + 1)
+                    || (dockArea == Qt::RightDockWidgetArea && gap.right() == dock.left() - 1);
+                if (adjacent && gap.bottom() >= dock.top() && gap.top() <= dock.bottom()) {
+                    for (QMdiArea *canvas : win->findChildren<QMdiArea *>()) {
+                        if (!canvas->isVisible()) continue;
+                        const QBrush brush = canvas->background();
+                        if (brush.style() == Qt::NoBrush) continue;
+                        const QRect beside(gap.left(), qMax(gap.top(), dock.top()), gap.width(),
+                                           qMin(gap.bottom(), dock.bottom()) - qMax(gap.top(), dock.top()) + 1);
+                        painter->save();
+                        painter->setBrushOrigin(canvas->viewport()->mapTo(win, QPoint(0, 0)));
+                        painter->fillRect(beside, brush);
+                        painter->restore();
+                        break;
+                    }
+                }
+            }
+        }
+        return;
         {
             const int originalWidth = QProxyStyle::pixelMetric(QStyle::PM_DockWidgetSeparatorExtent, option, widget) * 2;
             QStyleOption originalLook(*option);

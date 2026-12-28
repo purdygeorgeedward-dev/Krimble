@@ -186,15 +186,24 @@ protected:
             const int W = qRound(width() * dpr);
             const int H = qRound(height() * dpr);
             const int px = qMax(1, qRound(dpr));              // one line, in screen pixels
-            const int step = qMax(2 * px, qRound(2.5 * dpr));  // line to line
+            const int preferredStep = qMax(2 * px, qRound(2.5 * dpr));  // line to line
             // const int sep = 2;                                 // the divider: one dark pixel row above one light one
             const int sep = 4;                                 // George, 2026-11-30 8:15 PM MST: "The divider at the top of the toolbox needs to go all the way through and should double in thickness." Two dark rows above two light ones, drawn by KoToolBoxDocker::paintEvent across the whole toolbox
             const int margin = qRound(6.0 * dpr);
             const int inset = qRound(qMin<qreal>(18.0, width() * 0.2) * dpr);
-            const int room = H - sep - 2 * margin;
-            const int lines = qMax(1, (room - px) / step + 1);
-            const int first = (H - sep - ((lines - 1) * step + px)) / 2;
-            for (int n = 0; n < lines; ++n) p.fillRect(QRect(inset, first + n * step, W - 2 * inset, px), line);
+            constexpr int lines = 5;
+            const int usable = H - sep;
+            if (usable < 2 * lines - 1 || W - 2 * inset <= 0) { p.restore(); return; }
+            const int thick = qMin(px, qMax(1, (usable - (lines - 1)) / lines));
+            // Preserve the five strokes; reduce margins/pitch only if the slot is tight.
+            const int safeMargin = qMin(margin, qMax(0, (usable - lines * thick - (lines - 1)) / 2));
+            const int room = usable - 2 * safeMargin;
+            const int step = qMin(preferredStep, (room - thick) / (lines - 1));
+            if (step <= thick) { p.restore(); return; }
+            const int span = (lines - 1) * step + thick;
+            // Owner-approved one physical pixel downward, clamped inside the grip slot.
+            const int first = qMin(usable - span, (usable - span) / 2 + 1);
+            for (int n = 0; n < lines; ++n) p.fillRect(QRect(inset, first + n * step, W - 2 * inset, thick), line);
             // p.fillRect(QRect(0, H - 2, W, 1), QColor(0, 0, 0));
             // p.fillRect(QRect(0, H - 1, W, 1), QColor(255, 255, 255, 110));
             // (the divider moved to KoToolBoxDocker::paintEvent, so it runs through the frame edge to edge)

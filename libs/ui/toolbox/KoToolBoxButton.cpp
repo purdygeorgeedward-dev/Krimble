@@ -232,6 +232,33 @@ void KoToolBoxButton::krimblePaintRaisedBox(QWidget *widget, bool down)
         return;
     }
     const bool venus = qApp->property("krimbleVenusTheme").toBool();
+    if (!venus) {
+        // 2026-12-28 05:24 MST (George: "The six pixel button bevels are perfect btw.").
+        // Raised is a perimeter treatment only. The unselected face, glyph, selected state
+        // and hit area are untouched. Equal six-physical-pixel mitered highlight/shadow.
+        const qreal dpr = KrimbleBW::dprOf(box);
+        const QRect px = KrimbleBW::toPx(QRectF(widget->rect()), dpr);
+        const int thickness = qMin(6, (qMin(px.width(), px.height()) - 1) / 2);
+        if (thickness <= 0) return;
+        const QColor base = widget->palette().color(QPalette::Window);
+        const QColor lift(qRound(base.red() + (255 - base.red()) * 0.20),
+                          qRound(base.green() + (255 - base.green()) * 0.20),
+                          qRound(base.blue() + (255 - base.blue()) * 0.20));
+        const QColor shade = base.lighter(70);
+        const QColor tl = down ? shade : lift;
+        const QColor br = down ? lift : shade;
+        box.scale(1.0 / dpr, 1.0 / dpr);
+        const qreal x = px.x(), y = px.y(), w = px.width(), h = px.height(), t = thickness;
+        box.setPen(Qt::NoPen);
+        box.setBrush(tl);
+        box.drawPolygon(QPolygonF() << QPointF(x,y) << QPointF(x+w,y) << QPointF(x+w-t,y+t) << QPointF(x+t,y+t));
+        box.drawPolygon(QPolygonF() << QPointF(x,y) << QPointF(x+t,y+t) << QPointF(x+t,y+h-t) << QPointF(x,y+h));
+        box.setBrush(br);
+        box.drawPolygon(QPolygonF() << QPointF(x+w,y) << QPointF(x+w,y+h) << QPointF(x+w-t,y+h-t) << QPointF(x+w-t,y+t));
+        box.drawPolygon(QPolygonF() << QPointF(x,y+h) << QPointF(x+w,y+h) << QPointF(x+w-t,y+h-t) << QPointF(x+t,y+h-t));
+        return;
+    }
+    // Venus retains its separately approved theme-specific rendering.
     const QRect r = venus ? widget->rect() : widget->rect().adjusted(1, 1, -1, -1);
     const QColor krimbleWindow = qApp->palette().color(QPalette::Window);
     const bool krimbleLight = krimbleWindow.lightness() > 150;
@@ -616,6 +643,24 @@ void KoToolBoxButton::paintEvent(QPaintEvent *event)
         // 2026-12-05 5:15 PM MST (George: "Do the white parts in the icons"): in Brimstone the inside of each symbol is white, as on the
         // old toolboxes (Silhouette symbols; Color symbols keep their own colors)
         if (krimbleBrim && !KrimbleToolboxIcons::colorMode() && !opt.icon.isNull()) opt.icon = krimbleWhiteFill(opt.icon, opt.iconSize, devicePixelRatioF());
+        // 2026-12-28 05:26 MST (George: "And move the smudge icon 2 pixels to the left. It looks off center").
+        // Offset only the displayed glyph on its existing transparent canvas, in physical pixels.
+        // The original asset, icon size, cell geometry, and touch target remain unchanged.
+        if (m_toolAction && m_toolAction->iconName() == QLatin1String("krita_tool_smudge") && !opt.icon.isNull()) {
+            const qreal dpr = devicePixelRatioF();
+            QPixmap pm = opt.icon.pixmap(opt.iconSize * dpr);
+            if (!pm.isNull()) {
+                pm.setDevicePixelRatio(1.0);
+                QPixmap shifted(pm.size());
+                shifted.fill(Qt::transparent);
+                {
+                    QPainter glyph(&shifted);
+                    glyph.drawPixmap(-2, 0, pm);
+                }
+                shifted.setDevicePixelRatio(dpr);
+                opt.icon = QIcon(shifted);
+            }
+        }
         stylePainter.drawComplexControl(QStyle::CC_ToolButton, opt);
     }
     // 2026-12-05 5:15 PM MST (George, Brimstone vs the old v4 and v6 toolboxes: "Do the white parts in the icons and the other changes."):

@@ -250,7 +250,11 @@ public:
         painter->fillRect(r, base);
         painter->fillRect(QRect(r.left(), r.top(), r.width(), t), base.lighter(170));
         painter->fillRect(QRect(r.left(), r.top(), t, r.height()), base.lighter(150));
-        painter->fillRect(QRect(r.left(), r.bottom() - t + 1, r.width(), t), base.lighter(60));
+        const auto *subWindow = qobject_cast<const QMdiSubWindow *>(widget);
+        const bool tabbedImage = subWindow && subWindow->mdiArea()
+            && subWindow->mdiArea()->viewMode() == QMdiArea::TabbedView;
+        // Tabbed image documents merge into the workspace; floating frames keep their bottom shadow.
+        if (!tabbedImage) painter->fillRect(QRect(r.left(), r.bottom() - t + 1, r.width(), t), base.lighter(60));
         painter->fillRect(QRect(r.right() - t + 1, r.top(), t, r.height()), base.lighter(90));
         painter->restore();
     }
@@ -381,6 +385,41 @@ public:
         painter->restore();
     }
 
+    // The desktop style rounds title corners using stair-stepped dark points.
+    // Retain the existing window mask and hit geometry, but paint the floating
+    // image title face and its smooth inset highlight in one pass.
+    void krimblePaintFloatingTitleFace(QPainter *painter, const QStyleOptionTitleBar *tb,
+                                      const QWidget *widget) const
+    {
+        const QRectF r(tb->rect);
+        const QColor base = tb->palette.color(QPalette::Window);
+        const qreal dpr = krimbleDpr(widget);
+        const qreal stroke = 2.0 / dpr;
+        const qreal inset = qMax<qreal>(1.0, stroke);
+        const qreal radius = qMin<qreal>(6.0, qMin(r.width()/2.0, r.height()/2.0));
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        QLinearGradient face(r.topLeft(), r.bottomLeft());
+        face.setColorAt(0.0, base.lighter(114));
+        face.setColorAt(0.5, base.lighter(102));
+        face.setColorAt(1.0, base);
+        painter->fillRect(r, face);
+        if (radius > inset && r.width() > 2 * radius && r.height() > radius + inset) {
+            QPainterPath highlight;
+            highlight.moveTo(r.left() + inset, r.bottom() - inset);
+            highlight.lineTo(r.left() + inset, r.top() + radius);
+            highlight.quadTo(r.left() + inset, r.top() + inset, r.left() + radius, r.top() + inset);
+            highlight.lineTo(r.right() - radius, r.top() + inset);
+            painter->setPen(QPen(base.lighter(120), stroke, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            painter->setBrush(Qt::NoBrush);
+            painter->drawPath(highlight);
+        }
+        // Existing lower title separator, distinct from the tabbed image bottom edge.
+        painter->setRenderHint(QPainter::Antialiasing, false);
+        painter->fillRect(QRectF(r.left(), r.bottom() - stroke, r.width(), stroke), base.darker(180));
+        painter->restore();
+    }
+
     void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override
     {
         if (control == QStyle::CC_TitleBar) {
@@ -398,7 +437,11 @@ public:
                 // 2026-12-07 6:05 PM MST: the buttons are drawn below (krimblePaintButton), so the close button is always an X
                 const QList<SubControl> krimbleOwnButtons = krimbleButtons(titleBar, widget);
                 for (SubControl sc : krimbleOwnButtons) copy.subControls &= ~sc;
-                QProxyStyle::drawComplexControl(control, &copy, painter, widget);
+                const auto *subWindow = qobject_cast<const QMdiSubWindow *>(widget);
+                const bool floatingImage = subWindow && !subWindow->isMaximized() && subWindow->mdiArea()
+                    && subWindow->mdiArea()->viewMode() == QMdiArea::SubWindowView;
+                if (floatingImage) krimblePaintFloatingTitleFace(painter, &copy, widget);
+                else QProxyStyle::drawComplexControl(control, &copy, painter, widget);
                 for (SubControl sc : krimbleOwnButtons) if (titleBar->subControls & sc) krimblePaintButton(painter, titleBar, sc, widget);
                 const qreal dpr = krimbleDpr(widget);
                 painter->save();
@@ -453,95 +496,113 @@ static bool krimbleDragDockingOn()
     return v.toBool();
 }
 
+// Visible only during a deliberate floating-panel drag, never a hit target.
+class KrimbleDockDropPreview : public QWidget
+{
+public:
+    explicit KrimbleDockDropPreview(QWidget *parent) : QWidget(parent)
+    {
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setAttribute(Qt::WA_NoSystemBackground);
+        hide();
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter painter(this);
+        const QColor accent(0x0b, 0x87, 0xdd);
+        QColor fill = accent;
+        fill.setAlpha(58);
+        painter.fillRect(rect(), fill);
+        const qreal px = 2.0 / qMax<qreal>(1.0, devicePixelRatioF());
+        const QRectF border = QRectF(rect()).adjusted(px / 2, px / 2, -px / 2, -px / 2);
+        painter.setPen(QPen(accent, px));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawRect(border);
+    }
+};
+
 class KrimbleDockTolerance : public QObject
 {
 public:
-    static const int Distance = 4;
-    static const int DwellMs = 350;
+    static constexpr int DwellMs = 500;
+    static constexpr int SideReach = 12;
+    static constexpr int RightReach = 16;
 
     KrimbleDockTolerance(QMainWindow *win, QDockWidget *dock)
-        : QObject(dock), m_win(win), m_dock(dock) {}
+        : QObject(dock), m_win(win), m_dock(dock)
+    {
+        m_previewTimer.setSingleShot(true);
+        m_previewTimer.setTimerType(Qt::PreciseTimer);
+        QObject::connect(&m_previewTimer, &QTimer::timeout, this, [this]() {
+            if (!m_dragging || !m_dock->isFloating() || !krimbleDragDockingOn()) return;
+            const Target now = targetAt(m_lastPos);
+            if (!sameTarget(now, m_hover) || !valid(now)) return;
+            const qint64 remaining = DwellMs - m_hoverClock.elapsed();
+            if (remaining > 0) m_previewTimer.start(int(remaining));
+            else showPreview(now);
+        });
+    }
+
+    ~KrimbleDockTolerance() override
+    {
+        delete m_preview.data();
+    }
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override
     {
-        if ((watched != m_dock && watched != m_dock->titleBarWidget())
-            || (!m_dock->isFloating() && !m_dragging)) {
+        if (watched != m_dock && watched != m_dock->titleBarWidget()) return false;
+        if (m_dragging && watched == m_dock && event->type() == QEvent::Hide) {
+            clearHover();
+            m_dragging = false;
+            m_dock->setAllowedAreas(m_savedAreas);
             return false;
         }
+        if (!m_dock->isFloating() && !m_dragging) return false;
+
         if (event->type() == QEvent::MouseMove && m_dock->isFloating()) {
-            QMouseEvent *mouse = static_cast<QMouseEvent*>(event);
-            if (mouse->buttons() & Qt::LeftButton) {
-                const QPoint p = mouse->globalPos();
-                // 2026-12-05 5:40 PM MST (George, 1.0.89: "The side panels don't drag into order together anymore or show the light up box thing to show where they should land when you move them."): picklist 40 (Nov 27) had taken out docking onto another panel, which is how panels were put in order; it is back, after the finger has moved 120 units
-                if (!m_dragging) {
-                    m_startPos = p;
-                    m_startDockPos = m_dock->pos();   // KRIMBLE 2026-12-07 9:45 PM MST: where it goes back to if let go over a screen dot
-                    m_others.clear();
-                    if (m_dock->objectName() != QLatin1String("ToolBox")) {
-                        Q_FOREACH (QDockWidget *other, m_win->findChildren<QDockWidget*>()) {
-                            if (other != m_dock && !other->isFloating() && other->isVisible()) m_others.append(other);
-                        }
-                    }
+            const auto *mouse = static_cast<QMouseEvent*>(event);
+            if (!(mouse->buttons() & Qt::LeftButton)) {
+                if (m_dragging) {
+                    clearHover();
+                    m_dragging = false;
+                    m_dock->setAllowedAreas(m_savedAreas);
                 }
-                const QRect r(m_win->mapToGlobal(QPoint(0, 0)), m_win->size());
-                Qt::DockWidgetAreas allowed = Qt::NoDockWidgetArea;
-                if (p.x() - r.left() < Distance) allowed |= Qt::LeftDockWidgetArea;
-                if (r.right() - p.x() < Distance) allowed |= Qt::RightDockWidgetArea;
-                if (p.y() - r.top() < Distance) allowed |= Qt::TopDockWidgetArea;
-                if (r.bottom() - p.y() < Distance) allowed |= Qt::BottomDockWidgetArea;
-                {
-                    Qt::DockWidgetAreas reachAreas = Qt::NoDockWidgetArea;
-                    if (p.x() - r.left() < 14) reachAreas |= Qt::LeftDockWidgetArea;
-                    if (r.right() - p.x() < 28) reachAreas |= Qt::RightDockWidgetArea;
-                    if (p.y() - r.top() < 14) reachAreas |= Qt::TopDockWidgetArea;
-                    if (r.bottom() - p.y() < 14) reachAreas |= Qt::BottomDockWidgetArea;
-                    if (reachAreas != m_reachMask) {
-                        m_reachMask = reachAreas;
-                        m_reachClock.restart();
-                    }
-                    if (m_reachMask == Qt::NoDockWidgetArea || m_reachClock.elapsed() < DwellMs) {
-                        allowed = Qt::NoDockWidgetArea;       // not deliberate (yet): no side of the window (panels to tab with are added below)
-                    }
-                }
-                if (m_dock->objectName() == QLatin1String("ToolBox")) allowed = Qt::NoDockWidgetArea;
-                if (!krimbleDragDockingOn()) allowed = Qt::NoDockWidgetArea;
-                if (m_dock->allowedAreas() != allowed) {
-                    m_dock->setAllowedAreas(allowed);
-                }
+                return false;
+            }
+
+            const QPoint p = mouse->globalPos();
+            if (!m_dragging) {
+                m_startPos = p;
+                m_startDockPos = m_dock->pos();
+                m_savedAreas = m_dock->allowedAreas();
                 m_dragging = true;
+                clearHover();
             }
+            // Only our explicitly lit target can finish a dock. Suppress Qt's
+            // independent native snap until after the release event is handled.
+            if (m_dock->allowedAreas() != Qt::NoDockWidgetArea)
+                m_dock->setAllowedAreas(Qt::NoDockWidgetArea);
+            m_lastPos = p;
+            updateHover(targetAt(p));
         } else if (event->type() == QEvent::MouseButtonRelease && m_dragging) {
+            const auto *mouse = static_cast<QMouseEvent*>(event);
+            if (mouse->button() != Qt::LeftButton) return false;
+            const QPoint releasePos = mouse->globalPos();
+            const Target now = targetAt(releasePos);
+            const bool confirmed = valid(now) && sameTarget(now, m_hover)
+                && m_hoverClock.isValid() && m_hoverClock.elapsed() >= DwellMs
+                && m_preview && m_preview->isVisible();
+            const bool approvedTab = confirmed && now.tab;
+            const QPointer<QDockWidget> tabTarget = approvedTab ? now.panel : QPointer<QDockWidget>();
+            const Qt::DockWidgetArea approvedArea = confirmed ? now.area : Qt::NoDockWidgetArea;
+            const Qt::DockWidgetAreas restoreAreas = m_savedAreas;
+            clearHover();
             m_dragging = false;
-            const QPoint releasePos = static_cast<QMouseEvent*>(event)->globalPos();
-            QPointer<QDockWidget> tabTarget;
-            if (krimbleDragDockingOn() && m_dock->objectName() != QLatin1String("ToolBox")
-                && (releasePos - m_startPos).manhattanLength() >= QApplication::startDragDistance()) {
-                for (const QPointer<QDockWidget> &other : qAsConst(m_others)) {
-                    if (!other || other == m_dock || other->isFloating() || !other->isVisible()
-                        || other->objectName() == QLatin1String("ToolBox")) continue;
-                    bool onTarget = other->rect().contains(other->mapFromGlobal(releasePos));
-                    if (!onTarget && !m_win->tabifiedDockWidgets(other).isEmpty()) {
-                        for (QTabBar *bar : m_win->findChildren<QTabBar *>(QString(), Qt::FindDirectChildrenOnly)) {
-                            if (!bar->isVisible() || bar->currentIndex() < 0
-                                || !bar->rect().contains(bar->mapFromGlobal(releasePos))) continue;
-                            QString activeTitle = bar->tabText(bar->currentIndex());
-                            QString targetTitle = other->windowTitle();
-                            onTarget = activeTitle.remove(QLatin1Char('&')) == targetTitle.remove(QLatin1Char('&'));
-                            if (onTarget) break;
-                        }
-                    }
-                    if (onTarget) {
-                        tabTarget = other;
-                        break;
-                    }
-                }
-            }
-            m_others.clear();
-            const bool dwelled = m_reachMask != Qt::NoDockWidgetArea && m_reachClock.isValid() && m_reachClock.elapsed() >= DwellMs;
-            m_reachMask = Qt::NoDockWidgetArea;
-            // KRIMBLE 2026-12-07 9:45 PM MST ("like dragging ... the side panels or the toolbox ... to the second screen"): a panel
-            // let go over a screen dot goes to that screen, back at the place its drag started.
+
+            // Preserve virtual-screen drag transfer independently of docking.
             if (QWidget *dots = m_win->findChild<QWidget*>(QStringLiteral("krimbleScreenDots"))) {
                 const int count = dots->property("krimbleScreenCount").toInt();
                 const QPoint local = dots->mapFromGlobal(releasePos);
@@ -550,9 +611,10 @@ protected:
                     QPointer<QDockWidget> sent(m_dock);
                     QPointer<QWidget> dotsGuard(dots);
                     const QPoint back = m_startDockPos;
-                    QTimer::singleShot(0, m_dock, [sent, dotsGuard, back, target]() {
-                        if (!sent || !dotsGuard) return;
-                        sent->setAllowedAreas(Qt::AllDockWidgetAreas);
+                    QTimer::singleShot(0, m_dock, [sent, dotsGuard, back, target, restoreAreas]() {
+                        if (!sent) return;
+                        sent->setAllowedAreas(restoreAreas);
+                        if (!dotsGuard) return;
                         if (sent->isFloating()) sent->move(back);
                         dotsGuard->setProperty("krimbleSendItem", QVariant::fromValue<QObject*>(sent.data()));
                         dotsGuard->setProperty("krimbleSendTo", target);
@@ -560,82 +622,171 @@ protected:
                     return false;
                 }
             }
+
             QPointer<QDockWidget> dock(m_dock);
             QPointer<QMainWindow> window(m_win);
-            QTimer::singleShot(0, m_dock, [dock, window, tabTarget, releasePos, dwelled]() {
-                if (dock) {
-                    dock->setAllowedAreas(Qt::AllDockWidgetAreas);
-                }
-                if (!dock || !window) return;
-                if (tabTarget && !tabTarget->isFloating() && tabTarget->isVisible()) {
-                    const Qt::DockWidgetArea area = window->dockWidgetArea(tabTarget);
-                    if (area != Qt::NoDockWidgetArea) {
-                        if (dock->isFloating()) {
-                            window->addDockWidget(area, dock);
-                            dock->setFloating(false);
-                        }
-                        window->tabifyDockWidget(tabTarget, dock);
-                        dock->show();
-                        dock->raise();
-                        return;
-                    }
-                }
-                // if (!dock->isFloating()) return;
-                if (!dock->isFloating()) {
-                    // Dec 11, 2026 ("We need to just pull the stacking feature."): Qt's own drop put the panel below or
-                    // beside the panels on that side. It joins them as a tab instead.
-                    krimbleTabIntoSide(window, dock, window->dockWidgetArea(dock));
+            QTimer::singleShot(0, m_dock, [dock, window, tabTarget, approvedTab, approvedArea, restoreAreas]() {
+                if (!dock) return;
+                dock->setAllowedAreas(restoreAreas);
+                if (!window || !dock->isFloating() || !krimbleDragDockingOn()
+                    || approvedArea == Qt::NoDockWidgetArea || !restoreAreas.testFlag(approvedArea)) return;
+
+                if (approvedTab) {
+                    if (!tabTarget || tabTarget->isFloating() || !tabTarget->isVisible()
+                        || window->dockWidgetArea(tabTarget) != approvedArea) return;
+                    window->addDockWidget(approvedArea, dock);
+                    dock->setFloating(false);
+                    window->tabifyDockWidget(tabTarget, dock);
+                    dock->show();
+                    dock->raise();
                     return;
                 }
-                if (!dwelled) return;
-                if (!krimbleDragDockingOn()) return;
-                const QRect r(window->mapToGlobal(QPoint(0, 0)), window->size());
-                const int toLeft = releasePos.x() - r.left();
-                const int toRight = r.right() - releasePos.x();
-                const int toTop = releasePos.y() - r.top();
-                const int toBottom = r.bottom() - releasePos.y();
-                const int nearest = qMin(qMin(toLeft, toRight), qMin(toTop, toBottom));
-                const int reach = (nearest == toRight) ? 28 : 14;
-                if (nearest > reach) return;
-                // const Qt::DockWidgetArea area = (nearest == toLeft) ? Qt::LeftDockWidgetArea
-                //                               : (nearest == toRight) ? Qt::RightDockWidgetArea
-                //                               : (nearest == toTop) ? Qt::TopDockWidgetArea
-                //                               : Qt::BottomDockWidgetArea;
-                // window->addDockWidget(area, dock);
-                Qt::DockWidgetArea area = (nearest == toLeft) ? Qt::LeftDockWidgetArea
-                                        : (nearest == toRight) ? Qt::RightDockWidgetArea
-                                        : (nearest == toTop) ? Qt::TopDockWidgetArea
-                                        : Qt::BottomDockWidgetArea;
+
                 if (dock->objectName() == QLatin1String("ToolBox")) {
-                    if (area == Qt::TopDockWidgetArea) {
-                        if (toRight <= 28) area = Qt::RightDockWidgetArea;
-                        else if (toLeft <= 14) area = Qt::LeftDockWidgetArea;
+                    // A deliberate left-edge drop still pins the floating toolbox.
+                    if (approvedArea == Qt::LeftDockWidgetArea) {
+                        QMetaObject::invokeMethod(dock, "krimbleSnapToLeftEdge");
+                        return;
                     }
-                    // Krimble 2026-11-29 (poo1: "no column"): let go at the left edge, the toolbox is pinned there, still floating
-                    if (area == Qt::LeftDockWidgetArea) { QMetaObject::invokeMethod(dock, "krimbleSnapToLeftEdge"); return; }
-                    const bool side = (area == Qt::LeftDockWidgetArea || area == Qt::RightDockWidgetArea);
-                    window->addDockWidget(area, dock, side ? Qt::Horizontal : Qt::Vertical);
+                    const bool side = approvedArea == Qt::RightDockWidgetArea;
+                    window->addDockWidget(approvedArea, dock, side ? Qt::Horizontal : Qt::Vertical);
                 } else {
-                    window->addDockWidget(area, dock);
+                    window->addDockWidget(approvedArea, dock);
                 }
                 dock->setFloating(false);
                 dock->show();
-                krimbleTabIntoSide(window, dock, area);   // Dec 11, 2026 ("We need to just pull the stacking feature."): a tab, not stacked
+                krimbleTabIntoSide(window, dock, approvedArea);
             });
         }
         return false;
     }
 
 private:
+    struct Target {
+        QPointer<QDockWidget> panel;
+        Qt::DockWidgetArea area = Qt::NoDockWidgetArea;
+        QRect rect;
+        bool tab = false;
+    };
+
+    static bool valid(const Target &target)
+    {
+        return target.area != Qt::NoDockWidgetArea && !target.rect.isEmpty()
+            && (!target.tab || target.panel);
+    }
+
+    static bool sameTarget(const Target &a, const Target &b)
+    {
+        return a.panel == b.panel && a.area == b.area && a.tab == b.tab;
+    }
+
+    Target targetAt(const QPoint &p) const
+    {
+        if (!krimbleDragDockingOn()
+            || (p - m_startPos).manhattanLength() < QApplication::startDragDistance()) return {};
+        const QRect bounds(m_win->mapToGlobal(QPoint(0, 0)), m_win->size());
+        if (!bounds.contains(p)) return {};
+        // Virtual-screen controls take precedence and are not dock targets.
+        if (QWidget *dots = m_win->findChild<QWidget*>(QStringLiteral("krimbleScreenDots"))) {
+            if (dots->property("krimbleScreenCount").toInt() > 1 && dots->isVisible()
+                && dots->rect().contains(dots->mapFromGlobal(p))) return {};
+        }
+        const bool toolbox = m_dock->objectName() == QLatin1String("ToolBox");
+        if (!toolbox) {
+            Q_FOREACH (QDockWidget *other, m_win->findChildren<QDockWidget*>(QString(), Qt::FindDirectChildrenOnly)) {
+                if (other == m_dock || other->isFloating() || !other->isVisible()
+                    || other->objectName() == QLatin1String("ToolBox")) continue;
+                const Qt::DockWidgetArea area = m_win->dockWidgetArea(other);
+                if (area == Qt::NoDockWidgetArea || !m_savedAreas.testFlag(area)) continue;
+                QRect targetRect(other->mapToGlobal(QPoint(0, 0)), other->size());
+                bool onTarget = targetRect.contains(p);
+                if (!onTarget && !m_win->tabifiedDockWidgets(other).isEmpty()) {
+                    for (QTabBar *bar : m_win->findChildren<QTabBar *>(QString(), Qt::FindDirectChildrenOnly)) {
+                        if (!bar->isVisible() || bar->currentIndex() < 0
+                            || !bar->rect().contains(bar->mapFromGlobal(p))) continue;
+                        QString activeTitle = bar->tabText(bar->currentIndex());
+                        QString targetTitle = other->windowTitle();
+                        if (activeTitle.remove(QLatin1Char('&')) == targetTitle.remove(QLatin1Char('&'))) {
+                            onTarget = true;
+                            targetRect = targetRect.united(QRect(bar->mapToGlobal(QPoint(0, 0)), bar->size()));
+                            break;
+                        }
+                    }
+                }
+                if (onTarget) return {QPointer<QDockWidget>(other), area, targetRect.intersected(bounds), true};
+            }
+        }
+        const int left = p.x() - bounds.left(), right = bounds.right() - p.x();
+        const int top = p.y() - bounds.top(), bottom = bounds.bottom() - p.y();
+        const int nearest = qMin(qMin(left, right), qMin(top, bottom));
+        const int reach = nearest == right ? RightReach : SideReach;
+        if (nearest > reach) return {};
+        Qt::DockWidgetArea area = nearest == left ? Qt::LeftDockWidgetArea
+            : nearest == right ? Qt::RightDockWidgetArea
+            : nearest == top ? Qt::TopDockWidgetArea : Qt::BottomDockWidgetArea;
+        if (toolbox && area == Qt::TopDockWidgetArea) {
+            if (right <= RightReach) area = Qt::RightDockWidgetArea;
+            else if (left <= SideReach) area = Qt::LeftDockWidgetArea;
+        }
+        if (!m_savedAreas.testFlag(area)) return {};
+        const int w = qBound(1, m_dock->width(), qMax(1, bounds.width() / 2));
+        const int h = qBound(1, m_dock->height(), qMax(1, bounds.height() / 2));
+        QRect targetRect;
+        if (area == Qt::LeftDockWidgetArea)
+            targetRect = QRect(bounds.left(), bounds.top(), w, bounds.height());
+        else if (area == Qt::RightDockWidgetArea)
+            targetRect = QRect(bounds.right() - w + 1, bounds.top(), w, bounds.height());
+        else if (area == Qt::TopDockWidgetArea)
+            targetRect = QRect(bounds.left(), bounds.top(), bounds.width(), h);
+        else
+            targetRect = QRect(bounds.left(), bounds.bottom() - h + 1, bounds.width(), h);
+        return {QPointer<QDockWidget>(), area, targetRect};
+    }
+
+    void showPreview(const Target &target)
+    {
+        if (!m_preview) m_preview = new KrimbleDockDropPreview(m_win);
+        m_preview->setGeometry(QRect(m_win->mapFromGlobal(target.rect.topLeft()), target.rect.size()));
+        m_preview->show();
+        m_preview->raise();
+    }
+
+    void clearHover()
+    {
+        m_previewTimer.stop();
+        m_hoverClock.invalidate();
+        m_hover = {};
+        if (m_preview) m_preview->hide();
+    }
+
+    void updateHover(const Target &target)
+    {
+        if (!valid(target)) {
+            clearHover();
+            return;
+        }
+        if (!sameTarget(target, m_hover)) {
+            clearHover();
+            m_hover = target;
+            m_hoverClock.start();
+            m_previewTimer.start(DwellMs);
+        } else {
+            m_hover.rect = target.rect;
+            if (m_preview && m_preview->isVisible()) showPreview(target);
+        }
+    }
+
     QMainWindow *m_win;
     QDockWidget *m_dock;
-    bool m_dragging {false};
-    QPoint m_startPos;                                       // 2026-12-05 5:40 PM MST: back from before picklist 40
-    QPoint m_startDockPos;                                   // 2026-12-07 9:45 PM MST: virtual screens
-    QVector<QPointer<QDockWidget>> m_others;                 // the docked panels, found once when the drag starts
-    Qt::DockWidgetAreas m_reachMask {Qt::NoDockWidgetArea};
-    QElapsedTimer m_reachClock;                              // since when
+    bool m_dragging = false;
+    QPoint m_startPos, m_startDockPos, m_lastPos;
+    Qt::DockWidgetAreas m_savedAreas = Qt::AllDockWidgetAreas;
+    Target m_hover;
+    QElapsedTimer m_hoverClock;
+    QTimer m_previewTimer;
+    QPointer<KrimbleDockDropPreview> m_preview;
 };
+
 #endif
 
 static void krimbleApplyXmlGuiLabels(KisMainWindow *win)
