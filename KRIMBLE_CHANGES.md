@@ -9303,3 +9303,5 @@ Toolbox preview approved direction: 4px all around (20% lift top/left; same mode
 
 05:26 MST — owner authorized pushing the complete listed batch and build 113 (RC7). Geometry/source checks: 292 shared grip, 2,336 toolbox grip, 1,724 dock release/geometry, 1,092 border, 16,384 raised tile geometry. Device regression, real Qt rendering and compile pending. Keep the tab-dock edge grab and ordinary panel-left approval separate. Source art unchanged.
 
+
+2026-12-28 06:20 MST — George: "Retry Krimble build and deliver APK and aab." Run #131 (52295665553) failed compiling KisWideDockSeparatorStyle.cpp:98: Qt 5 dockWidgetArea requires QDockWidget*, whereas the new local pointer was pointer-to-const. Retain the pointer itself const but allow the pointee type returned by QObject::findChild. No change to painting, appearance, geometry, or behavior. The first attempt produced no APK/AAB, so retry the same unbuilt code 113. Source-only fix; native build and device validation pending.

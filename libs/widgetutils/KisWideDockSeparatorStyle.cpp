@@ -91,7 +91,7 @@ void KisWideDockSeparatorStyle::drawPrimitive(PrimitiveElement element, const QS
         // visible gap beside the docked toolbox with the adjoining canvas brush
         // rather than showing a strip of the main window's panel color.
         if (const auto *win = qobject_cast<const QMainWindow *>(widget)) {
-            const auto *toolbox = win->findChild<QDockWidget *>(QStringLiteral("ToolBox"), Qt::FindDirectChildrenOnly);
+            QDockWidget *const toolbox = win->findChild<QDockWidget *>(QStringLiteral("ToolBox"), Qt::FindDirectChildrenOnly);
             if (toolbox && toolbox->isVisible() && !toolbox->isFloating() && option->rect.height() > option->rect.width()) {
                 const QRect dock = toolbox->geometry();
                 const QRect gap = option->rect;
