@@ -183,6 +183,12 @@ AI is way too useful to exclude, and without Claude this project would have been
 
 Artificial Intelligence is like a brilliant child. Children make mistakes. That's what Daddy is there for.
 
+Members of Krita forums have predictably had negative reactions to AI-assisted coding efforts using the Krita codebase. It’s the exact same in-group vs. out-group reflex—treating anything outside the familiar tribe as an automatic threat rather than evaluating the actual work.
+
+​When people feel their status or craft is threatened, nuance goes out the window and they fall back on tribal labeling, purity tests, and knee-jerk hostility. For the psychology behind that pattern, see Wikipedia on <a href="https://en.wikipedia.org/wiki/In-group_and_out-group?hl=en-US">in-group and out-group</a> and <a href="https://en.wikipedia.org/wiki/Moral_panic?hl=en-US">Moral Panic</a>.
+
+
+
 ---
 
 <div align="center">
