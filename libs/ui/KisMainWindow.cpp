@@ -278,6 +278,7 @@
 #include "KisWideDockSeparatorStyle.h"
 #include "krimble/KrimbleGlowAndDocking.inc"
 #include "krimble/KrimbleVirtualScreens.inc"   // KRIMBLE 2026-12-07: virtual screens (dots at the bottom of the image area)
+#include "krimble/KrimbleFloatingImageGeometry.h"
 
 // KRIMBLE 2026-12-08 5:02 AM MST (he asked "Can we have a panel that shows thumbnails of all virtual screens?" and said "Yes"):
 // the Virtual Screens panel, in the Panels menu like any other panel; hidden until opened.
@@ -1380,6 +1381,61 @@ void KisMainWindow::notifyChildViewDestroyed(KisView *view)
 }
 
 
+// Size only newly opened floating images. Keep session restoration and tabbed
+// mode on their existing paths. Qt widget geometry is in logical pixels.
+static void krimbleFitNewFloatingImage(QMdiArea *area, QMdiSubWindow *subwin, KisView *view)
+{
+    if (!area || !subwin || !view || area->viewMode() != QMdiArea::SubWindowView
+            || subwin->isMaximized() || subwin->isMinimized()) return;
+
+    KisCanvas2 *canvas = view->canvasBase();
+    if (!canvas || !canvas->canvasWidget() || !canvas->coordinatesConverter() || !view->image()) return;
+    QWidget *canvasWidget = canvas->canvasWidget();
+    const KisCoordinatesConverter *converter = canvas->coordinatesConverter();
+
+    // The initial page-fit factor depends on the provisional viewport; undo
+    // it to get the document's native displayed size, not a maximized area.
+    const qreal physicalZoom = converter->effectivePhysicalZoom();
+    const QRectF imageRect = converter->imageToWidgetTransform().mapRect(QRectF(view->image()->bounds()));
+    QSizeF nativeSize = imageRect.size();
+    if (std::isfinite(physicalZoom) && physicalZoom > 0.0 && nativeSize.isValid()
+            && !nativeSize.isEmpty()) {
+        nativeSize /= physicalZoom;
+    } else {
+        const qreal dpr = qMax<qreal>(1.0, canvasWidget->devicePixelRatioF());
+        nativeSize = QSizeF(view->image()->bounds().size()) / dpr;
+    }
+
+    // Activate the actual layouts before measuring borders and scrollbars.
+    if (subwin->layout()) subwin->layout()->activate();
+    if (view->layout()) view->layout()->activate();
+    if (view->canvasController() && view->canvasController()->layout()) {
+        view->canvasController()->layout()->activate();
+    }
+    const QRect viewport = area->viewport()->rect();
+    QSize chrome = subwin->size() - canvasWidget->size();
+    if (canvasWidget->size().isEmpty() || chrome.width() < 0 || chrome.height() < 0) {
+        // A canvas can still be awaiting its first layout on Android. Use
+        // the existing style metrics rather than counting an empty canvas
+        // as a huge frame (which would make the window fill the workspace).
+        const int frame = qMax(0, subwin->style()->pixelMetric(QStyle::PM_MdiSubWindowFrameWidth, nullptr, subwin));
+        const int title = qMax(0, subwin->style()->pixelMetric(QStyle::PM_TitleBarHeight, nullptr, subwin));
+        const int scroll = qMax(0, canvasWidget->style()->pixelMetric(QStyle::PM_ScrollBarExtent, nullptr, canvasWidget));
+        chrome = QSize(2 * frame + scroll, 2 * frame + title + scroll);
+    }
+    const QSize minimum = subwin->minimumSizeHint().expandedTo(subwin->minimumSize());
+    const auto fitted = KrimbleFloatingImageGeometry::openingSize(
+        nativeSize.width(), nativeSize.height(),
+        {viewport.width(), viewport.height()}, {chrome.width(), chrome.height()},
+        converter->zoomMarginSize(), {minimum.width(), minimum.height()});
+    if (fitted.width <= 0 || fitted.height <= 0) return;
+
+    const QSize size(fitted.width, fitted.height);
+    const QPoint position(qBound(viewport.left(), subwin->x(), viewport.right() - size.width() + 1),
+                          qBound(viewport.top(), subwin->y(), viewport.bottom() - size.height() + 1));
+    subwin->setGeometry(QRect(position, size));
+}
+
 void KisMainWindow::showView(KisView *imageView, QMdiSubWindow *subwin)
 {
     if (imageView && activeView() != imageView) {
@@ -1389,9 +1445,15 @@ void KisMainWindow::showView(KisView *imageView, QMdiSubWindow *subwin)
         imageView->canvasBase()->setFavoriteResourceManager(d->viewManager->paintOpBox()->favoriteResourcesManager());
         imageView->slotLoadingFinished();
 
+        const bool tabbed = d->mdiArea->viewMode() == QMdiArea::TabbedView;
+        const bool newFloatingWindow = !subwin && !tabbed;
+        const bool previousDontMaximize = d->mdiArea->testOption(QMdiArea::DontMaximizeSubWindowOnActivation);
+        // Qt otherwise inherits maximization when a floating sibling is maximized.
+        if (newFloatingWindow) d->mdiArea->setOption(QMdiArea::DontMaximizeSubWindowOnActivation, true);
+
         if (!subwin) {
             QMdiSubWindow *currentSubWin = d->mdiArea->currentSubWindow();
-            bool shouldMaximize = currentSubWin ? currentSubWin->isMaximized() : true;
+            const bool shouldMaximize = tabbed && (currentSubWin ? currentSubWin->isMaximized() : true);
             // subwin = d->mdiArea->addSubWindow(imageView);
             // KRIMBLE 2026-12-07 9:45 PM MST ("like dragging or sending ... image windows to the second screen"): Krimble's own
             // image window, which goes to a screen when it is let go over that screen's dot
@@ -1449,10 +1511,12 @@ void KisMainWindow::showView(KisView *imageView, QMdiSubWindow *subwin)
         updateSubwindowFlags();
 #endif
 
-        if (d->mdiArea->subWindowList().size() == 1) {
+        if (newFloatingWindow) {
+            imageView->show();
+            subwin->showNormal();
+        } else if (tabbed && d->mdiArea->subWindowList().size() == 1) {
             imageView->showMaximized();
-        }
-        else {
+        } else {
             imageView->show();
         }
 
@@ -1483,7 +1547,17 @@ void KisMainWindow::showView(KisView *imageView, QMdiSubWindow *subwin)
         // opengl context active, and very bad things happen if we tell
         // the dockers to update themselves with a view if the opengl
         // context is not active.
+        QPointer<QMdiSubWindow> floatingWindow(subwin);
+        QPointer<KisView> floatingView(imageView);
+        QPointer<QMdiArea> floatingArea(d->mdiArea);
         setActiveView(imageView);
+
+        if (newFloatingWindow && floatingArea) {
+            if (floatingWindow && floatingView) {
+                krimbleFitNewFloatingImage(floatingArea.data(), floatingWindow.data(), floatingView.data());
+            }
+            floatingArea->setOption(QMdiArea::DontMaximizeSubWindowOnActivation, previousDontMaximize);
+        }
 
         updateWindowMenu();
     } else {
