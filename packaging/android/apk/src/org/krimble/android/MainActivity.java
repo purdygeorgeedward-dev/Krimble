@@ -7,6 +7,7 @@
 
 package org.krimble.android;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ActivityManager;
@@ -16,6 +17,7 @@ import android.app.ForegroundServiceStartNotAllowedException;
 import android.app.ServiceStartNotAllowedException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Rect;
@@ -45,6 +47,7 @@ import java.util.function.Consumer;
 public class MainActivity extends QtActivity {
 
     private static final String TAG = "krita.MainActivity";
+    private static final int REQUEST_KEEP_ALIVE_NOTIFICATIONS = 731;
     private static boolean applicationLoaded = false;
     private static String applicationLoadingText = "";
     private boolean haveLibsLoaded = false;
@@ -384,6 +387,27 @@ public class MainActivity extends QtActivity {
         } catch (Exception e) {
             Log.w(TAG, "KeepAliveService not started: " + e);
             KeepAliveService.status = "NOT STARTED (refused by Android): " + e;
+        }
+        requestKeepAliveNotificationPermissionOnce();
+    }
+
+    // Make the existing real session notification visible on Android 13+.
+    // Respect a denial; the editor and document-saving lifecycle do not depend on permission.
+    private void requestKeepAliveNotificationPermissionOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+                || isFinishing()) {
+            return;
+        }
+        SharedPreferences prefs = getSharedPreferences("krimble_notification_permission", MODE_PRIVATE);
+        if (prefs.getBoolean("requested_keep_alive_notifications", false)) {
+            return;
+        }
+        prefs.edit().putBoolean("requested_keep_alive_notifications", true).apply();
+        try {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_KEEP_ALIVE_NOTIFICATIONS);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Could not request notification permission: " + e);
         }
     }
 

@@ -2,6 +2,7 @@
 <manifest package="org.krimble" xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
 
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Krimble 2026-12-24: for KeepAliveService (Don'tCrash), restored. Must be declared in Play Console. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
