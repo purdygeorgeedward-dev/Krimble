@@ -296,13 +296,9 @@ Krimble exists because of these tools. They are not connected to Krimble and hav
 
 ## SUPPORT KRIMBLE! ☕
 
-Krimble is open source, but development still takes time and resources and the developer is poor.
+Krimble is open source, but development still takes time and resources.
 
 If Krimble is useful to you, voluntary support helps fund continued development, testing, infrastructure, artwork, and future distribution.
-
-(I am currently indigent and living in a halfway house. All development is being done on a Samsung Galaxy A26 5G smartphone.)
-
-### [Support Krimble on Buy Me a Coffee ☕](https://www.buymeacoffee.com/GeorgeEdwardPurdy)
 
 You can help by testing, reporting issues, and by using Krimble to make cool stuff, or just by sharing Krimble with others.
 
