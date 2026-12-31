@@ -17,3 +17,8 @@ Owner authorization: 2026-12-31 10:47–10:48 MST, after requesting both the Lin
 - No public release or Play action authorized by this build request.
 
 See the [GitHub runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), [Ubuntu source package](https://packages.ubuntu.com/en/source/noble/krita), [LinuxDeploy documentation](https://github.com/linuxdeploy/linuxdeploy), [Qt plugin](https://github.com/linuxdeploy/linuxdeploy-plugin-qt) and [AppImage tooling](https://github.com/AppImage/appimagetool). For a later reproducible build, use the exact source SHA and package inventory in the result; Ubuntu security updates may change package versions.
+
+## First native compile and portability corrections
+- Run 53012771998 configured native x86_64 and ARM64, then both stopped at the same four undeclared Android/desktop-mixed UI symbols. No distributable packages were produced.
+- Include the portable Qt Recent Files dialog on desktop as well as Android. Restrict Android camera action and Android-only bevel/canvas overlay installation to their existing platform-specific definitions. The Android preprocessed statements are unchanged. No desktop camera/Android sharing implementation is implied. The existing desktop UI is retained; mobile-specific bevels and overlay remain an Android feature until deliberately ported.
+- Add UI source changes to the isolated Linux workflow trigger; retry both architectures. Native compilation and package smoke remain pending.

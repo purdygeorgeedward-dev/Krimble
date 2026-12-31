@@ -244,9 +244,7 @@
 #include <KisUndoActionsUpdateManager.h>
 #include "KisWelcomePageWidget.h"
 #include "KisRecentDocumentsModelWrapper.h"
-#ifdef Q_OS_ANDROID
 #include "krimble/KrimbleOpenRecentDialog.h"
-#endif
 #include <KritaVersionWrapper.h>
 #include "KisCanvasWindow.h"
 #include "kis_action.h"
@@ -4233,8 +4231,10 @@ void KisMainWindow::configChanged()
 #ifndef Q_OS_HAIKU
     d->themeManager->setCurrentTheme(group.readEntry("Theme", "Blue-Gray"));
 #endif
+#ifdef Q_OS_ANDROID
     new KrimbleCanvasOverlay(this);
     krimbleInstallBevels(this);
+#endif
     d->actionManager()->updateGUI();
 
     QString s = cfg.getMDIBackgroundColor();

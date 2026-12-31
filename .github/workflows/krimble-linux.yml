@@ -8,6 +8,7 @@ on:
       - '.github/workflows/krimble-linux.yml'
       - 'packaging/linux/appimage/krimble-ci.sh'
       - 'packaging/linux/appimage/krimble-smoke.py'
+      - 'libs/ui/**'
 permissions:
   contents: read
 concurrency:

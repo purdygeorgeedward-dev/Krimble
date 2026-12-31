@@ -691,9 +691,11 @@ static void krimbleInstallFileExtras(KisMainWindow *win)
         QObject::connect(shareJpg, &QAction::triggered, win, [win]() { krimbleShareImage(win, true); });
         QAction *sharePng = new QAction(i18n("Share as PNG..."), file);
         QObject::connect(sharePng, &QAction::triggered, win, [win]() { krimbleShareImage(win, false); });
+#ifdef Q_OS_ANDROID
         QAction *takePhoto = new QAction(i18n("Take Photo..."), file);
         QObject::connect(takePhoto, &QAction::triggered, win, [win]() { krimbleTakePhoto(win); });
         file->insertAction(before, takePhoto);
+#endif
         {
             // File > A. I. Image generation: opens George's Perchance image generator (Image Donkey) in the browser; the address is a setting
             // (krimblerc, [Krimble] ImageDonkeyUrl) so it can change ("Actually, file has much fewer items. Put it in File as \"A. I. Image generation\".")
