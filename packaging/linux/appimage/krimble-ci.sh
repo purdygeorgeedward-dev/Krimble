@@ -44,8 +44,12 @@ dependencies)
       qtquickcontrols2-5-dev qml-module-qtquick2 qml-module-qtquick-controls \
       qml-module-qtquick-controls2 qml-module-qtquick-layouts \
       qml-module-qtquick-window2 qml-module-qtgraphicaleffects \
+      libqt5multimedia5-plugins qml-module-qtmultimedia gstreamer1.0-plugins-base \
       libgl1-mesa-dri libxcb-xinerama0 libxkbcommon-x11-0 \
       python3-pyqt5 python3-pyqt5.qtsvg python3-pyqt5.qtmultimedia python3-pil
+    # QtMultimedia links without its separately packaged runtime plugins;
+    # linuxdeploy-plugin-qt requires the actual native mediaservice directory.
+    test -d "$(/usr/lib/qt5/bin/qmake -query QT_INSTALL_PLUGINS)/mediaservice"
     sudo apt-get clean
     dpkg-query -W -f='${binary:Package}\t${Version}\n' > "$root/logs/ubuntu-packages.tsv"
     ;;
@@ -121,7 +125,7 @@ DESKTOP
     if find "$appdir/usr" -type f -name 'krita.so' -path '*python*' -print -quit | grep -q .; then
         python_ver="$(/usr/bin/python3 -c 'import sys;print(f"python{sys.version_info.major}.{sys.version_info.minor}")')"
         mkdir -p "$appdir/usr/lib/$python_ver" "$appdir/usr/lib/python3/dist-packages"
-        rsync -a --exclude='__pycache__' --exclude='*.pyc' "/usr/lib/$python_ver/" "$appdir/usr/lib/$python_ver/"
+        rsync -a --exclude='__pycache__' --exclude='*.pyc' --exclude='*.o' --exclude='*.a' "/usr/lib/$python_ver/" "$appdir/usr/lib/$python_ver/"
         rsync -a /usr/lib/python3/dist-packages/PyQt5/ "$appdir/usr/lib/python3/dist-packages/PyQt5/"
         mkdir -p "$appdir/apprun-hooks"
         cat > "$appdir/apprun-hooks/krimble-python.sh" <<'PYTHONHOOK'
