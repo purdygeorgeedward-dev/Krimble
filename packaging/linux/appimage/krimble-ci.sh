@@ -148,6 +148,27 @@ PYTHONHOOK
       --executable "$appdir/usr/bin/krita" --desktop-file "$desktop" \
       --icon-file "$icon" --plugin qt
     test -x "$appdir/AppRun"
+    # linuxdeploy sets RUNPATH to $ORIGIN on dynamically loaded plugins.
+    # Those plugins live below usr/lib, so explicitly expose the bundled
+    # libraries at runtime, including paint engines and text/tool plugins.
+    mv "$appdir/AppRun" "$appdir/AppRun.linuxdeploy"
+    cat > "$appdir/AppRun" <<'KRIMBLE_RUN'
+#!/usr/bin/env bash
+set -e
+here="$(cd "$(dirname "$0")" && pwd -P)"
+export APPDIR="$here"
+export LD_LIBRARY_PATH="$here/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$here/AppRun.linuxdeploy" "$@"
+KRIMBLE_RUN
+    chmod +x "$appdir/AppRun"
+    # Verify every installed Krita plugin resolves its native dependencies.
+    while IFS= read -r -d '' plugin; do
+        if ! ldd "$plugin" > "$root/logs/plugin-ldd-last.txt" 2>&1 || grep -q 'not found' "$root/logs/plugin-ldd-last.txt"; then
+            printf 'Unresolved plugin dependencies: %s\n' "$plugin" >&2
+            cat "$root/logs/plugin-ldd-last.txt" >&2
+            exit 1
+        fi
+    done < <(find "$appdir/usr/lib/kritaplugins" -type f -name '*.so' -print0)
     notice="$appdir/usr/share/doc/krimble"
     mkdir -p "$notice/ubuntu-copyright"
     git -C "$src" rev-parse HEAD > "$notice/source-commit.txt"
@@ -190,7 +211,13 @@ smoke)
         | tee "$root/logs/krimble-version.txt"
     python3 "$src/packaging/linux/appimage/krimble-smoke.py" create "$tmp/input.png"
     timeout 240 xvfb-run -a -s '-screen 0 1280x800x24' dbus-run-session -- \
-        "$appimage" --nosplash --export --export-filename "$tmp/output.png" "$tmp/input.png"
+        "$appimage" --nosplash --export --export-filename "$tmp/output.png" "$tmp/input.png" 2>&1 \
+        | tee "$root/logs/native-export.log"
+    # Successful PNG export alone does not prove paint/text tools loaded.
+    if grep -Eiq 'Loading plugin .*failed|Cannot load library|cannot open shared object file' "$root/logs/native-export.log"; then
+        echo "Native AppImage plugin load failed" >&2
+        exit 1
+    fi
     python3 "$src/packaging/linux/appimage/krimble-smoke.py" verify "$tmp/output.png"
     ( cd "$root/out"; sha256sum "$name" > "$name.sha256" )
     cp "$root/logs/ubuntu-packages.tsv" "$root/out/"
