@@ -9,6 +9,7 @@ on:
       - 'packaging/linux/appimage/krimble-ci.sh'
       - 'packaging/linux/appimage/krimble-smoke.py'
       - 'libs/ui/**'
+      - 'plugins/**'
 permissions:
   contents: read
 concurrency:

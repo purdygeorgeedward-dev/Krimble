@@ -64,7 +64,9 @@ configure)
 build)
     jobs="$(nproc)"
     if [ "$jobs" -gt 4 ]; then jobs=4; fi
-    cmake --build "$build" --parallel "$jobs"
+    # Continue independent Ninja targets after a failure to reveal desktop
+    # portability errors in one pass; nonzero status still blocks packaging.
+    cmake --build "$build" --parallel "$jobs" -- -k 0
     DESTDIR="$appdir" cmake --install "$build" --strip
     test -x "$appdir/usr/bin/krita"
     ccache -s

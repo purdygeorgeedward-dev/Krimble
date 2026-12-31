@@ -22,3 +22,7 @@ See the [GitHub runner reference](https://docs.github.com/en/actions/reference/r
 - Run 53012771998 configured native x86_64 and ARM64, then both stopped at the same four undeclared Android/desktop-mixed UI symbols. No distributable packages were produced.
 - Include the portable Qt Recent Files dialog on desktop as well as Android. Restrict Android camera action and Android-only bevel/canvas overlay installation to their existing platform-specific definitions. The Android preprocessed statements are unchanged. No desktop camera/Android sharing implementation is implied. The existing desktop UI is retained; mobile-specific bevels and overlay remain an Android feature until deliberately ported.
 - Add UI source changes to the isolated Linux workflow trigger; retry both architectures. Native compilation and package smoke remain pending.
+
+## Second compile pass
+- ARM64 passed configuration and progressed beyond the prior UI errors in run 53016997036, failing in LayerBox.cpp:407 because its Android-only long-press input filter had an unguarded constructor call. Guard that call consistently, leaving desktop combo-box click handling intact and Android unchanged.
+- Compile all independent Ninja targets following a failure (`-k 0`) so additional desktop errors surface together; any error still blocks installation and package upload. Trigger isolated Linux CI for plugin changes also. Both architectures will build the same revision; the prior run is not cancelled.

@@ -404,7 +404,9 @@ LayerBox::LayerBox()
         blend->setMaximumWidth(QWIDGETSIZE_MAX);
         opacityBar->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         opacityBar->setMinimumHeight(34);
+#ifdef Q_OS_ANDROID
         new KrimbleLongPressOpen(blend);
+#endif
         {
             QHBoxLayout *topRow = new QHBoxLayout;
             topRow->setContentsMargins(0, 0, 0, 0);
