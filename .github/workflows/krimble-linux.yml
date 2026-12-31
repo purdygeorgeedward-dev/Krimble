@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Krimble Linux AppImage
+on:
+  workflow_dispatch:
+  push:
+    branches: ['dot/krimble-linux-build']
+    paths:
+      - '.github/workflows/krimble-linux.yml'
+      - 'packaging/linux/appimage/krimble-ci.sh'
+      - 'packaging/linux/appimage/krimble-smoke.py'
+permissions:
+  contents: read
+concurrency:
+  group: krimble-linux-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  linux:
+    name: Linux ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 350
+    env:
+      KRIMBLE_LINUX_ARCH: ${{ matrix.arch }}
+      CCACHE_DIR: ${{ runner.temp }}/krimble-ccache
+      CCACHE_MAXSIZE: 3G
+      CCACHE_COMPRESS: '1'
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      KRIMBLE_BUILD_ROOT: ${{ runner.temp }}/krimble-linux
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm native runner and clean runner build space
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$KRIMBLE_LINUX_ARCH"
+          mkdir -p "$KRIMBLE_BUILD_ROOT/logs" "$CCACHE_DIR"
+          sudo rm -rf /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc
+          df -h /
+      - name: Install Linux build dependencies
+        run: |
+          set -o pipefail
+          bash packaging/linux/appimage/krimble-ci.sh dependencies 2>&1 | tee "$KRIMBLE_BUILD_ROOT/logs/dependencies.log"
+      - name: Restore native compile cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: krimble-linux-24.04-${{ matrix.arch }}-qt5-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: |
+            krimble-linux-24.04-${{ matrix.arch }}-qt5-${{ github.sha }}-
+            krimble-linux-24.04-${{ matrix.arch }}-qt5-
+      - name: Configure current Krimble source
+        run: |
+          set -o pipefail
+          bash packaging/linux/appimage/krimble-ci.sh configure 2>&1 | tee "$KRIMBLE_BUILD_ROOT/logs/configure.log"
+      - name: Compile and install
+        run: |
+          set -o pipefail
+          timeout 290m bash packaging/linux/appimage/krimble-ci.sh build 2>&1 | tee "$KRIMBLE_BUILD_ROOT/logs/build.log"
+      - name: Save native compile cache
+        if: always()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: krimble-linux-24.04-${{ matrix.arch }}-qt5-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Package native AppImage
+        run: |
+          set -o pipefail
+          bash packaging/linux/appimage/krimble-ci.sh package 2>&1 | tee "$KRIMBLE_BUILD_ROOT/logs/package.log"
+      - name: Run native AppImage smoke test
+        run: |
+          set -o pipefail
+          bash packaging/linux/appimage/krimble-ci.sh smoke 2>&1 | tee "$KRIMBLE_BUILD_ROOT/logs/smoke.log"
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: krimble-linux-${{ matrix.arch }}-logs
+          path: ${{ env.KRIMBLE_BUILD_ROOT }}/logs
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Upload verified AppImage and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: krimble-linux-${{ matrix.arch }}-AppImage
+          path: ${{ env.KRIMBLE_BUILD_ROOT }}/out
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

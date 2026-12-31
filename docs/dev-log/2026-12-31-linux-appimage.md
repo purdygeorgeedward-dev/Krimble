@@ -1,0 +1,19 @@
+# Krimble Linux preview build
+
+Owner authorization: 2026-12-31 10:47–10:48 MST, after requesting both the Linux build and ARM version: “Can you do it?” / “Ok. Do it.” Linux builds are intended to remain free; donations voluntary.
+
+- Source: cumulative Android release candidate 9 / build 116, verified code commit 4495a6f20129d4a02fe8471986db5d522175a543 and documentation head 7a508c1fabd56f7cee28a259bd493ff3af53a37c. The separate `dot/krimble-linux-build` branch preserves the entire source; no Android manifest, version code, signing, artwork, UI or payment changes.
+- Native x86_64 and aarch64 (ARM64) GitHub-hosted Ubuntu 24.04 runners. This initial preview targets Linux distributions with a compatible Ubuntu 24.04-era glibc/graphics stack; older distributions and ARM desktop hardware must be checked separately. The distro's Krita source package dependency list seeds the Qt5/KF5 native build; compilation always uses this repository's Krimble source, not a prebuilt distro Krita.
+- The upstream KDE AppImage scripts expect a special KDE dependency installation and carry x86-only assumptions. The new Linux-only workflow instead uses native Ubuntu packages and LinuxDeploy Qt. Version-pinned upstream AppImage packagers and runtime have architecture-specific SHA256 checks. The AppImage uses the existing approved Krimble icon, desktop launcher and no Android subscription code.
+- Each architecture must compile, package, match the desired native ELF architecture, launch the exact AppImage and export a deterministic PNG with checked dimensions and pixels before uploading a downloadable AppImage, checksum, package inventory and source build information. The first two builds may require substantial native compilation. Compile cache is saved even after a timed-out build so authorized reruns can resume.
+- Trigger scope: only an explicit Linux candidate workflow/script push to the new isolated branch or manual dispatch. The owner authorized this initial build, and the build-trigger commit intentionally does not carry `[skip ci]`. No Android build or public release is triggered.
+
+## Verification status
+- PASS: inspected cumulative branch/RC9 history; native CMake build target and Android-only billing compile guards; upstream AppImage packaging assumptions audited.
+- PASS: official runner labels and native packages checked; fixed packaging tool versions and both architecture-specific SHA256 values measured from official release assets.
+- PASS: YAML parser, Python AST and shell syntax validation.
+- PENDING: native CI compile, packaging, AppImage launch, export smoke and digest.
+- NOT RUN: device UI, Linux theme/tool/dock regressions, optional plugins, physical x86_64/ARM64 desktop testing, older distro compatibility. Do not mark them tested based on the build smoke.
+- No public release or Play action authorized by this build request.
+
+See the [GitHub runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), [Ubuntu source package](https://packages.ubuntu.com/en/source/noble/krita), [LinuxDeploy documentation](https://github.com/linuxdeploy/linuxdeploy), [Qt plugin](https://github.com/linuxdeploy/linuxdeploy-plugin-qt) and [AppImage tooling](https://github.com/AppImage/appimagetool). For a later reproducible build, use the exact source SHA and package inventory in the result; Ubuntu security updates may change package versions.
