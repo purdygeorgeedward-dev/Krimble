@@ -28,11 +28,11 @@ jobs:
     timeout-minutes: 350
     env:
       KRIMBLE_LINUX_ARCH: ${{ matrix.arch }}
-      CCACHE_DIR: ${{ runner.temp }}/krimble-ccache
+      CCACHE_DIR: /tmp/krimble-ccache
       CCACHE_MAXSIZE: 3G
       CCACHE_COMPRESS: '1'
       CCACHE_BASEDIR: ${{ github.workspace }}
-      KRIMBLE_BUILD_ROOT: ${{ runner.temp }}/krimble-linux
+      KRIMBLE_BUILD_ROOT: /tmp/krimble-linux
     steps:
       - uses: actions/checkout@v4
         with:
